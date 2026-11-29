@@ -1315,8 +1315,9 @@ export function placeVehicles(dyn, t, dt, blockedAng) {
 }
 const fwdAng = (a, b) => ((b - a) % TAU + TAU) % TAU;   // a から前へ b までの角度
 /* 環状の道に置く。乗り物の形は前が +X。dir > 0 は左回り(a が増える。バス)、dir < 0 は右回り(a が減る。車と自転車)。
-   向きは進む向き(円の接線)に合わせる(2026-11-29 まで +X が円の外向き・内向きで、真横に滑っていた。社長「真っ直ぐなのに、横滑りしてる」) */
-function placeOnRing(o, a, r, y, dir) { o.position.set(Math.cos(a) * r, y, Math.sin(a) * r); o.rotation.set(0, -a + (dir > 0 ? -Math.PI / 2 : Math.PI / 2), 0); }
+   向きは進む向き(円の接線)に合わせる(2026-11-29 まで +X が円の外向き・内向きで、真横に滑っていた。社長「真っ直ぐなのに、横滑りしてる」)
+   大きさも毎回 1 に戻す(車と自転車は作業用の _o3 を使い、placeSmall が湯気・波紋の大きさを残す。戻さないと 2こま目から 0.03〜0.75 倍で伸び縮みしていた。qa 2026-11-29) */
+function placeOnRing(o, a, r, y, dir) { o.position.set(Math.cos(a) * r, y, Math.sin(a) * r); o.rotation.set(0, -a + (dir > 0 ? -Math.PI / 2 : Math.PI / 2), 0); o.scale.set(1, 1, 1); }
 
 /* ---------- 空: 流れる雲・島の下の雲海の帯(島の幅の中に収める)・ときどき鳥の群れ ---------- */
 /* もやの帯: 縁の柔らかい雲の模様(キャンバスに、ぼかした丸を重ねる)を描いた横長の面。
