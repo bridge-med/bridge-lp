@@ -18,7 +18,7 @@ import { assignSkyUV } from './skymap.js';
 /* ---------- 町の並び ----------
    島の角度 a(45° が手前 = 画面の下、225° が奥、135° が左、315° が右)と、中心からの距離 r。face は建物の正面の向き(省くと外向き)
    台地(少し高い段)に病院と交差の広場がのり、そのまわりの一段低い町並みに、ほかの建物がある */
-export const ISLAND_R = 9.0, ROAD_R = 7.45, ROAD_W = .56, PLATEAU_H = .46;
+export const ISLAND_R = 9.0, ROAD_R = 7.52, ROAD_W = .70, PLATEAU_H = .46;   // 道は内の縁 7.17〜外の縁 7.87(2026-11-29 に外へだけ .14 広げた。バスと車がすれ違っても重ならないように。designer)
 export const LAYOUT = {
   hospital: { bid: 1, a: 225, r: 1.45, face: 45 },
   observatory: { bid: 2, a: 253, r: 5.55 },
@@ -952,7 +952,7 @@ function lampPools(world, dyn, angles) {
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const pos = [], uv = [], idx = [];
   for (const ad of angles) {
-    const a = deg(ad), cx = Math.cos(a) * (ROAD_R - .22), cz = Math.sin(a) * (ROAD_R - .22), tx = -Math.sin(a), tz = Math.cos(a), nx = Math.cos(a), nz = Math.sin(a), RT = .95, RN = .62, b = pos.length / 3;
+    const a = deg(ad), cx = Math.cos(a) * (ROAD_R - ROAD_W / 2 + .06), cz = Math.sin(a) * (ROAD_R - ROAD_W / 2 + .06), tx = -Math.sin(a), tz = Math.cos(a), nx = Math.cos(a), nz = Math.sin(a), RT = .95, RN = .62, b = pos.length / 3;
     for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const du = (u * 2 - 1) * RT, dv = (v * 2 - 1) * RN; pos.push(cx + tx * du + nx * dv, .03, cz + tz * du + nz * dv); uv.push(u, v); }
     idx.push(b, b + 1, b + 2, b, b + 2, b + 3);   // 上を向く面(片面で1回だけ描く)
   }
@@ -1029,7 +1029,22 @@ function people(world, dyn, rnd, B, plazaInfo, pathPts) {
   // 広場を歩く人: 敷石の中の楕円(病院の前と、弧の高い所の下)。弧の足・台座・ベンチ・石垣にはかからない
   for (let i = 0; i < 4; i++) { const v = rnd(); kinds.push({ k: 'plaza', e: [-.45, 2.0, 1.7 + v * .25, 1.25 + v * .22], dir: i % 2 ? 1 : -1, ph: rnd() * TAU, sp: .085 + rnd() * .04, when: i < 2 ? [1, 1, 0] : [1, 0, 0] }); }
   const doorSet = [['hospital', 'scrubT', [1, 1, 1], -.35], ['hospital', 'coat', [1, 1, 0], .4], ['clinic', 'c1', [1, 1, 0], 0], ['office', 'officeN', [1, 1, 0], 0], ['library', 'c4', [1, 1, 0], 0], ['atelier', 'c5', [1, 1, 1], 0], ['observatory', 'c2', [1, 0, 0], 0]];
-  for (const [id, o, when, k] of doorSet) { const d = doorOf(id, k); if (d) kinds.push({ k: 'door', id, door: d, out: fwd(id), ph: rnd() * 30, per: 16 + rnd() * 12, o, when }); }
+  // 出入りの人が歩く長さは、道の手前まで(横のふらつき ±.22 を正面に沿って入れても、体の幅 .06 が内の縁石に掛からない所。2026-11-29 まで一律 1.2 で、道の近い棟では道を渡ってバスの通る所まで出ていた)
+  const doorFar = (d, out) => {
+    const lim = ROAD_R - ROAD_W / 2 - .05 - .06, at = (n, sw) => Math.hypot(d.x + out.x * n - out.z * sw, d.z + out.z * n + out.x * sw);
+    let f = 0; while (f < 1.2) { const n = f + .02; if (Math.max(at(n, -.22), at(n, 0), at(n, .22)) > lim) break; f = n; } return f;
+  };
+  // 外へ .4 も歩けない棟(扉が道の際)は、扉を出て歩道に沿って 1.0 歩いて戻る(ふらつきなし)。扉の前の点が縁石に近ければ、建物の側へ戻す
+  for (const [id, o, when, k] of doorSet) {
+    const d = doorOf(id, k); if (!d) continue;
+    const out = fwd(id), far = doorFar(d, out), base = { k: 'door', id, ph: rnd() * 30, per: 16 + rnd() * 12, o, when };
+    if (far >= .4) { kinds.push({ ...base, door: d, out, far }); continue; }
+    const lim = ROAD_R - ROAD_W / 2 - .05 - .06, r = Math.hypot(d.x, d.z); if (r > lim - .12) d.multiplyScalar((lim - .12) / r);
+    // 左右のうち、縁石の手前で長く歩けるほう(正面が道に斜めの棟では、片側は道に寄っていく)
+    let best = null;
+    for (const sg of [1, -1]) { const v = new THREE.Vector3(out.z * sg, 0, -out.x * sg); let w = 0; while (w < 1.0 && Math.hypot(d.x + v.x * (w + .02), d.z + v.z * (w + .02)) <= lim) w += .02; if (!best || w > best.w) best = { v, w }; }
+    kinds.push({ ...base, door: d, out: best.v, far: best.w, flat: true });
+  }
   for (const [id, o, when] of [['back', 'c1', [1, 1, 0]], ['park', 'c4', [1, 1, 0]], ['obs', 'c5', [1, 0, 0]], ['library', 'c2', [1, 0, 0]]]) {
     const pts = pathPts[id]; if (pts) kinds.push({ k: 'path', pts, ph: rnd() * 40, per: 22 + rnd() * 10, o, when });
   }
@@ -1107,8 +1122,8 @@ export function placePeople(dyn, t, blocked, hide) {   // hide(x, z): v6 の舞�
       x = (ps + pf) * R2; z = (pf - ps) * R2; yaw = Math.atan2((ds + df) * R2, (df - ds) * R2); walk = true;
     } else if (p.k === 'door') {
       const u = ((t + p.ph) % p.per) / p.per, d = p.door, out = p.out;
-      const far = 1.2, wk = u < .45 ? u / .45 : u < .55 ? 1 : u < 1 ? 1 - (u - .55) / .45 : 0;
-      const sw = Math.sin(wk * 3) * .22;   // 横へのふらつき(出入りの向きに直角)
+      const far = p.far, wk = u < .45 ? u / .45 : u < .55 ? 1 : u < 1 ? 1 - (u - .55) / .45 : 0;
+      const sw = p.flat ? 0 : Math.sin(wk * 3) * .22;   // 横へのふらつき(出入りの向きに直角。歩道に沿って歩く人はふらつかない)
       x = d.x + out.x * far * wk - out.z * sw; z = d.z + out.z * far * wk + out.x * sw;
       yaw = Math.atan2(out.x, out.z) + (u < .5 ? 0 : Math.PI); walk = !(u > .45 && u < .55);
       s = u < .04 ? u / .04 : u > .96 ? (1 - u) / .04 : 1;
@@ -1200,20 +1215,20 @@ export function placePeople(dyn, t, blocked, hide) {   // hide(x, z): v6 の舞�
 /* ---------- 乗り物: 環状の道のバス(バス停で止まる)・車・自転車、救急口に着く白い車(青緑の線。赤十字は使わない) ---------- */
 function carGroup(body, stripe) {
   const g = new THREE.Group();
-  g.add(at(rbox(.62, .18, .3, .05, M(body, { r: .5 })), 0, .14, 0));
-  g.add(at(rbox(.36, .14, .27, .05, M(body, { r: .5 })), -.04, .28, 0));
-  const gl = M('#4E5D6C', { r: .3 }); g.add(at(box(.3, .1, .275, gl), -.04, .28, 0), at(box(.02, .09, .25, gl), .14, .28, 0));
-  if (stripe) g.add(at(box(.63, .035, .305, M(stripe, { r: .6 })), 0, .15, 0));
-  for (const [x, z] of [[-.2, -.15], [.2, -.15], [-.2, .15], [.2, .15]]) { const w = cyl(.065, .065, .05, M(C.tire), 10); w.rotation.x = Math.PI / 2; w.position.set(x, .065, z); g.add(w); }
+  g.add(at(rbox(.62, .18, .26, .05, M(body, { r: .5 })), 0, .14, 0));   // 幅は .26(2026-11-29 に .3 から。道の幅にバスと並んで入るように)
+  g.add(at(rbox(.36, .14, .23, .05, M(body, { r: .5 })), -.04, .28, 0));
+  const gl = M('#4E5D6C', { r: .3 }); g.add(at(box(.3, .1, .235, gl), -.04, .28, 0), at(box(.02, .09, .21, gl), .14, .28, 0));
+  if (stripe) g.add(at(box(.63, .035, .265, M(stripe, { r: .6 })), 0, .15, 0));
+  for (const [x, z] of [[-.2, -.11], [.2, -.11], [-.2, .11], [.2, .11]]) { const w = cyl(.065, .065, .05, M(C.tire), 10); w.rotation.x = Math.PI / 2; w.position.set(x, .065, z); g.add(w); }
   return g;
 }
 function vehicles(world, dyn, B) {
   // バス
   const bg = new THREE.Group();
-  bg.add(at(rbox(1.15, .38, .42, .07, M(C.bus, { r: .5 })), 0, .27, 0));
-  bg.add(at(box(1.16, .05, .425, M(C.busBand, { r: .6 })), 0, .2, 0));
-  bg.add(at(box(.96, .13, .43, M('#4E5D6C', { r: .3 })), -.02, .37, 0), at(box(.02, .17, .38, M('#4E5D6C', { r: .3 })), .575, .33, 0));
-  for (const [x, z] of [[-.36, -.2], [.36, -.2], [-.36, .2], [.36, .2]]) { const w = cyl(.08, .08, .06, M(C.tire), 10); w.rotation.x = Math.PI / 2; w.position.set(x, .08, z); bg.add(w); }
+  bg.add(at(rbox(1.15, .38, .36, .07, M(C.bus, { r: .5 })), 0, .27, 0));   // 幅は .36(2026-11-29 に .42 から。上の車と同じ理由)
+  bg.add(at(box(1.16, .05, .365, M(C.busBand, { r: .6 })), 0, .2, 0));
+  bg.add(at(box(.96, .13, .37, M('#4E5D6C', { r: .3 })), -.02, .37, 0), at(box(.02, .17, .32, M('#4E5D6C', { r: .3 })), .575, .33, 0));
+  for (const [x, z] of [[-.36, -.15], [.36, -.15], [-.36, .15], [.36, .15]]) { const w = cyl(.08, .08, .06, M(C.tire), 10); w.rotation.x = Math.PI / 2; w.position.set(x, .08, z); bg.add(w); }
   // 動く物は、まとめる(bakeStatic)対象から外す(keep)。外さないと、島の真ん中の台地の中に固まって、走らない
   const bus = new THREE.Mesh(bakeGeo(bg), vcMat({ r: .6 })); bus.castShadow = true; bus.receiveShadow = true; bus.userData.keep = true; world.add(bus);
   dyn.bus = { mesh: bus, a: deg(100), v: 0 };
@@ -1237,7 +1252,7 @@ function vehicles(world, dyn, B) {
   dyn.lane = [...dyn.cars.list, ...dyn.bikes.list];   // 内の車線の物(毎こま並べ直さない)
 }
 const STOP_DWELL = 2.6, BUS_P = 2 * CYC, BUS_PH = 11.0;
-const LANE_OUT = ROAD_R + .14, LANE_IN = ROAD_R - .14, FALL_HALF = .26, BUS_HALF = .6;   // FALL_HALF: ひらいた建物の倒れた壁の前で待つ角度
+const LANE_OUT = ROAD_R + .16, LANE_IN = ROAD_R - .18, FALL_HALF = .26, BUS_HALF = .6;   // バス(半幅 .18)の外の縁 7.86・車(半幅 .135)の内の縁 7.205、すれ違いのすき間 .025   // FALL_HALF: ひらいた建物の倒れた壁の前で待つ角度
 const ROADX = {};
 /* 角度 a の乗り物(長さの半分 half、rad)が、どの建物の倒れた壁の範囲(ROADX ± FALL_HALF)にもかからない位置へ、進む向き dir にずらす。
    止めた画像(ひらいた姿の絵も)と、立体の最初のこまで、乗り物が倒れた壁の上やひらいた建物の前に来ないように */
