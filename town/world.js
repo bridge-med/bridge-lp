@@ -1237,7 +1237,7 @@ function vehicles(world, dyn, B) {
   dyn.lane = [...dyn.cars.list, ...dyn.bikes.list];   // 内の車線の物(毎こま並べ直さない)
 }
 const STOP_DWELL = 2.6, BUS_P = 2 * CYC, BUS_PH = 11.0;
-const LANE_OUT = ROAD_R + .14, LANE_IN = ROAD_R - .14, FALL_HALF = .26;   // FALL_HALF: ひらいた建物の倒れた壁の前で待つ角度
+const LANE_OUT = ROAD_R + .14, LANE_IN = ROAD_R - .14, FALL_HALF = .26, BUS_HALF = .6;   // FALL_HALF: ひらいた建物の倒れた壁の前で待つ角度
 const ROADX = {};
 /* 角度 a の乗り物(長さの半分 half、rad)が、どの建物の倒れた壁の範囲(ROADX ± FALL_HALF)にもかからない位置へ、進む向き dir にずらす。
    止めた画像(ひらいた姿の絵も)と、立体の最初のこまで、乗り物が倒れた壁の上やひらいた建物の前に来ないように */
@@ -1266,7 +1266,7 @@ export function placeVehicles(dyn, t, dt, blockedAng) {
   // 時刻表: BUS_P 秒で一周し、偶数の輪の ct = BUS_PH 秒に前のバス停(stops[0])に着く(夕方の乗る出来事と合わせる)。速さを少しだけ変えて合わせる
   const bus = dyn.bus, R = LANE_OUT, S0 = dyn.stops[0], S1 = dyn.stops[1];
   if (bus.init === undefined) {   // 初めは時刻表の位置から(倒れた壁の範囲にかかれば、その先へ)。車と自転車も、最初の位置を範囲の外へ
-    bus.init = true; const ph = ((((t - BUS_PH) / BUS_P) % 1) + 1) % 1; bus.a = clearOfFalls(S0 + .02 + TAU * ph * .985, .6 / LANE_OUT, 1);
+    bus.init = true; const ph = ((((t - BUS_PH) / BUS_P) % 1) + 1) % 1; bus.a = clearOfFalls(S0 + .02 + TAU * ph * .985, BUS_HALF / LANE_OUT, 1);
     for (const c of dyn.lane) c.a = clearOfFalls(c.a, c.half / LANE_IN, -1);
   }
   const d0 = fwdAng(bus.a, S0), d1 = fwdAng(bus.a, S1), over = 2.1 + (d1 > .004 && d1 < d0 ? STOP_DWELL + 6.2 : 0);
@@ -1278,7 +1278,7 @@ export function placeVehicles(dyn, t, dt, blockedAng) {
   for (let i = 0; i < stops.length; i++) { const d = angDiff(stops[i], bus.a); if (d > 0 && d < .2) want = Math.min(want, cruise * clamp01(d / .2) + .004); }
   if (bus.wait > 0) { bus.wait -= dt; want = 0; } else for (let i = 0; i < stops.length; i++) if (Math.abs(angDiff(stops[i], bus.a)) < .006 && !bus.stopped) { bus.wait = STOP_DWELL; bus.stopped = stops[i]; }
   if (bus.stopped !== undefined && bus.stopped !== null && Math.abs(angDiff(bus.stopped, bus.a)) > .05) bus.stopped = null;
-  if (blockedAng !== null) { const d = angDiff(blockedAng - .26, bus.a); if (d > 0 && d < .3) want = Math.min(want, .11 * clamp01((d - .02) / .28)); }
+  if (blockedAng !== null) { const d = angDiff(blockedAng - FALL_HALF - BUS_HALF / LANE_OUT, bus.a); if (d > 0 && d < .3) want = Math.min(want, .11 * clamp01((d - .02) / .28)); }   // 待つ境は鼻先で測る(車体が道に沿うので、半分の長さを足す)
   bus.v += (want - bus.v) * clamp01(dt * 2.2); bus.a += bus.v * dt;
   placeOnRing(bus.mesh, bus.a, R, y0, 1);
   // 内の車線(右回り): 車と自転車。速さは同じ(ゆっくり少し揺らぐ)。倒れた壁の手前では待ち、前の物(車でも自転車でも)に近づくと止まる
@@ -1286,7 +1286,7 @@ export function placeVehicles(dyn, t, dt, blockedAng) {
   for (let ci = 0; ci < lane.length; ci++) {
     const c = lane[ci];
     let sp = c.sp * (1 + .08 * Math.sin(t * .23 + c.ph));
-    if (blockedAng !== null) { const d = angDiff(c.a, blockedAng + FALL_HALF); if (d > 0 && d < .3) sp *= clamp01((d - .02) / .28); }
+    if (blockedAng !== null) { const d = angDiff(c.a, blockedAng + FALL_HALF + c.half / LANE_IN); if (d > 0 && d < .3) sp *= clamp01((d - .02) / .28); }   // 鼻先で測る(上のバスと同じ)
     let gap = Infinity, ah = 0; for (let oi = 0; oi < lane.length; oi++) { const o = lane[oi]; if (o === c) continue; const d = ((c.a - o.a) % TAU + TAU) % TAU; if (d < gap) { gap = d; ah = o.half; } }
     const gl = gap * LANE_IN - c.half - ah;   // 前の物までのすき間(町の単位)
     sp = Math.min(sp, Math.max(0, gl - .14) / (1.1 * LANE_IN));
