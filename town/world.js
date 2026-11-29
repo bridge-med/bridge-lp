@@ -1309,12 +1309,14 @@ export function placeVehicles(dyn, t, dt, blockedAng) {
   // 自転車(内の車線の内側の寄り。動きは上の車線の計算で)
   for (let i = 0; i < bk.list.length; i++) {
     const m = _o3; placeOnRing(m, bk.list[i].a, LANE_IN - .04, y0, -1); m.updateMatrix(); bk.mesh.setMatrixAt(i, m.matrix);
-    m.position.y += .14; m.updateMatrix(); bk.rd.setMatrixAt(i, m.matrix); bk.rh.setMatrixAt(i, m.matrix);
+    m.position.y += .14; m.rotation.y += Math.PI / 2; m.updateMatrix(); bk.rd.setMatrixAt(i, m.matrix); bk.rh.setMatrixAt(i, m.matrix);   // 乗る人の形は顔が +Z。自転車の前(+X)へ向ける
   }
   bk.mesh.instanceMatrix.needsUpdate = bk.rd.instanceMatrix.needsUpdate = bk.rh.instanceMatrix.needsUpdate = true;
 }
 const fwdAng = (a, b) => ((b - a) % TAU + TAU) % TAU;   // a から前へ b までの角度
-function placeOnRing(o, a, r, y, dir) { o.position.set(Math.cos(a) * r, y, Math.sin(a) * r); o.rotation.set(0, -a + (dir > 0 ? Math.PI : 0), 0); }
+/* 環状の道に置く。乗り物の形は前が +X。dir > 0 は左回り(a が増える。バス)、dir < 0 は右回り(a が減る。車と自転車)。
+   向きは進む向き(円の接線)に合わせる(2026-11-29 まで +X が円の外向き・内向きで、真横に滑っていた。社長「真っ直ぐなのに、横滑りしてる」) */
+function placeOnRing(o, a, r, y, dir) { o.position.set(Math.cos(a) * r, y, Math.sin(a) * r); o.rotation.set(0, -a + (dir > 0 ? -Math.PI / 2 : Math.PI / 2), 0); }
 
 /* ---------- 空: 流れる雲・島の下の雲海の帯(島の幅の中に収める)・ときどき鳥の群れ ---------- */
 /* もやの帯: 縁の柔らかい雲の模様(キャンバスに、ぼかした丸を重ねる)を描いた横長の面。
