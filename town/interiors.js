@@ -86,14 +86,14 @@ const IMG = {
   keiji: T('keiji'), nidodema: T('nidodema'), yawagaeshi: PH('yawagaeshi'),
   compass: T('compass'), tanaoroshi: T('tanaoroshi'), iikae: T('iikae'), moyamoya: T('moyamoya'), karte: T('karte'), 'daily-app': ['../images/products/thumbs/careerlog.webp', 480 / 1038], 'growth-76a805': T('growth'),
   'clinic-flow-3d': T('clinic-flow-3d'), turnaround12: T('turnaround12'), 'pmi-quest': T('pmi-quest'),
-  rehaboard: T('rehaboard'), medboard: T('medboard'), 'hire-board': T('hireboard'), 'interview-kit': T('interview-kit'), 'consult-simulator': T('consult-simulator'),
+  rehaboard: T('rehaboard'), medboard: T('medboard'), 'interview-kit': T('interview-kit'), 'consult-simulator': T('consult-simulator'),
   'round-note': T('round-note'), 'manager-starter': T('manager-starter'), medops: T('medops'), 'reha-checklist': T('reha-checklist'),
   'him-quiz': T('him-quiz'), 'study-board': T('studyboard'), 'english-trainer': T('english-trainer'),
   'gokigen-gacha': PH('gacha'), 'ittan-horyu': T('ittan-horyu'), madoakari: T('madoakari'), futatsume: T('futatsume')
 };
 /* 名前(PRODUCTS の名前のまま。アトリエは運営者のページ) */
 const LABEL = {
-  keiji: '掲示じたく', nidodema: '二度手間さがし', yawagaeshi: 'やわ返', rehaboard: 'RehaBoard', medboard: 'MedBoard', 'hire-board': 'HireBoard', 'interview-kit': '面接官の手帖',
+  keiji: '掲示じたく', nidodema: '二度手間さがし', yawagaeshi: 'やわ返', rehaboard: 'RehaBoard', medboard: 'MedBoard', 'interview-kit': '面接官の手帖',
   'consult-simulator': 'ConsultSim', 'round-note': '本部長の巡回手帖', 'manager-starter': '医療管理職スターター', medops: '医療管理実務ライブラリ', 'reha-checklist': 'Reha Checklist',
   'clinic-flow-3d': 'クリニックタウン3D', turnaround12: 'ターンアラウンド12', 'pmi-quest': 'クリニックPMIクエスト', compass: 'BRIDGE Compass', tanaoroshi: '経験の棚卸し',
   iikae: '現場のことば 言いかえ帳', moyamoya: '職場モヤモヤ診断', karte: '現場のカルテ', 'daily-app': 'キャリアログ', 'growth-76a805': 'Growth OS', 'him-quiz': 'HIM Quiz',
@@ -104,7 +104,7 @@ export const STATION_IDS = {
   hospital: ['keiji', 'nidodema', 'yawagaeshi'],
   observatory: ['compass', 'tanaoroshi', 'iikae', 'moyamoya', 'karte', 'daily-app', 'growth-76a805'],
   clinic: ['clinic-flow-3d', 'turnaround12', 'pmi-quest'],
-  office: ['rehaboard', 'medboard', 'hire-board', 'interview-kit', 'consult-simulator', 'round-note', 'manager-starter', 'medops', 'reha-checklist'],
+  office: ['rehaboard', 'medboard', 'interview-kit', 'consult-simulator', 'round-note', 'manager-starter', 'medops', 'reha-checklist'],
   library: ['him-quiz', 'study-board', 'english-trainer'],
   park: ['gokigen-gacha', 'ittan-horyu', 'madoakari', 'futatsume'],
   atelier: ['about', 'community', 'note']
@@ -1502,14 +1502,12 @@ const BUILD = {
     turnTo(person(E, X(-.62), y3, Z(.05), Math.PI / 2, { kind: 'listen', cloth: P.office }), pr.x, pr.z, .55);
     turnTo(person(E, X(-.18), y3, Z(.05), -Math.PI / 2, { kind: 'listen', cloth: P.casual[0] }), pr.x, pr.z, .55);
     turnTo(pr, X(-.4), Z(.05));
-    station(E, 'hire-board', {
-      x: X(.45), y: y3 + .26 * k, z: R.zb + .004, ry: 0, lift: [0, .01, .03],
-      holder: g => {
-        g.box(0, 0, 0, .52 * k, .4 * k, .01, mix(P.inWall, '#FFFFFF', .5));
-        for (let i = 0; i < 8; i++) g.box((-.22 + (i % 4) * .147) * k, (.33 + Math.floor(i / 4) * .045) * k, .006, .05 * k, .035 * k, .004, P.notes[i % 4]);
-      },
-      screen: { x: 0, y: .15 * k, z: .008, w: .46 * k, h: .27 * k }
-    });
+    // カンバンの壁(飾り。道具の掲載を下ろした 2026-12-05 から、押せる物ではない。壁の見た目だけ残す)
+    {
+      const g = grp(S, X(.45), y3 + .26 * k, R.zb + .004);
+      g.box(0, 0, 0, .52 * k, .4 * k, .01, mix(P.inWall, '#FFFFFF', .5));
+      for (let i = 0; i < 16; i++) g.box((-.22 + (i % 4) * .147) * k, (.06 + Math.floor(i / 4) * .09) * k, .006, .05 * k, .035 * k, .004, P.notes[i % 4]);
+    }
     // 面接の机と2脚の椅子(手前)
     grp(S, X(.42), y3, Z(.42)).rbox(0, .17 * k, 0, .3 * k, .016, .18 * k, .01, P.deskWood).box(0, 0, 0, .03, .17 * k, .03, P.woodDark).box(0, 0, 0, .14, .01, .1, P.woodDark);
     chair(E, S, y3, X(.42) - .25, Z(.42), Math.PI / 2, P.chair2); chair(E, S, y3, X(.42) + .25, Z(.42), -Math.PI / 2, P.chair2);   // 手帖(机の手前)に重ならない間隔

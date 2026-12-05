@@ -75,7 +75,7 @@ CXO.schema = (function () {
         {
           title: '基本情報', open: true,
           fields: [
-            F('title', '案件名', 'text', { required: true, placeholder: '例: リハビリテーション部門の平均単位数改善' }),
+            F('title', '案件名', 'text', { required: true, placeholder: '例: 会議資料の作成時間の短縮' }),
             F('date', '日付', 'date', { required: true }),
             F('category', 'カテゴリ', 'select', { options: CATEGORIES }),
             F('state', '状態', 'select', { options: CASE_STATE }),
@@ -107,9 +107,9 @@ CXO.schema = (function () {
           hint: '金額換算は任意。医療経営は点数換算が難しいので、基本は改善率(%)で十分です。',
           fields: [
             F('targetMetrics', '追う数字', 'text', { placeholder: '平均単位数, 稼働率, リハ売上 …' }),
-            F('before', 'Before', 'text', { placeholder: '例: 平均19単位' }),
-            F('after', 'After', 'text', { placeholder: '例: 平均23単位' }),
-            F('improvement', '改善幅', 'text', { placeholder: '例: +4単位' }),
+            F('before', 'Before', 'text', { placeholder: '例: 100分' }),
+            F('after', 'After', 'text', { placeholder: '例: 50分' }),
+            F('improvement', '改善幅', 'text', { placeholder: '例: -50分' }),
             F('monetary', '金額換算（任意）', 'text', { placeholder: '出せる場合のみ。難しければ空欄でOK' }),
             F('uncalculated', 'まだ未計算の数字', 'textarea', { placeholder: '金額にできていないが重要な数字', rows: 2 }),
             F('futureMetrics', '今後追うべき数字', 'textarea', { placeholder: '増収額, 費用対効果 …', rows: 2 }),
@@ -176,7 +176,7 @@ CXO.schema = (function () {
         {
           title: '基本', open: true,
           fields: [
-            F('name', '成果名', 'text', { required: true, placeholder: '例: リハ部門 平均単位数の改善' }),
+            F('name', '成果名', 'text', { required: true, placeholder: '例: 会議資料の作成時間の短縮' }),
             F('date', '日付', 'date', { required: true }),
             F('area', '領域', 'select', { options: CATEGORIES }),
             F('relatedCaseId', '関連案件', 'caseRef'),
