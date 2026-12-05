@@ -83,6 +83,14 @@
   },
   "exclude": [
     {
+      "pattern": "showreel/render.mjs",
+      "note": "動画の書き出しスクリプト(制作用。ページからは読まない)"
+    },
+    {
+      "pattern": "showreel/showreel.mp4",
+      "note": "掲載を下ろした HireBoard の画面が映る。書き出し直すまで配信しない(2026-12-05)"
+    },
+    {
       "pattern": "*/README.md",
       "note": "各プロダクトの開発メモ"
     },

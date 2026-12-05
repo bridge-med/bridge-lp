@@ -409,7 +409,7 @@ section{padding:130px var(--pad);position:relative;z-index:1}
     <div class="fp-box">
       <img id="fpImg" src="../images/products/rehaboard.png" alt="">
       <div class="fp-alt" id="fpAlt" style="display:none"></div>
-      <div class="fp-bar"><b id="fpTag">経営・運営</b><span id="fpNo">01 / 12</span></div>
+      <div class="fp-bar"><b id="fpTag">経営・運営</b><span id="fpNo">01 / 11</span></div>
     </div>
   </div>
 </section>
@@ -604,7 +604,7 @@ if (prev && matchMedia('(pointer:fine)').matches) {
       const src = row.dataset.thumb;
       if (src) { img.src = src; img.style.display = 'block'; alt.style.display = 'none'; }
       else { img.style.display = 'none'; alt.style.display = 'flex'; alt.textContent = row.querySelector('.name').childNodes[0].textContent; }
-      tag.textContent = row.dataset.tag; no.textContent = String(i + 1).padStart(2, '0') + ' / 12';
+      tag.textContent = row.dataset.tag; no.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(list.querySelectorAll('.inst-row').length).padStart(2, '0');
       prev.classList.add('on');
       if (!raf) { cx = tx; cy = ty; lerp(); }
     });

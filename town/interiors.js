@@ -1506,7 +1506,7 @@ const BUILD = {
     {
       const g = grp(S, X(.45), y3 + .26 * k, R.zb + .004);
       g.box(0, 0, 0, .52 * k, .4 * k, .01, mix(P.inWall, '#FFFFFF', .5));
-      for (let i = 0; i < 8; i++) g.box((-.22 + (i % 4) * .147) * k, (.33 + Math.floor(i / 4) * .045) * k, .006, .05 * k, .035 * k, .004, P.notes[i % 4]);
+      for (let i = 0; i < 16; i++) g.box((-.22 + (i % 4) * .147) * k, (.06 + Math.floor(i / 4) * .09) * k, .006, .05 * k, .035 * k, .004, P.notes[i % 4]);
     }
     // 面接の机と2脚の椅子(手前)
     grp(S, X(.42), y3, Z(.42)).rbox(0, .17 * k, 0, .3 * k, .016, .18 * k, .01, P.deskWood).box(0, 0, 0, .03, .17 * k, .03, P.woodDark).box(0, 0, 0, .14, .01, .1, P.woodDark);
