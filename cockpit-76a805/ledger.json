@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29",
+  "updated": "2026-12-05",
   "note": "BRIDGEプロダクト台帳。stage/servesは第31条の自己申告(2026-09-04 社長確認済み=便AA決裁4)。lastCommitはscripts/update-ledger.mjsが焼き込む。lastUsedは各端末のlocalStorage(bridge-usage)から表示時に読む。",
   "statuses": {
     "計測中": "公開中。利用データを集めて再評価を待っている",
@@ -42,22 +42,6 @@
       "lastCommit": "2026-10-17"
     },
     {
-      "id": "hire-board",
-      "name": "HireBoard",
-      "jp": "ハイヤーボード",
-      "cat": "management",
-      "href": "../hire-board/index.html",
-      "dirs": [
-        "hire-board"
-      ],
-      "stage": "設計・実践",
-      "serves": "医療機関の採用担当。選考の現在地とコストを見える化し、次の一手を選べるようにする",
-      "status": "計測中",
-      "measure": "local",
-      "note": "",
-      "lastCommit": "2026-10-17"
-    },
-    {
       "id": "interview-kit",
       "name": "InterviewKit",
       "jp": "面接官の手帖",
@@ -71,7 +55,7 @@
       "status": "計測中",
       "measure": "local",
       "note": "",
-      "lastCommit": "2026-10-17"
+      "lastCommit": "2026-12-05"
     },
     {
       "id": "consult-simulator",
@@ -328,7 +312,7 @@
       "status": "計測中",
       "measure": "local",
       "note": "",
-      "lastCommit": "2026-10-17"
+      "lastCommit": "2026-12-05"
     },
     {
       "id": "reha-checklist",
@@ -477,7 +461,7 @@
       "measure": "none",
       "measureNote": "bridge.js非読込のためusage.js未敷設。手動記録",
       "note": "記録が2026-07-04で停止(23日間・feed.json実測)。第12条に照らし休止中で正直に登録(2026-07-27社長委任決定)。再開したら計測中へ",
-      "lastCommit": "2026-10-03",
+      "lastCommit": "2026-12-05",
       "decision": {
         "points": "初期データは実話のみで第13条適合。実験室(journal=途中の公開)という置き場自体はIAに適う。監査役推奨(2026-07-26): 実利用が続いているなら掲載=実験室のまま台帳登録を確定(a)。使っていないなら導線撤去(b・journal/index.html 86-92行のカード削除)。判断軸は第12条。詳細はdrafts/掲載ガバナンス棚卸し-2026-07-26.md"
       }

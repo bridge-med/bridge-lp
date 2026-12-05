@@ -30,6 +30,10 @@ on:
     tags:
       - 'mobile-v*'
 
+# 最小権限。checkout だけ(ビルドと提出は EXPO_TOKEN で Expo 側に行う。GITHUB_TOKEN で書くものはない)。
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -47,9 +51,14 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci --legacy-peer-deps
       - name: Build
+        # 入力はシェルの文に直接展開せず、環境変数で渡す(式の展開によるコマンドの差し込みを避ける)
+        env:
+          INPUT_PLATFORM: ${{ github.event.inputs.platform || 'all' }}
+          INPUT_PROFILE: ${{ github.event.inputs.profile || 'production' }}
+          INPUT_SUBMIT: ${{ github.event.inputs.submit }}
         run: |
-          PLATFORM="${{ github.event.inputs.platform || 'all' }}"
-          PROFILE="${{ github.event.inputs.profile || 'production' }}"
+          PLATFORM="$INPUT_PLATFORM"
+          PROFILE="$INPUT_PROFILE"
           SUBMIT=""
-          if [ "${{ github.event.inputs.submit }}" = "true" ]; then SUBMIT="--auto-submit"; fi
+          if [ "$INPUT_SUBMIT" = "true" ]; then SUBMIT="--auto-submit"; fi
           eas build --non-interactive --platform "$PLATFORM" --profile "$PROFILE" $SUBMIT

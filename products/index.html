@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Products — 用途から選べる道具の一覧 / BRIDGE</title>
-<meta name="description" content="医療の現場で働く人のために作った道具の一覧、全29点。明日の業務を楽にする、経営・管理の実務に使う、医療経営を学ぶ、キャリア・経験を整理する、学習を続ける、気軽に試す。用途と言葉で探せます。無料・登録不要・ブラウザで動くものを中心に公開中。">
+<meta name="description" content="医療の現場で働く人のために作った道具の一覧、全28点。明日の業務を楽にする、経営・管理の実務に使う、医療経営を学ぶ、キャリア・経験を整理する、学習を続ける、気軽に試す。用途と言葉で探せます。無料・登録不要・ブラウザで動くものを中心に公開中。">
 <meta property="og:title" content="Products — 用途から選べる道具の一覧 / BRIDGE">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://bridge-med.github.io/bridge-lp/images/ogp/products.jpg">
@@ -18,7 +18,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Cpath d='M8 40 C 22 18, 36 22, 50 42' stroke='%2316233E' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 47 C 34 36, 44 22, 58 17' stroke='%23A98F63' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 /* ================================================================
-   Products v4 — 主役(まず試すなら)と、全29点を探す密な一覧を分ける(2026-10-11 社長指示・designer 照合)
+   Products v4 — 主役(まず試すなら)と、全28点を探す密な一覧を分ける(2026-10-11 社長指示・designer 照合)
    上から: ヒーロー → 探す(検索窓+用途のチップ)→ まず試すなら(Compass 大・クリニックタウン3D と掲示じたく 中)→ 用途ごとの行の一覧 → 映像「選ぶ瞬間」→ Where to next
    行き先の種類はラベルにせず、ボタンの文言で分ける(本体=動詞 / 紹介=「紹介とデモを見る」/ 外部=「配布ページへ ↗」)。状態は例外(更新休止)のときだけ .chip で出す(designer 2026-10-11)
    色: --glass はこのページとトップだけ(主ボタン)。角丸カードの反復はやめ、写しは Edge(1px --line・角 2〜4px・影なし)。hover は縁の色だけ(拡大しない)
@@ -140,7 +140,7 @@
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Products</span></div>
     <h1 class="ph-h">現場の悩みに、<br>使える道具を</h1>
     <p class="lead">
-      医療の現場で働く人のための道具、全29点。用途を選ぶか、言葉で探せます。ほとんどが無料・登録不要で、ブラウザからすぐ使えます。
+      医療の現場で働く人のための道具、全28点。用途を選ぶか、言葉で探せます。ほとんどが無料・登録不要で、ブラウザからすぐ使えます。
     </p>
     <div class="find" id="find">
       <label class="find-q" for="findQ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="findQ" placeholder="名前や、やりたいことで探す" aria-label="道具を言葉で探す" autocomplete="off"><button type="button" class="clr" id="findClr" aria-label="検索語を消す"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></label>
@@ -194,7 +194,7 @@
 
 <!-- 用途ごとのセクションと行は PRODUCTS 配列から自動生成 -->
 <div id="catalog"></div>
-<p class="find-empty" id="findEmpty" hidden>一致する道具がありません。<a href="#find" id="findReset">絞り込みを外す</a>と全29点に戻ります。<a href="../community/index.html">欲しい道具を伝える</a>こともできます。</p>
+<p class="find-empty" id="findEmpty" hidden>一致する道具がありません。<a href="#find" id="findReset">絞り込みを外す</a>と全28点に戻ります。<a href="../community/index.html">欲しい道具を伝える</a>こともできます。</p>
 
 <!-- 映像「選ぶ瞬間」(showreel/choice/)。実物の製品を実物の操作だけで動かした写し(第22条の写しの但し書き)。
      BRIDGE Compass・経験の棚卸し・言いかえ帳・掲示じたく・クリニックタウン3D で選ぶ瞬間が続き、最後に BRIDGE の署名。
@@ -275,8 +275,6 @@ window.addEventListener('DOMContentLoaded', () => {
     { id: 'rehaboard', use: 'manage', kind: 'intro', t: 'リハ部門の運営を、1画面に', name: 'RehaBoard', for: 'リハ部門の責任者・主任に', img: 'rehaboard.png', href: '../rehaboard/index.html', cta: '紹介とデモを見る',
       facts: ['デモは無料', '本体は買い切り ¥1,980', '登録不要', '端末内保存'] },
     { id: 'medboard', use: 'manage', kind: 'intro', t: '外来の患者フローを、2施設で見比べる', name: 'MedBoard', for: '外来クリニックの院長・事務長に', img: 'medboard.png', href: '../medboard/index.html', cta: '紹介とデモを見る',
-      facts: ['デモは無料', '登録不要', '端末内保存'] },
-    { id: 'hire-board', use: 'manage', kind: 'intro', t: '医療機関の採用を、カンバンで追う', name: 'HireBoard', for: '医療機関の採用担当・事務長に', img: 'hireboard.png', href: '../hire-board/index.html', cta: '紹介とデモを見る',
       facts: ['デモは無料', '登録不要', '端末内保存'] },
     { id: 'interview-kit', use: 'manage', kind: 'intro', t: '面接の質問を用意し、事実と印象を分けて記録する', name: '面接官の手帖', en: 'InterviewKit', for: '医療機関の面接官に', img: 'interview-kit.png', href: '../interview-kit/index.html', cta: '紹介を見る',
       facts: ['無料', '登録不要', '端末内保存'] },

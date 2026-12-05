@@ -17,3 +17,4 @@ showreel/namae/work
 # film/choice: 撮影のコマ・書き出し(job2.sh で再生成できる)
 film/choice/work/
 film/choice/out/
+.claude/worktrees/
