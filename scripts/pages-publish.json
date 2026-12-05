@@ -1,0 +1,137 @@
+{
+  "_comment": [
+    "配信対象の許可リスト。scripts/pages-publish.mjs が読む(prepare-pages.mjs と check-site.mjs)。",
+    "top: リポジトリ直下の各エントリを publish(bridge-med.jp で誰でも読める)か private(配信しない)に必ず分類する。未分類があると配信も検査も失敗する。",
+    "exclude: publish の中でも配信しない下位パス。keep: exclude より優先して残すパス(理由必須)。require: 落としてはいけないパス。",
+    "迷ったら private。公開リポジトリなので private でも GitHub 上では読める(配信ドメインに出さない、という意味)。"
+  ],
+  "top": {
+    ".claude": "private",
+    ".gitattributes": "private",
+    ".github": "private",
+    ".gitignore": "private",
+    ".nojekyll": "publish",
+    "404.html": "publish",
+    "CLAUDE.md": "private",
+    "CONSTITUTION.md": "private",
+    "about": "publish",
+    "clinic-flow-3d": "publish",
+    "clinic-ops-motion": "publish",
+    "cockpit-76a805": "publish",
+    "community": "publish",
+    "compass": "publish",
+    "concept": "publish",
+    "consult-simulator": "publish",
+    "daily": "publish",
+    "daily-app": "publish",
+    "docs": "private",
+    "english-trainer": "publish",
+    "film": "publish",
+    "futatsume": "publish",
+    "gokigen-gacha": "publish",
+    "growth-76a805": "publish",
+    "him-quiz": "publish",
+    "iikae": "publish",
+    "image-prompts.md": "private",
+    "images": "publish",
+    "index.html": "publish",
+    "interview-kit": "publish",
+    "ittan-horyu": "publish",
+    "journal": "publish",
+    "karte": "publish",
+    "keiji": "publish",
+    "keiri-76a805": "publish",
+    "legal": "publish",
+    "life-os": "publish",
+    "madoakari": "publish",
+    "manager-starter": "publish",
+    "medboard": "publish",
+    "medical-kb": "private",
+    "medops": "publish",
+    "misebiraki": "publish",
+    "mobile": "private",
+    "mobile-pomodoro": "private",
+    "morning": "publish",
+    "moyamoya": "publish",
+    "my-ai-partner": "publish",
+    "nidodema": "publish",
+    "notes": "publish",
+    "philosophy": "publish",
+    "pmi-quest": "publish",
+    "products": "publish",
+    "projects": "publish",
+    "proto": "publish",
+    "rehaboard": "publish",
+    "rehaboard-starter": "publish",
+    "research": "publish",
+    "robots.txt": "publish",
+    "round-note": "publish",
+    "scripts": "private",
+    "services": "publish",
+    "shared": "publish",
+    "showreel": "publish",
+    "sitemap.xml": "publish",
+    "starter-kits": "publish",
+    "stories": "publish",
+    "study-board": "publish",
+    "tanaoroshi": "publish",
+    "tools": "private",
+    "town": "publish",
+    "turnaround12": "publish",
+    "worklog": "publish",
+    "yawagaeshi": "publish"
+  },
+  "exclude": [
+    {
+      "pattern": "*/README.md",
+      "note": "各プロダクトの開発メモ"
+    },
+    {
+      "pattern": "**/docs/**",
+      "note": "設計・監査の文書"
+    },
+    {
+      "pattern": "**/native/**",
+      "note": "ネイティブ版のソース"
+    },
+    {
+      "pattern": "**/worker/**",
+      "note": "サーバー側のソース"
+    },
+    {
+      "pattern": "**/tests/**",
+      "note": "テスト"
+    },
+    {
+      "pattern": "**/supabase/**",
+      "note": "バックエンドの定義"
+    },
+    {
+      "pattern": "**/*.test.*",
+      "note": "テスト"
+    },
+    {
+      "pattern": "cockpit-76a805/drafts/**",
+      "note": "内部の下書き・判断票・未公開の原稿"
+    },
+    {
+      "pattern": "cockpit-76a805/shiplog.jsonl",
+      "note": "出荷の記録"
+    }
+  ],
+  "keep": [],
+  "require": [
+    ".nojekyll",
+    "404.html",
+    "robots.txt",
+    "sitemap.xml",
+    "index.html",
+    "shared/bridge.css",
+    "shared/bridge.js",
+    "products/index.html",
+    "cockpit-76a805/index.html",
+    "cockpit-76a805/ledger.json",
+    "keiri-76a805/index.html",
+    "growth-76a805/index.html"
+  ]
+}

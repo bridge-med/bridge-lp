@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "note": "BRIDGEプロダクト台帳。stage/servesは第31条の自己申告(2026-09-04 社長確認済み=便AA決裁4)。lastCommitはscripts/update-ledger.mjsが焼き込む。lastUsedは各端末のlocalStorage(bridge-usage)から表示時に読む。",
   "statuses": {
     "計測中": "公開中。利用データを集めて再評価を待っている",
@@ -36,22 +36,6 @@
       ],
       "stage": "評価",
       "serves": "外来クリニックの運営者。患者フローの異変に早く気づき、対応を後手ではなく自分で選べるようにする",
-      "status": "計測中",
-      "measure": "local",
-      "note": "",
-      "lastCommit": "2026-10-17"
-    },
-    {
-      "id": "hire-board",
-      "name": "HireBoard",
-      "jp": "ハイヤーボード",
-      "cat": "management",
-      "href": "../hire-board/index.html",
-      "dirs": [
-        "hire-board"
-      ],
-      "stage": "設計・実践",
-      "serves": "医療機関の採用担当。選考の現在地とコストを見える化し、次の一手を選べるようにする",
       "status": "計測中",
       "measure": "local",
       "note": "",
