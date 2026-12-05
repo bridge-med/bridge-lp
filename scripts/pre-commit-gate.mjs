@@ -28,8 +28,13 @@ export function gitOps(command) {
   const ops = [];
   // 文として実行されない所を先に除く(ここを読むと、ファイルへ書き出す本文やコミットの文面の中の「git push …」で止めてしまう):
   //   ヒアドキュメントの本文は捨てる。空白や区切りを含む引用は1語の印(_Q_)に置き換える。1語だけの引用("master" など)は中身を残す
-  const text = String(command)
-    .replace(/<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n[\s\S]*?\n[ \t]*\2(?=\s|\)|$)/g, ' ')
+  const noHeredoc = String(command)
+    .replace(/<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n[\s\S]*?\n[ \t]*\2(?=\s|\)|$)/g, ' ');
+  // シェルに渡す文字列(bash -c "…" / sh -c '…' / eval "…")は、中身も文として読む(引用の中に push を隠す書き方を拾う)
+  for (const m of noHeredoc.matchAll(/(?:^|[\s;&|(])(?:(?:\S*\/)?(?:ba|z|da)?sh\s+(?:-[a-zA-Z]+\s+)*-[a-zA-Z]*c|eval)\s+(?:"((?:[^"\\]|\\.)*)"|'([^']*)')/g)) {
+    ops.push(...gitOps((m[1] ?? m[2] ?? '').replace(/\\(["\\$`])/g, '$1')));
+  }
+  const text = noHeredoc
     .replace(/"((?:[^"\\]|\\.)*)"|'([^']*)'/g, (m, a, b) => { const v = a ?? b ?? ''; return /^[\w./:+@=-]*$/.test(v) ? v : ' _Q_ '; });
   // 区切り(&& || ; | 改行 $( ` ( )で文に分ける
   for (const seg of text.split(/&&|\|\||[;|\n`]|\$\(|\(/)) {

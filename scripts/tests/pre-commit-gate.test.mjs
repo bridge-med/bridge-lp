@@ -88,3 +88,13 @@ test('gitOps: 全体の指定(-C など)を飛ばして、操作の名前を読�
   assert.equal(pushBlock(['origin', 'claude/x']), null);
   assert.ok(pushBlock(['origin', 'master']));
 });
+
+test('push: シェルに渡す文字列(bash -c / sh -c / eval)の中の push も読む', () => {
+  for (const c of ['bash -c "git push origin master"', "sh -c 'git push -f origin claude/x'", 'eval "git push origin HEAD:main"', 'cd x && bash -lc "git push origin master"']) {
+    assert.ok(decideGate(c).block, c);
+  }
+  assert.equal(decideGate('bash -c "git push -u origin claude/x"').block, null);
+  assert.equal(decideGate('bash -c "git push -u origin claude/x"').check, true);
+  assert.equal(decideGate('echo "bash -c git push origin master"').block, null);
+  assert.equal(decideGate("cat > note.md <<'EOF'\nbash -c \"git push origin master\"\nEOF").block, null);
+});
