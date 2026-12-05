@@ -14,7 +14,6 @@ export const TOOLS = {
   /* 経営・管理の実務に使う */
   rehaboard: { name: 'RehaBoard', t: 'リハ部門の運営を、1画面に', href: P + 'rehaboard/index.html', thumb: 'rehaboard', note: '紹介とデモ', for: 'リハ部門の責任者・主任に', facts: ['デモは無料', '本体は買い切り ¥1,980', '登録不要', '端末内保存'], cta: '紹介とデモを見る', kind: 'intro' },
   medboard: { name: 'MedBoard', t: '外来の患者フローを、2施設で見比べる', href: P + 'medboard/index.html', thumb: 'medboard', note: '紹介とデモ', for: '外来クリニックの院長・事務長に', facts: ['デモは無料', '登録不要', '端末内保存'], cta: '紹介とデモを見る', kind: 'intro' },
-  'hire-board': { name: 'HireBoard', t: '医療機関の採用を、カンバンで追う', href: P + 'hire-board/index.html', thumb: 'hireboard', note: '紹介とデモ', for: '医療機関の採用担当・事務長に', facts: ['デモは無料', '登録不要', '端末内保存'], cta: '紹介とデモを見る', kind: 'intro' },
   'interview-kit': { name: '面接官の手帖', t: '面接の質問を用意し、事実と印象を分けて記録する', href: P + 'interview-kit/index.html', thumb: 'interview-kit', for: '医療機関の面接官に', facts: ['無料', '登録不要', '端末内保存'], cta: '紹介を見る', kind: 'intro' },
   'consult-simulator': { name: 'ConsultSim', t: '1診と2診で、待ち時間がどう変わるかを試す', href: P + 'consult-simulator/index.html', thumb: 'consult-simulator', note: '紹介とデモ', for: '診察体制を決める院長・事務長に', facts: ['デモは無料', '登録不要'], cta: '紹介とデモを見る', kind: 'intro' },
   'round-note': { name: '本部長の巡回手帖', t: '複数施設の巡回を、1冊の手帖に', href: P + 'round-note/index.html', thumb: 'round-note', for: '複数施設を統括する本部長・エリアマネージャーに', facts: ['無料', '登録不要', '端末内保存'], cta: '手帖を開く', kind: 'app' },
@@ -57,7 +56,7 @@ export const BUILDINGS = [
   { id: 'hospital', use: 'work', name: '病院', role: 'いつもの職場', line: '明日の業務を楽にする', tools: ['keiji', 'nidodema', 'yawagaeshi'] },
   { id: 'observatory', use: 'career', name: '展望台', role: 'キャリアの地図', line: 'キャリア・経験を整理する', tools: ['compass', 'tanaoroshi', 'iikae', 'moyamoya', 'karte', 'daily-app', 'growth-76a805'] },
   { id: 'clinic', use: 'learn', name: 'クリニック', role: '経営を学ぶ', line: '医療経営を学ぶ', tools: ['clinic-flow-3d', 'turnaround12', 'pmi-quest'] },
-  { id: 'office', use: 'manage', name: '事務所', role: '経営・管理', line: '経営・管理の実務に使う', tools: ['rehaboard', 'medboard', 'hire-board', 'interview-kit', 'consult-simulator', 'round-note', 'manager-starter', 'medops', 'reha-checklist'] },
+  { id: 'office', use: 'manage', name: '事務所', role: '経営・管理', line: '経営・管理の実務に使う', tools: ['rehaboard', 'medboard', 'interview-kit', 'consult-simulator', 'round-note', 'manager-starter', 'medops', 'reha-checklist'] },
   { id: 'library', use: 'study', name: '図書館', role: '学習', line: '学習を続ける', tools: ['him-quiz', 'study-board', 'english-trainer'] },
   { id: 'park', use: 'play', name: '公園', role: '試す・作品', line: '気軽に試す・作品を楽しむ', tools: ['gokigen-gacha', 'ittan-horyu', 'madoakari', 'futatsume'] },
   { id: 'atelier', name: 'アトリエ', role: '運営者', line: '理学療法士の私(橋本渉)が、ひとりで運営しています', tools: ['about', 'community', 'note'] },

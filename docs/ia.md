@@ -11,7 +11,7 @@
 /                       Home           … 町(ひらく町)。浮かぶ島の8棟(用途6・アトリエ・広場)。ふれると中がひらき、道具の入口から実物へ。スクロールすると病院の中(3F→2F→1F)を見て、病院を出た交差の広場の見晴らしで閉じる(本人の言葉・明朝の一文・道の先3つ・第29条の一文)。JS と画像は town/
 ├── philosophy/         Philosophy     … 思想の全文(Why / MVV / リハとは / Thinking / Principles / Manifesto)
 ├── projects/           Projects       … 活動一覧(PMI / AI / 教育 / 研究 / アプリ開発 / 発信)+ Roadmap
-├── products/           Products       … プロダクトカタログ(用途別・全29点)
+├── products/           Products       … プロダクトカタログ(用途別・全28点)
 │   ├── rehaboard/ 等   個別プロダクト … 紹介 LP(冒頭は「誰向け・何に使う・実際の画面・CTA」の型。ナビに「← 一覧へ」。v3.3)
 ├── stories/            Stories        … 選択肢が増える瞬間(患者/医療者/組織/キャリア/AI)
 ├── journal/            Journal        … BRIDGE Journal(note記事+タグ探索+実験室)
@@ -48,15 +48,17 @@
 
 | ページ | 役割 | 想定滞在 | 主な次の一歩 |
 |---|---|---|---|
-| Home | 町で出会う(v3.4)。最初の画面は一行・見出し「病院の外にも町がある」・島・Compass の入口(「経験を別の言葉にしてみる」と条件の一行)。建物にふれると中がひらき、道具の入口から実物へ(`#town/建物/道具` で戻ると同じ状態)。スクロールすると病院の中(3F→2F→1F の道具の札)を見て、病院を出た交差の広場の見晴らしで閉じる: 本人の言葉と名乗り → 明朝の一文 → 道の先3つ(使う=Compass / 読む=Philosophy / 話す=Community)→ 文字リンク(About#founder・Products)→ 第29条の一文。JS なしは止めた絵・`<noscript>` の29件(建物ごと)・閉じ(建物の見えないリンクと島の上の札は JS なしでは出さない)。建物にしないページ(Projects・Stories・Research・Services・Starter Kits)は共通のヘッダー・メニュー・フッターから | 30秒〜1分 | Compass / 個別プロダクト / Products / Philosophy / About / Community |
+| Home | 町で出会う(v3.4)。最初の画面は一行・見出し「病院の外にも町がある」・島・Compass の入口(「経験を別の言葉にしてみる」と条件の一行)。建物にふれると中がひらき、道具の入口から実物へ(`#town/建物/道具` で戻ると同じ状態)。スクロールすると病院の中(3F→2F→1F の道具の札)を見て、病院を出た交差の広場の見晴らしで閉じる: 本人の言葉と名乗り → 明朝の一文 → 道の先3つ(使う=Compass / 読む=Philosophy / 話す=Community)→ 文字リンク(About#founder・Products)→ 第29条の一文。JS なしは止めた絵・`<noscript>` の28件(建物ごと)・閉じ(建物の見えないリンクと島の上の札は JS なしでは出さない)。建物にしないページ(Projects・Stories・Research・Services・Starter Kits)は共通のヘッダー・メニュー・フッターから | 30秒〜1分 | Compass / 個別プロダクト / Products / Philosophy / About / Community |
 | Philosophy | 思想の全文。共感の醸成 | 5〜10分 | Projects / Stories / Community |
 | Projects | 思想が動いている証拠 | 2〜3分 | Products / Research / Journal |
-| Products | 主役(まず試すなら3点: Compass 大・クリニックタウン3D と掲示じたく 中。理由を一文ずつ)と、全29点を探す密な一覧(用途6節の行型)を分ける。検索窓と用途のチップで絞る(`#work` などのハッシュで来たらそのチップを選んだ状態)。各行に名前・一文・誰向け・利用条件(無料/登録/保存先)・行き先に合わせたボタン文言(本体=動詞 / 紹介=「紹介とデモを見る」/ 外部=「配布ページへ」)。状態は例外(更新休止)だけ `.chip` で | 2〜5分 | 個別プロダクト / note |
+| Products | 主役(まず試すなら3点: Compass 大・クリニックタウン3D と掲示じたく 中。理由を一文ずつ)と、全28点を探す密な一覧(用途6節の行型)を分ける。検索窓と用途のチップで絞る(`#work` などのハッシュで来たらそのチップを選んだ状態)。各行に名前・一文・誰向け・利用条件(無料/登録/保存先)・行き先に合わせたボタン文言(本体=動詞 / 紹介=「紹介とデモを見る」/ 外部=「配布ページへ」)。状態は例外(更新休止)だけ `.chip` で | 2〜5分 | 個別プロダクト / note |
 | Stories | 感情が動く場所 | 3〜5分 | Philosophy / Community |
 | Journal | 過程の公開。継続的な再訪先 | 回遊 | note / Products |
 | Research | 信頼の担保 | 1〜3分 | Projects / Journal |
 | About | 名前の由来と人 | 1〜3分 | Philosophy / Community |
 | Community | 関係の始まり(非販売) | 1〜2分 | メール / X / note |
+
+**販売を役割とするページ** — いまは定めていない。定めるときは、この表の役割の列に「販売」と書く(憲法第29条 商品ページ・第16条の2第2項3号)。
 
 ## 5. ワイヤーフレーム(概略)
 

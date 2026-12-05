@@ -15,7 +15,6 @@
   <!-- プロダクト -->
   <url><loc>https://bridge-med.github.io/bridge-lp/rehaboard/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/medboard/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://bridge-med.github.io/bridge-lp/hire-board/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/interview-kit/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/consult-simulator/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/round-note/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>

@@ -26,7 +26,7 @@ export const CRITICAL = [
   [/^legal\/|^services\/|^starter-kits\//, '法務・売上導線'],
   [/(^|\/)sw\.js$/, 'Service Worker(配信)'],
   [/^\.github\/workflows\/deploy\.yml$/, '公開の経路'],
-  [/^scripts\/prepare-pages\.mjs$/, '配信前の変換(全ページに及ぶ)'],
+  [/^scripts\/prepare-pages\.mjs$|^scripts\/pages-publish\.(mjs|json)$/, '配信前の変換と配信対象の定義(全ページに及ぶ)'],
   [/^\.claude\/settings\.json$|^scripts\/pre-commit-gate\.mjs$/, '出荷ゲートの hook(外せば機械検査が止まる)'],
   [/(^|\/)\.env(\.|$)|secret|credential|token|passw|api-?key/i, '認証・秘密の取り扱い(名前で判定)'],
 ];

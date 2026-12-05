@@ -1,3 +1,17 @@
 [
-  { "file": "hire-board/index.html", "ref": "看護roo!", "reason": "求人サイトの固有名詞。第19条4号の「!」ではない(2026-11-05)" }
+  {"file": "clinic-flow-3d/data/kb-r08.js", "ref": "medical-kb/scripts/build_game_pack.mjs", "reason": "生成元の名前を書いたメタ情報(generator)で、実行時には読まない。medical-kb は配信しない(2026-12-05)"},
+  {"file": "proto/top-ad/pocket/index.html", "ref": "../../../images/products/thumbs/hireboard.webp", "reason": "試作の保管(proto は触らない)。HireBoard の画面写真は実在の社名が写るため削除した(2026-12-05)"},
+  {"file": "proto/top-ad/cutaway/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"},
+  {"file": "proto/top-ad/hiraku/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"},
+  {"file": "proto/top-ad/hiraku2/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"},
+  {"file": "proto/top-ad/hiraku3/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"},
+  {"file": "proto/top-ad/hiraku4/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"},
+  {"file": "proto/top-ad/hiraku5a/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"},
+  {"file": "proto/top-ad/hiraku5b/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"},
+  {"file": "proto/top-ad/hiraku6/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"},
+  {"file": "proto/top-ad/hiraku7/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"},
+  {"file": "proto/top-ad/pocket/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"},
+  {"file": "proto/top-ad/sign/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"},
+  {"file": "proto/top-ad/town/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"},
+  {"file": "proto/top-ad/townsign/index.html", "ref": "../../../hire-board/index.html", "reason": "試作の保管(proto は触らない)。HireBoard の掲載を下ろしたため行き先がない(2026-12-05)"}
 ]
