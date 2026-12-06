@@ -118,7 +118,7 @@
         <div class="problem-num">04</div>
         <div class="problem-content">
           <h3>SaaS は重い・データが外に出る不安</h3>
-          <p>クラウド型は院内の情報セキュリティ規程に引っかかる。かといって紙には戻れない。中間が欲しい。</p>
+          <p>クラウド型は、院内の情報セキュリティ規程に引っかかることがある。かといって紙には戻れない。中間が欲しい。</p>
         </div>
       </div>
     </div>
@@ -140,12 +140,12 @@
         <p class="feat-d">月の総単位数・実施患者数・新患・キャンセル・計画書の KPI と、日次/週次/月次/年次の単位数推移チャート。進捗ペースリングで「今月の到達」を直感的に。</p>
       </div>
       <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">2</span>PT実績一覧</h4>
+        <h4 class="feat-h"><span class="ic">2</span>セラピスト実績</h4>
         <p class="feat-d">PT別の単位数・達成率・直近3日のトレンド・前月比までを1テーブルで。展開行で日次の内訳も確認できます。</p>
       </div>
       <div class="feat-item">
         <h4 class="feat-h"><span class="ic">3</span>担当患者リスト</h4>
-        <p class="feat-d">担当 PT × 患者の名簿に、起算日・残日数を自動算出。残日数アラート(7日 / 30日 / 期限切れ)で算定切れの予兆を可視化。</p>
+        <p class="feat-d">担当 PT × 患者の名簿。起算日から150日までの残日数を出し、担当 PT ごとに少ない順に並べます。「期限切れ」「7日以内」「30日以内」の人数を一覧の上に出します(確認の目安です。03 の注を参照)。</p>
       </div>
       <div class="feat-item">
         <h4 class="feat-h"><span class="ic">4</span>データ入力</h4>
@@ -177,7 +177,7 @@
     <div class="s-head" data-reveal>
       <div class="eyebrow kicker">03 / Screen</div>
       <h2><span class="nowrap">担当患者リストは、</span><span class="em nowrap">こう見えます</span></h2>
-      <p>「期限切れ」「7日以内」「30日以内」「通院中合計」の4枚アラートと、PT別 担当者サマリー、患者一覧テーブル。残日数の少ない患者から順に並びます。</p>
+      <p>「期限切れ」「7日以内」「30日以内」「通院中合計」の4枚アラートと、PT別 担当者サマリー、患者一覧テーブル。患者は担当 PT ごとにまとまり、その中で残日数の少ない順に並びます。</p>
     </div>
 
     <div class="mock-wrap" data-reveal>
@@ -206,8 +206,8 @@
           <thead><tr><th>患者ID</th><th>主疾患</th><th>担当PT</th><th>起算日</th><th>残日数</th><th>状態</th></tr></thead>
           <tbody>
             <tr class="lv-1"><td>P-2026-018</td><td>膝OA</td><td>鈴木</td><td class="num">2025-11-30</td><td class="num mark">期限切れ</td><td>通院中</td></tr>
-            <tr class="lv-2"><td>P-2026-007</td><td>腰部脊柱管</td><td>小島</td><td class="num">2025-12-04</td><td class="num mark">3日</td><td>通院中</td></tr>
             <tr><td>P-2026-022</td><td>肩</td><td>鈴木</td><td class="num">2025-12-22</td><td class="num">21日</td><td>通院中</td></tr>
+            <tr class="lv-2"><td>P-2026-007</td><td>腰部脊柱管</td><td>小島</td><td class="num">2025-12-04</td><td class="num mark">3日</td><td>通院中</td></tr>
             <tr><td>P-2026-014</td><td>膝OA</td><td>廣瀬</td><td class="num">2026-01-08</td><td class="num">38日</td><td>通院中</td></tr>
           </tbody>
         </table>
@@ -294,7 +294,7 @@
         <span class="ba-tag">Demo(無料)</span>
         <h3>触れる・確認できる</h3>
         <ul>
-          <li>全機能をサンプルデータで体験</li>
+          <li>7つの画面をサンプルデータで触れる</li>
           <li>データ保存なし(リロードで消える)</li>
           <li>担当患者の登録上限あり</li>
           <li>印刷・JSON エクスポート不可</li>
