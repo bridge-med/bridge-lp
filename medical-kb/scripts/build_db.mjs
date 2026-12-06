@@ -7,10 +7,12 @@
 
    - スキーマは data/schema/schema.sql が唯一の定義
    - DBは毎回作り直す(正規データはJSON側。DBを手で直さない)
+   - 一時ファイル(kb.tmp.sqlite)に作り、最後まで通ったときだけ <out> へ置き換える。
+     途中で失敗したら一時ファイルを消して終了し、既存の <out> はそのまま残す
    - node:sqlite (Node 22+, experimental) を使用。使えない環境では
      python3 + sqlite3 でも同じschema.sqlから構築できる(docs/update-guide.md)
    ================================================================ */
-import { readFileSync, existsSync, readdirSync, rmSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, rmSync, mkdirSync, renameSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { KB_ROOT, loadJson, nowIso } from './lib/util.mjs';
 import { ensureExtracted, loadIkaMaster, loadEdtTables } from './lib/edt.mjs';
@@ -29,8 +31,18 @@ const kbDir = join(KB_ROOT, 'data', 'kb', rev);
 const commonDir = join(KB_ROOT, 'data', 'kb', 'common');
 
 mkdirSync(dirname(outPath), { recursive: true });
-if (existsSync(outPath)) rmSync(outPath);
-const db = new DatabaseSync(outPath);
+const tmpPath = outPath.replace(/(\.sqlite)?$/, '.tmp.sqlite'); // *.sqlite は .gitignore 済み
+const removeTmp = () => { for (const p of [tmpPath, `${tmpPath}-journal`]) if (existsSync(p)) rmSync(p); };
+removeTmp();
+const db = new DatabaseSync(tmpPath);
+let built = false;
+// 途中の例外・process.exit でも一時ファイルを片付け、既存の outPath には触れない
+process.on('exit', () => {
+  if (built) return;
+  try { db.close(); } catch { /* 既に閉じている */ }
+  removeTmp();
+  console.error(`構築失敗: ${existsSync(outPath) ? `既存の ${outPath} は変更していない` : `${outPath} は作られていない`}`);
+});
 db.exec(readFileSync(join(KB_ROOT, 'data', 'schema', 'schema.sql'), 'utf8'));
 
 const loadOr = (path, fallback) => (existsSync(path) ? loadJson(path) : fallback);
@@ -151,5 +163,7 @@ if (existsSync(srcMasters)) {
 }
 
 db.close();
+renameSync(tmpPath, outPath);
+built = true;
 console.log(`構築完了: ${outPath} (${nowIso()})`);
 for (const [t, n] of Object.entries(counts)) console.log(`  ${t}: ${n}`);
