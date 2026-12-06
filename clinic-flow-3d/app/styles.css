@@ -756,7 +756,8 @@ input[type="range"]::-moz-range-thumb {
 .sch-btn.full .sch-kind { color: var(--green-deep); }
 .sch-btn.am { background: var(--blue-pale); border-color: rgba(62,124,166,0.45); }
 .sch-btn.am .sch-kind { color: var(--blue-deep); }
-.sch-btn.closed { opacity: 0.6; }
+.sch-btn.closed { border-style: dashed; } /* 休診の日。以前は全体を opacity .6 にしていて「休診」の字が 2.6:1 だった。字は濃いまま、枠の点線で休みを示す */
+.sch-btn.closed .sch-day { color: var(--ink-3); }
 
 /* ---------- KPI ---------- */
 
@@ -1045,7 +1046,7 @@ input[type="range"]::-moz-range-thumb {
 .onb-list li b { color: var(--blue-deep); margin-right: 4px; }
 .onb-list li small { display: block; color: var(--ink-3); }
 .onb-list li.now { color: var(--ink); font-weight: 700; }
-.onb-list li.past { opacity: 0.6; }
+.onb-list li.past, .onb-list li.past b { color: var(--ink-3); } /* 済んだ日。以前は opacity .6 で字が 2.6〜2.9:1 だった。薄くせず、色で一段下げる */
 .shop-locked { margin: 8px 0 0; font: 600 11.5px/1.5 var(--sans); color: var(--ink-3); }
 .yesterday-card .rs-grid.rs-3 { grid-template-columns: repeat(3, 1fr); }
 .yesterday-card .rs-item > b { font-weight: 700; font-size: 13px; } /* Level2 は今日の行(13px/700)より格上げしない(designer v90) */
