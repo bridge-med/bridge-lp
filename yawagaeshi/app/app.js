@@ -517,7 +517,7 @@
         '<div class="logo-dot">' + mascot(30, 'smile') + '</div></header>' +
 
       '<div class="search"><span class="s-ico">🔍</span>' +
-        '<input id="hist-q" class="s-input" type="search" placeholder="本文・相手・チャネルで検索" value="' + esc(historyQuery) + '"></div>' +
+        '<input id="hist-q" class="s-input" type="search" aria-label="履歴を検索" placeholder="本文・相手・チャネルで検索" value="' + esc(historyQuery) + '"></div>' +
 
       '<div class="filters">' +
         '<button class="chip ' + (historyFilter === 'all' ? 'active' : '') + '" data-hfil="all">すべて</button>' +
