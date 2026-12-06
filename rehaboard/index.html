@@ -37,6 +37,17 @@
 .ra-alert.lv-3{background:var(--paper-2);color:var(--blue)}
 .ra-alert.lv-4{background:var(--paper);color:var(--ink-2)}
 
+/* 01 と 07 の .problems — 600px 以下は番号の列と余白を詰め、本文の幅を取り戻す。
+ * 番号の列(46px+間 22px)と左右 32px の余白で、本文が 390px で 216px・320px で 146px
+ * (約11字/行)まで細り、07 の 8 問が 390px で高さ 2,905px になっていた。
+ * 詰めた後は本文 264px・07 は 2,500px(390px)。番号を見出しの上に積む案は、
+ * 番号の行が 8 回増えて 2,713px にしか縮まず採らなかった。
+ * 番号の書体・色・罫は subpage.css のまま。新しい部品・トークンは足さない(§6)。 */
+@media(max-width:600px){
+  .problems .problem-item{gap:14px;padding:28px 20px}
+  .problems .problem-num{width:auto;min-width:30px;font-size:20px;line-height:1.2}
+}
+
 /* 患者一覧の行 — 残日数の少ない行ほど面を濃くする */
 .cmp-table tr.lv-1{background:var(--paper-3)}
 .cmp-table tr.lv-2{background:var(--paper-2)}
