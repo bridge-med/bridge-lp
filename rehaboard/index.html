@@ -72,7 +72,7 @@
       ブラウザで動く、<br>
       <span class="em">リハ運営の道具</span>
       </h1>
-      <p class="lp-for">リハ部門の責任者・主任に</p>
+      <p class="lp-for">整形外科クリニックのリハ部門の責任者・主任に</p>
       <p class="hero-sub">朝礼サマリー、担当患者の起算日アラート、月次レビュー、院長報告 A4 自動生成。毎月作り直していた資料を、HTML 1ファイルにまとめました。データはお手元のブラウザに保存、クラウドへの送信はありません。</p>
       <ul class="lp-facts" aria-label="利用条件"><li>デモは無料</li><li>本体は買い切り ¥1,980</li><li>登録不要</li><li>端末内保存</li></ul>
       <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/rehaboard-demo/" target="_blank" rel="noopener">デモを触る ↗</a><a class="buy-btn ghost" href="https://note.com/prime_duck4944/n/n8cb6d8a2de9c" target="_blank" rel="noopener" data-link="purchase-rehaboard" data-goatcounter-click="rehaboard-purchase" data-goatcounter-title="RehaBoard を購入する">買い切り版を購入する ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
@@ -212,7 +212,7 @@
           </tbody>
         </table>
         </div>
-        <p class="cmp-note" style="margin-top:14px">※ サンプルです。起算日 + 150日 を上限の目安として残日数を自動算出します。閾値は施設ごとに調整可能。</p>
+        <p class="cmp-note" style="margin-top:14px">※ サンプルです。残日数は、起算日から150日(運動器リハビリテーション料の算定日数の限度。医科診療報酬点数表 H002 注1。2026年6月1日施行の版で確認)までを数えます。厚生労働大臣が定める場合は150日を超えて算定できるため、残日数は算定の可否の判定ではなく、確認の目安です。ほかの疾患別リハビリテーション料(脳血管疾患等リハビリテーション料など)の日数には対応していません。</p>
       </div>
     </div>
   </div>
@@ -270,11 +270,11 @@
     <div class="s-head" data-reveal>
       <div class="eyebrow kicker">05 / Data</div>
       <h2><span class="nowrap">データは、</span><span class="em nowrap">院内ブラウザの中だけ</span></h2>
-      <p>BRIDGE のサーバには何も送信しません。HTML 1ファイル + ブラウザの LocalStorage で完結する設計です。</p>
+      <p>入力したデータは、BRIDGE のサーバにもほかの場所にも送りません。HTML 1ファイル + ブラウザの LocalStorage で完結する設計です。画面の書体だけは、書体の配信(Google Fonts)から読み込みます。</p>
     </div>
     <div class="phil-grid" data-reveal>
-      <div class="phil-card"><h3>クラウドに上げない</h3><p>JavaScript で外部 API を一切呼びません。データはお手元のブラウザにだけ残ります。情報セキュリティ規程の壁を越えやすい設計です。</p></div>
-      <div class="phil-card"><h3>院内管理なので実名OK</h3><p>院内のブラウザで使うので、PT・患者IDは実名・カルテ番号でも構いません(各施設の個人情報保護規程に従ってご判断ください)。</p></div>
+      <div class="phil-card"><h3>クラウドに上げない</h3><p>入力したデータを送る処理を持ちません。データは、開いた端末のブラウザにだけ残ります。院内の情報セキュリティ規程に照らすときは、この節の三つの説明を材料にお使いください。</p></div>
+      <div class="phil-card"><h3>実名を入れるかは、施設の規程で</h3><p>データは開いた端末のブラウザに残り、同じ端末・同じブラウザを使う人は誰でも開けます。PT の名前や患者 ID に実名・カルテ番号を使うかは、各施設の個人情報保護の規程に従って決めてください。匿名の ID でも、すべての機能が使えます。</p></div>
       <div class="phil-card"><h3>移行・バックアップは JSON</h3><p>機種変更や端末追加の際は、設定画面の「JSON エクスポート」でバックアップ → 新しいブラウザで「JSON インポート」。データの所有権は施設側に常にあります。</p></div>
     </div>
   </div>
@@ -335,7 +335,7 @@
     </div>
     <p class="buy-note">
       ※ 本ツールは部門運営の数字管理を支援する道具です。診療報酬算定の要件充足、監査対応、施設基準の充足については保証しません。各施設の責任のもと、公式情報に基づいてご判断ください。<br>
-      ※ デジタル商品の性質上、原則として返金は承っておりません。先にデモ版で動作と画面の感触を必ずご確認ください。
+      ※ 返金は、販売先の note の仕組みによります。販売記事は「返金可」の設定で、購入から 24 時間以内に、note の購入履歴から返金を申請できます。note の審査があり、申請が通らない場合があります。会員登録をせずに購入した場合は、返金の対象になりません。先にデモ版で、動作と画面の感触をご確認ください。
     </p>
   </div>
 </section>
