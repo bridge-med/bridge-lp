@@ -398,6 +398,41 @@
       "dest": "data/sources/r08/mhlw/tsuchi_choki_shohou_0327_9.pdf",
       "sha256": "20404f4d5c328dfb61377fcc1f9d0d216a71193620d47a306b04070014f0ba63",
       "retrieved_at": "2026-08-31T03:54:15.042Z"
+    },
+    {
+      "id": "r08-teisei-20261007",
+      "url": "https://www.mhlw.go.jp/content/12400000/001757358.pdf",
+      "dest": "data/sources/r08/q_and_a/teisei_20261007.pdf",
+      "sha256": "c6537fe103732b10547dbfbe2e8870d7096caac13995f62d6f5969fddc0c7127",
+      "retrieved_at": "2026-12-06T03:11:44.907Z"
+    },
+    {
+      "id": "r08-teisei-20261202",
+      "url": "https://www.mhlw.go.jp/content/12400000/001775725.pdf",
+      "dest": "data/sources/r08/q_and_a/teisei_20261202.pdf",
+      "sha256": "46e08ead20ffef358bbd3321c81f5969a5805267b1453c930477835ee70fb01f",
+      "retrieved_at": "2026-12-06T03:11:53.439Z"
+    },
+    {
+      "id": "r08-ryuiji-ika",
+      "url": "https://www.mhlw.go.jp/content/12400000/001776038.pdf",
+      "dest": "data/sources/r08/mhlw/ryuiji_ika_1202fix.pdf",
+      "sha256": "c38087ee569a3a44011e8371479880e2d5c78f30b9482dedf020d6e4458915f0",
+      "retrieved_at": "2026-12-06T03:12:11.054Z"
+    },
+    {
+      "id": "r08-tsuchi7-kihon-todokede",
+      "url": "https://www.mhlw.go.jp/content/12400000/001776040.pdf",
+      "dest": "data/sources/r08/mhlw/tsuchi7_kihon_todokede_1202fix.pdf",
+      "sha256": "462548f36e810a0539ed22caa152c24a5d3e8d1e53e342379a01a35eb6386c80",
+      "retrieved_at": "2026-12-06T03:12:21.699Z"
+    },
+    {
+      "id": "r08-tsuchi8-tokkei-todokede",
+      "url": "https://www.mhlw.go.jp/content/12400000/001776041.pdf",
+      "dest": "data/sources/r08/mhlw/tsuchi8_tokkei_todokede_1202fix.pdf",
+      "sha256": "37f35811b62b93ede719ceaed865eacbd93a4420b1338a2c82d52f5322e84d1b",
+      "retrieved_at": "2026-12-06T03:12:32.083Z"
     }
   ]
 }

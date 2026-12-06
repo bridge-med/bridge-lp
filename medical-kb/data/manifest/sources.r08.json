@@ -10,7 +10,8 @@
   "ポータル掲載の点数表・通知PDFは訂正反映後の最新版(例: 医科点数表=0730訂正後)。訂正履歴の原文は訂正事務連絡(teisei-*)で追跡する。",
   "スコープは医科。歯科・調剤の点数表・様式は対象外(必要になったらポータルから追加)。",
   "疑義解釈は今後も追加され得る。追加時は qa-{連番} エントリを増やして fetch_sources を再実行する。",
-  "2026-08-28: 全37+14文書を取得。告示69(制定文の号数)/70/71の号数、保医発0305第6/7/8号、疑義解釈その1〜11の巻号をPDF実物で照合しverified化。施行日2026-06-01は留意事項通知制定文の「令和8年6月1日より適用される」で確認。"
+  "2026-08-28: 全37+14文書を取得。告示69(制定文の号数)/70/71の号数、保医発0305第6/7/8号、疑義解釈その1〜11の巻号をPDF実物で照合しverified化。施行日2026-06-01は留意事項通知制定文の「令和8年6月1日より適用される」で確認。",
+  "2026-12-06: 訂正事務連絡 2026-10-07・2026-12-02 を追加取得し、留意事項通知 別添1(医科)・0305第7号・0305第8号の3通知をポータル掲載の1202訂正後版へ差し替えた(旧0730訂正後版のファイルは data/sources に残す)。表題・番号・日付はPDF実物とポータル掲載名で照合。"
  ],
  "documents": [
   {
@@ -98,7 +99,7 @@
   {
    "id": "r08-ryuiji-ika",
    "category": "B",
-   "title": "留意事項通知(保医発0305第6号) 別添1 医科点数表に関する事項(0730訂正後)",
+   "title": "留意事項通知(保医発0305第6号) 別添1 医科点数表に関する事項(1202訂正後)",
    "doc_type": "tsuchi",
    "issuer": "厚生労働省保険局医療課",
    "doc_number": "令和8年3月5日 保医発0305第6号",
@@ -106,16 +107,16 @@
    "issued_date": "2026-03-05",
    "urls": [
     {
-     "url": "https://www.mhlw.go.jp/content/12400000/001732089.pdf",
+     "url": "https://www.mhlw.go.jp/content/12400000/001776038.pdf",
      "kind": "official",
      "confidence": "verified"
     }
    ],
-   "save_as": "mhlw/ryuiji_ika_0730fix.pdf",
+   "save_as": "mhlw/ryuiji_ika_1202fix.pdf",
    "fetch": "direct",
    "status": "retrieved",
    "verified": true,
-   "notes": "算定条件・併算定ルールの最重要一次資料。ポータル掲載は令和8年7月30日訂正反映版。"
+   "notes": "算定条件・併算定ルールの最重要一次資料。ポータル掲載は令和8年12月2日訂正反映版(2026-12-06に0730訂正後版 001732089 から差し替え)。"
   },
   {
    "id": "r08-ryuiji-yoshiki-ika",
@@ -161,7 +162,7 @@
   {
    "id": "r08-tsuchi7-kihon-todokede",
    "category": "C",
-   "title": "基本診療料の施設基準等及びその届出に関する手続きの取扱いについて(令和8年3月5日 保医発0305第7号)(0730訂正後)",
+   "title": "基本診療料の施設基準等及びその届出に関する手続きの取扱いについて(令和8年3月5日 保医発0305第7号)(1202訂正後)",
    "doc_type": "tsuchi",
    "issuer": "厚生労働省保険局医療課",
    "doc_number": "令和8年3月5日 保医発0305第7号",
@@ -169,16 +170,16 @@
    "issued_date": "2026-03-05",
    "urls": [
     {
-     "url": "https://www.mhlw.go.jp/content/12400000/001732097.pdf",
+     "url": "https://www.mhlw.go.jp/content/12400000/001776040.pdf",
      "kind": "official",
      "confidence": "verified"
     }
    ],
-   "save_as": "mhlw/tsuchi7_kihon_todokede_0730fix.pdf",
+   "save_as": "mhlw/tsuchi7_kihon_todokede_1202fix.pdf",
    "fetch": "direct",
    "status": "retrieved",
    "verified": true,
-   "notes": "約21MB。届出様式番号の根拠。"
+   "notes": "約21MB。届出様式番号の根拠。2026-12-06に0730訂正後版(001732097)から1202訂正後版へ差し替え。"
   },
   {
    "id": "r08-kokuji71-tokkei",
@@ -203,7 +204,7 @@
   {
    "id": "r08-tsuchi8-tokkei-todokede",
    "category": "C",
-   "title": "特掲診療料の施設基準等及びその届出に関する手続きの取扱いについて(令和8年3月5日 保医発0305第8号)(0730訂正後)",
+   "title": "特掲診療料の施設基準等及びその届出に関する手続きの取扱いについて(令和8年3月5日 保医発0305第8号)(1202訂正後)",
    "doc_type": "tsuchi",
    "issuer": "厚生労働省保険局医療課",
    "doc_number": "令和8年3月5日 保医発0305第8号",
@@ -211,16 +212,16 @@
    "issued_date": "2026-03-05",
    "urls": [
     {
-     "url": "https://www.mhlw.go.jp/content/12400000/001732104.pdf",
+     "url": "https://www.mhlw.go.jp/content/12400000/001776041.pdf",
      "kind": "official",
      "confidence": "verified"
     }
    ],
-   "save_as": "mhlw/tsuchi8_tokkei_todokede_0730fix.pdf",
+   "save_as": "mhlw/tsuchi8_tokkei_todokede_1202fix.pdf",
    "fetch": "direct",
    "status": "retrieved",
    "verified": true,
-   "notes": "約27MB。リハ・在宅・透析等の特掲施設基準の根拠。"
+   "notes": "約27MB。リハ・在宅・透析等の特掲施設基準の根拠。2026-12-06に0730訂正後版(001732104)から1202訂正後版へ差し替え。"
   },
   {
    "id": "r08-checklist-sofu",
@@ -657,6 +658,44 @@
     }
    ],
    "save_as": "q_and_a/teisei_20260730.pdf",
+   "fetch": "direct",
+   "status": "retrieved",
+   "verified": true
+  },
+  {
+   "id": "r08-teisei-20261007",
+   "category": "D",
+   "title": "令和8年度診療報酬改定関連通知の一部訂正について(令和8年10月7日 事務連絡)",
+   "doc_type": "jimu_renraku",
+   "issuer": "厚生労働省保険局医療課",
+   "issued_date": "2026-10-07",
+   "urls": [
+    {
+     "url": "https://www.mhlw.go.jp/content/12400000/001757358.pdf",
+     "kind": "official",
+     "confidence": "verified"
+    }
+   ],
+   "save_as": "q_and_a/teisei_20261007.pdf",
+   "fetch": "direct",
+   "status": "retrieved",
+   "verified": true
+  },
+  {
+   "id": "r08-teisei-20261202",
+   "category": "D",
+   "title": "令和8年度診療報酬改定関連通知の一部訂正について(令和8年12月2日 事務連絡)",
+   "doc_type": "jimu_renraku",
+   "issuer": "厚生労働省保険局医療課",
+   "issued_date": "2026-12-02",
+   "urls": [
+    {
+     "url": "https://www.mhlw.go.jp/content/12400000/001775725.pdf",
+     "kind": "official",
+     "confidence": "verified"
+    }
+   ],
+   "save_as": "q_and_a/teisei_20261202.pdf",
    "fetch": "direct",
    "status": "retrieved",
    "verified": true
