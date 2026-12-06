@@ -13,7 +13,7 @@
   --ink:#1B1B1E; --ink-2:#45464C; --ink-3:#63646B; --ink-4:#B6B3AB;
   --line:rgba(27,27,30,0.12); --line-soft:rgba(27,27,30,0.07);
   --navy:#16233E; --blue:#24365C; --blue-soft:#8B9BBC;
-  --sand:#A98F63; --sand-bg:rgba(169,143,99,0.10);
+  --sand:#A98F63; --sand-bg:rgba(169,143,99,0.10); --sand-ink:#7D6845; /* 文字に使う砂(--sand は白い面で 3.1:1) */
   --blue-bg:rgba(36,54,92,0.08);
   --warn:#8A5A2B; --warn-bg:rgba(178,124,63,0.10);
   /* CTA色は砂(第22条の4系統内。テラコッタ案は社長判断で見送り 2026-07-18、cockpit-76a805/drafts参照) */
@@ -35,7 +35,7 @@
   --ink:#EDEAE2; --ink-2:#C2BFB6; --ink-3:#979AA4; --ink-4:#565A68;
   --line:rgba(237,234,226,0.14); --line-soft:rgba(237,234,226,0.08);
   --navy:#D8DEEB; --blue:#9FB1D4; --blue-soft:#5A6C92;
-  --sand:#C2A97E; --sand-bg:rgba(194,169,126,0.14);
+  --sand:#C2A97E; --sand-bg:rgba(194,169,126,0.14); --sand-ink:#C2A97E;
   --blue-bg:rgba(159,177,212,0.14);
   --warn:#D2A66B; --warn-bg:rgba(210,166,107,0.14);
   --cta:#C2A97E; --cta-ink:#161311;
@@ -140,7 +140,7 @@ body.menu-open .mo-drawer{display:block}
 /* ===== バッジ ===== */
 .badge{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;border-radius:6px;padding:2.5px 8px;letter-spacing:.04em}
 .badge.free{background:var(--blue-bg);color:var(--blue)}
-.badge.paid{background:var(--sand-bg);color:var(--sand)}
+.badge.paid{background:var(--sand-bg);color:var(--sand-ink)}
 .badge.prep{background:var(--warn-bg);color:var(--warn)}
 .badge.cat{background:var(--bg-2);color:var(--ink-3);font-weight:500}
 .chip{display:inline-flex;align-items:center;font-size:10.5px;color:var(--ink-3);border:1px solid var(--line-soft);border-radius:5px;padding:2px 7px}
@@ -280,7 +280,7 @@ details.fmore[open] summary::after{transform:rotate(180deg)}
 .files{border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--card);overflow:hidden;margin:14px 0}
 .files li{display:flex;gap:12px;padding:10px 15px;border-bottom:1px solid var(--line-soft);font-size:13px;align-items:baseline}
 .files li:last-child{border-bottom:none}
-.files .n{font:700 10.5px/1.9 var(--en);color:var(--ink-4);flex:none;width:20px}
+.files .n{font:700 10.5px/1.9 var(--en);color:var(--ink-3);flex:none;width:20px}
 .files .fn{font-weight:700;min-width:12em}
 .files .fp{color:var(--ink-3);font-size:12px;flex:1}
 .files .chip{align-self:center;flex:none}
