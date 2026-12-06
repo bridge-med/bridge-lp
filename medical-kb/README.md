@@ -39,6 +39,15 @@ node medical-kb/scripts/build_db.mjs --rev r08        # SQLite再生成(マス�
 ネットワーク要件: 実行環境の許可ドメインに mhlw.go.jp / *.mhlw.go.jp /
 shinryohoshu.mhlw.go.jp / www.ssk.or.jp が必要(2026-08-28に環境設定へ追加済み)。
 
+## 商品からの使い方
+
+複数の商品が共通に使う前提。正は `data/kb/` のJSONで、商品の側からKBを書き換えない。
+
+1. 先に `validate_kb.mjs --rev r08` の合格を確かめる。不合格のデータは商品へ渡さない
+2. 判定・集計・検索に使う(手元・サーバの処理)は DB: `build_db.mjs` で `data/db/kb.sqlite` を作って読む。マスター・電子点数表(`master_items`・`edt_*`)はDBにしか無い。出力の件数が validate_kb の件数と一致することを確かめる
+3. 画面に同梱する(静的サイト・ゲーム)は JSON からの生成物: 例 `build_game_pack.mjs` → `clinic-flow-3d/data/kb-r08.js`。生成物は手で直さず、KBを直したら作り直して商品側のテストを通す
+4. 共通: 点数は confidence=verified のものだけを使い、根拠として evidence の資料・page・quote を添える。疑義解釈は機械抽出のdraft(精度上の限界2)。改定年度(rev)を明示して読む
+
 ## 精度上の限界(必読)
 
 1. キュレーション済みitemsは重点5科のシナリオが要る範囲に限る(件数は validate_kb の出力を正とする)。網羅はこれから(電子点数表・マスターは全項目分DBにある)

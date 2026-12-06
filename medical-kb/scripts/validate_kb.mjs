@@ -17,12 +17,14 @@
       itemsの点数と食い違えばエラー(告示転記ミスの検出補助)
    E8 quote先頭の注番号: quoteが注番号で始まるとき、その番号が source_page の注番号と一致するか(v58)
    E9 quoteの中略と合成: 「…」(U+2026)はエラー(billing_rules.quote・evidence.quote・evidence.note)、注番号らしき先頭トークンが2つ以上は警告(billing_rulesのみ)(v60〜v62)
+   E10 スキーマ整合: 正規データJSONのキーが data/schema/schema.sql の列に全てあるか
+      (列の無いキーは build_db を止める。2026-12-06 yakka_*・machine の列漏れの再発防止)
 
    機械化できない検査(留意事項の取りこぼし・解釈の妥当性)は
    docs/update-guide.md の人手レビュー手順に定める。
    結果: data/validation-report.json + 終了コード(0=合格)
    ================================================================ */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KB_ROOT, loadJson, saveJson, nowIso } from './lib/util.mjs';
 
@@ -221,6 +223,24 @@ if (master?.rows?.length) {
       warns.push(`E7 ${it.id}: code=${it.code} が医科診療行為マスターに存在しない`);
     }
   }
+}
+
+/* E10: 正規データJSONのキー ⊆ schema.sql の列(build_db はキー名をそのまま列名にして投入する) */
+try {
+  const { DatabaseSync } = await import('node:sqlite');
+  const sdb = new DatabaseSync(':memory:');
+  sdb.exec(readFileSync(join(KB_ROOT, 'data', 'schema', 'schema.sql'), 'utf8'));
+  const tables = { items, facility_standards: fss, billing_rules: rules, item_specialty: itemSp,
+    item_facility_standard: itemFs, qa_entries: qa, evidence, specialties, revisions: [revMeta] };
+  for (const [t, rows] of Object.entries(tables)) {
+    const cols = new Set(sdb.prepare(`PRAGMA table_info(${t})`).all().map(c => c.name));
+    const missing = new Set();
+    for (const r of rows) for (const k of Object.keys(r)) if (!cols.has(k)) missing.add(k);
+    for (const k of missing) errors.push(`E10 ${t}: JSONのキー ${k} が schema.sql の列に無い(build_db が止まる)`);
+  }
+  sdb.close();
+} catch (e) {
+  warns.push(`E10 スキーマ整合の検査をスキップ(node:sqlite が使えない: ${e.message})`);
 }
 
 const report = {
