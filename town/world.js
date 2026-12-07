@@ -817,10 +817,12 @@ function personGeos() {
   const hair = new THREE.BufferGeometry(); hair.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hair.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); hair.scale(.95, 1, .97);
   const ball = new THREE.SphereGeometry(1, 8, 6);   // 手・まとめ髪・ボブの後ろの厚み
   const shoe = new THREE.SphereGeometry(1, 8, 4, 0, TAU, 0, Math.PI / 2); shoe.scale(.027, .024, .044); shoe.translate(0, 0, .016);   // 靴: 低く、つま先の丸い形
-  return { body, head, hair, ball, shoe };
+  { const a = shoe.attributes.position, c = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) c.fill(a.getY(i) < .004 ? .3 : 1, i * 3, i * 3 + 3); shoe.setAttribute('color', new THREE.BufferAttribute(c, 3)); }   // 靴底は暗く
+  const collar = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.027, .147, .046, .027, .147, .046, 0, .094, .054], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, .15, 1, 0, .15, 1, 0, .15, 1], 3)); return g; })();   // 白衣の首元の V字の合わせ(中の服の色)。上衣と同じ座標
+  return { body, head, hair, ball, shoe, collar };
 }
-/* 人の色(服・肌・髪・ズボン・靴)は、ここ一か所 */
-const SKIN = ['#EECFB8', '#E0BB9B', '#CBA282'], HAIR = ['#2A2522', '#3D332C', '#594A3D', '#8A8278'], PANTS = ['#4B5563', '#5B544D', '#3E4A5C', '#6B6355'], SHOE = ['#F1EEE7', '#33373D'];
+/* 人の肌・髪・ズボン・靴の色は buildings.js の PALETTE の一か所から(中の人と同じ) */
+const SKIN = PALETTE.skin, HAIR = PALETTE.hair, PANTS = PALETTE.pants, SHOE = PALETTE.shoes;
 const CLOTH = { scrubT: '#4E9993', scrubI: '#33446A', coat: '#F3F1EB', officeG: '#5A646E', officeN: '#2F3B4E', c1: '#C79B87', c2: '#8FB1D1', c3: '#D7C7AC', c4: '#6F8A6A', c5: '#B07F5F', c6: '#E8E2D6' };
 
 /* ================================================================
@@ -1027,8 +1029,8 @@ const EVD = { commute: 16, commute2: 16, lunch: 27, library: 21, clinic: 13, gal
 function people(world, dyn, rnd, B, plazaInfo, pathPts) {
   const G = personGeos();
   const N = 42;
-  const mk = (g, n = N) => { const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .85 }), n); m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; world.add(m); return m; };
-  const bodyM = mk(G.body), headM = mk(G.head), hairM = mk(G.hair), hair2M = mk(G.ball), handM = mk(G.ball, N * 2), shoeM = mk(G.shoe, N * 2); bodyM.castShadow = true;
+  const mk = (g, n = N, vc = false) => { const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .85, vertexColors: vc }), n); m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; world.add(m); return m; };
+  const bodyM = mk(G.body), headM = mk(G.head), hairM = mk(G.hair), hair2M = mk(G.ball), handM = mk(G.ball, N * 2), shoeM = mk(G.shoe, N * 2, true), collarM = mk(G.collar); bodyM.castShadow = true;
   const col = new THREE.Color();
   const doorOf = (id, k = 0) => { const b = B[id]; if (!b) return null; const [dx, dz] = b.ex.door; const v = new THREE.Vector3(dx + k, 0, dz).applyEuler(b.grp.rotation).add(b.grp.position); v.y = 0; return v; };
   const fwd = id => new THREE.Vector3(0, 0, 1).applyEuler(B[id].grp.rotation);
@@ -1084,17 +1086,17 @@ function people(world, dyn, rnd, B, plazaInfo, pathPts) {
   const limbM = mk(LIMB_GEO, N * 8);
   const P = [];
   kinds.forEach((k, i) => {
-    const o = k.o || outfits[i % outfits.length], cloth = CLOTH[o], skin = SKIN[i % 3], scrub = o === 'scrubT' || o === 'scrubI', pants = scrub ? cloth : PANTS[i % 4];
+    const o = k.o || outfits[i % outfits.length], cloth = CLOTH[o], skin = SKIN[i % SKIN.length], scrub = o === 'scrubT' || o === 'scrubI', pants = scrub ? cloth : PANTS[i % 4];
     const short = scrub || (o.startsWith('c') && i % 3 === 0), th = o === 'coat' ? cloth : pants;   // 白衣は、腿までが裾
-    bodyM.setColorAt(i, col.set(cloth)); headM.setColorAt(i, col.set(skin)); hairM.setColorAt(i, col.set(HAIR[[0, 1, 2, 0, 1, 0, 2, 3][i % 8]])); hair2M.setColorAt(i, col);   // 白髪は8人に1人
+    bodyM.setColorAt(i, col.set(cloth)); headM.setColorAt(i, col.set(skin)); hairM.setColorAt(i, col.set(HAIR[[0, 1, 2, 0, 4, 1, 2, 3][i % 8]])); hair2M.setColorAt(i, col); collarM.setColorAt(i, col.set(CLOTH.scrubI));   // 白髪は8人に1人
     const cols = [cloth, short ? skin : cloth, cloth, short ? skin : cloth, th, pants, th, pants];
     for (let j = 0; j < 8; j++) limbM.setColorAt(k.li + j, col.set(cols[j]));
     for (let j = 0; j < 2; j++) { handM.setColorAt(i * 2 + j, col.set(skin)); shoeM.setColorAt(i * 2 + j, col.set(SHOE[scrub || o === 'coat' ? 0 : 1])); }
-    P.push(Object.assign(k, { i, hs: [0, 1, 0, 2, 0][i % 5], pos: new THREE.Vector3(), yaw: 0, s: 1 }));
+    P.push(Object.assign(k, { i, coat: o === 'coat', hs: [0, 1, 0, 2, 0][i % 5], pos: new THREE.Vector3(), yaw: 0, s: 1 }));
   });
-  const all = [bodyM, headM, hairM, hair2M, limbM, handM, shoeM];
+  const all = [bodyM, headM, hairM, hair2M, limbM, handM, shoeM, collarM];
   for (const m of all) m.count = m.count / N * kinds.length;
-  dyn.people = { bodyM, headM, hairM, hair2M, limbM, handM, shoeM, all, P, B };
+  dyn.people = { bodyM, headM, hairM, hair2M, limbM, handM, shoeM, collarM, all, P, B };
 }
 /* 時間帯(applyTod が覚える。0 昼 / 1 夕 / 2 夜)。live.js を変えずに、人の動きを時間帯で変える */
 let TODK = 0;
@@ -1190,7 +1192,7 @@ export function placePeople(dyn, t, blocked, hide) {   // hide(x, z): v6 の舞�
     if (hide && hide(x, z)) s = 0;
     const i2 = p.i * 2;
     if (s < .01) {
-      D.bodyM.setMatrixAt(p.i, _gone); D.headM.setMatrixAt(p.i, _gone); D.hairM.setMatrixAt(p.i, _gone); D.hair2M.setMatrixAt(p.i, _gone);
+      D.bodyM.setMatrixAt(p.i, _gone); D.headM.setMatrixAt(p.i, _gone); D.hairM.setMatrixAt(p.i, _gone); D.hair2M.setMatrixAt(p.i, _gone); D.collarM.setMatrixAt(p.i, _gone);
       for (let j = 0; j < 8; j++) L.setMatrixAt(p.li + j, _gone);
       for (let j = 0; j < 2; j++) { D.handM.setMatrixAt(i2 + j, _gone); D.shoeM.setMatrixAt(i2 + j, _gone); }
       continue;
@@ -1198,7 +1200,7 @@ export function placePeople(dyn, t, blocked, hide) {   // hide(x, z): v6 の舞�
     // 上衣は腰から、頭と髪はその上。座る人は、腰が座面
     const hu = (sit ? FIG.sitHip : FIG.hip) * s, fx = Math.sin(yaw), fz = Math.cos(yaw), gait = walk ? Math.sin(t * 3.5 + p.i) : 0;
     _p.set(x, y + bob, z); _q.setFromAxisAngle(_up, yaw);
-    _mt.compose(_j.set(x, y + bob + hu, z), _q, _s.set(s, s, s)); D.bodyM.setMatrixAt(p.i, _mt);
+    _mt.compose(_j.set(x, y + bob + hu, z), _q, _s.set(s, s, s)); D.bodyM.setMatrixAt(p.i, _mt); D.collarM.setMatrixAt(p.i, p.coat ? _mt : _gone);
     _j.y += FIG.head * s; _mt.compose(_j, _q, _s); D.headM.setMatrixAt(p.i, _mt); D.hairM.setMatrixAt(p.i, _mt);
     const h2 = HAIR2[p.hs], HR = FIG.headR * s;
     if (h2) { _w.set(h2[0][0] * HR, h2[0][1] * HR, h2[0][2] * HR).applyQuaternion(_q).add(_j); _mt.compose(_w, _q, _s.set(h2[1][0] * HR, h2[1][1] * HR, h2[1][2] * HR)); D.hair2M.setMatrixAt(p.i, _mt); } else D.hair2M.setMatrixAt(p.i, _gone);

@@ -61,7 +61,7 @@ function makePalette(p) {
     sheet: '#F7F5F0', blanket: mix(pe[0], '#FFFFFF', .55), teal: pe[0], tealSoft: mix(pe[0], '#FFFFFF', .5), pot: mix(P.sand, P.terra, .2),
     scrub: pe[0], scrubNavy: pe[1], coat: pe[2], office: pe[3], casual: [pe[4], pe[5], pe[6], P.terraLight, mix(pe[5], pe[4], .5)],
     notes: ['#F2D46B', '#F0AFA5', '#A4CDEA', '#BFE2B0'], books: [P.terra, mix(P.sage, '#5D7F70', .5), '#E6C76E', mix(pe[5], '#2E5A8A', .3), P.navy, mix(P.wood, '#6E4B36', .3), mix(P.terra, P.sand, .4), '#F3EFE6', pe[0], '#8E5A6B', mix(P.glassDark, '#3E5C7A', .3)],
-    hair: '#3A302A', hairs: ['#2A2522', '#3D332C', '#594A3D', '#8A8278'], shoes: ['#F1EEE7', '#33373D']   // 人の髪(4色。4つめは白髪)と靴(明るい・暗い)
+    hair: '#3A302A', hairs: ['#2A2522', '#3D332C', '#594A3D', '#8A8278', '#7B5B3E'], shoes: ['#F1EEE7', '#33373D']   // 人の髪と靴(渡された色 buildings.js の PALETTE があれば、下でそちらに替える)
   });
   R.poche = (p && p.poche) || '#16233E';      // 切り口の線(断面図の poché)
   R.cutLight = (p && p.cutLight) || mix(P.slab, '#FFFFFF', .38);   // 切り口の残り(壁の厚みの淡い面)
@@ -72,6 +72,8 @@ function makePalette(p) {
     if (p.office) R.office = one(p.office);
     if (Array.isArray(p.casual) && p.casual.length) R.casual = p.casual.slice();
     if (Array.isArray(p.skin) && p.skin.length) R.skin = p.skin.slice();
+    if (Array.isArray(p.hair) && p.hair.length) R.hairs = p.hair.slice();
+    if (Array.isArray(p.shoes) && p.shoes.length) R.shoes = p.shoes.slice();
     if (Array.isArray(p.plant) && p.plant.length) R.leaf = [0, 1, 2, 3].map(i => p.plant[i % p.plant.length]);
     for (const key of ['pot', 'paper', 'cork']) if (p[key]) R[key] = p[key];
     if (p.screen) R.screenOff = p.screen;
@@ -398,7 +400,9 @@ const HAIR_GEO = (() => {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.scale(.95, 1, .97); return g;
 })();
 const BALL_GEO = new THREE.SphereGeometry(1, 10, 8);   // 手・まとめ髪・ボブの後ろの厚み
-const SHOE_GEO = (() => { const g = new THREE.SphereGeometry(1, 10, 5, 0, TAU, 0, Math.PI / 2); g.scale(.027, .024, .044); g.translate(0, 0, .016); return g; })();   // 靴: 低く、つま先の丸い形。原点は、かかと寄りの床
+const SHOE_GEO = (() => { const g = new THREE.SphereGeometry(1, 10, 5, 0, TAU, 0, Math.PI / 2); g.scale(.027, .024, .044); g.translate(0, 0, .016); { const a = g.attributes.position, c = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) c.fill(a.getY(i) < .004 ? .3 : 1, i * 3, i * 3 + 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }   // 靴底は暗く
+  return g; })();   // 靴: 低く、つま先の丸い形。原点は、かかと寄りの床
+const COLLAR_GEO = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.027, .147, .046, .027, .147, .046, 0, .094, .054], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, .15, 1, 0, .15, 1, 0, .15, 1], 3)); return g; })();   // 白衣の首元の V字の合わせ(中の服の色)。上衣と同じ座標
 /* 髪型(p.hs): 0 短い / 1 まとめ髪 / 2 ボブ。[頭の中心からの位置(頭の半径で), 大きさ(頭の半径で)] */
 const HAIR2 = [null, [[0, .55, -.95], [.36, .36, .36]], [[0, -.36, -.3], [1.0, .6, .82]]];
 /* 立つ人: 頭の中心 +.393。座る人: 座面 +.06 から腰 +.075、頭 +.358。寝る人: 体を横にして、頭は枕の上 */
@@ -783,7 +787,7 @@ function person(E, x, y, z, ry, o = {}) {
   p.sleeve = p.sleeve || (scrub ? 'short' : [P.coat, P.office].includes(p.cloth) ? 'long' : E.r() < .5 ? 'short' : 'long');
   p.pants = p.pants || (scrub ? p.cloth : p.cloth === P.coat ? '#5B6470' : mix(p.cloth, '#363B44', .55));
   const n = E.people.length;   // 髪と靴は、人の順番から決める(乱数の並びを変えない)
-  p.hair = p.hair || P.hairs[(p.s || 1) < 1 ? 1 : [0, 1, 2, 0, 1, 0, 2, 3][n % 8]];   // 白髪は8人に1人(子どもには当てない)
+  p.hair = p.hair || P.hairs[(p.s || 1) < 1 ? 1 : [0, 1, 2, 0, 4, 1, 2, 3][n % 8]];   // 白髪は8人に1人(子どもには当てない)
   p.hs = p.hs ?? [0, 1, 0, 2, 0][n % 5]; p.shoes = p.shoes || P.shoes[scrub || p.cloth === P.coat ? 0 : 1];
   E.people.push(p);
   return p;
@@ -876,12 +880,12 @@ function buildPeople(E, u0) {
   // 人ごとに: 上衣・頭・髪・髪の厚み(まとめ髪・ボブ)、腕と脚の8節(二の腕・前腕 ×2、腿・すね ×2)、手 ×2、靴 ×2
   L.forEach((p, i) => { p.li = i * 8; p.ln = 8; });
   const mk = (g, m, k) => { const o = new THREE.InstancedMesh(g, m, k); o.receiveShadow = true; return o; };
-  const body = mk(BODY_GEO, bodyMat, n), head = mk(HEAD_GEO, headMat, n), hair = mk(HAIR_GEO, bodyMat, n), hair2 = mk(BALL_GEO, bodyMat, n), limbs = mk(LIMB_GEO, bodyMat, n * 8), hands = mk(BALL_GEO, bodyMat, n * 2), shoes = mk(SHOE_GEO, bodyMat, n * 2);
+  const body = mk(BODY_GEO, bodyMat, n), head = mk(HEAD_GEO, headMat, n), hair = mk(HAIR_GEO, bodyMat, n), hair2 = mk(BALL_GEO, bodyMat, n), limbs = mk(LIMB_GEO, bodyMat, n * 8), hands = mk(BALL_GEO, bodyMat, n * 2), shoes = mk(SHOE_GEO, headMat, n * 2), collar = mk(COLLAR_GEO, bodyMat, n);
   body.castShadow = true;
-  const meshes = [body, head, hair, hair2, limbs, hands, shoes];
+  const meshes = [body, head, hair, hair2, limbs, hands, shoes, collar];
   const c = new THREE.Color();
   L.forEach((p, i) => {
-    body.setColorAt(i, c.set(p.cloth)); head.setColorAt(i, c.set(p.skin)); hair.setColorAt(i, c.set(p.hair)); hair2.setColorAt(i, c);
+    body.setColorAt(i, c.set(p.cloth)); head.setColorAt(i, c.set(p.skin)); hair.setColorAt(i, c.set(p.hair)); hair2.setColorAt(i, c); collar.setColorAt(i, c.set(E.P.scrubNavy));
     // 袖: 二の腕は服、前腕は半袖なら肌。脚: ズボンの色(白衣は、腿までが裾)
     const arm = p.sleeve === 'short' ? p.skin : p.cloth, th = p.cloth === E.P.coat ? p.cloth : p.pants, cols = [p.cloth, arm, p.cloth, arm, th, p.pants, th, p.pants];
     for (let j = 0; j < 8; j++) limbs.setColorAt(p.li + j, c.set(cols[j]));
@@ -943,7 +947,7 @@ function buildPeople(E, u0) {
         seg[0].set(q.x, q.y, q.z); seg[1].set(q.x, q.y + (q.seated ? PERSON.sitHeadY : PERSON.headY) * S, q.z);
         p.fk += ((f && f.covers(seg, .08) ? 0 : 1) - p.fk) * ease;
       }
-      if (off || p.fk < .02) { gone(body, i); gone(head, i); gone(hair, i); gone(hair2, i); hideLimbs(p, i); if (i < NPPL) feet[i].w = 0; return; }
+      if (off || p.fk < .02) { gone(body, i); gone(head, i); gone(hair, i); gone(hair2, i); gone(collar, i); hideLimbs(p, i); if (i < NPPL) feet[i].w = 0; return; }
       shrink = p.fk < .999;
       if (shrink) { C.addVectors(seg[0], seg[1]).multiplyScalar(.5); SH.makeTranslation(C.x, C.y, C.z).multiply(_t.makeScale(p.fk, p.fk, p.fk)).multiply(_t.makeTranslation(-C.x, -C.y, -C.z)); }
       // 足もとの陰(座る人・寝る人は、椅子やベッドの陰に任せる)
@@ -953,7 +957,7 @@ function buildPeople(E, u0) {
         // 体を倒して(顔は上)、ry の向きに頭。(x, y, z) は体の真ん中の芯。腕と脚は布団の中
         eB.set(-Math.PI / 2, q.ry, 0, 'YXZ'); qB.setFromEuler(eB); qH.copy(qB);
         const hx = -Math.sin(q.ry), hz = -Math.cos(q.ry), br = Math.sin(t * 1.1 + p.ph) * .002;
-        M.compose(v.set(q.x + hx * .007, q.y + br, q.z + hz * .007), qB, s.set(S, S, S)); put(body, i);
+        M.compose(v.set(q.x + hx * .007, q.y + br, q.z + hz * .007), qB, s.set(S, S, S)); put(body, i); gone(collar, i);
         w.set(q.x + hx * (.166 + R), q.y + .012, q.z + hz * (.166 + R)); M.compose(w, qH, s.set(Sh, Sh, Sh)); put(head, i); hairs(i, h2, R, Sh);
         hideLimbs(p, i);
         return;
@@ -964,6 +968,7 @@ function buildPeople(E, u0) {
       eB.set(q.lean, q.ry + q.yawO, q.roll, 'YXZ'); qB.setFromEuler(eB);
       v.set(q.x, q.y + (q.seated ? PERSON.sitY * S : 0) + q.bob * S, q.z);
       M.compose(w.set(0, hu, 0).applyQuaternion(qB).add(v), qB, s.set(S, S, S)); put(body, i);
+      if (p.cloth === E.P.coat) { M.compose(w, qB, s.set(S, S, S)); put(collar, i); } else gone(collar, i);
       w.set(0, hu + (FIG.head - FIG.headR) * S + R, 0).applyQuaternion(qB).add(v);
       eH.set(q.hp, q.hy, 0, 'YXZ'); qH.setFromEuler(eH).premultiply(qB);
       M.compose(w, qH, s.set(Sh, Sh, Sh)); put(head, i); hairs(i, h2, R, Sh);
