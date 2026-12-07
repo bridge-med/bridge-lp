@@ -290,7 +290,7 @@ v6 で増えた見た目と、町だけの部品。1ページの中で2回使う
 | B-6 | フッターの縦並びリンクが 34px(見た目を変えずに広げられない) | `.footer-col a` | 全ページのフッターの高さが変わる |
 | B-7 | 小さな inline style(`margin-top`・`text-decoration:underline`・見出しの `font-size` 上書き) | about・philosophy・research・products・projects・community | 触るページのついでに class へ |
 | B-8 | ~~44px 未満のリンク: `.story-src a`・`.toc a`~~ | stories・philosophy | v1.8 で閉じた(`.toc` を共通化して行 44px、出典は 44px、`.made a` は 920 以下で 44px) |
-| B-9 | `--ink-4` を読ませる文字に使っている: `.footer-base`(Privacy を含む)・`.tl-tag` `.tf-en` `.road-en`(`.use-nav a .n` は v1.7 で消えた) | 共通・各ページ | 全ページに響く。designer 判断 |
+| B-9 | `--ink-4` を読ませる文字に使っている: `.tl-tag` `.tf-en` `.road-en`(`.use-nav a .n` は v1.7 で消えた。`.footer-base`(Privacy を含む)は 2026-12-07 に `--ink-3` へ直した=ライト 5.1:1・ダーク 5.2:1。既存のトークンの置き換えで、§6 の追加ではない。designer) | 共通・各ページ | 全ページに響く。designer 判断 |
 | B-10 | ~~どの段にも入らない半径: `.j-thumb` `.lab-shot`(9px)~~ | journal | v1.8 で閉じた(Journal の一覧は行型になり、写しの縁は Edge) |
 | B-11 | ~~Projects の `<noscript>` がリンクのない一文だけ~~ | projects | v1.8 で閉じた(活動ごとの直リンクを `<noscript>` に置いた) |
 | B-12 | 第22条の3つ(句点・分岐点・現在地)を超える砂の用途: 番号・年・英字ラベル(`.row-num` `.princ-num` `.svc-num` `.pub-y` `.story-k` `.way-en` `.drawer-item .en`)、道のりの最後の点 | 共通・各ページ | 解釈を要する。社長判断 |

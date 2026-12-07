@@ -250,7 +250,7 @@ a { color: inherit; text-decoration: none; }
 .list-count {
   font: 600 11px/1 var(--en);
   letter-spacing: 0.08em;
-  color: var(--ink-4);
+  color: var(--ink-3);
   display: block;
   margin: 18px 0 0;
 }
@@ -276,7 +276,7 @@ a { color: inherit; text-decoration: none; }
   width: 48px;
   display: grid;
   place-items: center;
-  color: var(--ink-4);
+  color: var(--ink-3);
   transition: color .25s;
   flex-shrink: 0;
 }
@@ -286,7 +286,7 @@ a { color: inherit; text-decoration: none; }
 
 .word-detail { padding: 0 4px 16px; }
 .word-detail .d { font-size: 13px; color: var(--ink-2); line-height: 2.05; margin-top: 2px; }
-.word-detail .d .k { color: var(--ink-4); font-size: 11px; margin-right: 8px; }
+.word-detail .d .k { color: var(--ink-3); font-size: 11px; margin-right: 8px; }
 .word-detail .d .k2 { margin-left: 14px; }
 .word-detail .meta { color: var(--ink-3); }
 
@@ -309,7 +309,7 @@ a { color: inherit; text-decoration: none; }
 .mat-row .pair .arrow { color: var(--ink-4); font-family: var(--en); font-size: 13px; }
 .mat-row .pair .kotoba { font-size: 13.5px; color: var(--ink-2); line-height: 1.9; }
 .mat-row .a { font-size: 13px; color: var(--ink-2); line-height: 2.05; margin-top: 4px; }
-.mat-row .a .k { color: var(--ink-4); font-size: 11px; margin-right: 8px; }
+.mat-row .a .k { color: var(--ink-3); font-size: 11px; margin-right: 8px; }
 .mat-row .ops { display: flex; gap: 16px; }
 .mat-row .ops button {
   font-size: 12px;
@@ -340,7 +340,7 @@ a { color: inherit; text-decoration: none; }
   flex-wrap: wrap;
   gap: 6px 18px;
   font-size: 11.5px;
-  color: var(--ink-4);
+  color: var(--ink-3);
 }
 .foot a:hover { color: var(--ink-2); }
 
