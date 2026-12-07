@@ -402,7 +402,7 @@ const HAIR_GEO = (() => {
 const BALL_GEO = new THREE.SphereGeometry(1, 10, 8);   // 手・まとめ髪・ボブの後ろの厚み
 const SHOE_GEO = (() => { const g = new THREE.SphereGeometry(1, 10, 5, 0, TAU, 0, Math.PI / 2); g.scale(.027, .024, .044); g.translate(0, 0, .016); { const a = g.attributes.position, c = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) c.fill(a.getY(i) < .004 ? .3 : 1, i * 3, i * 3 + 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }   // 靴底は暗く
   return g; })();   // 靴: 低く、つま先の丸い形。原点は、かかと寄りの床
-const COLLAR_GEO = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.027, .147, .046, .027, .147, .046, 0, .094, .054], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, .15, 1, 0, .15, 1, 0, .15, 1], 3)); return g; })();   // 白衣の首元の V字の合わせ(中の服の色)。上衣と同じ座標
+const COLLAR_GEO = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([.027, .147, .046, -.027, .147, .046, 0, .094, .054], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, .15, 1, 0, .15, 1, 0, .15, 1], 3)); return g; })();   // 白衣の首元の V字の合わせ(中の服の色)。上衣と同じ座標
 /* 髪型(p.hs): 0 短い / 1 まとめ髪 / 2 ボブ。[頭の中心からの位置(頭の半径で), 大きさ(頭の半径で)] */
 const HAIR2 = [null, [[0, .55, -.95], [.36, .36, .36]], [[0, -.36, -.3], [1.0, .6, .82]]];
 /* 立つ人: 頭の中心 +.393。座る人: 座面 +.06 から腰 +.075、頭 +.358。寝る人: 体を横にして、頭は枕の上 */

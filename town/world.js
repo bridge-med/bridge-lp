@@ -818,7 +818,7 @@ function personGeos() {
   const ball = new THREE.SphereGeometry(1, 8, 6);   // 手・まとめ髪・ボブの後ろの厚み
   const shoe = new THREE.SphereGeometry(1, 8, 4, 0, TAU, 0, Math.PI / 2); shoe.scale(.027, .024, .044); shoe.translate(0, 0, .016);   // 靴: 低く、つま先の丸い形
   { const a = shoe.attributes.position, c = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) c.fill(a.getY(i) < .004 ? .3 : 1, i * 3, i * 3 + 3); shoe.setAttribute('color', new THREE.BufferAttribute(c, 3)); }   // 靴底は暗く
-  const collar = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.027, .147, .046, .027, .147, .046, 0, .094, .054], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, .15, 1, 0, .15, 1, 0, .15, 1], 3)); return g; })();   // 白衣の首元の V字の合わせ(中の服の色)。上衣と同じ座標
+  const collar = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([.027, .147, .046, -.027, .147, .046, 0, .094, .054], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, .15, 1, 0, .15, 1, 0, .15, 1], 3)); return g; })();   // 白衣の首元の V字の合わせ(中の服の色)。上衣と同じ座標
   return { body, head, hair, ball, shoe, collar };
 }
 /* 人の肌・髪・ズボン・靴の色は buildings.js の PALETTE の一か所から(中の人と同じ) */
