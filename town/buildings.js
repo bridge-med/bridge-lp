@@ -36,7 +36,8 @@ export const PALETTE = {
   screen: '#161B21', paper: '#FBF8F1', cork: '#C9A877', fabric: '#8C9A8A', fabric2: '#B9897A',
   glass: '#9DB4C2', plant: ['#7FA06F', '#8FB07C', '#6E9363'], pot: '#C98B6B',
   scrubs: ['#3F8B87', '#2E3C56'], coat: '#F3F1EB', office: ['#5A646E', '#2F3B4E', '#8C8F94'], casual: ['#C79B87', '#8FB1D1', '#D7C7AC', '#6F8A6A', '#B07F5F'],
-  skin: ['#EECFB8', '#E0BB9B', '#CBA282'], hair: ['#2A2522', '#3D332C', '#594A3D', '#8A8278'],
+  // 人の肌・髪・ズボン・靴は、ここ一か所(外の人 world.js と、中の人 interiors.js の makePalette が読む)。髪の4つめは白髪、5つめは明るい茶
+  skin: ['#F2D8C6', '#E3BF9F', '#CDA07C', '#8D6248'], hair: ['#2A2522', '#3D332C', '#594A3D', '#8A8278', '#7B5B3E'], pants: ['#4B5563', '#5B544D', '#3E4A5C', '#6B6355'], shoes: ['#F1EEE7', '#33373D'],
   poche: '#16233E', cutLight: '#E9E1D5'
 };
 

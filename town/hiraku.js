@@ -606,8 +606,8 @@ function boot() {
   // ひらいた病院の止めた画像(img/open-<時刻>-<sp|pc>.webp)。w・h は画像の大きさ、band は札の置き場(その道具の階の天井の切り口。画像の %。capture=cutaway&open5=1 の出力)
   // ひらいた病院の止めた画像(img/open-<時刻>-<sp|pc>.webp。到着の画と同じ視点・同じ枠: capture=cutaway&id=hospital&arrive=1。撮り方は tools/README.md)。
   // band は道具の札の置き場(その道具の階の天井の前の切り口の上で、横は物が画面に映る位置。live.js の bandAt)、fl は階の印(3F・2F・1F)、gy は正面の地面の線。どれも画像の %(撮ったときの出力)
-  const STILL_SP = { w: 786, h: 1448, band: { yawagaeshi: [37.84, 41.7], nidodema: [39.23, 53.34], keiji: [30.45, 64.68] }, fl: [[78.25, 44.32], [78.25, 55.92], [78.25, 67.52]], gy: 76.93 };
-  const STILL_PC = { w: 1600, h: 1000, band: { yawagaeshi: [45.37, 43.39], nidodema: [45.9, 56.45], keiji: [42.56, 69.16] }, fl: [[60.75, 46.33], [60.75, 59.34], [60.75, 72.35]], gy: 82.9 };
+  const STILL_SP = { w: 786, h: 1448, band: { yawagaeshi: [37.98, 41.7], nidodema: [39.23, 53.34], keiji: [30.45, 64.68] }, fl: [[78.25, 44.32], [78.25, 55.92], [78.25, 67.52]], gy: 76.93 };
+  const STILL_PC = { w: 1600, h: 1000, band: { yawagaeshi: [45.43, 43.39], nidodema: [45.9, 56.45], keiji: [42.56, 69.16] }, fl: [[60.75, 46.33], [60.75, 59.34], [60.75, 72.35]], gy: 82.9 };
   const OPEN_STILL = {};
   for (const t of TODS) { OPEN_STILL[t + '-sp'] = STILL_SP; OPEN_STILL[t + '-pc'] = STILL_PC; }
   // 階ごとに降りる区切り(live.js の SQ.floors と同じ)。止めた画像のときも、札と一行は同じ進みで降りる
