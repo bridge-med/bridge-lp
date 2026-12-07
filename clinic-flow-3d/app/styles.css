@@ -1047,6 +1047,7 @@ input[type="range"]::-moz-range-thumb {
 .onb-list li small { display: block; color: var(--ink-3); }
 .onb-list li.now { color: var(--ink); font-weight: 700; }
 .onb-list li.past, .onb-list li.past b { color: var(--ink-3); } /* 済んだ日。以前は opacity .6 で字が 2.6〜2.9:1 だった。薄くせず、色で一段下げる */
+.onb-list .onb-done { margin-left: 4px; font-weight: 700; font-size: 11.5px; color: var(--green-deep); white-space: nowrap; } /* 済んだ日は色だけでなく語で示す(ink-2 と ink-3 は近く、色の差だけでは「済み」が伝わらない。designer 2026-12-07) */
 .shop-locked { margin: 8px 0 0; font: 600 11.5px/1.5 var(--sans); color: var(--ink-3); }
 .yesterday-card .rs-grid.rs-3 { grid-template-columns: repeat(3, 1fr); }
 .yesterday-card .rs-item > b { font-weight: 700; font-size: 13px; } /* Level2 は今日の行(13px/700)より格上げしない(designer v90) */
