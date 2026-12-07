@@ -1150,8 +1150,8 @@ const BUILD = {
     });
     for (const [i, z0, z1, h] of DOOR) doorway(E, R, f[i], z0, z1, h, i === 0);
     const H = E.hpools;
-    // 病院の中に来る人の服(肌の3色と見分けられる色。色差 ΔE2000 20 以上。外を歩く人と最初の画面の公園の PALETTE.casual は変えない)
-    const VC = { parent: '#7A86A8', visit: '#8E6F8C', wheel: '#8C5E58', kid: '#CF5C5C', elder: '#8F8A84' };
+    // 病院の中に来る人の服(肌の色と見分けられる色。色差 ΔE2000 15 以上。外を歩く人と最初の画面の公園の PALETTE.casual は変えない)
+    const VC = { parent: '#7A86A8', visit: '#8E6F8C', wheel: '#7A5A68', kid: '#CF5C5C', elder: '#8F8A84' };
 
     // ================= 1F 受付と待合 =================
     const y1 = f[0];
