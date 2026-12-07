@@ -1086,7 +1086,7 @@ function people(world, dyn, rnd, B, plazaInfo, pathPts) {
   kinds.forEach((k, i) => {
     const o = k.o || outfits[i % outfits.length], cloth = CLOTH[o], skin = SKIN[i % 3], scrub = o === 'scrubT' || o === 'scrubI', pants = scrub ? cloth : PANTS[i % 4];
     const short = scrub || (o.startsWith('c') && i % 3 === 0), th = o === 'coat' ? cloth : pants;   // 白衣は、腿までが裾
-    bodyM.setColorAt(i, col.set(cloth)); headM.setColorAt(i, col.set(skin)); hairM.setColorAt(i, col.set(HAIR[[0, 1, 2, 0, 1, 0, 2, 3][i % 8]]));   // 白髪は8人に1人 hair2M.setColorAt(i, col);
+    bodyM.setColorAt(i, col.set(cloth)); headM.setColorAt(i, col.set(skin)); hairM.setColorAt(i, col.set(HAIR[[0, 1, 2, 0, 1, 0, 2, 3][i % 8]])); hair2M.setColorAt(i, col);   // 白髪は8人に1人
     const cols = [cloth, short ? skin : cloth, cloth, short ? skin : cloth, th, pants, th, pants];
     for (let j = 0; j < 8; j++) limbM.setColorAt(k.li + j, col.set(cols[j]));
     for (let j = 0; j < 2; j++) { handM.setColorAt(i * 2 + j, col.set(skin)); shoeM.setColorAt(i * 2 + j, col.set(SHOE[scrub || o === 'coat' ? 0 : 1])); }
@@ -1101,7 +1101,7 @@ let TODK = 0;
 const whenK = w => { const i = Math.min(1, Math.floor(TODK)), k = TODK - i; return lerp(w[i], w[Math.min(2, i + 1)], k); };
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _qt = new THREE.Quaternion(), _s = new THREE.Vector3(), _mt = new THREE.Matrix4(), _p = new THREE.Vector3(), _j = new THREE.Vector3(), _w = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 const AXX = new THREE.Vector3(1, 0, 0), AXZ = new THREE.Vector3(0, 0, 1), ZERO3 = new THREE.Vector3(0, 0, 0);
-const _d1 = new THREE.Vector3(), _d2 = new THREE.Vector3(), _nn = new THREE.Vector3(), _ank = new THREE.Vector3(), _hj = new THREE.Vector3(), DOWN3 = new THREE.Vector3(0, -1, 0), _gone = new THREE.Matrix4().compose(new THREE.Vector3(0, -20, 0), new THREE.Quaternion(), new THREE.Vector3(0, 0, 0));
+const _d1 = new THREE.Vector3(), _d2 = new THREE.Vector3(), _nn = new THREE.Vector3(), _ank = new THREE.Vector3(), _hj = new THREE.Vector3(), DOWN3 = new THREE.Vector3(0, -1, 0), _gone = new THREE.Matrix4().compose(new THREE.Vector3(0, 0, 0), new THREE.Quaternion(), new THREE.Vector3(0, 0, 0));
 /* 毎こま呼ばれる関数は、新しい物を作らない(下の作業用の物を使い回す)。長く動かしても記憶域が増えず、ごみ集めで止まらないように */
 const _AP = [0, 0, 0], _o3 = new THREE.Object3D(), _loc = new THREE.Vector3(), _cR = new THREE.Color();
 function alongPath(pts, u) { const n = pts.length - 1, f = clamp01(u) * n, i = Math.min(n - 1, Math.floor(f)), k = f - i, a = pts[i], b = pts[i + 1]; _AP[0] = lerp(a[0], b[0], k); _AP[1] = lerp(a[1], b[1], k); _AP[2] = Math.atan2(b[0] - a[0], b[1] - a[1]); return _AP; }

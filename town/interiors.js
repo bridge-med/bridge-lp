@@ -783,7 +783,8 @@ function person(E, x, y, z, ry, o = {}) {
   p.sleeve = p.sleeve || (scrub ? 'short' : [P.coat, P.office].includes(p.cloth) ? 'long' : E.r() < .5 ? 'short' : 'long');
   p.pants = p.pants || (scrub ? p.cloth : p.cloth === P.coat ? '#5B6470' : mix(p.cloth, '#363B44', .55));
   const n = E.people.length;   // 髪と靴は、人の順番から決める(乱数の並びを変えない)
-  p.hair = p.hair || P.hairs[(p.s || 1) < 1 ? 1 : [0, 1, 2, 0, 1, 0, 2, 3][n % 8]];   // 白髪は8人に1人(子どもには当てない) p.hs = p.hs ?? [0, 1, 0, 2, 0][n % 5]; p.shoes = p.shoes || P.shoes[scrub || p.cloth === P.coat ? 0 : 1];
+  p.hair = p.hair || P.hairs[(p.s || 1) < 1 ? 1 : [0, 1, 2, 0, 1, 0, 2, 3][n % 8]];   // 白髪は8人に1人(子どもには当てない)
+  p.hs = p.hs ?? [0, 1, 0, 2, 0][n % 5]; p.shoes = p.shoes || P.shoes[scrub || p.cloth === P.coat ? 0 : 1];
   E.people.push(p);
   return p;
 }
@@ -920,8 +921,14 @@ function buildPeople(E, u0) {
     M.compose(j1, qL.setFromUnitVectors(DOWN, d2), s.set(FIG.shinR * S, l2, FIG.shinR * S)); put(limbs, j + 1);
     M.compose(ank.setY(q.y + lift * S), qY.setFromAxisAngle(AXY, yaw), s.set(S, S, S)); put(shoes, k);
   };
-  const gone = (mesh, j) => mesh.setMatrixAt(j, M.compose(w.set(0, -10, 0), qL.identity(), ZERO));
+  const gone = (mesh, j) => mesh.setMatrixAt(j, M.compose(w.set(0, 0, 0), qL.identity(), ZERO));   // 大きさ 0 で隠す(遠くへ置かない: 形の外形が広がり、肖像の枠が変わる)
   const hideLimbs = (p, i) => { for (let j = 0; j < 8; j++) gone(limbs, p.li + j); for (let j = 0; j < 2; j++) { gone(hands, i * 2 + j); gone(shoes, i * 2 + j); } };
+  // 頭の行列(w・qH)と同じ所に、髪と、髪の厚み(まとめ髪・ボブ)
+  const hairs = (i, h2, R, Sh) => {
+    M.compose(w, qH, s.set(Sh, Sh, Sh)); put(hair, i);
+    if (!h2) { gone(hair2, i); return; }
+    j1.set(h2[0][0] * R, h2[0][1] * R, h2[0][2] * R).applyQuaternion(qH).add(w); M.compose(j1, qH, s.set(h2[1][0] * R, h2[1][1] * R, h2[1][2] * R)); put(hair2, i);
+  };
   let mode = 'day';
   for (const p of L) p.fk = 1;
   // f: 見つけている物(なければ null)。その手前に重なって見える人を、ふっと縮めて消す。見つけ終われば戻す
@@ -942,17 +949,12 @@ function buildPeople(E, u0) {
       // 足もとの陰(座る人・寝る人は、椅子やベッドの陰に任せる)
       if (i < NPPL && !E.noContact) feet[i].set(q.x, q.y + .012, q.z, (q.seated || p.kind === 'lie' ? 0 : p.kind === 'crouch' ? .13 : .11) * p.fk * S);
       const h2 = HAIR2[p.hs], R = FIG.headR * Sh;
-      const hairs = () => {   // 頭の行列(w・qH)と同じ所に、髪と、髪の厚み
-        M.compose(w, qH, s.set(Sh, Sh, Sh)); put(hair, i);
-        if (!h2) { gone(hair2, i); return; }
-        j1.set(h2[0][0] * R, h2[0][1] * R, h2[0][2] * R).applyQuaternion(qH).add(w); M.compose(j1, qH, s.set(h2[1][0] * R, h2[1][1] * R, h2[1][2] * R)); put(hair2, i);
-      };
       if (p.kind === 'lie') {
         // 体を倒して(顔は上)、ry の向きに頭。(x, y, z) は体の真ん中の芯。腕と脚は布団の中
         eB.set(-Math.PI / 2, q.ry, 0, 'YXZ'); qB.setFromEuler(eB); qH.copy(qB);
         const hx = -Math.sin(q.ry), hz = -Math.cos(q.ry), br = Math.sin(t * 1.1 + p.ph) * .002;
         M.compose(v.set(q.x + hx * .007, q.y + br, q.z + hz * .007), qB, s.set(S, S, S)); put(body, i);
-        w.set(q.x + hx * (.166 + R), q.y + .012, q.z + hz * (.166 + R)); M.compose(w, qH, s.set(Sh, Sh, Sh)); put(head, i); hairs();
+        w.set(q.x + hx * (.166 + R), q.y + .012, q.z + hz * (.166 + R)); M.compose(w, qH, s.set(Sh, Sh, Sh)); put(head, i); hairs(i, h2, R, Sh);
         hideLimbs(p, i);
         return;
       }
@@ -964,7 +966,7 @@ function buildPeople(E, u0) {
       M.compose(w.set(0, hu, 0).applyQuaternion(qB).add(v), qB, s.set(S, S, S)); put(body, i);
       w.set(0, hu + (FIG.head - FIG.headR) * S + R, 0).applyQuaternion(qB).add(v);
       eH.set(q.hp, q.hy, 0, 'YXZ'); qH.setFromEuler(eH).premultiply(qB);
-      M.compose(w, qH, s.set(Sh, Sh, Sh)); put(head, i); hairs();
+      M.compose(w, qH, s.set(Sh, Sh, Sh)); put(head, i); hairs(i, h2, R, Sh);
       // 腕(肩から、ひじで曲がる)と手
       const shY = hu + FIG.shY * S, hr = FIG.handR * S;
       chain(p.li, FIG.shX * S, shY, q.R[0], q.R[1], q.R[2], FIG.upper * S, FIG.fore * S, FIG.armR * S, FIG.foreR * S); M.compose(j1, qL, s.set(hr, hr, hr)); put(hands, i * 2);
@@ -973,10 +975,11 @@ function buildPeople(E, u0) {
       if (q.seated) {
         const kneeY = q.y + PERSON.sitY * S + FIG.sitHip * S - FIG.sitThigh * S * Math.sin(.1), shin = clamp(kneeY - p.fy + .004 - FIG.shoeH * S, .03 * S, .17);
         qY.setFromAxisAngle(AXY, q.ry + q.yawO);
-        [1, -1].forEach((sd, k) => {
+        for (let k = 0; k < 2; k++) {
+          const sd = k ? -1 : 1;
           chain(p.li + 4 + k * 2, sd * FIG.hipX * S, FIG.sitHip * S, Math.PI / 2 - .1 - q.lean, sd * .04, -(Math.PI / 2 - .1), FIG.sitThigh * S, shin, FIG.legR * S, FIG.shinR * S);
           M.compose(j1.setY(j1.y - FIG.shoeH * S), qY, s.set(S, S, S)); put(shoes, i * 2 + k);
-        });
+        }
       } else { leg(p.li + 4, i * 2, 1, hu, q, S); leg(p.li + 6, i * 2 + 1, -1, hu, q, S); }
     });
     for (const m of meshes) m.instanceMatrix.needsUpdate = true;
