@@ -798,18 +798,31 @@ function busStop() {
 }
 
 /* ================================================================
-   人(インスタンス): 体と頭の2つ。顔は描かない。スクラブ(青緑・藍)・白衣・事務服・普段着
+   人(インスタンス。2026-12 作り直し): 腰で上衣と脚を分け、頭は大きめ(約3.6頭身)。髪は頭と別の部品。顔は描かない
+   上衣・頭・髪・髪の厚み、腕と脚の8節、手、靴。寸法(FIG)と形は、中の担当(interiors.js)と同じ。interiors.js は建物をひらいたときに
+   読まれるので、町を先に出すために、同じ定義をここに置く。スクラブ(青緑・藍)・白衣・事務服・普段着
    ================================================================ */
+const FIG = { headR: .064, hip: .17, sitHip: .0525, head: .223, shY: .123, shX: .079, hipX: .033, upper: .068, fore: .062, armR: .023, foreR: .02, handR: .017, thigh: .082, shin: .072, sitThigh: .105, legR: .031, shinR: .026, shoeH: .016 };
+const HAIR2 = [null, [[0, .55, -.95], [.36, .36, .36]], [[0, -.36, -.3], [1.0, .6, .82]]];   // 髪型: 0 短い / 1 まとめ髪 / 2 ボブ。[頭の中心からの位置, 大きさ](頭の半径で)
 function personGeos() {
-  const H = PERSON_H;
-  const pts = [[0, 0], [.055, 0], [.06, .1], [.064, .2], [.075, .25], [.082, .3], [.07, .34], [.04, .355], [0, .36]].map(([x, y]) => new THREE.Vector2(x * H / .44, y * H / .44));
-  const body = new THREE.LatheGeometry(pts, 8);
-  const head = new THREE.SphereGeometry(.052 * H / .44, 8, 6); head.translate(0, .405 * H / .44, 0);
-  const hc = new Float32Array(head.attributes.position.count * 3);
-  for (let i = 0; i < head.attributes.position.count; i++) { const y = head.attributes.position.getY(i) - .405 * H / .44, z = head.attributes.position.getZ(i); const hair = y > -.004 || (z < -.01 && y > -.03); hc.set(hair ? [.32, .27, .24] : [1, 1, 1], i * 3); }
-  head.setAttribute('color', new THREE.BufferAttribute(hc, 3));
-  return { body, head };
+  const body = new THREE.LatheGeometry([[0, -.02], [.063, -.02], [.06, .04], [.064, .088], [.077, .112], [.08, .13], [.064, .146], [.024, .153], [0, .153]].map(([x, y]) => new THREE.Vector2(x, y)), 12); body.scale(1, 1, .66); body.computeVertexNormals();
+  const head = new THREE.SphereGeometry(FIG.headR, 14, 10); head.scale(.95, 1, .97);
+  // 髪: 頭より一回り大きい帽子。生え際は斜めの面で切り、前髪は片側へ流す
+  const R = FIG.headR * 1.09, src = new THREE.SphereGeometry(R, 18, 12).toNonIndexed(), a = src.attributes.position, nrm = src.attributes.normal, pos = [], nor = [];
+  for (let i = 0; i < a.count; i += 3) {
+    const x = (a.getX(i) + a.getX(i + 1) + a.getX(i + 2)) / 3 / R, y = (a.getY(i) + a.getY(i + 1) + a.getY(i + 2)) / 3 / R, z = (a.getZ(i) + a.getZ(i + 1) + a.getZ(i + 2)) / 3 / R;
+    if (y < .1 + .5 * z - .2 * x * Math.max(0, z)) continue;
+    for (let k = 0; k < 3; k++) { pos.push(a.getX(i + k), a.getY(i + k), a.getZ(i + k)); nor.push(nrm.getX(i + k), nrm.getY(i + k), nrm.getZ(i + k)); }
+  }
+  const hair = new THREE.BufferGeometry(); hair.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hair.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); hair.scale(.95, 1, .97);
+  const ball = new THREE.SphereGeometry(1, 8, 6);   // 手・まとめ髪・ボブの後ろの厚み
+  const shoe = new THREE.SphereGeometry(1, 8, 4, 0, TAU, 0, Math.PI / 2); shoe.scale(.027, .024, .044); shoe.translate(0, 0, .016);   // 靴: 低く、つま先の丸い形
+  { const a = shoe.attributes.position, c = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) c.fill(a.getY(i) < .004 ? .3 : 1, i * 3, i * 3 + 3); shoe.setAttribute('color', new THREE.BufferAttribute(c, 3)); }   // 靴底は暗く
+  const collar = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([.027, .147, .046, -.027, .147, .046, 0, .094, .054], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, .15, 1, 0, .15, 1, 0, .15, 1], 3)); return g; })();   // 白衣の首元の V字の合わせ(中の服の色)。上衣と同じ座標
+  return { body, head, hair, ball, shoe, collar };
 }
+/* 人の肌・髪・ズボン・靴の色は buildings.js の PALETTE の一か所から(中の人と同じ) */
+const SKIN = PALETTE.skin, HAIR = PALETTE.hair, PANTS = PALETTE.pants, SHOE = PALETTE.shoes;
 const CLOTH = { scrubT: '#4E9993', scrubI: '#33446A', coat: '#F3F1EB', officeG: '#5A646E', officeN: '#2F3B4E', c1: '#C79B87', c2: '#8FB1D1', c3: '#D7C7AC', c4: '#6F8A6A', c5: '#B07F5F', c6: '#E8E2D6' };
 
 /* ================================================================
@@ -1004,8 +1017,7 @@ function signAtlas() {
 /* ---------- 人: 建物の役割と時間帯に結びつけて動く(BRIEF 10.2「町の生活感」)。目立つ出来事は約5秒に1つ、騒がしくしない ----------
    腕と腿は、中の担当(interiors.js)の LIMB_GEO・LIMB と同じ形と寸法(公園の中の人とそろえる)。interiors.js は建物をひらいたときに
    読まれるので、町を先に出すために、同じ定義をここに置く */
-const LIMB_GEO = (() => { const g = new THREE.CylinderGeometry(1, .9, 1, 5, 1, true); g.translate(0, -.5, 0); return g; })();
-const LIMB = { shoulder: [.082, .3], upper: .085, fore: .08, armR: .016, foreR: .014, hip: [.036, .075], thigh: .12, legR: .021, shinR: .018 };
+const LIMB_GEO = (() => { const g = new THREE.CylinderGeometry(1, .88, 1, 8, 1, true); g.translate(0, -.5, 0); return g; })();
 /* 出来事の暦: CYC 秒の輪の中に、5.2 秒おきに出来事が始まる。時間帯(昼・夕・夜)ごとに並びが違う。夜は静か */
 const CYC = 36.4, SLOT = 5.2;
 const SCHED = [
@@ -1015,11 +1027,11 @@ const SCHED = [
 ];
 const EVD = { commute: 16, commute2: 16, lunch: 27, library: 21, clinic: 13, gallery: 17, bus: 24, bus2: 24, night: 15, night2: 15, ambulance: 24 };
 function people(world, dyn, rnd, B, plazaInfo, pathPts) {
-  const { body, head } = personGeos();
+  const G = personGeos();
   const N = 42;
-  const mk = (g, vc) => { const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .85, vertexColors: !!vc }), N); m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false; world.add(m); return m; };
-  const bodyM = mk(body), headM = mk(head, true); headM.castShadow = false;
-  const skins = ['#EECFB8', '#E0BB9B', '#CBA282'], col = new THREE.Color();
+  const mk = (g, n = N, vc = false) => { const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .85, vertexColors: vc }), n); m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; world.add(m); return m; };
+  const bodyM = mk(G.body), headM = mk(G.head), hairM = mk(G.hair), hair2M = mk(G.ball), handM = mk(G.ball, N * 2), shoeM = mk(G.shoe, N * 2, true), collarM = mk(G.collar); bodyM.castShadow = true;
+  const col = new THREE.Color();
   const doorOf = (id, k = 0) => { const b = B[id]; if (!b) return null; const [dx, dz] = b.ex.door; const v = new THREE.Vector3(dx + k, 0, dz).applyEuler(b.grp.rotation).add(b.grp.position); v.y = 0; return v; };
   const fwd = id => new THREE.Vector3(0, 0, 1).applyEuler(B[id].grp.rotation);
   const kinds = [];
@@ -1070,27 +1082,28 @@ function people(world, dyn, rnd, B, plazaInfo, pathPts) {
   while (kinds.length > N) kinds.pop();
   // 服の色と袖(スクラブは半袖で、前腕は肌)。座る人には腿とすねも
   const outfits = ['scrubT', 'scrubI', 'coat', 'c1', 'officeG', 'c2', 'officeN', 'c3', 'c4', 'c5', 'c6', 'c2', 'c3'];
-  let nl = 0;
-  kinds.forEach((k, i) => { k.li = nl; k.ln = k.k === 'ev' && (k.ev === 'lunch' || k.seated) ? 8 : 4; nl += k.ln; });
-  const limbM = new THREE.InstancedMesh(LIMB_GEO, new THREE.MeshStandardMaterial({ roughness: .85 }), nl); limbM.frustumCulled = false; limbM.castShadow = false; world.add(limbM);
+  kinds.forEach((k, i) => { k.li = i * 8; k.ln = 8; });
+  const limbM = mk(LIMB_GEO, N * 8);
   const P = [];
   kinds.forEach((k, i) => {
-    const o = k.o || outfits[i % outfits.length], cloth = CLOTH[o], skin = skins[i % 3], pants = o === 'scrubT' || o === 'scrubI' ? cloth : ['#4B5563', '#5B544D', '#3E4A5C', '#6B6355'][i % 4];
-    const short = o === 'scrubT' || o === 'scrubI' || (o.startsWith('c') && i % 3 === 0);
-    bodyM.setColorAt(i, col.set(cloth)); headM.setColorAt(i, col.set(skin));
-    const cols = [cloth, short ? skin : cloth, cloth, short ? skin : cloth, pants, pants, pants, pants];
-    for (let j = 0; j < k.ln; j++) limbM.setColorAt(k.li + j, col.set(cols[j]));
-    P.push(Object.assign(k, { i, pos: new THREE.Vector3(), yaw: 0, s: 1 }));
+    const o = k.o || outfits[i % outfits.length], cloth = CLOTH[o], skin = SKIN[i % SKIN.length], scrub = o === 'scrubT' || o === 'scrubI', pants = scrub ? cloth : PANTS[i % 4];
+    const short = scrub || (o.startsWith('c') && i % 3 === 0), th = o === 'coat' ? cloth : pants;   // 白衣は、腿までが裾
+    bodyM.setColorAt(i, col.set(cloth)); headM.setColorAt(i, col.set(skin)); hairM.setColorAt(i, col.set(HAIR[[0, 1, 2, 0, 4, 1, 2, 3][i % 8]])); hair2M.setColorAt(i, col); collarM.setColorAt(i, col.set(CLOTH.scrubI));   // 白髪は8人に1人
+    const cols = [cloth, short ? skin : cloth, cloth, short ? skin : cloth, th, pants, th, pants];
+    for (let j = 0; j < 8; j++) limbM.setColorAt(k.li + j, col.set(cols[j]));
+    for (let j = 0; j < 2; j++) { handM.setColorAt(i * 2 + j, col.set(skin)); shoeM.setColorAt(i * 2 + j, col.set(SHOE[scrub || o === 'coat' ? 0 : 1])); }
+    P.push(Object.assign(k, { i, coat: o === 'coat', hs: [0, 1, 0, 2, 0][i % 5], pos: new THREE.Vector3(), yaw: 0, s: 1 }));
   });
-  for (let i = kinds.length; i < N; i++) { bodyM.setColorAt(i, col.set('#FFFFFF')); headM.setColorAt(i, col.set('#FFFFFF')); }
-  bodyM.count = headM.count = kinds.length;
-  dyn.people = { bodyM, headM, limbM, P, B };
+  const all = [bodyM, headM, hairM, hair2M, limbM, handM, shoeM, collarM];
+  for (const m of all) m.count = m.count / N * kinds.length;
+  dyn.people = { bodyM, headM, hairM, hair2M, limbM, handM, shoeM, collarM, all, P, B };
 }
 /* 時間帯(applyTod が覚える。0 昼 / 1 夕 / 2 夜)。live.js を変えずに、人の動きを時間帯で変える */
 let TODK = 0;
 const whenK = w => { const i = Math.min(1, Math.floor(TODK)), k = TODK - i; return lerp(w[i], w[Math.min(2, i + 1)], k); };
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _qt = new THREE.Quaternion(), _s = new THREE.Vector3(), _mt = new THREE.Matrix4(), _p = new THREE.Vector3(), _j = new THREE.Vector3(), _w = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 const AXX = new THREE.Vector3(1, 0, 0), AXZ = new THREE.Vector3(0, 0, 1), ZERO3 = new THREE.Vector3(0, 0, 0);
+const _d1 = new THREE.Vector3(), _d2 = new THREE.Vector3(), _nn = new THREE.Vector3(), _ank = new THREE.Vector3(), _hj = new THREE.Vector3(), DOWN3 = new THREE.Vector3(0, -1, 0), _gone = new THREE.Matrix4().compose(new THREE.Vector3(0, 0, 0), new THREE.Quaternion(), new THREE.Vector3(0, 0, 0));
 /* 毎こま呼ばれる関数は、新しい物を作らない(下の作業用の物を使い回す)。長く動かしても記憶域が増えず、ごみ集めで止まらないように */
 const _AP = [0, 0, 0], _o3 = new THREE.Object3D(), _loc = new THREE.Vector3(), _cR = new THREE.Color();
 function alongPath(pts, u) { const n = pts.length - 1, f = clamp01(u) * n, i = Math.min(n - 1, Math.floor(f)), k = f - i, a = pts[i], b = pts[i + 1]; _AP[0] = lerp(a[0], b[0], k); _AP[1] = lerp(a[1], b[1], k); _AP[2] = Math.atan2(b[0] - a[0], b[1] - a[1]); return _AP; }
@@ -1177,39 +1190,67 @@ export function placePeople(dyn, t, blocked, hide) {   // hide(x, z): v6 の舞�
     y = yAbs !== null ? yAbs : y + groundY(x, z) + (sit ? .19 : 0);
     if (blocked && blocked(x, z)) y += WALL;
     if (hide && hide(x, z)) s = 0;
-    const sy = sit ? .7 : 1;
-    _p.set(x, y + bob, z); _q.setFromAxisAngle(_up, yaw); _s.set(s, s * sy, s); _mt.compose(_p, _q, _s);
-    D.bodyM.setMatrixAt(p.i, _mt);
-    _w.set(0, (sy * .36 + .045 - .405) * s, 0); _p.add(_w); _s.set(s, s, s); _mt.compose(_p, _q, _s); D.headM.setMatrixAt(p.i, _mt);
-    _p.sub(_w);
-    // 腕(肩から、ひじで曲がる)。歩く人は振り、話す人は片手で身ぶり、座る人は膝の上、読む人は本を胸の前に
-    const sw = walk ? Math.sin(t * 3.5 + p.i) * .38 : 0, gA = .55 + .2 * Math.sin(t * 1.3 + p.ph);
+    const i2 = p.i * 2;
+    if (s < .01) {
+      D.bodyM.setMatrixAt(p.i, _gone); D.headM.setMatrixAt(p.i, _gone); D.hairM.setMatrixAt(p.i, _gone); D.hair2M.setMatrixAt(p.i, _gone); D.collarM.setMatrixAt(p.i, _gone);
+      for (let j = 0; j < 8; j++) L.setMatrixAt(p.li + j, _gone);
+      for (let j = 0; j < 2; j++) { D.handM.setMatrixAt(i2 + j, _gone); D.shoeM.setMatrixAt(i2 + j, _gone); }
+      continue;
+    }
+    // 上衣は腰から、頭と髪はその上。座る人は、腰が座面
+    const hu = (sit ? FIG.sitHip : FIG.hip) * s, fx = Math.sin(yaw), fz = Math.cos(yaw), gait = walk ? Math.sin(t * 3.5 + p.i) : 0;
+    _p.set(x, y + bob, z); _q.setFromAxisAngle(_up, yaw);
+    _mt.compose(_j.set(x, y + bob + hu, z), _q, _s.set(s, s, s)); D.bodyM.setMatrixAt(p.i, _mt); D.collarM.setMatrixAt(p.i, p.coat ? _mt : _gone);
+    _j.y += FIG.head * s; _mt.compose(_j, _q, _s); D.headM.setMatrixAt(p.i, _mt); D.hairM.setMatrixAt(p.i, _mt);
+    const h2 = HAIR2[p.hs], HR = FIG.headR * s;
+    if (h2) { _w.set(h2[0][0] * HR, h2[0][1] * HR, h2[0][2] * HR).applyQuaternion(_q).add(_j); _mt.compose(_w, _q, _s.set(h2[1][0] * HR, h2[1][1] * HR, h2[1][2] * HR)); D.hair2M.setMatrixAt(p.i, _mt); } else D.hair2M.setMatrixAt(p.i, _gone);
+    // 腕(肩から、ひじで曲がる)と手。歩く人は振り、話す人は片手で身ぶり、座る人は膝の上、読む人は本を胸の前に
+    const sw = gait * .38, gA = .55 + .2 * Math.sin(t * 1.3 + p.ph);
     for (let si = 0; si < 2; si++) {
-      const side = si ? -1 : 1, j = p.li + (side > 0 ? 0 : 2);
+      const side = si ? -1 : 1, j = p.li + si * 2;
       let a, sp, e;   // 肩の前への振り・横への開き・ひじの曲げ
       if (read) { a = .85; sp = .1; e = 1.25; } else if (sit) { a = .5; sp = .08; e = .75; } else if (gest && side > 0) { a = gA; sp = .15; e = 1.05; } else { const w = side * sw; a = .06 + w; sp = .1; e = .18 + Math.max(0, w) * .4; }
-      if (s < .01) { _mt.compose(_w.set(0, -20, 0), _q2.identity(), ZERO3); L.setMatrixAt(j, _mt); L.setMatrixAt(j + 1, _mt); continue; }
-      _j.set(side * LIMB.shoulder[0] * s, sy * LIMB.shoulder[1] * s, 0).applyQuaternion(_q).add(_p);
+      _j.set(side * FIG.shX * s, hu + FIG.shY * s, 0).applyQuaternion(_q).add(_p);
       _q2.copy(_q).multiply(_qt.setFromAxisAngle(AXZ, side * sp)).multiply(_qt.setFromAxisAngle(AXX, -a));
-      _mt.compose(_j, _q2, _s.set(LIMB.armR * s, LIMB.upper * s, LIMB.armR * s)); L.setMatrixAt(j, _mt);
-      _j.add(_w.set(0, -LIMB.upper * s, 0).applyQuaternion(_q2));
+      _mt.compose(_j, _q2, _s.set(FIG.armR * s, FIG.upper * s, FIG.armR * s)); L.setMatrixAt(j, _mt);
+      _j.add(_w.set(0, -FIG.upper * s, 0).applyQuaternion(_q2));
       _q2.multiply(_qt.setFromAxisAngle(AXX, -e));
-      _mt.compose(_j, _q2, _s.set(LIMB.foreR * s, LIMB.fore * s, LIMB.foreR * s)); L.setMatrixAt(j + 1, _mt);
+      _mt.compose(_j, _q2, _s.set(FIG.foreR * s, FIG.fore * s, FIG.foreR * s)); L.setMatrixAt(j + 1, _mt);
+      _j.add(_w.set(0, -FIG.fore * s, 0).applyQuaternion(_q2));
+      _mt.compose(_j, _q2, _s.set(FIG.handR * s, FIG.handR * s, FIG.handR * s)); D.handM.setMatrixAt(i2 + si, _mt);
     }
-    // 座る人の腿とすね(腿は座面で前へ、すねは下へ)
-    if (p.ln > 4) for (let si = 0; si < 2; si++) {
-      const side = si ? -1 : 1, j = p.li + (side > 0 ? 4 : 6);
-      if (!sit || s < .01) { _mt.compose(_w.set(0, -20, 0), _q2.identity(), ZERO3); L.setMatrixAt(j, _mt); L.setMatrixAt(j + 1, _mt); continue; }
-      _j.set(side * LIMB.hip[0] * s, LIMB.hip[1] * sy * s, 0).applyQuaternion(_q).add(_p);
-      _q2.copy(_q).multiply(_qt.setFromAxisAngle(AXZ, side * .04)).multiply(_qt.setFromAxisAngle(AXX, -(Math.PI / 2 - .1)));
-      _mt.compose(_j, _q2, _s.set(LIMB.legR * s, LIMB.thigh * s, LIMB.legR * s)); L.setMatrixAt(j, _mt);
-      _j.add(_w.set(0, -LIMB.thigh * s, 0).applyQuaternion(_q2));
-      _q2.multiply(_qt.setFromAxisAngle(AXX, Math.PI / 2 - .1));
-      const shin = clamp(_j.y - (yAbs !== null ? yAbs - .14 : groundY(x, z)), .04, .2);
-      _mt.compose(_j, _q2, _s.set(LIMB.shinR * s, shin, LIMB.shinR * s)); L.setMatrixAt(j + 1, _mt);
+    // 脚と靴: 座る人は、腿は座面で前へ、すねは下へ。立つ人・歩く人は、腰から地面の足へ(歩く人は前後に振り、前の足を少し上げる)
+    for (let si = 0; si < 2; si++) {
+      const side = si ? -1 : 1, j = p.li + 4 + si * 2;
+      if (sit) {
+        _j.set(side * FIG.hipX * s, hu, 0).applyQuaternion(_q).add(_p);
+        _q2.copy(_q).multiply(_qt.setFromAxisAngle(AXZ, side * .04)).multiply(_qt.setFromAxisAngle(AXX, -(Math.PI / 2 - .1)));
+        _mt.compose(_j, _q2, _s.set(FIG.legR * s, FIG.sitThigh * s, FIG.legR * s)); L.setMatrixAt(j, _mt);
+        _j.add(_w.set(0, -FIG.sitThigh * s, 0).applyQuaternion(_q2));
+        _q2.multiply(_qt.setFromAxisAngle(AXX, Math.PI / 2 - .1));
+        const fl = yAbs !== null ? yAbs - .14 : groundY(x, z), shin = clamp(_j.y - fl - FIG.shoeH * s, .03, .2);
+        _mt.compose(_j, _q2, _s.set(FIG.shinR * s, shin, FIG.shinR * s)); L.setMatrixAt(j + 1, _mt);
+        _j.y -= shin + FIG.shoeH * s; _mt.compose(_j, _q, _s.set(s, s, s)); D.shoeM.setMatrixAt(i2 + si, _mt);
+        continue;
+      }
+      const fw = -side * gait * .045, lift = Math.max(0, -side * gait) * .014 * s;
+      _hj.set(side * FIG.hipX * s, hu, 0).applyQuaternion(_q).add(_p);
+      _ank.set(x + (fz * side * FIG.hipX + fx * fw) * s, y + FIG.shoeH * s + lift, z + (-fx * side * FIG.hipX + fz * fw) * s);
+      let l1 = FIG.thigh * s, l2 = FIG.shin * s; _d1.subVectors(_ank, _hj); const Ld = _d1.length(); _d1.divideScalar(Ld || 1);
+      if (Ld >= l1 + l2 - 1e-4) { const k2 = Math.min(1.25, Ld / (l1 + l2)); l1 *= k2; l2 *= k2; _d2.copy(_d1); }
+      else {
+        const cA = clamp((l1 * l1 + Ld * Ld - l2 * l2) / (2 * l1 * Ld), -1, 1), A = Math.acos(cA);
+        _nn.set(fx, 0, fz).addScaledVector(_d1, -(fx * _d1.x + fz * _d1.z)).normalize();
+        _d2.copy(_d1); _d1.multiplyScalar(cA).addScaledVector(_nn, Math.sin(A));
+        _d2.multiplyScalar(Ld).addScaledVector(_d1, -l1).normalize();
+      }
+      _mt.compose(_hj, _q2.setFromUnitVectors(DOWN3, _d1), _s.set(FIG.legR * s, l1, FIG.legR * s)); L.setMatrixAt(j, _mt);
+      _hj.addScaledVector(_d1, l1);
+      _mt.compose(_hj, _q2.setFromUnitVectors(DOWN3, _d2), _s.set(FIG.shinR * s, l2, FIG.shinR * s)); L.setMatrixAt(j + 1, _mt);
+      _ank.y -= FIG.shoeH * s; _mt.compose(_ank, _q, _s.set(s, s, s)); D.shoeM.setMatrixAt(i2 + si, _mt);
     }
   }
-  D.bodyM.instanceMatrix.needsUpdate = true; D.headM.instanceMatrix.needsUpdate = true; L.instanceMatrix.needsUpdate = true;
+  for (const m of D.all) m.instanceMatrix.needsUpdate = true;
 }
 
 /* ---------- 乗り物: 環状の道のバス(バス停で止まる)・車・自転車、救急口に着く白い車(青緑の線。赤十字は使わない) ---------- */
@@ -1244,11 +1285,25 @@ function vehicles(world, dyn, B) {
   dyn.hcar = { mesh: hc, pts, stop: new THREE.Vector3(pts[pts.length - 1][0], 0, pts[pts.length - 1][1]) };
   // 自転車(2台・乗る人つき)
   const bk = new THREE.InstancedMesh(bakeGeo(bike('#56606A')), vcMat({ r: .6 }), 2); bk.castShadow = true; bk.frustumCulled = false; world.add(bk);
-  const rider = personGeos();
-  const rd = new THREE.InstancedMesh(rider.body, new THREE.MeshStandardMaterial({ roughness: .85 }), 2), rh = new THREE.InstancedMesh(rider.head, new THREE.MeshStandardMaterial({ roughness: .8, vertexColors: true }), 2);
-  for (const m of [rd, rh]) { m.castShadow = true; m.frustumCulled = false; world.add(m); }
-  rd.setColorAt(0, new THREE.Color(CLOTH.c2)); rd.setColorAt(1, new THREE.Color(CLOTH.scrubT)); rh.setColorAt(0, new THREE.Color('#E0BB9B')); rh.setColorAt(1, new THREE.Color('#EECFB8'));
-  dyn.bikes = { mesh: bk, rd, rh, list: [{ a: deg(66), sp: .08, ph: 1.3, half: .29 }, { a: deg(262), sp: .08, ph: 3.4, half: .29 }] };
+  // 乗る人: 上衣・頭・髪と、ハンドルへ伸ばした腕、ペダルへ下ろした脚と靴(姿勢は動かさない。自転車の行列に、部品ごとの置き場を掛ける)
+  const rg = personGeos(), rmat = () => new THREE.MeshStandardMaterial({ roughness: .85 }), rparts = [], rcol = new THREE.Color();
+  const rmesh = (g, per, cols) => { const m = new THREE.InstancedMesh(g, rmat(), 2 * per); m.castShadow = per === 1 && g === rg.body; m.frustumCulled = false; world.add(m); const loc = []; rparts.push({ m, per, loc }); for (let b = 0; b < 2; b++) for (let k = 0; k < per; k++) m.setColorAt(b * per + k, rcol.set(cols(b, k))); return loc; };
+  const RC = [[CLOTH.c2, SKIN[1], HAIR[1], PANTS[0]], [CLOTH.scrubT, SKIN[0], HAIR[0], CLOTH.scrubT]], rm4 = (px, py, pz, dir, sx, sy, sz) => new THREE.Matrix4().compose(new THREE.Vector3(px, py, pz), dir ? new THREE.Quaternion().setFromUnitVectors(DOWN3, dir) : new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz));
+  const RH = .06;   // 腰(サドル)の高さ
+  rmesh(rg.body, 1, b => RC[b][0]).push(rm4(0, RH, 0, null, 1, 1, 1));
+  rmesh(rg.head, 1, b => RC[b][1]).push(rm4(0, RH + FIG.head, 0, null, 1, 1, 1));
+  rmesh(rg.hair, 1, b => RC[b][2]).push(rm4(0, RH + FIG.head, 0, null, 1, 1, 1));
+  const rl = rmesh(LIMB_GEO, 8, (b, k) => k < 4 ? RC[b][0] : RC[b][3]), rs = rmesh(rg.shoe, 2, () => SHOE[1]);
+  const aD = new THREE.Vector3(0, -.55, .83).normalize(), tD = new THREE.Vector3(0, -.5, .87).normalize(), sD = new THREE.Vector3(0, -1, .08).normalize();
+  for (const sd of [1, -1]) {
+    const sx = sd * FIG.shX, sy = RH + FIG.shY, hx = sd * FIG.hipX;
+    rl.push(rm4(sx, sy, 0, aD, FIG.armR, FIG.upper, FIG.armR), rm4(sx, sy + aD.y * FIG.upper, aD.z * FIG.upper, aD, FIG.foreR, FIG.fore, FIG.foreR));
+    const kx = tD.z * FIG.thigh, ky = RH + tD.y * FIG.thigh;
+    rl.push(rm4(hx, RH, 0, tD, FIG.legR, FIG.thigh, FIG.legR), rm4(hx, ky, kx, sD, FIG.shinR, FIG.shin, FIG.shinR));
+    rs.push(rm4(hx, ky + sD.y * FIG.shin - FIG.shoeH, kx + sD.z * FIG.shin, null, 1, 1, 1));
+  }
+  rl.splice(0, rl.length, rl[0], rl[1], rl[4], rl[5], rl[2], rl[3], rl[6], rl[7]);   // 腕4節(服の色)、脚4節(ズボンの色)の順に
+  dyn.bikes = { mesh: bk, rparts, list: [{ a: deg(66), sp: .08, ph: 1.3, half: .29 }, { a: deg(262), sp: .08, ph: 3.4, half: .29 }] };
   dyn.lane = [...dyn.cars.list, ...dyn.bikes.list];   // 内の車線の物(毎こま並べ直さない)
 }
 const STOP_DWELL = 2.6, BUS_P = 2 * CYC, BUS_PH = 11.0;
@@ -1324,9 +1379,9 @@ export function placeVehicles(dyn, t, dt, blockedAng) {
   // 自転車(内の車線の内側の寄り。動きは上の車線の計算で)
   for (let i = 0; i < bk.list.length; i++) {
     const m = _o3; placeOnRing(m, bk.list[i].a, LANE_IN - .04, y0, -1); m.updateMatrix(); bk.mesh.setMatrixAt(i, m.matrix);
-    m.position.y += .14; m.rotation.y += Math.PI / 2; m.updateMatrix(); bk.rd.setMatrixAt(i, m.matrix); bk.rh.setMatrixAt(i, m.matrix);   // 乗る人の形は顔が +Z。自転車の前(+X)へ向ける
+    m.position.y += .14; m.rotation.y += Math.PI / 2; m.updateMatrix(); for (const rp of bk.rparts) for (let k = 0; k < rp.per; k++) rp.m.setMatrixAt(i * rp.per + k, _mt.multiplyMatrices(m.matrix, rp.loc[k]));   // 乗る人の形は顔が +Z。自転車の前(+X)へ向ける
   }
-  bk.mesh.instanceMatrix.needsUpdate = bk.rd.instanceMatrix.needsUpdate = bk.rh.instanceMatrix.needsUpdate = true;
+  bk.mesh.instanceMatrix.needsUpdate = true; for (const rp of bk.rparts) rp.m.instanceMatrix.needsUpdate = true;
 }
 const fwdAng = (a, b) => ((b - a) % TAU + TAU) % TAU;   // a から前へ b までの角度
 /* 環状の道に置く。乗り物の形は前が +X。dir > 0 は左回り(a が増える。バス)、dir < 0 は右回り(a が減る。車と自転車)。

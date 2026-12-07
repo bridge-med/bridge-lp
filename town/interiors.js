@@ -61,7 +61,7 @@ function makePalette(p) {
     sheet: '#F7F5F0', blanket: mix(pe[0], '#FFFFFF', .55), teal: pe[0], tealSoft: mix(pe[0], '#FFFFFF', .5), pot: mix(P.sand, P.terra, .2),
     scrub: pe[0], scrubNavy: pe[1], coat: pe[2], office: pe[3], casual: [pe[4], pe[5], pe[6], P.terraLight, mix(pe[5], pe[4], .5)],
     notes: ['#F2D46B', '#F0AFA5', '#A4CDEA', '#BFE2B0'], books: [P.terra, mix(P.sage, '#5D7F70', .5), '#E6C76E', mix(pe[5], '#2E5A8A', .3), P.navy, mix(P.wood, '#6E4B36', .3), mix(P.terra, P.sand, .4), '#F3EFE6', pe[0], '#8E5A6B', mix(P.glassDark, '#3E5C7A', .3)],
-    hair: '#3A302A'
+    hair: '#3A302A', hairs: ['#2A2522', '#3D332C', '#594A3D', '#8A8278', '#7B5B3E'], shoes: ['#F1EEE7', '#33373D']   // 人の髪と靴(渡された色 buildings.js の PALETTE があれば、下でそちらに替える)
   });
   R.poche = (p && p.poche) || '#16233E';      // 切り口の線(断面図の poché)
   R.cutLight = (p && p.cutLight) || mix(P.slab, '#FFFFFF', .38);   // 切り口の残り(壁の厚みの淡い面)
@@ -72,6 +72,8 @@ function makePalette(p) {
     if (p.office) R.office = one(p.office);
     if (Array.isArray(p.casual) && p.casual.length) R.casual = p.casual.slice();
     if (Array.isArray(p.skin) && p.skin.length) R.skin = p.skin.slice();
+    if (Array.isArray(p.hair) && p.hair.length) R.hairs = p.hair.slice();
+    if (Array.isArray(p.shoes) && p.shoes.length) R.shoes = p.shoes.slice();
     if (Array.isArray(p.plant) && p.plant.length) R.leaf = [0, 1, 2, 3].map(i => p.plant[i % p.plant.length]);
     for (const key of ['pot', 'paper', 'cork']) if (p[key]) R[key] = p[key];
     if (p.screen) R.screenOff = p.screen;
@@ -381,17 +383,32 @@ function inMat(u, o = {}) {
 }
 
 /* ================================================================
-   人(外の町 hiraku/world.js の personGeos と同じ形: 肩のある体と、上と後ろが髪の頭。顔は描かない)
-   体の原点は足もと、頭は中心。背の高さ .457(外側の PERSON_H .44 の人と同じ)
+   人(2026-12 作り直し。外の町 world.js の人と同じ形と寸法): 腰で上衣と脚を分け、頭は大きめ(約3.6頭身)。髪は頭と別の部品。顔は描かない
+   体の原点は足もと。背の高さ .457(外側の PERSON_H .44 の人と同じ)。上衣の原点は腰、頭の原点は中心
    ================================================================ */
-const BODY_GEO = new THREE.LatheGeometry([[0, 0], [.055, 0], [.06, .1], [.064, .2], [.075, .25], [.082, .3], [.07, .34], [.04, .355], [0, .36]].map(([x, y]) => new THREE.Vector2(x, y)), 9);
-const HEAD_GEO = (() => {
-  const g = new THREE.SphereGeometry(.052, 9, 7), n = g.attributes.position.count, c = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i), z = g.attributes.position.getZ(i); c.set(y > -.004 || (z < -.01 && y > -.03) ? [.32, .27, .24] : [1, 1, 1], i * 3); }
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g;
+export const FIG = { headR: .064, hip: .17, sitHip: .075, head: .223, shY: .123, shX: .079, hipX: .033, upper: .068, fore: .062, armR: .023, foreR: .02, handR: .017, thigh: .082, shin: .072, sitThigh: .105, legR: .031, shinR: .026, shoeH: .016 };
+const BODY_GEO = (() => { const g = new THREE.LatheGeometry([[0, -.02], [.063, -.02], [.06, .04], [.064, .088], [.077, .112], [.08, .13], [.064, .146], [.024, .153], [0, .153]].map(([x, y]) => new THREE.Vector2(x, y)), 14); g.scale(1, 1, .66); g.computeVertexNormals(); return g; })();
+const HEAD_GEO = (() => { const g = new THREE.SphereGeometry(FIG.headR, 16, 12); g.scale(.95, 1, .97); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return g; })();
+/* 髪: 頭より一回り大きい帽子。生え際は斜めの面で切り、前髪は片側へ流す。後ろは首の上まで */
+const HAIR_GEO = (() => {
+  const R = FIG.headR * 1.09, src = new THREE.SphereGeometry(R, 20, 14).toNonIndexed(), a = src.attributes.position, nrm = src.attributes.normal, pos = [], nor = [];
+  for (let i = 0; i < a.count; i += 3) {
+    const x = (a.getX(i) + a.getX(i + 1) + a.getX(i + 2)) / 3 / R, y = (a.getY(i) + a.getY(i + 1) + a.getY(i + 2)) / 3 / R, z = (a.getZ(i) + a.getZ(i + 1) + a.getZ(i + 2)) / 3 / R;
+    if (y < .1 + .5 * z - .2 * x * Math.max(0, z)) continue;
+    for (let k = 0; k < 3; k++) { pos.push(a.getX(i + k), a.getY(i + k), a.getZ(i + k)); nor.push(nrm.getX(i + k), nrm.getY(i + k), nrm.getZ(i + k)); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.scale(.95, 1, .97); return g;
 })();
-/* 立つ人: 頭の中心 +.405。座る人: 体を縦 .7 にして +.06 から、頭 +.356。寝る人: 体を横にして、頭は枕の上 */
-export const PERSON = { headY: .405, sitY: .06, sitScale: .7, sitHeadY: .356, height: .457 };
+const BALL_GEO = new THREE.SphereGeometry(1, 10, 8);   // 手・まとめ髪・ボブの後ろの厚み
+const SHOE_GEO = (() => { const g = new THREE.SphereGeometry(1, 10, 5, 0, TAU, 0, Math.PI / 2); g.scale(.027, .024, .044); g.translate(0, 0, .016); { const a = g.attributes.position, c = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) c.fill(a.getY(i) < .004 ? .3 : 1, i * 3, i * 3 + 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }   // 靴底は暗く
+  return g; })();   // 靴: 低く、つま先の丸い形。原点は、かかと寄りの床
+const COLLAR_GEO = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([.027, .147, .046, -.027, .147, .046, 0, .094, .054], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, .15, 1, 0, .15, 1, 0, .15, 1], 3)); return g; })();   // 白衣の首元の V字の合わせ(中の服の色)。上衣と同じ座標
+/* 髪型(p.hs): 0 短い / 1 まとめ髪 / 2 ボブ。[頭の中心からの位置(頭の半径で), 大きさ(頭の半径で)] */
+const HAIR2 = [null, [[0, .55, -.95], [.36, .36, .36]], [[0, -.36, -.3], [1.0, .6, .82]]];
+/* 立つ人: 頭の中心 +.393。座る人: 座面 +.06 から腰 +.075、頭 +.358。寝る人: 体を横にして、頭は枕の上 */
+export const PERSON = { headY: FIG.hip + FIG.head, sitY: .06, sitScale: .7, sitHeadY: .06 + FIG.sitHip + FIG.head, height: .457 };
+/* 腰の高さ(体の軸に沿って、足もと・座面から)。しゃがむ・かがむ人は腰を落とす */
+const hipUp = q => q.seated ? FIG.sitHip : FIG.hip * Math.max(.25, 1 - (1 - q.sy) * 1.6);
 /* 姿勢: [体の縦の縮み, 前への傾き(rad), 頭の俯き(+ で下を向く)]。座る姿勢は椅子の高さ(sitY)から */
 const POSE = {
   stand: [1, 0, 0], talk: [1, .035, .05], walk: [1, .06, .04], climb: [1, .13, .1], bend: [.96, .5, .4], crouch: [.56, .32, .3], reach: [1, -.06, -.3],
@@ -399,9 +416,8 @@ const POSE = {
 };
 const SEATED = new Set(['sit', 'listen', 'type', 'write', 'read', 'look']);
 /* 腕と脚の1節(長さ 1・太さ 1 の柱。インスタンスごとに太さと長さを掛ける)。上の端を関節に置き、下へのびる
-   腕は二の腕と前腕(ひじで曲がる)、座る人は腿とすね(ひざで曲がる)。町の人にも同じ形を使えるように export する */
-export const LIMB_GEO = (() => { const g = new THREE.CylinderGeometry(1, .9, 1, 5, 1, true); g.translate(0, -.5, 0); return g; })();
-export const LIMB = { shoulder: [.082, .3], upper: .085, fore: .08, armR: .016, foreR: .014, hip: [.036, .075], thigh: .12, legR: .021, shinR: .018 };
+   腕は二の腕と前腕(ひじで曲がる)、脚は腿とすね(ひざで曲がる)。寸法は FIG */
+export const LIMB_GEO = (() => { const g = new THREE.CylinderGeometry(1, .88, 1, 8, 1, true); g.translate(0, -.5, 0); return g; })();
 
 /* ================================================================
    画面のアトラス(建物ごとに1枚)
@@ -502,7 +518,7 @@ export function buildInterior(kind, box, ctx = {}) {
   if (scGeo) { scGeo.attributes.uv.needsUpdate = true; scGeo.setAttribute('aUv0', new THREE.BufferAttribute(U0, 2)); scGeo.setAttribute('aSid', new THREE.BufferAttribute(SID, 1)); }
   // 人
   const ppl = buildPeople(E, u);
-  if (ppl) { group.add(ppl.body, ppl.head); if (ppl.limbs) group.add(ppl.limbs); }
+  if (ppl) group.add(...ppl.meshes);
   // 画面のまわりの、わずかなにじみ(足し算の光)。公園の池の波紋も同じ形に入れる
   const RING = (() => { const g = new THREE.RingGeometry(.9, 1, 40); g.rotateX(-Math.PI / 2); return ni(g); })();
   for (const rr of E.rings) { rr.v = [E.HL.n, 0]; E.HL.add(RING, mtx(0, 0, 0, 1, 1, 1), '#FFFFFF'); rr.v[1] = E.HL.n; }
@@ -770,6 +786,9 @@ function person(E, x, y, z, ry, o = {}) {
   const scrub = [P.scrub, P.scrubNavy, P.tealSoft, P.blanket].includes(p.cloth);
   p.sleeve = p.sleeve || (scrub ? 'short' : [P.coat, P.office].includes(p.cloth) ? 'long' : E.r() < .5 ? 'short' : 'long');
   p.pants = p.pants || (scrub ? p.cloth : p.cloth === P.coat ? '#5B6470' : mix(p.cloth, '#363B44', .55));
+  const n = E.people.length;   // 髪と靴は、人の順番から決める(乱数の並びを変えない)
+  p.hair = p.hair || P.hairs[(p.s || 1) < 1 ? 1 : [0, 1, 2, 0, 4, 1, 2, 3][n % 8]];   // 白髪は8人に1人(子どもには当てない)
+  p.hs = p.hs ?? [0, 1, 0, 2, 0][n % 5]; p.shoes = p.shoes || P.shoes[scrub || p.cloth === P.coat ? 0 : 1];
   E.people.push(p);
   return p;
 }
@@ -784,7 +803,7 @@ function talk(a, b) {
 /* 姿勢を時刻 t で求める(描くときと、手に持つ物を置くときで同じ計算を使う)
    腕: [前への上げ, 外への開き, ひじの曲げ] を右・左 */
 function poseOf(p, t, o = {}) {
-  let x = p.x, y = p.y, z = p.z, ry = p.ry, bob = 0, roll = 0, yawO = 0, hy = 0;
+  let x = p.x, y = p.y, z = p.z, ry = p.ry, bob = 0, roll = 0, yawO = 0, hy = 0, gait = 0;   // gait: 歩きの脚の振り(−1〜1)
   const seated = SEATED.has(p.kind) && !p.stand, ph = p.ph;
   let [sy, lean, hp] = POSE[p.kind] || POSE.stand;
   if (!seated && SEATED.has(p.kind)) { sy = 1; lean *= .45; }            // 立ったまま書く・読む
@@ -798,11 +817,11 @@ function poseOf(p, t, o = {}) {
       const want = p.axis === 'z' ? (vel >= 0 ? 0 : Math.PI) : (vel >= 0 ? Math.PI / 2 : -Math.PI / 2);
       if (o.turn) { let d = want - (p.cur ?? want); d = Math.atan2(Math.sin(d), Math.cos(d)); p.cur = (p.cur ?? want) + d * .2; ry = p.cur; } else ry = p.cur ?? want;
       bob = Math.abs(Math.sin(t * 7 + ph)) * .018 * mv; roll = Math.sin(t * 7 + ph) * .035 * mv; lean *= mv; hy = (1 - mv) * Math.sin(t * .5 + ph) * .5;
-      const sw = Math.sin(t * 7 + ph) * .42 * mv;
+      const sw = Math.sin(t * 7 + ph) * .42 * mv; gait = Math.sin(t * 7 + ph) * mv;
       if (p.carry) { R = [.28, -.2, 1.2]; Lh = [.28, -.2, 1.2]; } else { R = [sw + .06, .1, .3 + Math.max(0, sw) * .5]; Lh = [-sw + .06, .1, .3 + Math.max(0, -sw) * .5]; }
       break;
     }
-    case 'climb': { const k = ((t * (p.v || .06) + ph / TAU) % 1), pt = p.path(k); x = pt[0]; y = pt[1]; z = pt[2]; ry = pt[3]; bob = Math.abs(Math.sin(t * 7)) * .015; roll = Math.sin(t * 7) * .03; const sw = Math.sin(t * 7) * .3; R = [sw + .1, .1, .35]; Lh = [-sw + .1, .1, .35]; break; }
+    case 'climb': { const k = ((t * (p.v || .06) + ph / TAU) % 1), pt = p.path(k); x = pt[0]; y = pt[1]; z = pt[2]; ry = pt[3]; bob = Math.abs(Math.sin(t * 7)) * .015; roll = Math.sin(t * 7) * .03; const sw = Math.sin(t * 7) * .3; gait = Math.sin(t * 7) * .6; R = [sw + .1, .1, .35]; Lh = [-sw + .1, .1, .35]; break; }
     case 'stand': roll = Math.sin(t * .5 + ph) * .022; yawO = Math.sin(t * .23 + ph) * .1; hy = Math.sin(t * .17 + ph * 2) * .45; R = [.08 + Math.sin(t * .5 + ph) * .04, .13, .18]; Lh = [.08 - Math.sin(t * .5 + ph) * .04, .13, .18]; if (p.hands) { R = Lh = [.3, -.28, 1.15]; } break;
     case 'talk': case 'listen': {
       const speak = Math.sin(t * .75 + ph) > 0;   // 話す番と聞く番。話す人は片手で身ぶりをする
@@ -822,7 +841,7 @@ function poseOf(p, t, o = {}) {
     case 'reach': bob = (Math.sin(t * .9 + ph) * .5 + .5) * .012; R = [2.55 + Math.sin(t * .9 + ph) * .1, .12, .15]; Lh = [.1, .12, .2]; break;
   }
   hy += p.hy0 || 0;
-  return { x, y, z, ry, bob, roll, yawO, hy, sy, lean, hp, seated, R, L: Lh };
+  return { x, y, z, ry, bob, roll, yawO, hy, sy, lean, hp, seated, R, L: Lh, gait };
 }
 const _qB = new THREE.Quaternion(), _qA = new THREE.Quaternion(), _qT = new THREE.Quaternion(), _eB = new THREE.Euler(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
 const AXX = new THREE.Vector3(1, 0, 0), AXZ = new THREE.Vector3(0, 0, 1);
@@ -831,11 +850,11 @@ function handOf(p, side, t = 0) {
   const q = poseOf(p, t), [a, sp2, e] = side > 0 ? q.R : q.L, S = p.s || 1;   // S: 人の縮尺(子ども。ふだんは 1)
   _eB.set(q.lean, q.ry + q.yawO, q.roll, 'YXZ'); _qB.setFromEuler(_eB);
   const base = new THREE.Vector3(q.x, q.y + (q.seated ? PERSON.sitY * S : 0) + q.bob * S, q.z);
-  const sh = _v1.set(side * LIMB.shoulder[0] * S, q.sy * LIMB.shoulder[1] * S, 0).applyQuaternion(_qB).add(base);
+  const sh = _v1.set(side * FIG.shX * S, (hipUp(q) + FIG.shY) * S, 0).applyQuaternion(_qB).add(base);
   _qA.setFromAxisAngle(AXX, -a).multiply(_qT.setFromAxisAngle(AXZ, side * sp2)).premultiply(_qB);
-  const el = sh.clone().add(_v2.set(0, -LIMB.upper * S, 0).applyQuaternion(_qA));
+  const el = sh.clone().add(_v2.set(0, -FIG.upper * S, 0).applyQuaternion(_qA));
   _qA.multiply(_qT.setFromAxisAngle(AXX, -e));
-  return el.add(_v2.set(0, -LIMB.fore * S, 0).applyQuaternion(_qA));
+  return el.add(_v2.set(0, -FIG.fore * S, 0).applyQuaternion(_qA));
 }
 /* 手に持つ物。両手の間(本・カード・運ぶ板)か、左手(カルテ・カップ)に。
    手を原点・人の向きを 0 とした形で作り、毎フレーム、そのときの手の位置と体の向きに置き直す
@@ -855,36 +874,65 @@ function held(E, p) {
 function heldAll(E) { for (const p of E.people) held(E, p); }
 function buildPeople(E, u0) {
   const L = E.people; if (!L.length) return null;
-  const feet = u0.uPpl.value;
+  const feet = u0.uPpl.value, n = L.length;
   const uniforms = Object.assign({}, u0, { uSelf: { value: new THREE.Vector3(...PSELF_DAY) } });
   const bodyMat = inMat(uniforms, { vc: false, hosp: E.hosp }), headMat = inMat(uniforms, { hosp: E.hosp });
-  // 腕は二の腕と前腕を2本ずつ、座る人は腿とすねも2本ずつ。人ごとに、インスタンスの場所を割り当てる
-  let nl = 0; for (const p of L) { p.li = nl; p.ln = !E.limbs ? 0 : SEATED.has(p.kind) && !p.stand ? 8 : 4; nl += p.ln; }
-  const body = new THREE.InstancedMesh(BODY_GEO, bodyMat, L.length), head = new THREE.InstancedMesh(HEAD_GEO, headMat, L.length), limbs = nl ? new THREE.InstancedMesh(LIMB_GEO, bodyMat, nl) : null;
-  body.castShadow = true; body.receiveShadow = true; head.receiveShadow = true; if (limbs) limbs.receiveShadow = true;
+  // 人ごとに: 上衣・頭・髪・髪の厚み(まとめ髪・ボブ)、腕と脚の8節(二の腕・前腕 ×2、腿・すね ×2)、手 ×2、靴 ×2
+  L.forEach((p, i) => { p.li = i * 8; p.ln = 8; });
+  const mk = (g, m, k) => { const o = new THREE.InstancedMesh(g, m, k); o.receiveShadow = true; return o; };
+  const body = mk(BODY_GEO, bodyMat, n), head = mk(HEAD_GEO, headMat, n), hair = mk(HAIR_GEO, bodyMat, n), hair2 = mk(BALL_GEO, bodyMat, n), limbs = mk(LIMB_GEO, bodyMat, n * 8), hands = mk(BALL_GEO, bodyMat, n * 2), shoes = mk(SHOE_GEO, headMat, n * 2), collar = mk(COLLAR_GEO, bodyMat, n);
+  body.castShadow = true;
+  const meshes = [body, head, hair, hair2, limbs, hands, shoes, collar];
   const c = new THREE.Color();
   L.forEach((p, i) => {
-    body.setColorAt(i, c.set(p.cloth)); head.setColorAt(i, c.set(p.skin));
-    // 袖: 二の腕は服、前腕は半袖なら肌。脚: ズボンの色
-    const cols = [p.cloth, p.sleeve === 'short' ? p.skin : p.cloth, p.cloth, p.sleeve === 'short' ? p.skin : p.cloth, p.pants, p.pants, p.pants, p.pants];
-    for (let j = 0; j < p.ln; j++) limbs.setColorAt(p.li + j, c.set(cols[j]));
+    body.setColorAt(i, c.set(p.cloth)); head.setColorAt(i, c.set(p.skin)); hair.setColorAt(i, c.set(p.hair)); hair2.setColorAt(i, c); collar.setColorAt(i, c.set(E.P.scrubNavy));
+    // 袖: 二の腕は服、前腕は半袖なら肌。脚: ズボンの色(白衣は、腿までが裾)
+    const arm = p.sleeve === 'short' ? p.skin : p.cloth, th = p.cloth === E.P.coat ? p.cloth : p.pants, cols = [p.cloth, arm, p.cloth, arm, th, p.pants, th, p.pants];
+    for (let j = 0; j < 8; j++) limbs.setColorAt(p.li + j, c.set(cols[j]));
+    for (let j = 0; j < 2; j++) { hands.setColorAt(i * 2 + j, c.set(p.skin)); shoes.setColorAt(i * 2 + j, c.set(p.shoes)); }
   });
-  const M = new THREE.Matrix4(), qB = new THREE.Quaternion(), qH = new THREE.Quaternion(), qL = new THREE.Quaternion(), qT = new THREE.Quaternion(), eB = new THREE.Euler(), eH = new THREE.Euler(), v = new THREE.Vector3(), w = new THREE.Vector3(), j1 = new THREE.Vector3(), s = new THREE.Vector3(), ZERO = new THREE.Vector3(0, 0, 0);
-  // 2節の腕・脚を置く: 体の座標 (lx, ly, 0) の関節から、前へ a・外へ sp に向け、長さ l1。そこから曲げ e で長さ l2
+  const M = new THREE.Matrix4(), qB = new THREE.Quaternion(), qH = new THREE.Quaternion(), qL = new THREE.Quaternion(), qT = new THREE.Quaternion(), qY = new THREE.Quaternion(), eB = new THREE.Euler(), eH = new THREE.Euler(), v = new THREE.Vector3(), w = new THREE.Vector3(), j1 = new THREE.Vector3(), s = new THREE.Vector3(), ZERO = new THREE.Vector3(0, 0, 0);
+  const d1 = new THREE.Vector3(), d2 = new THREE.Vector3(), nn = new THREE.Vector3(), ank = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0), AXY = new THREE.Vector3(0, 1, 0);
+  // 2節の腕・脚を置く: 体の座標 (lx, ly, 0) の関節から、前へ a・外へ sp に向け、長さ l1。そこから曲げ e で長さ l2。先の点は j1 に残す(手・靴を置く)
   // 縮めて消すとき(見つけている物の手前にいる人): 体の中ほどを中心に、fk 倍にする
   const SH = new THREE.Matrix4(), _t = new THREE.Matrix4(), seg = [new THREE.Vector3(), new THREE.Vector3()], C = new THREE.Vector3();
   let shrink = false;
   const put = (mesh, j) => mesh.setMatrixAt(j, shrink ? M.premultiply(SH) : M);
   const chain = (j, lx, ly, a, sp2, e, l1, l2, r1, r2) => {
-    if (!limbs) return;
     w.set(lx, ly, 0).applyQuaternion(qB).add(v);
     qL.setFromAxisAngle(AXX, -a).multiply(qT.setFromAxisAngle(AXZ, sp2)).premultiply(qB);
     M.compose(w, qL, s.set(r1, l1, r1)); put(limbs, j);
     j1.set(0, -l1, 0).applyQuaternion(qL).add(w);
     qL.multiply(qT.setFromAxisAngle(AXX, -e));
     M.compose(j1, qL, s.set(r2, l2, r2)); put(limbs, j + 1);
+    j1.add(w.set(0, -l2, 0).applyQuaternion(qL));
   };
-  const hideLimbs = p => { for (let j = 0; j < p.ln; j++) limbs.setMatrixAt(p.li + j, M.compose(w.set(0, -10, 0), qL.identity(), ZERO)); };   // p.ln が 0 なら何もしない
+  // 立つ人の脚: 腰の関節から、床の足首へ。届かなければ伸ばし、余れば膝を前へ曲げる(歩く・しゃがむ・かがむ)
+  const leg = (j, k, sd, hu, q, S) => {
+    const yaw = q.ry + q.yawO, fx = Math.sin(yaw), fz = Math.cos(yaw), sw = -sd * q.gait * .042, lift = Math.max(0, -sd * q.gait) * .014;
+    w.set(sd * FIG.hipX * S, hu, 0).applyQuaternion(qB).add(v);
+    ank.set(q.x + (fz * sd * FIG.hipX + fx * sw) * S, q.y + (FIG.shoeH + lift) * S, q.z + (-fx * sd * FIG.hipX + fz * sw) * S);
+    let l1 = FIG.thigh * S, l2 = FIG.shin * S; d1.subVectors(ank, w); const Ld = d1.length(); d1.divideScalar(Ld || 1);
+    if (Ld >= l1 + l2 - 1e-4) { const k2 = Math.min(1.25, Ld / (l1 + l2)); l1 *= k2; l2 *= k2; d2.copy(d1); }
+    else {
+      const cA = clamp((l1 * l1 + Ld * Ld - l2 * l2) / (2 * l1 * Ld), -1, 1), A = Math.acos(cA);
+      nn.set(fx, 0, fz).addScaledVector(d1, -(fx * d1.x + fz * d1.z)).normalize();
+      d2.copy(d1); d1.multiplyScalar(cA).addScaledVector(nn, Math.sin(A));
+      d2.multiplyScalar(Ld).addScaledVector(d1, -l1).normalize();
+    }
+    M.compose(w, qL.setFromUnitVectors(DOWN, d1), s.set(FIG.legR * S, l1, FIG.legR * S)); put(limbs, j);
+    j1.copy(w).addScaledVector(d1, l1);
+    M.compose(j1, qL.setFromUnitVectors(DOWN, d2), s.set(FIG.shinR * S, l2, FIG.shinR * S)); put(limbs, j + 1);
+    M.compose(ank.setY(q.y + lift * S), qY.setFromAxisAngle(AXY, yaw), s.set(S, S, S)); put(shoes, k);
+  };
+  const gone = (mesh, j) => mesh.setMatrixAt(j, M.compose(w.set(0, 0, 0), qL.identity(), ZERO));   // 大きさ 0 で隠す(遠くへ置かない: 形の外形が広がり、肖像の枠が変わる)
+  const hideLimbs = (p, i) => { for (let j = 0; j < 8; j++) gone(limbs, p.li + j); for (let j = 0; j < 2; j++) { gone(hands, i * 2 + j); gone(shoes, i * 2 + j); } };
+  // 頭の行列(w・qH)と同じ所に、髪と、髪の厚み(まとめ髪・ボブ)
+  const hairs = (i, h2, R, Sh) => {
+    M.compose(w, qH, s.set(Sh, Sh, Sh)); put(hair, i);
+    if (!h2) { gone(hair2, i); return; }
+    j1.set(h2[0][0] * R, h2[0][1] * R, h2[0][2] * R).applyQuaternion(qH).add(w); M.compose(j1, qH, s.set(h2[1][0] * R, h2[1][1] * R, h2[1][2] * R)); put(hair2, i);
+  };
   let mode = 'day';
   for (const p of L) p.fk = 1;
   // f: 見つけている物(なければ null)。その手前に重なって見える人を、ふっと縮めて消す。見つけ終われば戻す
@@ -892,50 +940,60 @@ function buildPeople(E, u0) {
     const ease = dt ? 1 - Math.pow(.00002, dt) : 1;
     L.forEach((p, i) => {
       const off = (mode === 'night' && !p.night) || (mode !== 'night' && !p.day), q = off ? null : poseOf(p, t, { turn: true }), S = p.s || 1;   // S: 人の縮尺(子ども。ふだんは 1)
+      const Sh = S < 1 ? Math.sqrt(S) : S;   // 子どもは、大人を縮めた形にしない(頭の比率を上げる)
       p.vis = !off;   // 確かめるため(札が頭にかからないか): いまの頭の位置(この中の形の座標)
       if (q) { p.hpos = [q.x, q.y + (q.seated ? PERSON.sitHeadY : PERSON.headY) * S, q.z];
         if (p.kind === 'walk') { p.wx = q.x; p.wz = q.z; p.wry = q.ry; p.wb = q.bob; }
         seg[0].set(q.x, q.y, q.z); seg[1].set(q.x, q.y + (q.seated ? PERSON.sitHeadY : PERSON.headY) * S, q.z);
         p.fk += ((f && f.covers(seg, .08) ? 0 : 1) - p.fk) * ease;
       }
-      if (off || p.fk < .02) { body.setMatrixAt(i, M.compose(v.set(0, -10, 0), qB.identity(), ZERO)); head.setMatrixAt(i, M.compose(v.set(0, -10, 0), qB.identity(), ZERO)); hideLimbs(p); if (i < NPPL) feet[i].w = 0; return; }
+      if (off || p.fk < .02) { gone(body, i); gone(head, i); gone(hair, i); gone(hair2, i); gone(collar, i); hideLimbs(p, i); if (i < NPPL) feet[i].w = 0; return; }
       shrink = p.fk < .999;
       if (shrink) { C.addVectors(seg[0], seg[1]).multiplyScalar(.5); SH.makeTranslation(C.x, C.y, C.z).multiply(_t.makeScale(p.fk, p.fk, p.fk)).multiply(_t.makeTranslation(-C.x, -C.y, -C.z)); }
       // 足もとの陰(座る人・寝る人は、椅子やベッドの陰に任せる)
       if (i < NPPL && !E.noContact) feet[i].set(q.x, q.y + .012, q.z, (q.seated || p.kind === 'lie' ? 0 : p.kind === 'crouch' ? .13 : .11) * p.fk * S);
+      const h2 = HAIR2[p.hs], R = FIG.headR * Sh;
       if (p.kind === 'lie') {
-        // 体を倒して(顔は上)、ry の向きに頭。(x, y, z) は体の真ん中の芯
-        eB.set(-Math.PI / 2, q.ry, 0, 'YXZ'); qB.setFromEuler(eB);
+        // 体を倒して(顔は上)、ry の向きに頭。(x, y, z) は体の真ん中の芯。腕と脚は布団の中
+        eB.set(-Math.PI / 2, q.ry, 0, 'YXZ'); qB.setFromEuler(eB); qH.copy(qB);
         const hx = -Math.sin(q.ry), hz = -Math.cos(q.ry), br = Math.sin(t * 1.1 + p.ph) * .002;
-        M.compose(v.set(q.x - hx * .2, q.y + br, q.z - hz * .2), qB, s.set(1, 1, 1)); put(body, i);
-        M.compose(v.set(q.x + hx * .205, q.y + .006, q.z + hz * .205), qB, s.set(1, 1, 1)); put(head, i);
-        hideLimbs(p);
+        M.compose(v.set(q.x + hx * .007, q.y + br, q.z + hz * .007), qB, s.set(S, S, S)); put(body, i); gone(collar, i);
+        w.set(q.x + hx * (.166 + R), q.y + .012, q.z + hz * (.166 + R)); M.compose(w, qH, s.set(Sh, Sh, Sh)); put(head, i); hairs(i, h2, R, Sh);
+        hideLimbs(p, i);
         return;
       }
-      // 体は足もと(座る人は座面)を軸に傾ける。頭は体の上に乗り、俯き・振り向きで向きが変わる(髪の見え方で分かる)
-      // 縮尺 S(子ども)は、体・頭・腕と脚を足もとから同じ比で縮める(S = 1 のときは、掛けても元の値のまま)
+      // 体は足もと(座る人は座面)を軸に傾ける。上衣は腰から。頭は体の上に乗り、俯き・振り向きで向きが変わる(髪の見え方で分かる)
+      // 縮尺 S(子ども)は、体・腕と脚を足もとから同じ比で縮める(S = 1 のときは、掛けても元の値のまま)
+      const hu = hipUp(q) * S;
       eB.set(q.lean, q.ry + q.yawO, q.roll, 'YXZ'); qB.setFromEuler(eB);
       v.set(q.x, q.y + (q.seated ? PERSON.sitY * S : 0) + q.bob * S, q.z);
-      M.compose(v, qB, s.set(S, q.sy * S, S)); put(body, i);
-      w.set(0, (q.sy * .36 + .045) * S, 0).applyQuaternion(qB).add(v);
+      M.compose(w.set(0, hu, 0).applyQuaternion(qB).add(v), qB, s.set(S, S, S)); put(body, i);
+      if (p.cloth === E.P.coat) { M.compose(w, qB, s.set(S, S, S)); put(collar, i); } else gone(collar, i);
+      w.set(0, hu + (FIG.head - FIG.headR) * S + R, 0).applyQuaternion(qB).add(v);
       eH.set(q.hp, q.hy, 0, 'YXZ'); qH.setFromEuler(eH).premultiply(qB);
-      M.compose(w, qH, s.set(S, S, S)); put(head, i);
-      // 腕(肩から、ひじで曲がる)と、座る人の脚(腿は座面の高さで前へ、すねは床へ)
-      const shY = q.sy * LIMB.shoulder[1] * S;
-      chain(p.li, LIMB.shoulder[0] * S, shY, q.R[0], q.R[1], q.R[2], LIMB.upper * S, LIMB.fore * S, LIMB.armR * S, LIMB.foreR * S);
-      chain(p.li + 2, -LIMB.shoulder[0] * S, shY, q.L[0], -q.L[1], q.L[2], LIMB.upper * S, LIMB.fore * S, LIMB.armR * S, LIMB.foreR * S);
-      if (p.ln > 4) {
-        const kneeY = q.y + PERSON.sitY * S + LIMB.hip[1] * S - LIMB.thigh * S * Math.sin(.1), shin = clamp(kneeY - p.fy + .004, .04 * S, .17);
-        for (const sd of [1, -1]) chain(p.li + (sd > 0 ? 4 : 6), sd * LIMB.hip[0] * S, LIMB.hip[1] * S, Math.PI / 2 - .1 - q.lean, sd * .04, -(Math.PI / 2 - .1), LIMB.thigh * S, shin, LIMB.legR * S, LIMB.shinR * S);
-      }
+      M.compose(w, qH, s.set(Sh, Sh, Sh)); put(head, i); hairs(i, h2, R, Sh);
+      // 腕(肩から、ひじで曲がる)と手
+      const shY = hu + FIG.shY * S, hr = FIG.handR * S;
+      chain(p.li, FIG.shX * S, shY, q.R[0], q.R[1], q.R[2], FIG.upper * S, FIG.fore * S, FIG.armR * S, FIG.foreR * S); M.compose(j1, qL, s.set(hr, hr, hr)); put(hands, i * 2);
+      chain(p.li + 2, -FIG.shX * S, shY, q.L[0], -q.L[1], q.L[2], FIG.upper * S, FIG.fore * S, FIG.armR * S, FIG.foreR * S); M.compose(j1, qL, s.set(hr, hr, hr)); put(hands, i * 2 + 1);
+      // 脚: 座る人は、腿は座面の高さで前へ、すねは床へ。立つ人は、腰から床の足へ
+      if (q.seated) {
+        const kneeY = q.y + PERSON.sitY * S + FIG.sitHip * S - FIG.sitThigh * S * Math.sin(.1), shin = clamp(kneeY - p.fy + .004 - FIG.shoeH * S, .03 * S, .17);
+        qY.setFromAxisAngle(AXY, q.ry + q.yawO);
+        for (let k = 0; k < 2; k++) {
+          const sd = k ? -1 : 1;
+          chain(p.li + 4 + k * 2, sd * FIG.hipX * S, FIG.sitHip * S, Math.PI / 2 - .1 - q.lean, sd * .04, -(Math.PI / 2 - .1), FIG.sitThigh * S, shin, FIG.legR * S, FIG.shinR * S);
+          M.compose(j1.setY(j1.y - FIG.shoeH * S), qY, s.set(S, S, S)); put(shoes, i * 2 + k);
+        }
+      } else { leg(p.li + 4, i * 2, 1, hu, q, S); leg(p.li + 6, i * 2 + 1, -1, hu, q, S); }
     });
-    body.instanceMatrix.needsUpdate = true; head.instanceMatrix.needsUpdate = true; if (limbs) limbs.instanceMatrix.needsUpdate = true;
+    for (const m of meshes) m.instanceMatrix.needsUpdate = true;
   }
   place(0);
   return {
-    body, head, limbs, uniforms, update: place,
+    body, head, limbs, meshes, uniforms, update: place,
     setMode(m) { mode = m; },
-    dispose() { bodyMat.dispose(); headMat.dispose(); body.dispose(); head.dispose(); if (limbs) limbs.dispose(); }
+    dispose() { bodyMat.dispose(); headMat.dispose(); for (const m of meshes) m.dispose(); }
   };
 }
 
@@ -1092,8 +1150,8 @@ const BUILD = {
     });
     for (const [i, z0, z1, h] of DOOR) doorway(E, R, f[i], z0, z1, h, i === 0);
     const H = E.hpools;
-    // 病院の中に来る人の服(肌の3色と見分けられる色。色差 ΔE2000 20 以上。外を歩く人と最初の画面の公園の PALETTE.casual は変えない)
-    const VC = { parent: '#7A86A8', visit: '#8E6F8C', wheel: '#8C5E58', kid: '#CF5C5C', elder: '#8F8A84' };
+    // 病院の中に来る人の服(肌の色と見分けられる色。色差 ΔE2000 15 以上。外を歩く人と最初の画面の公園の PALETTE.casual は変えない)
+    const VC = { parent: '#7A86A8', visit: '#8E6F8C', wheel: '#7A5A68', kid: '#CF5C5C', elder: '#8F8A84' };
 
     // ================= 1F 受付と待合 =================
     const y1 = f[0];
@@ -1585,7 +1643,7 @@ const BUILD = {
     });
     chair(E, S, y, cx2 + .07, cz2 + .15 * k, Math.PI, P.chair2);
     const hp = person(E, cx2 + .07, y, cz2 + .15 * k, Math.PI, { kind: 'look', cloth: P.casual[4], hp: -.08 });
-    grp(S, hp.x, y + PERSON.sitHeadY + .044, hp.z).box(0, 0, 0, .118, .014, .02, P.dark).box(-.058, -.046, 0, .016, .044, .036, P.dark).box(.058, -.046, 0, .016, .044, .036, P.dark);
+    grp(S, hp.x, y + PERSON.sitHeadY + .044, hp.z).box(0, .014, 0, .142, .014, .02, P.dark).box(-.07, -.036, 0, .016, .05, .04, P.dark).box(.07, -.036, 0, .016, .05, .04, P.dark);
     plant(E, S, y, X(1.08), Z(.78), 1.2, 1); plant(E, S, y, X(-1.08), Z(.78), 1.1, 3);
     person(E, X(.12), y, R.zb + .3 * k, Math.PI * .92, { kind: 'crouch', cloth: P.casual[1], hold: 'book' });   // いちばん下の段の本を探す
   },

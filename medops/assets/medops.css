@@ -12,7 +12,7 @@
   --ink:#1B1B1E; --ink-2:#45464C; --ink-3:#63646B; --ink-4:#B6B3AB;
   --line:rgba(27,27,30,0.12); --line-soft:rgba(27,27,30,0.07);
   --navy:#16233E; --blue:#24365C; --blue-soft:#8B9BBC;
-  --sand:#A98F63; --sand-bg:rgba(169,143,99,0.10);
+  --sand:#A98F63; --sand-bg:rgba(169,143,99,0.10); --sand-ink:#7D6845; /* 文字に使う砂(--sand は白い面で 3.1:1) */
   --blue-bg:rgba(36,54,92,0.08);
   --warn:#8A5A2B; --warn-bg:rgba(178,124,63,0.10);
   --card:#FFFFFF;
@@ -30,7 +30,7 @@
   --ink:#EDEAE2; --ink-2:#C2BFB6; --ink-3:#979AA4; --ink-4:#565A68;
   --line:rgba(237,234,226,0.14); --line-soft:rgba(237,234,226,0.08);
   --navy:#D8DEEB; --blue:#9FB1D4; --blue-soft:#5A6C92;
-  --sand:#C2A97E; --sand-bg:rgba(194,169,126,0.14);
+  --sand:#C2A97E; --sand-bg:rgba(194,169,126,0.14); --sand-ink:#C2A97E;
   --blue-bg:rgba(159,177,212,0.14);
   --warn:#D2A66B; --warn-bg:rgba(210,166,107,0.14);
   --card:#181E2E;
@@ -170,7 +170,7 @@ a.cat-card:hover{border-color:var(--blue-soft);transform:translateY(-2px);box-sh
 /* リスト行(悩み・特徴など) */
 .rows{border-top:1px solid var(--line-soft)}
 .row{display:flex;gap:14px;padding:13px 2px;border-bottom:1px solid var(--line-soft);font-size:13.5px;align-items:baseline}
-.row .m{color:var(--sand);font:700 11px/1.9 var(--en);flex:none}
+.row .m{color:var(--sand-ink);font:700 11px/1.9 var(--en);flex:none}
 .row .b{color:var(--ink-2)}
 
 /* 3ステップ */

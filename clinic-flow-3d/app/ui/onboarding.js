@@ -52,7 +52,7 @@
     // ❓: 7日の一覧(Level2・押したときだけ)
     function guideHtml() {
       const s = state();
-      return `<ol class="onb-list">${ONBOARD.map((e) => `<li class="${G.day === e.day ? 'now' : G.day > e.day ? 'past' : ''}"><b>Day ${e.day}</b> ${e.title}<small>${e.sub}</small></li>`).join('')}</ol><p class="modal-note">${s.step >= LAST || G.day > LAST ? FREE.title + '。' : '1日1つ。できたら、次の日の1手が出る'}</p>`;
+      return `<ol class="onb-list">${ONBOARD.map((e) => `<li class="${G.day === e.day ? 'now' : G.day > e.day ? 'past' : ''}"><b>Day ${e.day}</b> ${e.title}${G.day > e.day ? ' <span class="onb-done"><i data-ic="check"></i>済み</span>' : ''}<small>${e.sub}</small></li>`).join('')}</ol><p class="modal-note">${s.step >= LAST || G.day > LAST ? FREE.title + '。' : '1日1つ。できたら、次の日の1手が出る'}</p>`;
     }
     // 痕跡の収集(描画側に手を入れない)
     document.addEventListener('click', (e) => {
