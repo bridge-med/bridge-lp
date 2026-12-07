@@ -19,6 +19,7 @@
   --ink-faint: #687875;     /* 白い面で 4.6:1(旧 #A6B3B0 は 2.2:1 で、タブの名や注記が読みにくかった) */
   --on-mint: #FFFFFF;       /* ミントの面に乗せる文字 */
   --on-blue: #16302F;       /* 青の面に乗せる文字(白は 2.3:1 で読みにくい。青は明暗で同じ) */
+  --blue-ink: #2F6F80;      /* 文字に使う青(淡い青の面で 4.9:1。--blue は文字には薄い) */
   --orange-ink: #9A5A22;    /* 文字に使う橙(--orange は白い面で 2:1) */
   --paper: #F5F8F7;
   --card: #FFFFFF;
@@ -47,6 +48,7 @@
     --ink-soft: #A7B5B2;
     --ink-faint: #8A9895;
     --on-mint: #161E1D;
+    --blue-ink: #6FB7C9;
     --orange-ink: #F0A865;
     --paper: #161E1D;
     --card: #1F2A28;
@@ -301,7 +303,7 @@ h2.section .hint { font-weight: 600; color: var(--mint-deep); font-size: 12px; m
   font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px;
   background: var(--mint-soft); color: var(--mint-deep);
 }
-.sug-label.mid { background: var(--blue-soft); color: #4a8ea0; }
+.sug-label.mid { background: var(--blue-soft); color: var(--blue-ink); }
 .sug-label.short { background: var(--orange-soft); color: var(--orange-ink); }
 .fav-btn { border: none; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: var(--ink-faint); padding: 2px 4px; transition: transform .12s ease; }
 .fav-btn.on { color: var(--orange); }
