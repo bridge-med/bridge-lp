@@ -5,11 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RehaBoard Starter Kit — 整形外科クリニック向け リハKPI管理スターターキット</title>
-<meta name="description" content="リハ部門の数字を、責めるためでなく、流れを整えるために。Googleスプレッドシート1ファイルで明日から始められる、整形外科向けKPI管理スターターキット。¥2,980。">
+<meta name="description" content="リハ部門の数字を、責めるためでなく、流れを整えるために。Googleスプレッドシート1ファイルで明日から始められる、整形外科向けKPI管理スターターキット。いまは販売していません。">
 
 <!-- OGP -->
 <meta property="og:title" content="RehaBoard Starter Kit — 整形外科向けリハKPI管理スターターキット">
-<meta property="og:description" content="Googleスプレッドシート1ファイルで明日から始められる、リハ部門のKPI管理。¥2,980。">
+<meta property="og:description" content="Googleスプレッドシート1ファイルで明日から始められる、リハ部門のKPI管理。いまは販売していません。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bridge-med.github.io/bridge-lp/rehaboard-starter/">
 <meta name="twitter:card" content="summary_large_image">
@@ -208,6 +208,7 @@ section.alt{background:var(--paper-2)}
 .buy{background:var(--paper-2);padding:120px var(--pad-x);text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .buy-card{max-width:520px;margin:0 auto;background:var(--paper);padding:48px 40px;border:1px solid var(--moegi);box-shadow:0 0 0 1px var(--moegi-pale) inset,var(--shadow-2);border-radius:4px}
 .buy-status{display:inline-block;font:800 10px/1 var(--sans-en);letter-spacing:0.16em;text-transform:uppercase;background:var(--moegi);color:#fff;padding:6px 12px;border-radius:2px;margin-bottom:18px}
+.buy-status--off{background:transparent;color:var(--ink-3);box-shadow:inset 0 0 0 1px currentColor}
 .buy-name{font:900 22px/1.3 var(--serif-jp);color:var(--ink);margin-bottom:10px}
 .buy-name .jp{display:block;font:500 11px/1 var(--sans-jp);color:var(--ink-3);letter-spacing:0.04em;margin-top:8px}
 .buy-price{display:flex;align-items:baseline;gap:6px;justify-content:center;padding:24px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);margin:24px 0}
@@ -259,13 +260,11 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
   ============================================================
   RehaBoard Starter Kit 紹介ページ
   ------------------------------------------------------------
-  ★ URL差し替えポイント(購入ページ確定後、href のみ書き換え)
-    [購入]    data-link="purchase-starter"  → note の販売ページ。未開設のため暫定で community(問い合わせ)へ。
-                                              開設したら最下部CTAのhrefをnoteのURLに差し替え、
-                                              buy-note 1行目の「準備中」の但し書きを削る
-    [相談]    data-link="consult-all"       → community(メール・X DM)
+  ★ 販売の状況(2026-12-08): 販売していない。問い合わせでの申し込みも受けていない(経営者の承認で表示を実態に合わせた)
+    [Web版]   data-link="to-rehaboard"      → 販売中の RehaBoard(Web 版)の紹介ページ
+    販売を始めるとき(経営者の承認の後): buy-status・buy-note・ナビの文言を戻し、最下部CTAのhrefを note の販売ページへ
     [LP戻る]  data-link="bridge-lp"         → BRIDGE LP
-  ※ ナビの「購入する」は同ページ内の価格セクション(#purchase)へのスクロール
+  ※ ナビの「販売の状況」は同ページ内の価格セクション(#purchase)へのスクロール
   ============================================================
 -->
 
@@ -275,14 +274,14 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
   <a href="../index.html" class="nav-logo" data-link="bridge-lp">BRIDGE<span class="dot">.</span><span class="small">RehaBoard Starter</span></a>
   <div class="nav-actions">
     <a href="../products/index.html" class="back" data-link="products">← 一覧へ</a>
-    <a href="#purchase" class="cta" data-link="purchase-starter">購入する</a>
+    <a href="#purchase" class="cta">販売の状況</a>
   </div>
 </nav>
 
 <!-- ============ HERO ============ -->
 <section class="hero">
   <div class="hero-inner">
-    <div class="hero-eyebrow" data-reveal>RehaBoard Starter Kit / ¥2,980</div>
+    <div class="hero-eyebrow" data-reveal>RehaBoard Starter Kit / いまは販売していません</div>
     <h1 class="hero-h" data-reveal>
       リハ部門の数字を、<span class="em">責めるためでなく、</span><br>
       <span class="em">流れを整える</span>ために
@@ -657,17 +656,17 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
   <div data-reveal>
     <div class="eyebrow kicker" style="display:inline-flex;justify-content:center;color:var(--ink-3);margin-bottom:14px">Pricing</div>
     <h2 style="font:900 clamp(24px,3.6vw,40px)/1.3 var(--serif-jp);color:var(--ink);margin-bottom:14px;letter-spacing:-0.02em">
-      <span class="nowrap">買い切り、</span><span class="em nowrap">¥2,980</span>
+      <span class="nowrap">いまは、</span><span class="em nowrap">販売していません</span>
     </h2>
     <p style="font:500 13px/1.85 var(--sans-jp);color:var(--ink-2);max-width:560px;margin:0 auto 48px">
-      明日から使えるかどうかが、買う理由のすべてだと思います。<br class="br-pc">サブスクではなく、買い切りです。
+      スプレッドシート版は、中身の準備が整うまで販売を止めています。<br class="br-pc">同じ指標を扱う Web 版の RehaBoard は、note で販売しています。
     </p>
 
     <div class="buy-card">
-      <span class="buy-status">販売中</span>
+      <span class="buy-status buy-status--off">販売していません</span>
       <div class="buy-name">RehaBoard Starter Kit<span class="jp">整形外科クリニック向け リハKPI管理スターターキット</span></div>
       <div class="buy-price">
-        <span class="yen">¥</span><span class="num">2,980</span><span class="unit">買い切り<br>税込</span>
+        <span class="yen">¥</span><span class="num">2,980</span><span class="unit">販売するときの<br>予定の価格(税込)</span>
       </div>
       <ul class="buy-list">
         <li>Googleスプレッドシートテンプレート(本体・14シート・19指標)</li>
@@ -678,13 +677,12 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
         <li>アップデート無償提供</li>
       </ul>
       <div class="buy-actions">
-        <a class="buy-btn primary" href="../community/index.html" data-link="purchase-starter" data-goatcounter-click="starter-purchase" data-goatcounter-title="Starter Kit 購入を申し込む">購入を申し込む</a>
-        <a class="buy-btn ghost" href="../community/index.html" data-link="consult-all">先に相談する(自施設で使えるか不安な方)</a>
+        <a class="buy-btn primary" href="../rehaboard/index.html" data-link="to-rehaboard" data-goatcounter-click="starter-to-rehaboard" data-goatcounter-title="Starter Kit から Web 版 RehaBoard へ">販売中の Web 版 RehaBoard を見る</a>
       </div>
     </div>
 
     <p class="buy-note">
-      ※ noteでの販売ページは準備中です。それまでは、お問い合わせからお申し込みください。スプレッドシートの共有方法と支払い方法を個別にご案内します。<br>
+      ※ スプレッドシート版は、いまは販売していません。お問い合わせでのお申し込みも受け付けていません。販売を始めるときは、このページでお知らせします。<br>
       ※ 本キットは部門運営のKPI管理を目的としたツールです。診療報酬算定の要件充足、監査対応、施設基準の充足については保証しません。各施設の責任のもと、公式情報に基づいてご判断ください。<br>
       ※ 個人情報を入れない設計です。患者は匿名ID(P-2026-001 等)、PTもPT_IDで運用します。デジタル商品の性質上、原則として返金は承っておりません。
     </p>
