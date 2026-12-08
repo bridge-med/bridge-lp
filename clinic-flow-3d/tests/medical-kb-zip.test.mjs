@@ -181,9 +181,12 @@ for (const file of SHINRYOHOSHU) {
   const path = join(MASTERS, file);
   const have = existsSync(path); // 手元にあるのに sha256 が違えば、skip ではなく失敗にする
   test(`原典 ${file}: 手元にあれば sha256 が retrieval-log と合う`, { skip: have ? false : `原典 ${file} が手元にない。再配布の可否が未確認のためリポジトリに置かない(medical-kb/README.md「出典と利用条件」)` }, () => {
+    // fetch_sources は取得のたびに retrieval-log に行を足す。同じ dest のどの行とも合うこと(発行元で差し替わった版を取り直すと、
+    // 前の行と食い違って落ちる。新しい版を取り込むときは update-guide の手順で旧版の行の dest を退避先に直す)
     const entries = LOG.filter(e => e.dest === `data/sources/r08/masters/${file}`);
     assert.ok(entries.length > 0, 'retrieval-log に取得の記録がある');
-    assert.equal(sha256File(path), entries[entries.length - 1].sha256, '原典の sha256');
+    const sha = sha256File(path);
+    for (const e of entries) assert.equal(sha, e.sha256, `原典の sha256(retrieval-log ${e.retrieved_at} の行)`);
   });
 }
 

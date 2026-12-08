@@ -66,6 +66,7 @@ masters/ の原典はどれもリポジトリに無い。原典の無い clone �
 - `validate_kb`: 医科診療行為・特定器材・医薬品マスターとの突合(E7)を、手元に無いマスターの分だけ飛ばし、警告に取得の手順を出す。ほかの検査はそのまま。取得は `--only r08-master-ika-zip`・`r08-master-kizai-zip`・`r08-master-iyakuhin-zip`
 - `parse_masters`: 手元に無いマスター・電子点数表の表示を飛ばす。列マッピングを仕様説明書と照合し直すときは `--only r08-spec-rec1`(〜`rec3`)で取得する
 - 読込の関数(`lib/edt.mjs` の `loadIkaMaster` など)は、ZIP が無ければ取得の手順を添えて止まる
+- `fetch_sources` は取得のたびに `retrieval-log.json` に行を足す。手元の作業用に取り直しただけなら、その行はコミットしない(`git checkout medical-kb/data/manifest/retrieval-log.json`)。新しい版を取り込むときは `docs/update-guide.md` の手順による
 - テスト(`clinic-flow-3d/tests/medical-kb-zip.test.mjs`)は、原典と同じ形の小さな ZIP で CI を回し、原典そのものは手元にあるときだけ確かめる(手元にあって sha256 が retrieval-log と違えば失敗)
 
 出典の表示: 出典 厚生労働省ホームページ(各文書の URL は `data/manifest/sources.r08.json`)、関東信越厚生局ホームページ。`data/kb`・DB・ゲームパック(`clinic-flow-3d/data/kb-r08.js`)は、これらの資料をもとに BRIDGE が加工して作成したもので、国が作成したものではない。
