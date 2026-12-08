@@ -118,8 +118,9 @@ test('ensureExtractedDir: 印のない古い展開(unzip の #Uxxxx の名前)�
 /* ---- 原典そのもの(手元に取得してあるときだけ。公開リポジトリには置かない) ---- */
 for (const ed of EDITIONS) {
   const zip = join(MASTERS, ed.file);
-  const have = existsSync(zip) && sha256File(zip) === ed.sha256;
+  const have = existsSync(zip); // 手元にあるのに sha256 が違えば、skip ではなく失敗にする
   test(`原典 電子点数表 ${ed.label}: 名前が読め、列数が master-layout と合う`, { skip: have ? false : `原典 ${ed.file}(sha256 ${ed.sha256.slice(0, 8)}…)が手元にない。再配布できないためリポジトリに置かない(medical-kb/README.md「出典と利用条件」)` }, () => {
+    assert.equal(sha256File(zip), ed.sha256, '原典の sha256');
     assert.ok(LOG.some(e => e.sha256 === ed.sha256 && e.dest.endsWith('/' + ed.file)), 'retrieval-log に取得の記録がある');
     const dir = tmp();
     try {

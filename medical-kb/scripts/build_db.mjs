@@ -149,15 +149,23 @@ if (existsSync(srcMasters)) {
     ['code', 'short_name', 'name_kana', 'name_official', 'data_kikaku_code', 'points_kbn', 'points_raw', 'inout_kbn', 'kouki_kbn'],
     master.rows, { revision: rev, source_file: master.source_file });
 
-  const edt = loadEdtTables(rev);
-  bulk('edt_hojo',
-    ['code', 'short_name', 'hokatsu_unit1', 'hokatsu_group1', 'hokatsu_unit2', 'hokatsu_group2', 'hokatsu_unit3', 'hokatsu_group3',
-     'haihan_day', 'haihan_month', 'haihan_simul', 'haihan_week', 'nyuin_group', 'santei_kaisu_rel', 'start_date', 'end_date'],
-    edt.hojo, { revision: rev });
-  bulk('edt_hokatsu', ['group_no', 'code', 'short_name', 'tokurei', 'start_date', 'end_date'], edt.hokatsu, { revision: rev });
-  bulk('edt_haihan', ['haihan_type', 'code1', 'name1', 'code2', 'name2', 'haihan_kbn', 'tokurei', 'start_date', 'end_date'], edt.haihan, { revision: rev });
-  bulk('edt_nyuin_kasan', ['group_no', 'code', 'short_name', 'kasan_id', 'start_date', 'end_date'], edt.nyuin, { revision: rev });
-  bulk('edt_santei_kaisu', ['code', 'short_name', 'unit_code', 'unit_name', 'max_count', 'tokurei', 'start_date', 'end_date'], edt.santei_kaisu, { revision: rev });
+  // 電子点数表(DX審査支払機構)の原典は再配布できないためリポジトリに無い(README「出典と利用条件」)。
+  // 手元に ZIP が無ければ edt_* だけを飛ばす(展開先 *_x だけが残っていても、古い版を読まないよう ZIP の有無で決める)
+  const edtZip = join(srcMasters, 'ssk_ika_denshitensuhyo_R08.zip');
+  if (existsSync(edtZip)) {
+    const edt = loadEdtTables(rev);
+    bulk('edt_hojo',
+      ['code', 'short_name', 'hokatsu_unit1', 'hokatsu_group1', 'hokatsu_unit2', 'hokatsu_group2', 'hokatsu_unit3', 'hokatsu_group3',
+       'haihan_day', 'haihan_month', 'haihan_simul', 'haihan_week', 'nyuin_group', 'santei_kaisu_rel', 'start_date', 'end_date'],
+      edt.hojo, { revision: rev });
+    bulk('edt_hokatsu', ['group_no', 'code', 'short_name', 'tokurei', 'start_date', 'end_date'], edt.hokatsu, { revision: rev });
+    bulk('edt_haihan', ['haihan_type', 'code1', 'name1', 'code2', 'name2', 'haihan_kbn', 'tokurei', 'start_date', 'end_date'], edt.haihan, { revision: rev });
+    bulk('edt_nyuin_kasan', ['group_no', 'code', 'short_name', 'kasan_id', 'start_date', 'end_date'], edt.nyuin, { revision: rev });
+    bulk('edt_santei_kaisu', ['code', 'short_name', 'unit_code', 'unit_name', 'max_count', 'tokurei', 'start_date', 'end_date'], edt.santei_kaisu, { revision: rev });
+  } else {
+    console.log('電子点数表の原典(masters/ssk_ika_denshitensuhyo_R08.zip)が手元に無いため edt_* はスキップ。'
+      + '再配布できないためリポジトリに置かない。取得: node medical-kb/scripts/fetch_sources.mjs --rev ' + rev + ' --only r08-ssk-edt-ika');
+  }
 } else {
   console.log('data/sources のマスター原典が無いため master_items / edt_* はスキップ(原典取得後に再実行)');
 }

@@ -59,6 +59,8 @@ www.ssk.or.jp の電子点数表は www.hpdx.or.jp へ転送されるため、ww
 | DX審査支払機構(旧 社会保険診療報酬支払基金。www.hpdx.or.jp・www.ssk.or.jp) | サイトのご利用にあたって(https://www.hpdx.or.jp/riyo.html)で「本ホームページ上の文書・画像等の無断使用・転載を禁止」 | **原典を置かない**(`.gitignore`)。`node medical-kb/scripts/fetch_sources.mjs --only <id>` で手元に取得し、sha256 で照合する。同じ URL のファイルが差し替わるため、旧版は取り直せない |
 | 診療報酬情報提供サービス(shinryohoshu.mhlw.go.jp) | サイトの注意書きは著作権・編集著作物・無断改変の禁止を述べ、再配布の可否は明示していない(未確認) | 扱いを見直し中(`issues.md` #13) |
 
+原典の無い clone では、`build_db` は電子点数表の表(`edt_*`)だけを飛ばし、その旨を出す。電子点数表を DB に入れるときは、先に `node medical-kb/scripts/fetch_sources.mjs --rev r08 --only r08-ssk-edt-ika` で取得する。`validate_kb` は原典が無ければ原文の照合(E7)を飛ばす。
+
 出典の表示: 出典 厚生労働省ホームページ(各文書の URL は `data/manifest/sources.r08.json`)、関東信越厚生局ホームページ。`data/kb`・DB・ゲームパック(`clinic-flow-3d/data/kb-r08.js`)は、これらの資料をもとに BRIDGE が加工して作成したもので、国が作成したものではない。
 
 ## 精度上の限界(必読)
