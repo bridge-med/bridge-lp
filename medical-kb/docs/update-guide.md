@@ -3,7 +3,7 @@
 ## 0. 前提
 
 - Node 22+(build_db.mjs は `node:sqlite` を使用。実行時のExperimental警告は無害)
-- curl・unzip が使えること
+- curl が使えること(ZIP の展開は Node だけで行う。unzip は要らない)
 - **このリポジトリの通常の開発環境(リモート実行環境)は外向きHTTPSが制限されており、
   厚労省等へ到達できない場合がある。取得作業はネットワーク許可のある環境で行う**
 
@@ -28,6 +28,16 @@ node medical-kb/scripts/fetch_sources.mjs --rev r08
 node medical-kb/scripts/parse_masters.mjs --rev r08                 # 件数・サンプルの目視確認
 node medical-kb/scripts/parse_masters.mjs --inspect --file <CSVパス> # 列構成のダンプ(仕様書との突合用)
 ```
+
+ZIP は `*_x` へ展開し、展開先の `.source.sha256` に元の ZIP の sha256 を残す。ZIP が差し替わると次の実行で展開し直す
+(古い版の CSV を読み続けない)。ZIP の中の名前の符号は版によって違う(電子点数表は 7-31 版が UTF-8、12-01 版が cp932)ので、
+lib/util.mjs の extractZip が ZIP の印(フラグ 0x800・Unicode Path 拡張)から決める。読めない名前は推測せず止まる。
+
+同じ保存名の原典を新しい版に取り込むとき(例: 2026-12-08 の電子点数表 12-01 版):
+1. 旧版を版の分かる名前へ退避する(`git mv`。例 `ssk_ika_denshitensuhyo_R08_0731.zip`)。retrieval-log の旧版の行の dest を退避先に直し、note を付ける
+2. マニフェストの title・urls・notes を新版に直し、`fetch_sources.mjs --only <id>` で取得する(retrieval-log に sha256 と取得日時が足される)
+3. 掲載ページの版名・日付・Last-Modified と照合し、CSV の列数が master-layout.json と合うことを parse_masters で確かめてから validate_kb・build_db を回す
+4. 保存名は変えない(早見表などの照合の台本が `masters/ssk_ika_denshitensuhyo_R08_x/...` の名前で引くため)
 
 列マッピングは scripts/config/master-layout.json。改定でマスターの版が変わったら、
 仕様説明書(spec_R08rec1相当)・活用の手引きの新版と照合し、verified_against を更新する。

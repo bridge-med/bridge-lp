@@ -1,10 +1,9 @@
 /* 医科診療行為マスター・医科電子点数表テーブルの読込。
    列マッピングの根拠は scripts/config/master-layout.json(仕様書照合済み)。
    verified: false の場合は例外を投げる(推測レイアウトでの取込を防ぐ安全装置)。 */
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { KB_ROOT, loadJson, readSjisCsv } from './util.mjs';
+import { KB_ROOT, loadJson, readSjisCsv, extractZip, sha256File } from './util.mjs';
 
 const layoutPath = join(KB_ROOT, 'scripts', 'config', 'master-layout.json');
 
@@ -20,28 +19,27 @@ function mastersDir(rev) {
   return join(KB_ROOT, 'data', 'sources', rev, 'masters');
 }
 
-/* ZIP原典を *_x ディレクトリへ展開(存在すればスキップ)。原典は変更しない */
+/* ZIP原典を *_x ディレクトリへ展開する。原典は変更しない。
+   展開先に元の ZIP の sha256(.source.sha256)を残し、ZIP が差し替わったら展開し直す
+   (同じ名前の原典を新しい版に取り込んだ後に、古い版の CSV を読み続けないため)。
+   ファイル名の符号(UTF-8 / cp932)は extractZip(util.mjs)が ZIP の印から決める。 */
 export function ensureExtracted(rev) {
-  const dir = mastersDir(rev);
+  ensureExtractedDir(mastersDir(rev));
+}
+
+export const EXTRACT_STAMP = '.source.sha256';
+
+export function ensureExtractedDir(dir) {
   const zips = readdirSync(dir).filter(n => n.endsWith('.zip'));
   for (const z of zips) {
+    const src = join(dir, z);
     const dest = join(dir, z.replace(/\.zip$/, '_x'));
-    if (!existsSync(dest)) {
-      execFileSync('unzip', ['-o', '-q', join(dir, z), '-d', dest]);
-    }
-  }
-  // 電子点数表の中のURLエンコード名(#Uxxxx)を復元
-  const edtRoot = join(dir, 'ssk_ika_denshitensuhyo_R08_x');
-  if (existsSync(edtRoot)) {
-    for (const sub of readdirSync(edtRoot)) {
-      const subdir = join(edtRoot, sub);
-      for (const f of readdirSync(subdir)) {
-        if (f.includes('#U')) {
-          const decoded = f.replace(/#U([0-9a-f]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
-          execFileSync('mv', ['-n', join(subdir, f), join(subdir, decoded)]);
-        }
-      }
-    }
+    const stamp = join(dest, EXTRACT_STAMP);
+    const sha = sha256File(src);
+    if (existsSync(stamp) && readFileSync(stamp, 'utf8').trim() === sha) continue;
+    rmSync(dest, { recursive: true, force: true });
+    extractZip(src, dest);
+    writeFileSync(stamp, sha + '\n');
   }
 }
 

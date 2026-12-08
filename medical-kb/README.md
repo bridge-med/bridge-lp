@@ -38,6 +38,7 @@ node medical-kb/scripts/build_db.mjs --rev r08        # SQLite再生成(マス�
 
 ネットワーク要件: 実行環境の許可ドメインに mhlw.go.jp / *.mhlw.go.jp /
 shinryohoshu.mhlw.go.jp / www.ssk.or.jp が必要(2026-08-28に環境設定へ追加済み)。
+www.ssk.or.jp の電子点数表は www.hpdx.or.jp へ転送されるため、www.hpdx.or.jp も要る(2026-12-08 に到達を確認)。
 
 ## 商品からの使い方
 

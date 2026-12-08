@@ -1,12 +1,12 @@
 /* クリニックタウン3D — 診療報酬KBゲームパック(生成物)
- * 生成: 2026-12-06T10:27:03.828Z / 生成元: medical-kb/data/kb/r08/
+ * 生成: 2026-12-08T10:31:50.183Z / 生成元: medical-kb/data/kb/r08/
  * 再生成: node medical-kb/scripts/build_game_pack.mjs --rev r08
  * このファイルを手で編集しないこと。点数・条件・根拠の一次データはmedical-kbにある。 */
 (function (root, data) {
   if (typeof module !== 'undefined' && module.exports) module.exports = data;
   else root.KB_R08 = data;
 })(typeof self !== 'undefined' ? self : this, {
- "generated_at": "2026-12-06T10:27:03.828Z",
+ "generated_at": "2026-12-08T10:31:50.183Z",
  "generator": "medical-kb/scripts/build_game_pack.mjs",
  "note": "生成物。手で編集しない。点数・条件・根拠は medical-kb/data/kb の正規データ由来",
  "revision": {
@@ -243,8 +243,8 @@
    "number": null
   },
   "r08-ssk-edt-ika": {
-   "title": "医科電子点数表テーブル(令和8年度版・令和8年7月31日)(支払基金)",
-   "url": "https://www.ssk.or.jp/seikyushiharai/tensuhyo/ikashika/index.files/tensuhyo_02.zip",
+   "title": "医科電子点数表テーブル(令和8年度版・令和8年12月1日)(支払基金)",
+   "url": "https://www.hpdx.or.jp/seikyushiharai/tensuhyo/ikashika/index.files/tensuhyo_02.zip",
    "number": null
   },
   "r08-ssk-edt-tebiki": {
