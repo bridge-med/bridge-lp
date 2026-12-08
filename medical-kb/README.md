@@ -49,6 +49,18 @@ www.ssk.or.jp の電子点数表は www.hpdx.or.jp へ転送されるため、ww
 3. 画面に同梱する(静的サイト・ゲーム)は JSON からの生成物: 例 `build_game_pack.mjs` → `clinic-flow-3d/data/kb-r08.js`。生成物は手で直さず、KBを直したら作り直して商品側のテストを通す
 4. 共通: 点数は confidence=verified のものだけを使い、根拠として evidence の資料・page・quote を添える。疑義解釈は機械抽出のdraft(精度上の限界2)。改定年度(rev)を明示して読む
 
+## 出典と利用条件
+
+2026-12-08 に、原典の発行元ごとの利用条件を一次資料で確かめた(法的な助言ではなく、各サイトの規約の読み方の整理)。
+
+| 発行元 | 利用条件 | このリポジトリでの扱い |
+|---|---|---|
+| 厚生労働省(www.mhlw.go.jp)・関東信越厚生局 | 公共データ利用規約 第1.0版(PDL1.0。CC BY 4.0 と互換)に準拠。出典の記載と、加工したときはその旨の記載が条件。告示・通知は著作権法第13条の対象でもある | 原典を置く。出典は下の表示と、文書ごとの `data/manifest/sources.r08.json`(文書名・URL)・`retrieval-log.json`(取得日・sha256) |
+| DX審査支払機構(旧 社会保険診療報酬支払基金。www.hpdx.or.jp・www.ssk.or.jp) | サイトのご利用にあたって(https://www.hpdx.or.jp/riyo.html)で「本ホームページ上の文書・画像等の無断使用・転載を禁止」 | **原典を置かない**(`.gitignore`)。`node medical-kb/scripts/fetch_sources.mjs --only <id>` で手元に取得し、sha256 で照合する。同じ URL のファイルが差し替わるため、旧版は取り直せない |
+| 診療報酬情報提供サービス(shinryohoshu.mhlw.go.jp) | サイトの注意書きは著作権・編集著作物・無断改変の禁止を述べ、再配布の可否は明示していない(未確認) | 扱いを見直し中(`issues.md` #13) |
+
+出典の表示: 出典 厚生労働省ホームページ(各文書の URL は `data/manifest/sources.r08.json`)、関東信越厚生局ホームページ。`data/kb`・DB・ゲームパック(`clinic-flow-3d/data/kb-r08.js`)は、これらの資料をもとに BRIDGE が加工して作成したもので、国が作成したものではない。
+
 ## 精度上の限界(必読)
 
 1. キュレーション済みitemsは重点5科のシナリオが要る範囲に限る(件数は validate_kb の出力を正とする)。網羅はこれから(電子点数表・マスターは全項目分DBにある)
