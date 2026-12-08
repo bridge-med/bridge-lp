@@ -160,6 +160,11 @@ test('extractZip: 外を指す名前・cp932 として読めない名前・中�
   withZip([{ name: Buffer.from('../evil.txt'), data: 'x' }], (zip, out) => {
     assert.throws(() => extractZip(zip, out), /外を指す名前/);
   });
+  for (const bad of ['a/../../x.txt', '/tmp/abs-evil.txt', 'a\\..\\..\\x.txt']) {
+    withZip([{ name: Buffer.from(bad), data: 'x' }], (zip, out) => {
+      assert.throws(() => extractZip(zip, out), /外を指す名前/, bad);
+    });
+  }
   withZip([{ name: Buffer.from([0x74, 0x2f, 0x85, 0x40]), data: 'x' }], (zip, out) => {
     assert.throws(() => extractZip(zip, out), /cp932 として読めない/);
   });
