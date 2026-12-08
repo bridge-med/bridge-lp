@@ -13,6 +13,12 @@ medical-kb/data/sources/*/masters/*_x/
 # 公開リポジトリに置かない(2026-12-08。medical-kb/README.md「出典と利用条件」)。取得は fetch_sources.mjs、照合は sha256
 medical-kb/data/sources/*/masters/ssk_*
 medical-kb/data/sources/*/mhlw/ssk_*
+# 診療報酬情報提供サービス(shinryohoshu.mhlw.go.jp)の原典(マスター・訪問看護テーブル・マスターファイル仕様説明書・トップの写し)は、
+# 再配布の可否がサイトに明示されていない(未確認)ため、未確認を可として扱わず公開リポジトリに置かない(2026-12-08。README「出典と利用条件」、issues #13)
+medical-kb/data/sources/*/masters/master_*
+medical-kb/data/sources/*/masters/table_*
+medical-kb/data/sources/*/masters/spec_*
+medical-kb/data/sources/*/masters/shinryohoshu_*
 
 # showreel: 音は sound.mjs から再生成できる(書き出しの MP4 に入る)
 showreel/sound.wav

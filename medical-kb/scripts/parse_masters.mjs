@@ -14,7 +14,7 @@
    読込(loadLayout)は例外で停止する。仕様書照合なしに外さないこと。
    ================================================================ */
 import { readSjisCsv } from './lib/util.mjs';
-import { ensureExtracted, loadIkaMaster, loadEdtTables } from './lib/edt.mjs';
+import { ensureExtracted, loadIkaMaster, loadEdtTables, hasSourceZip, missingSourceMessage, SOURCE_ZIPS } from './lib/edt.mjs';
 
 const args = process.argv.slice(2);
 const argVal = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
@@ -32,11 +32,20 @@ if (args.includes('--inspect')) {
   process.exit(0);
 }
 
+// 原典の ZIP は公開リポジトリに置かない(README「出典と利用条件」)。手元に無いものは飛ばして取得の手順を出す
 ensureExtracted(rev);
-const m = loadIkaMaster(rev);
-console.log(`医科診療行為マスター (${m.source_file}): ${m.rows.length}件`);
-for (const r of m.rows.slice(0, 3)) {
-  console.log(`  ${r.code} ${r.short_name} 点数=${r.points_raw}(識別${r.points_kbn}) 入外=${r.inout_kbn}`);
+if (hasSourceZip(rev, SOURCE_ZIPS.ika)) {
+  const m = loadIkaMaster(rev);
+  console.log(`医科診療行為マスター (${m.source_file}): ${m.rows.length}件`);
+  for (const r of m.rows.slice(0, 3)) {
+    console.log(`  ${r.code} ${r.short_name} 点数=${r.points_raw}(識別${r.points_kbn}) 入外=${r.inout_kbn}`);
+  }
+} else {
+  console.log('医科診療行為マスター: スキップ。' + missingSourceMessage(rev, SOURCE_ZIPS.ika));
 }
-const edt = loadEdtTables(rev);
-console.log(`電子点数表: 補助=${edt.hojo.length} 包括=${edt.hokatsu.length} 背反=${edt.haihan.length} 入院=${edt.nyuin.length} 算定回数=${edt.santei_kaisu.length}`);
+if (hasSourceZip(rev, SOURCE_ZIPS.edt)) {
+  const edt = loadEdtTables(rev);
+  console.log(`電子点数表: 補助=${edt.hojo.length} 包括=${edt.hokatsu.length} 背反=${edt.haihan.length} 入院=${edt.nyuin.length} 算定回数=${edt.santei_kaisu.length}`);
+} else {
+  console.log('電子点数表: スキップ。' + missingSourceMessage(rev, SOURCE_ZIPS.edt));
+}

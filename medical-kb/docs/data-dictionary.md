@@ -18,7 +18,7 @@
 | data/kb/{rev}/item_specialty.json | 項目×診療科の関連 | 手動+抽出 |
 | data/kb/{rev}/item_facility_standard.json | 項目×施設基準のリンク | 手動+抽出 |
 | data/kb/{rev}/qa_entries.json | 疑義解釈の問答 | extract_qa.mjs が機械抽出(draft)。verified昇格のみ手動 |
-| data/sources/{rev}/masters/*.zip | マスター・電子点数表の原典 | fetch/手動取得。build_dbが *_x へ展開しDBへ直接取込(*_x/.source.sha256 で原典の差し替えを検知して展開し直す) |
+| data/sources/{rev}/masters/*.zip | マスター・電子点数表の原典 | リポジトリに置かない(`.gitignore`。README「出典と利用条件」)。fetch/手動取得。ZIP が無ければ build_db・validate_kb はその表だけを飛ばす。build_dbが *_x へ展開しDBへ直接取込(*_x/.source.sha256 で原典の差し替えを検知して展開し直す) |
 | data/kb/{rev}/evidence.json | 根拠(資料・ページ・引用) | 手動+抽出 |
 | data/kb/{rev}/scenarios/*.json | 診療シナリオ | 手動管理 |
 | data/db/kb.sqlite | 派生DB | build_db.mjs が生成。コミットしない |
