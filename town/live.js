@@ -354,7 +354,7 @@ export async function live(o) {
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const q of pts) { const v = q.clone().applyAxisAngle(Y, pl.yaw).add(pl.p).applyMatrix4(tmpCam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ppu = Math.max(base.ppu, Math.min((r.r - r.l) / (x1 - x0), (r.b - r.t) / (y1 - y0)));
-    return { cx, cy, ppu, sx: (r.l + r.r) / 2, sy: (r.t + r.b) / 2, sx0: W / 2 + (cx - base.x) * base.ppu, sy0: H / 2 - (cy - base.y) * base.ppu };
+    return { cx, cy, ppu, hw: (x1 - x0) / 2, hh: (y1 - y0) / 2, sx: (r.l + r.r) / 2, sy: (r.t + r.b) / 2, sx0: W / 2 + (cx - base.x) * base.ppu, sy0: H / 2 - (cy - base.y) * base.ppu };
   }
   function akariOff() {   // いつもの町へ(何も掛けない)
     ak.on = false; U.uWave.value.z = -1; U.uLitA.value.set(1, 1, 1, 1); U.uLitB.value.set(1, 1, 1, 1); AR.mesh.visible = false;
@@ -1188,6 +1188,7 @@ export async function live(o) {
     /* 灯りが渡る区間の進み(0..1)。jump: ばねと上限を通さずに(立体に替わった瞬間・舞台が画面の外のとき) */
     akariTo(a, jump) { if (!AR) return; a = clamp01(+a || 0); ak.t = a; if (jump) { ak.c = a; aks.set(a); } lastInput = clock(); dirty = true; kick(); },
     get akari() { return AR ? { a: aks.x, on: ak.on, done: AK.done } : null; },
+    akariBox() { if (!AR) return null; const K = ak.kf || (ak.kf = akariKeys()), br = o.box.getBoundingClientRect(), sr = o.canvas.getBoundingClientRect(), ox = br.left - sr.left, oy = br.top - sr.top, f = v => +v.toFixed(2); return [f((K.sx0 - K.hw * base.ppu - ox) / br.width * 100), f((K.sy0 - K.hh * base.ppu - oy) / br.height * 100), f((K.sx0 + K.hw * base.ppu - ox) / br.width * 100), f((K.sy0 + K.hh * base.ppu - oy) / br.height * 100)]; },   // 病院の外形(止めた画像の枠に対する %)。hiraku.js の AK_BOX を測り直すとき
     /* 案A: スクロールの進み(0..1)。jump: いまの進みへ、ばねを通さずに(立体に替わった瞬間・舞台が画面の外のとき)。
        free: 上限の速さを外す(キーボードで来た物を、待たせずに見せる。ばねだけで追う) */
     scrubTo(p, jump, free) {

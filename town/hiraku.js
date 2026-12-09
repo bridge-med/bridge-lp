@@ -184,7 +184,7 @@ function boot() {
     a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog');
     a.addEventListener('click', e => { e.preventDefault(); if (busy()) return; firstTouch(); if (openId !== id) { ringAt(id); if (ctl) ctl.press(id); } openB(id, a); });
     a.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); a.click(); } });
-    a.addEventListener('focus', () => { if (openId) return; hoverId = id; showTag(id, true, true); if (ctl) ctl.hover(id); });
+    a.addEventListener('focus', () => { if (akOn) akSkip(); if (openId) return; hoverId = id; showTag(id, true, true); if (ctl) ctl.hover(id); });
     a.addEventListener('blur', () => { if (hoverId === id) { hoverId = null; if (!openId) showTag(null); if (ctl) ctl.hover(null); } });
     a.addEventListener('mouseenter', () => { if (ctl || openId) return; showTag(id, true, true); });
     a.addEventListener('mouseleave', () => { if (ctl || openId) return; showTag(null); });
@@ -803,6 +803,8 @@ function boot() {
     } else if (!touched && !R.classList.contains('scrub')) startInvite();
     lastA = -1;
   }
+  /* 区間の途中で、キーボード・読み上げが建物に届いたら: 灯りが渡りきった町(いつもの最初の画面)へ、動きなしで送る */
+  function akSkip() { scrollTo({ top: Math.ceil(yOf(0)), behavior: 'instant' }); rawA = 1; if (ctl && ctl.akariTo) ctl.akariTo(1, true); else shownA = 1; akSync(); }
   /* 立体が使えなくなったら(描く器を失った・低性能で止めた画像へ)、灯りが渡る区間を畳む: いつもの最初の画面(町の全景)から始まる形に戻す。読んでいる位置は動かさない */
   function akDrop() {
     if (!akq()) return;
@@ -812,11 +814,12 @@ function boot() {
   }
   /* 立体に替わるまでの、灯りが渡る区間の絵: 病院の一室だけが灯る夜の町の止めた画像(town-night-ak)を、立体の寄りと同じ枠(live.js の akariKeys)へ寄せて置く。
      区間を抜けたら、いつもの夜の町の画像へ戻す */
+  const AK_BOX = [41.48, 20.91, 58.39, 50.45];   // 病院の外形(止めた画像の枠に対する %)。立体と同じ大きさに寄せるため。測り直しは __ctl.akariBox()
   function akPoster(done) {
     if (!R.classList.contains('akp') && (ctl || !akOn)) return;
     if (ctl || !akOn || done) { poster.style.transform = ''; poster.style.transformOrigin = ''; poster.srcset = posterSet(R.dataset.tod); poster.src = posterSrc(R.dataset.tod); R.classList.remove('akp'); return; }
     const hr = heroRect(), br = still.getBoundingClientRect(); if (!br.width) return;
-    const [x0, y0, x1, y1] = hits.get('hospital').dataset.box.split(',').map(Number), W = hr.width, H = hr.height;
+    const [x0, y0, x1, y1] = AK_BOX, W = hr.width, H = hr.height;
     const r = phone() ? { l: W * .14, t: H * .25, r: W * .86, b: H * .74 } : { l: W * .56, t: H * .26, r: W * .84, b: H * .8 };
     const bw = (x1 - x0) / 100 * br.width, bh = (y1 - y0) / 100 * br.height, cx = br.left - hr.left + (x0 + x1) / 200 * br.width, cy = br.top - hr.top + (y0 + y1) / 200 * br.height;
     const k = 1 - SM(.12, .70, rawA), sc = Math.exp(Math.log(Math.max(1, Math.min((r.r - r.l) / bw, (r.b - r.t) / bh))) * k);

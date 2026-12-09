@@ -17,6 +17,7 @@ PW=… node cap.mjs '<?capture= の後ろ>' <出力.png>
 - `poster&w=1600&h=1440&tod=<day|dusk|night>` → `town-<時刻>.webp`(PC が描く高の段。品質 72)
 - `poster&w=1600&h=1440&tod=<時刻>&q=mid` → `town-<時刻>-mid.webp`(スマホが描く中の段。影 1024。品質 72)
 - それぞれを 1000×900 に縮めた `-1000.webp`(品質 74)。時刻 3 × 段 2 × 幅 2 の 12 枚
+- `poster&w=1600&h=1440&tod=night&ak=0[&q=mid]` → `town-night-ak[-mid].webp` と `-1000.webp`(灯りが渡る区間の最初の絵=病院の一室だけが灯る夜の町。立体に替わるまで `hiraku.js` の `akPoster` が病院へ寄せて置く。夜だけの 4 枚)。寄せる先の病院の外形(`hiraku.js` の `AK_BOX`。画像の %)は、トップを開いて `__ctl.akariBox()` で測り直す
 - 出力の `pins` が建物ごとの名前の札(`tag`)・押せる範囲(`box`)・気づきの輪(`nudge`)・外形(`ob`)。どれも画像の %。`tag`・`box`・`nudge` を `.hit` に写す。`--cl`〜`--cb` は公園を除く7つ(6棟と広場)の `ob` を合わせた外形(左・右・上・下)
 
 ## 建物の肖像(`img/b-<建物>.webp`。パネルの建物の一覧)

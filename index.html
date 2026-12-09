@@ -34,7 +34,7 @@
   /* 灯りが渡る区間(舞台の手前): 立体を描ける端末で、動きを減らす設定でないときだけ。この区間は夜から始まる(?tod= の指定があれば、区間を作らない)。
      条件は town/hiraku.js の upgrade と同じ(外れたら hiraku.js が畳む) */
   try { var S = new URLSearchParams(location.search), c = navigator.connection;
-    if (!q && !S.get('capture') && S.get('still') !== '1' && S.get('static') !== '1' && S.get('ak') !== '0' && !(c && c.saveData) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')) { r.classList.add('ak', 'akon'); r.dataset.tod = 'night'; }
+    if (!q && !/^#town\//.test(location.hash) && !S.get('capture') && S.get('still') !== '1' && S.get('static') !== '1' && S.get('ak') !== '0' && !(c && c.saveData) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')) { r.classList.add('ak', 'akon'); r.dataset.tod = 'night'; }
   } catch (e) {} })();
 </script>
 <style>
@@ -362,7 +362,8 @@ html.scrub #tagB,html.scrub #tagS{opacity:0}
 html.ak{--span:412.25svh}
 html.js.ak .stage{height:calc(100vh + 412.25vh);height:calc(100lvh + var(--span))}
 html.js.ak:not(.rm) .cls{height:calc(100vh + 412.25vh);height:calc(100lvh + var(--span));margin-top:calc(-100vh - 412.25vh);margin-top:calc(-100lvh - var(--span))}
-html.akon .hits,html.akon .nudge,html.akon #btnTod{visibility:hidden}
+html.akon .nudge,html.akon #btnTod{visibility:hidden}
+html.akon .hits,html.akon .hits *{pointer-events:none}   /* 押せないが、キーボードと読み上げからは届く(届いたら、灯りが渡りきった町へ送る。hiraku.js の akSkip) */
 html.akon #tagB,html.akon #tagS{opacity:0}
 html.akon:not(.live):not(.akp) #poster{opacity:0}   /* 病院へ寄せて置くまで(hiraku.js の akPoster)は出さない */
 html.ak .hint{opacity:var(--hn,0)}

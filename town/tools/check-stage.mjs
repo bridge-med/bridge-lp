@@ -5,15 +5,16 @@ const { chromium } = await import(process.env.PW || 'playwright');
 const BASE = process.env.BASE || 'http://localhost:8097/';
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fail = 0;
-for (const tod of ['day', 'night']) for (const hash of ['', '#town/office', '#town/hospital/keiji']) {
+// 'ak' = 時刻の指定なし(灯りが渡る区間が舞台の手前に付く。html.ak)。区間を通り抜けて、同じ所まで進める
+for (const tod of ['day', 'night', 'ak']) for (const hash of tod === 'ak' ? [''] : ['', '#town/office', '#town/hospital/keiji']) {
   const ctx = await b.newContext({ viewport: { width: 393, height: 724 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await ctx.route(/gc\.zgo\.at|goatcounter/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(`${BASE}index.html?tod=${tod}&nudge=0&clock=manual${hash}`, { waitUntil: 'load' });   // 手で進める時計: この環境(ソフトウェアの描画)の遅さで低性能の止めた画像に替わらないように。こまは下で進める
+  await p.goto(`${BASE}index.html?${tod === 'ak' ? '' : 'tod=' + tod + '&'}nudge=0&clock=manual${hash}`, { waitUntil: 'load' });   // 手で進める時計: この環境(ソフトウェアの描画)の遅さで低性能の止めた画像に替わらないように。こまは下で進める
   await p.waitForFunction(() => window.__ctl, null, { timeout: 120000, polling: 10 });   // 立体に替わった直後(戻ってきたときの restore の途中)から指で進める
   const cdp = await ctx.newCDPSession(p);
-  const ty = await p.evaluate(() => { const st = document.getElementById('stage'), hero = document.getElementById('top'), span = st.offsetHeight - hero.offsetHeight; return Math.round(st.offsetTop + .75 / 1.5 / 1.48167 * span); });   // 病院ぜんたい(3F の手前)
-  for (let k = 0; k < 30; k++) {
+  const ty = await p.evaluate(() => { const st = document.getElementById('stage'), hero = document.getElementById('top'), span = st.offsetHeight - hero.offsetHeight, aq = document.documentElement.classList.contains('ak') ? 2.85 : 0; return Math.round(st.offsetTop + (.75 / 1.5 + aq) / (1.48167 + aq) * span); });   // 病院ぜんたい(3F の手前)
+  for (let k = 0; k < 60; k++) {
     const y = await p.evaluate(() => scrollY); if (y >= ty - 8) break;
     const dy = Math.min(260, ty - y + 20), x = 200, y0 = 320;   // 島の上(ひらいたシートの上)を指で払う
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
