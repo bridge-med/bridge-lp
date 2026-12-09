@@ -25,9 +25,8 @@ document.documentElement.classList.add('js');
     { id: 'about',      en: 'About',      jp: 'BRIDGEについて', d: '名前の由来と、運営者のこれまでの歩み。',              href: 'about/index.html', primary: true },
     { id: 'projects',   en: 'Projects',   jp: '活動',        d: 'PMI、AI、教育、研究。いま動いていること。',           href: 'projects/index.html' },
     { id: 'stories',    en: 'Stories',    jp: '物語',        d: '現場で実際にあったことを、一人称で。',                 href: 'stories/index.html' },
-    { id: 'services',   en: 'Services',   jp: '仕事のご依頼',  d: '医療機関向けの経営支援・PMI伴走、ツール開発、講演。', href: 'services/index.html' },
   ];
-  const CTA = { id: 'community', en: 'Contact', jp: '話をする', d: '共感も、異論も、相談も。', href: 'community/index.html' };
+  const CTA = { id: 'community', en: 'Contact', jp: '話をする', d: '共感も、異論も、感想も。', href: 'community/index.html' };
 
   /* ---- 外へ出す項目の形(フッターの列と window.BRIDGE の NAV・CTA・FOOTER・PRIVACY が使う)
      { id, en: 英語(画面に出す語), label: 日本語, d: 一言の説明, href: ROOT 解決済み(外部はそのまま), ext: 外部なら true }
@@ -39,7 +38,7 @@ document.documentElement.classList.add('js');
     { h: '思想', links: [navLink('philosophy'), link({ en: 'Manifesto', jp: '宣言', href: 'philosophy/index.html#manifesto' }), navLink('stories')] },
     { h: '活動', links: [navLink('projects'), navLink('journal'), navLink('about')] },
     { h: 'つくったもの', links: [navLink('products'), link({ id: 'compass', en: 'BRIDGE Compass', href: 'compass/index.html' }), link({ id: 'starter-kits', en: 'Starter Kits', href: 'starter-kits/index.html' })] },
-    { h: 'つながる', links: [navLink('services'), navLink('community'), link({ en: 'note', href: 'https://note.com/prime_duck4944', ext: true }), link({ en: 'X', href: 'https://x.com/WataruPT1013', ext: true })] },
+    { h: 'つながる', links: [navLink('community'), link({ en: 'note', href: 'https://note.com/prime_duck4944', ext: true }), link({ en: 'X', href: 'https://x.com/WataruPT1013', ext: true })] },
   ];
   const PRIVACY = link({ en: 'Privacy', jp: 'プライバシーポリシー', href: 'legal/site-privacy.html' }); // サイト全体のポリシー(2026-10-30)。legal/privacy.html はキャリアログのストア審査に結線した URL なので動かさない
 
