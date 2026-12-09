@@ -160,10 +160,10 @@ function boot() {
   const ORDER = ['observatory', 'clinic', 'library', 'office', 'atelier', 'park', 'hospital'];
   let invT = 0, invI = 0;
   function startInvite() {
-    if (reduce() || touched || paused || nudgeOn) return;   // 最初の訪問で「ふれてみる」が出ている間は、名前の札を出さない
+    if (reduce() || touched || paused || nudgeOn || R.classList.contains('akon')) return;   // 最初の訪問で「ふれてみる」が出ている間は、名前の札を出さない
     stopInvite();
     const step = () => {
-      if (touched || openId || paused) return;
+      if (touched || openId || paused || R.classList.contains('akon')) return;
       const id = ORDER[invI++ % ORDER.length];
       if (ctl) ctl.invite(id);
       showTag(id, true); tagTimer = setTimeout(() => { if (tagFor === id && !hoverId) showTag(null); }, 1500);
@@ -817,13 +817,18 @@ function boot() {
     const st = stage.getBoundingClientRect().top + scrollY, px = span() * AKQ / (QMAX + AKQ), y = scrollY;
     R.classList.remove('ak', 'akon'); akOn = false; rawA = shownA = 1; lastA = -1;
     if (y > st) scrollTo({ top: Math.max(st, y - px), behavior: 'instant' });
+    akPoster();
   }
   /* 立体に替わるまでの、灯りが渡る区間の絵: 病院の一室だけが灯る夜の町の止めた画像(town-night-ak)を、立体の寄りと同じ枠(live.js の akariKeys)へ寄せて置く。
      区間を抜けたら、いつもの夜の町の画像へ戻す */
   const AK_BOX = [41.48, 20.91, 58.39, 50.45];   // 病院の外形(止めた画像の枠に対する %)。立体と同じ大きさに寄せるため。測り直しは __ctl.akariBox()
   function akPoster(done) {
-    if (!R.classList.contains('akp') && (ctl || !akOn)) return;
-    if (ctl || !akOn || done) { poster.style.transform = ''; poster.style.transformOrigin = ''; poster.srcset = posterSet(R.dataset.tod); poster.src = posterSrc(R.dataset.tod); R.classList.remove('akp'); return; }
+    if (ctl || !akOn || done) {
+      if (R.classList.contains('akp')) { poster.style.transform = ''; poster.style.transformOrigin = ''; R.classList.remove('akp'); }
+      // 画像を、いつもの町へ戻す。立体が区間を描いている間は替えない(見えていない画像を読み直して、最初の表示の計測を遅らせない)。区間を抜けたとき・畳んだときに替える
+      if (!akOn && /-ak[-.]/.test(poster.getAttribute('src') || '')) { poster.srcset = posterSet(R.dataset.tod); poster.src = posterSrc(R.dataset.tod); }
+      return;
+    }
     const hr = heroRect(), br = still.getBoundingClientRect(); if (!br.width) return;
     const [x0, y0, x1, y1] = AK_BOX, W = hr.width, H = hr.height;
     const r = phone() ? { l: W * .14, t: H * .25, r: W * .86, b: H * .74 } : { l: W * .54, t: H * .30, r: W * .82, b: H * .84 };
