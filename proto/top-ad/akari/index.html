@@ -158,8 +158,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 </footer>
 
 <script type="module">
-/* 町の立体は本番の town/ をそのまま読む。足すのは「灯りが、病院から道をたどって届く」ことだけ。
-   town/world.js は本番のコードなので書き換えない。読んだ文字列に、この試作の中だけで印を足して使う(足せなければ、止めた画像のまま)。 */
+/* 町の立体は本番の town/ をそのまま読む。灯りが道をたどって届く仕組み(U.uWave・uLitA/B と lightRoute)も town/world.js にある。 */
 import { BUILDINGS } from '../../../town/data.js';
 
 const root = document.documentElement;
@@ -171,30 +170,14 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const fail = (why) => { console.warn('akari: 止めた画像のまま —', why); root.classList.remove('try3d', 'live'); };
 const HREF = { hospital: 'products/index.html#work', observatory: 'products/index.html#career', office: 'products/index.html#manage', clinic: 'products/index.html#learn', library: 'products/index.html#study', park: 'products/index.html#play', atelier: 'about/index.html#founder', plaza: 'philosophy/index.html' };
 
-async function loadWorld() {
-  if (window.AKARI_WORLD) return import(window.AKARI_WORLD);   // 先に印を足した写しがあれば、それを読む
-  let src = await (await fetch(TOWN + 'world.js')).text();
-  const once = (a, b) => { if (src.split(a).length !== 2) throw new Error('印を足す場所が見つからない: ' + a.slice(0, 30)); src = src.replace(a, b); };
-  /* 印1・2: 夜の灯りの強さに「届いたか」を掛ける。建物(番号 2〜8)は建物ごと、病院と家並みは病院からの距離 */
-  once('uniform float uNight; uniform float uTime;', 'uniform vec4 uWave; uniform vec4 uLitA; uniform vec4 uLitB; uniform float uNight; uniform float uTime;');
-  once('? uArc : uNight;', '? uArc : uNight;\nif (uWave.z > -.5) hkN *= vBid > 1.5 ? dot(step(abs(vec4(1., 2., 3., 4.) - vBid), vec4(.5)), uLitA) + dot(step(abs(vec4(5., 6., 7., 8.) - vBid), vec4(.5)), uLitB) : 1.0 - smoothstep(uWave.z - uWave.w, uWave.z, length(vHkW.xz - uWave.xy));');
-  /* 印3: 小道の線(いまの町の小道そのもの)を外から読めるようにする */
-  if (!/\nconst PATHS = \[/.test(src) || !/\nfunction curveSF\(/.test(src)) throw new Error('小道が見つからない');
-  src += '\nexport { PATHS as AKARI_PATHS, curveSF as akariCurve };\n';
-  src = src.replace(/from '\.\/([\w-]+\.js)'/g, (m, f) => `from '${TOWN}${f}'`).replace(/import\.meta\.url/g, JSON.stringify(TOWN + 'world.js'));
-  return import(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-}
-
 async function start() {
-  const W3 = await loadWorld();
-  const { THREE, U, makeSceneAsync, makeLights, applyTod, aimCamera, fit, makeRenderer, samplePoints, plazaOverlook, plazaFrame, groundY, walkLit, LAYOUT, placePeople, placeVehicles, placeSky, placeSmall, ELEV, ROAD_R, ROAD_W, AKARI_PATHS, akariCurve } = W3;
+  const W3 = await import(TOWN + 'world.js');
+  const { THREE, U, makeSceneAsync, makeLights, applyTod, aimCamera, fit, makeRenderer, samplePoints, plazaOverlook, lightRoute, LAYOUT, placePeople, placeVehicles, placeSky, placeSmall, ELEV } = W3;
   const { BOXES } = await import(TOWN + 'buildings.js');
   const stage = document.getElementById('stage'), canvas = document.getElementById('c'), copy = document.getElementById('copy');
   const scrim = document.getElementById('scrim'), tagsEl = document.getElementById('tags'), fade = document.getElementById('fade');
   const small = () => innerWidth < 921;
 
-  U.uWave = { value: new THREE.Vector4(0, 0, -1, 1.4) };   // xy = 病院の位置、z = 灯りが届いた距離(病院と家並み)、w = 縁のやわらかさ
-  U.uLitA = { value: new THREE.Vector4(1, 0, 0, 0) }; U.uLitB = { value: new THREE.Vector4(0, 0, 0, 0) };   // 建物ごとの「届いたか」(番号 1〜4・5〜8)
   const renderer = makeRenderer(canvas, 1, 2, 2, false);
   const S = await makeSceneAsync({ quality: small() ? 'mid' : 'high' });
   const L = makeLights(S.scene, small() ? 1024 : 2048);
@@ -204,64 +187,12 @@ async function start() {
   placePeople(S.dyn, T, null); placeVehicles(S.dyn, T, 0, null); placeSky(S.dyn, T, 1); placeSmall(S.dyn, T, true);
   const base = { pI: L.pI.intensity, pS: L.pS.intensity, exp: renderer.toneMappingExposure };
 
-  /* ---- 灯りの道すじ: 病院 → 交差の広場 → 小道が枝分かれして、それぞれの建物へ。届く順は、この道のりの長さだけで決まる ---- */
-  const hp = S.B.hospital.grp.position, OV = plazaOverlook(S), PF = plazaFrame();
-  U.uWave.value.x = hp.x; U.uWave.value.y = hp.z;
-  const X = PF.map([132, 48.48]), dX = Math.hypot(X[0] - hp.x, X[1] - hp.z);   // ロゴの2本の線が交わる所
-  const FROM = { atelier: 'X', front: 'X', park: 'X', back: 'H', library: 'atelier', clinic: 'front', office: 'park', obs: 'back' };
-  const lines = {};
-  const lineOf = (id) => {
-    if (lines[id]) return lines[id];
-    const pts = akariCurve(AKARI_PATHS.find((q) => q.id === id).pts), cum = [0];
-    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    const from = FROM[id]; let d0;
-    if (from === 'X') d0 = dX + Math.hypot(pts[0][0] - X[0], pts[0][1] - X[1]);
-    else if (from === 'H') d0 = Math.hypot(pts[0][0] - hp.x, pts[0][1] - hp.z);
-    else { const P = lineOf(from); let bi = 0, bd = 1e9; P.pts.forEach((q, i) => { const d = Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]); if (d < bd) { bd = d; bi = i; } }); d0 = P.d0 + P.cum[bi]; }
-    return (lines[id] = { pts, cum, d0, end: d0 + cum[cum.length - 1] });
-  };
-  for (const q of AKARI_PATHS) lineOf(q.id);
-  const ARRIVE = { hospital: 0, plaza: dX, atelier: lines.atelier.end, library: lines.library.end, clinic: lines.clinic.end, park: lines.park.end, office: lines.office.end, observatory: lines.obs.end };
-  /* 環状の道: 小道の先から道へ出て、両まわりに進む(角度 a の所に届く道のり) */
-  const RR = ROAD_R - ROAD_W / 2 + .06;
-  const gates = Object.values(lines).map((l) => { const e = l.pts[l.pts.length - 1]; return { a: Math.atan2(e[1], e[0]), d: l.end + Math.abs(RR - Math.hypot(e[0], e[1])) }; });
-  const ringD = (a) => Math.min(...gates.map((g) => { let da = Math.abs(a - g.a) % (Math.PI * 2); if (da > Math.PI) da = Math.PI * 2 - da; return g.d + RR * da; }));
-
-  /* 小道の上の光の帯(いまの小道と同じ線。1つの形・1回で描く)。先頭が明るく、通ったあとは淡く残る */
-  const pathU = { uT: { value: 0 }, uC: { value: walkLit(2, new THREE.Color()) } };
-  {
-    const pos = [], aD = [], aS = [], idx = [], HW = .16;
-    for (const l of Object.values(lines)) {
-      const b = pos.length / 3, n = l.pts.length;
-      for (let i = 0; i < n; i++) {
-        const a = l.pts[Math.max(0, i - 1)], c = l.pts[Math.min(n - 1, i + 1)], tl = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / tl, nz = (c[0] - a[0]) / tl;
-        for (const sd of [-1, 1]) { const x = l.pts[i][0] + nx * HW * sd, z = l.pts[i][1] + nz * HW * sd; pos.push(x, groundY(x, z) + .03, z); aD.push(l.d0 + l.cum[i]); aS.push(sd); }
-        if (i) idx.push(b + i * 2 - 2, b + i * 2 - 1, b + i * 2, b + i * 2 - 1, b + i * 2 + 1, b + i * 2);
-      }
-    }
-    { const b = pos.length / 3, N = 240;   // 環状の道の内の縁にそう、細い帯
-      for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, d = ringD(a); for (const sd of [-1, 1]) { const r = RR + .07 * sd, x = Math.cos(a) * r, z = Math.sin(a) * r; pos.push(x, groundY(x, z) + .03, z); aD.push(d); aS.push(sd); } if (i) idx.push(b + i * 2 - 2, b + i * 2 - 1, b + i * 2, b + i * 2 - 1, b + i * 2 + 1, b + i * 2); } }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aD', new THREE.Float32BufferAttribute(aD, 1)); g.setAttribute('aS', new THREE.Float32BufferAttribute(aS, 1)); g.setIndex(idx);
-    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      uniforms: pathU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      vertexShader: 'attribute float aD; attribute float aS; varying float vD; varying float vS; void main(){ vD = aD; vS = aS; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform float uT; uniform vec3 uC; varying float vD; varying float vS; void main(){ float e = uT - vD; if (e < 0.0) discard; float k = (smoothstep(0.0, .4, e) * .46 + exp(-e * 2.0) * 1.1) * (1.0 - smoothstep(.35, 1.0, abs(vS))); gl_FragColor = vec4(uC * k, 1.0); }'
-    }));
-    m.frustumCulled = false; m.renderOrder = 2; S.world.add(m);
-  }
-  /* 街灯の光のたまり: 道の先が環状の道に出た所から、近い順に灯る(本番の形に、灯りごとの濃さを足す) */
-  const lamps = [];
-  if (S.dyn.pools) {
-    const pm = S.dyn.pools.mesh, P = pm.geometry.attributes.position, col = new THREE.Float32BufferAttribute(new Float32Array(P.count * 3), 3);
-    pm.geometry.setAttribute('color', col); pm.material.vertexColors = true; pm.material.needsUpdate = true;
-    for (let i = 0; i < P.count; i += 4) {
-      const x = (P.getX(i) + P.getX(i + 2)) / 2, z = (P.getZ(i) + P.getZ(i + 2)) / 2;
-      lamps.push({ i, d: ringD(Math.atan2(z, x)) });
-    }
-    lamps.col = col;
-  }
+  /* ---- 灯りの道すじ(town/world.js の lightRoute): 病院 → 交差の広場 → 小道が枝分かれして各建物へ → 環状の道 ---- */
+  const OV = plazaOverlook(S), R = lightRoute(S), ARRIVE = R.arrive, lamps = R.lamps, pathU = { uT: R.uT };
+  U.uWave.value.set(R.origin[0], R.origin[1], .75, 1.4);
+  S.world.add(R.mesh); lamps.col = R.pools;
   S.world.updateMatrixWorld(true);
+  const hp = S.B.hospital.grp.position;
 
   const places = BUILDINGS.map((b) => {
     const n = b.use ? b.tools.length : 0;
@@ -271,9 +202,7 @@ async function start() {
     return { id: b.id, bid: LAYOUT[b.id].bid, d: ARRIVE[b.id], at: OV.tags[b.id], el };
   });
   const obs = places.find((q) => q.id === 'observatory');
-  let ringFar = 0; for (let i = 0; i < 240; i++) ringFar = Math.max(ringFar, ringD(i / 240 * Math.PI * 2));
-  const TMAX = Math.max(...places.map((q) => q.d), ringFar) + 1.0;
-  const RMAX = ROAD_R + ROAD_W + Math.hypot(hp.x, hp.z) + 1.6;   // 病院から、島のいちばん遠い縁まで(家並みと街灯の頭)
+  const TMAX = R.tmax, RMAX = R.rmax;
 
   /* 視点: はじめは病院、灯りが広がるのに合わせて、町ぜんたいが見える所まで引く */
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 300);
