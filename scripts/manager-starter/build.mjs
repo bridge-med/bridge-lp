@@ -86,7 +86,7 @@ const packAvailable = PRODUCT.status === 'published';
     ['訪問看護管理者', '訪問を続けながら採用・教育・請求・シフトまで。管理業務の種類が最も多く、月1回の型に収める工夫が必要です。', profHref('homon')],
     ['医療事務責任者', '他部署・他職種との調整と新人教育が課題になりやすい立場です。決定事項の記録が特に効きます。', profHref('jimu')],
     ['クリニックの管理職', '院長との距離が近く、報告と相談の型があるだけで運営が変わります。少人数ゆえの属人化も課題です。', null],
-    ['管理職を育てる上司・法人', '新任管理職へ「何を渡して何から始めてもらうか」の共通の型として使えます。法人利用のご相談も受け付けています。', 'corporate/index.html'],
+    ['管理職を育てる上司・法人', '新任管理職へ「何を渡して何から始めてもらうか」の共通の型として使えます。法人での購入のお問い合わせも受け付けています。', 'corporate/index.html'],
   ];
   const body = `
 <section class="hero">
@@ -287,7 +287,7 @@ ${packAvailable ? `
     <div class="author-cols" style="margin-top:20px">
       <div class="col"><div class="h">臨床経験</div><div class="d">理学療法士として病院で臨床・後輩指導・多職種連携を経験。現場の言葉で書いています。</div></div>
       <div class="col"><div class="h">管理職経験</div><div class="d">約40名規模のリハビリ部門をマネジメント。1on1も報告も、教わらないまま現場で覚えました。</div></div>
-      <div class="col"><div class="h">医療機関支援</div><div class="d">現在は医療機関の経営支援・業務改善・採用支援に従事。支援先の管理職と一緒に道具を磨いています。</div></div>
+      <div class="col"><div class="h">医療機関支援</div><div class="d">現在は医療機関の経営支援・業務改善・採用支援に従事。医療現場の管理職の困りごとを、道具の形にしています。</div></div>
     </div>
     <p style="font-size:13px;color:var(--ink-2);margin-top:16px">現場と経営の両方を知る立場から、本当に使う道具だけを残しています。<a href="about/index.html" style="text-decoration:underline">運営者についてくわしく</a></p>
   </div>
@@ -848,7 +848,7 @@ ${breadcrumbs(root, [['運営者について', null]])}
     ['管理職の悩みを個別相談できますか', '受けていません。このサイトが届けるのは資料までです。職場の規程と実態に合わせて編集して使ってください。'],
     ['更新版は利用できますか', '有料パックは購入から1年間、更新版を追加費用なしで利用できる方針です。提供方法は販売開始時に案内します。'],
     ['返金はできますか', 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルと「含まれないもの」を購入前に確認できるようにし、正式な条件を利用規約に明記します。'],
-    ['法人契約はできますか', '法人プランを構想中です。新任管理職教育への利用を先行して相談したい場合は、お問い合わせからご連絡ください。'],
+    ['法人契約はできますか', '法人プランを構想中です。新任管理職教育での利用を先行して検討したい場合は、購入のお問い合わせとしてご連絡ください。'],
   ];
   const body = `
 ${breadcrumbs(root, [['よくある質問', null]])}
@@ -901,7 +901,7 @@ ${breadcrumbs(root, [['プランと料金', null]])}
   <div class="text-wrap" style="margin-top:30px">
     <div class="notice">
       <div class="h">スターターパックは決済準備中です</div>
-      いま使える資料は<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>と記事です。${packAvailable ? `スターターパックの内容は<a href="${root}pack/index.html" style="text-decoration:underline">商品ページ</a>で公開しており、先行利用の相談は<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>で受け付けています。` : ''}開始時期・確定価格は決まり次第、このページと${esc(SITE.parent.name)}のnote・Xで告知します。
+      いま使える資料は<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>と記事です。${packAvailable ? `スターターパックの内容は<a href="${root}pack/index.html" style="text-decoration:underline">商品ページ</a>で公開しており、先行利用についてのお問い合わせは<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>で受け付けています。` : ''}開始時期・確定価格は決まり次第、このページと${esc(SITE.parent.name)}のnote・Xで告知します。
     </div>
   </div>
 </div>`;
@@ -991,7 +991,7 @@ ${breadcrumbs(root, [['法人・教育担当の方へ', null]])}
 </div>
 <div class="wrap" style="padding-bottom:50px">
   <div class="text-wrap prose">
-    <p>新任管理職が増えても、研修を毎回外注する予算はない。研修をしても、現場で何を実践するかまで落ちない。管理職によって基礎知識に差があり、1on1や評価の品質がばらつく——法人の教育担当の方から伺う悩みは、おおむねこの3つに集約されます。本サイトの資料は、この「研修と現場のあいだ」を埋めるために使えます。</p>
+    <p>新任管理職が増えても、研修を毎回外注する予算はない。研修をしても、現場で何を実践するかまで落ちない。管理職によって基礎知識に差があり、1on1や評価の品質がばらつく。本サイトの資料は、こうした「研修と現場のあいだ」を埋めるために使えます。</p>
   </div>
   <div class="grid c2" style="margin:22px 0">
     ${points.map(([t, d]) => `<div class="cat-card" style="cursor:default"><span class="t">${esc(t)}</span><span class="d">${esc(d)}</span></div>`).join('\n    ')}
@@ -1001,7 +1001,7 @@ ${breadcrumbs(root, [['法人・教育担当の方へ', null]])}
     <ul>
       <li><strong>いますぐ(無料)</strong> — 無料テンプレートと記事は法人内で自由に共有できます。新任管理職に<a href="${root}templates/first-7days-checklist/index.html">7日チェックリスト</a>と<a href="${root}check/index.html">現在地チェック</a>を案内するところから始められます。</li>
       ${packAvailable ? `<li><strong>スターターパック(決済準備中)</strong> — 20種の実務シート一式。法人購入では1法人内の共有・複数拠点での利用を想定しています。<a href="${root}pack/index.html">内容はこちら</a>。</li>` : ''}
-      <li><strong>法人プラン(構想中)</strong> — 複数名利用・研修利用・導入ガイドを含む年間契約を構想しています(<a href="${root}pricing/index.html">料金の考え方</a>)。内容は導入のご相談をいただきながら固めていく段階です。</li>
+      <li><strong>法人プラン(構想中)</strong> — 複数名利用・研修利用・導入ガイドを含む年間契約を構想しています(<a href="${root}pricing/index.html">料金の考え方</a>)。内容は、法人での購入のお問い合わせを参考に固めていく段階です。</li>
     </ul>
     <h2>お引き受けできないこと</h2>
     <ul>
@@ -1016,7 +1016,7 @@ ${breadcrumbs(root, [['法人・教育担当の方へ', null]])}
   out('corporate/index.html', page({
     path: 'corporate/index.html',
     title: '法人・教育担当の方へ',
-    description: '病院・医療法人・訪問看護/介護事業者向け。新任管理職教育の共通の型として、1on1・会議・上司報告のシートを法人内で活用いただけます。複数名利用のご相談も受付中。',
+    description: '病院・医療法人・訪問看護/介護事業者向け。新任管理職教育の共通の型として、1on1・会議・上司報告のシートを法人内で活用いただけます。複数名での購入のお問い合わせも受け付けています。',
     pageId: '',
     event: E.CORP_INQUIRY,
     body,
