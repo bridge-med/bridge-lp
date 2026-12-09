@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RehaBoard — リハ運営ダッシュボード(Web版・買い切り ¥1,980)/ BRIDGE</title>
-<meta name="description" content="ブラウザで動くリハ運営ダッシュボード。ダッシュボード・担当患者・月次レビュー・院長報告 A4 自動生成。データはお手元のブラウザに保存、クラウドへ送信なし。買い切り ¥1,980。">
-<meta property="og:title" content="RehaBoard — リハ運営ダッシュボード(Web版・買い切り)">
-<meta property="og:description" content="ブラウザで動くリハ運営ダッシュボード。ダッシュボード・担当患者・月次レビュー・院長報告 A4 自動生成。データはお手元のブラウザに保存、クラウドへ送信なし。買い切り ¥1,980。">
+<title>RehaBoard — 外来リハ部門の単位数集計・院長報告・残日数管理(買い切り ¥1,980)/ BRIDGE</title>
+<meta name="description" content="整形外科クリニックなど外来リハ部門の責任者・主任向けの道具。担当者×日付で単位数を入れると、月の集計、A4 の院長報告、朝礼の文ができます。運動器リハの起算日から150日までの残日数も、確認の目安として一覧に。データは端末のブラウザに保存し、外へ送りません。デモは無料、本体は買い切り ¥1,980(税込)。">
+<meta property="og:title" content="RehaBoard — 外来リハ部門の単位数集計・院長報告・残日数管理(買い切り)">
+<meta property="og:description" content="整形外科クリニックなど外来リハ部門の責任者・主任向けの道具。担当者×日付で単位数を入れると、月の集計、A4 の院長報告、朝礼の文ができます。運動器リハの起算日から150日までの残日数も、確認の目安として一覧に。データは端末のブラウザに保存し、外へ送りません。デモは無料、本体は買い切り ¥1,980(税込)。">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://bridge-med.github.io/bridge-lp/images/ogp/rehaboard.jpg">
 <meta property="og:image:width" content="1200">
@@ -36,6 +36,17 @@
 .ra-alert.lv-2{background:var(--paper-3);color:var(--navy)}
 .ra-alert.lv-3{background:var(--paper-2);color:var(--blue)}
 .ra-alert.lv-4{background:var(--paper);color:var(--ink-2)}
+
+/* 01 と 07 の .problems — 600px 以下は番号の列と余白を詰め、本文の幅を取り戻す。
+ * 番号の列(46px+間 22px)と左右 32px の余白で、本文が 390px で 216px・320px で 146px
+ * (約11字/行)まで細り、07 の 8 問が 390px で高さ 2,905px になっていた。
+ * 詰めた後は本文 264px・07 は 2,500px(390px)。番号を見出しの上に積む案は、
+ * 番号の行が 8 回増えて 2,713px にしか縮まず採らなかった。
+ * 番号の書体・色・罫は subpage.css のまま。新しい部品・トークンは足さない(§6)。 */
+@media(max-width:600px){
+  .problems .problem-item{gap:14px;padding:28px 20px}
+  .problems .problem-num{width:auto;min-width:30px;font-size:20px;line-height:1.2}
+}
 
 /* 患者一覧の行 — 残日数の少ない行ほど面を濃くする */
 .cmp-table tr.lv-1{background:var(--paper-3)}
@@ -275,7 +286,7 @@
     <div class="phil-grid" data-reveal>
       <div class="phil-card"><h3>クラウドに上げない</h3><p>入力したデータを送る処理を持ちません。データは、開いた端末のブラウザにだけ残ります。電子カルテやレセプトコンピュータとはつながらず、数字は毎日、手で入れます。院内の情報セキュリティ規程に照らすときは、この節の三つの説明を材料にお使いください。</p></div>
       <div class="phil-card"><h3>実名を入れるかは、施設の規程で</h3><p>データは開いた端末のブラウザに残り、同じ端末・同じブラウザを使う人は誰でも開けます。PT の名前や患者 ID に実名・カルテ番号を使うかは、各施設の個人情報保護の規程に従って決めてください。匿名の ID でも、すべての機能が使えます。</p></div>
-      <div class="phil-card"><h3>1台のブラウザで使い、移すときは JSON</h3><p>使えるのは、1つの端末の1つのブラウザです。複数の端末から同時に入力して共有することはできません。端末を移すときは、設定画面の「JSON エクスポート」で書き出し → 新しいブラウザで開いた購入後の版で「JSON インポート」。ブラウザの履歴やサイトのデータを消したときや、端末が壊れたときは、入力したデータも消えます。定期的に書き出しておいてください。</p></div>
+      <div class="phil-card"><h3>1台のブラウザで使い、移すときは JSON</h3><p>使えるのは、1つの端末の1つのブラウザです。複数の端末から同時に入力して共有することはできません。端末を移すときは、設定画面の「JSON エクスポート」で書き出し → 移った先で note の記事の専用リンクを開き、購入後の版で「JSON インポート」。ブラウザの履歴やサイトのデータを消したときや、端末が壊れたときは、入力したデータも消えます。定期的に書き出しておいてください。</p></div>
     </div>
   </div>
 </section>
@@ -313,9 +324,64 @@
           <li>担当患者・PT 登録に上限なし</li>
           <li>印刷(朝礼サマリー / 院長報告 A4)</li>
           <li>JSON エクスポート / インポート / 全リセット</li>
-          <li>初回ウィザードで施設情報・PT・目標を一括設定</li>
+          <li>初回の設定(施設名・担当者・今月の目標)</li>
           <li>2026年1月から今月までの月を選んで入力・集計できる</li>
         </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 買う前に -->
+<section class="alt">
+  <div class="s-inner">
+    <div class="s-head" data-reveal>
+      <div class="eyebrow kicker">07 / Before you buy</div>
+      <h2><span class="nowrap">買う前に、</span><span class="em nowrap">確かめてほしいこと</span></h2>
+      <p>データの扱いは 05、デモとの違いは 06 に書きました。ここには、そのほかに買う前に分かりにくい条件を、商品の実物に沿ってまとめました。</p>
+    </div>
+    <div class="problems">
+      <div class="problem-item" data-reveal>
+        <div class="problem-num">Q1</div>
+        <div class="problem-content">
+          <h3>どんな部門に向いていますか</h3>
+          <p>整形外科クリニックなど、運動器リハビリテーションを中心にした外来のリハ部門です。単位数・月次報告・朝礼の機能は疾患別リハビリテーション料の種類に関係なく使えます。残日数の表示が数えるのは、運動器リハビリテーション料の150日だけです。脳血管疾患等リハビリテーション料などの日数には対応していません。</p>
+        </div>
+      </div>
+      <div class="problem-item" data-reveal>
+        <div class="problem-num">Q2</div>
+        <div class="problem-content">
+          <h3>予約システムやリハビリ管理システムとは、何が違いますか</h3>
+          <p>RehaBoard は予約や電子カルテとつながらず、単位数を自動では数えません。数字は毎日、手で入れます。そのかわり、問い合わせや契約、サーバーの用意なしに、買い切りの ¥1,980 で、購入したその日から使えます。データは開いた端末のブラウザの中にだけ置きます。予約やリハビリ管理のシステムで単位数をすでに数えている部門には、向きません。</p>
+        </div>
+      </div>
+      <div class="problem-item" data-reveal>
+        <div class="problem-num">Q3</div>
+        <div class="problem-content">
+          <h3>残日数で、算定できるかどうかが分かりますか</h3>
+          <p>分かりません。残日数は、起算日から150日までを数える確認の目安です。厚生労働大臣が定める場合は、150日を超えて算定できます。算定の可否は、各施設で公式の情報に基づいて判断してください。</p>
+        </div>
+      </div>
+      <div class="problem-item" data-reveal>
+        <div class="problem-num">Q4</div>
+        <div class="problem-content">
+          <h3>複数のパソコンや、複数の人で使えますか</h3>
+          <p>1つの端末の1つのブラウザで使う道具です。複数の端末から同時に入力して共有することはできません。同じ端末・同じブラウザを使う人は、誰でも開けます。端末を移すときは、JSON で書き出し、新しい端末で専用リンクから開いた購入後の版に読み込みます。</p>
+        </div>
+      </div>
+      <div class="problem-item" data-reveal>
+        <div class="problem-num">Q5</div>
+        <div class="problem-content">
+          <h3>電子カルテやレセプトコンピュータの数字を取り込めますか</h3>
+          <p>取り込めません。数字は毎日、担当者 × 日付で手で入れます。読み込めるのは、RehaBoard で書き出した JSON だけです。</p>
+        </div>
+      </div>
+      <div class="problem-item" data-reveal>
+        <div class="problem-num">Q6</div>
+        <div class="problem-content">
+          <h3>買い方と開き方、返金と問い合わせ先を教えてください</h3>
+          <p>note の有料記事で購入します(¥1,980・税込・買い切り)。購入すると、記事の続きに購入後の版を開く専用リンクが出ます。初めて開いたときだけ、施設名・担当者・今月の目標を入れる設定があり、その日から入力できます。次からは、同じブラウザで同じアドレスを開けば続きから使えます。返金は、購入から24時間以内に note の購入履歴から申請できます。note の審査があり、会員登録をせずに購入した場合は対象になりません。動作や購入についての質問は、ページ下の Mail で受けます。ひとりで運営しているため、返信に時間がかかることがあります。</p>
+        </div>
       </div>
     </div>
   </div>
