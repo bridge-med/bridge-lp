@@ -22,10 +22,11 @@
   --mincho:'Shippori Mincho B1','Noto Serif JP',serif;--sans:'Noto Sans JP',sans-serif;--en:'Inter',sans-serif;
   --ease:cubic-bezier(.16,1,.3,1);
   --pad:clamp(20px,5vw,72px);
-  --span:230svh;   /* 舞台の長さ(最初の画面の下) */
+  --span:190svh;   /* 舞台の長さ(最初の画面の下) */
 }
 html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;background:var(--sky-1)}
 body{font-family:var(--sans);background:var(--foot-bg);color:var(--fg);line-height:2;font-feature-settings:"palt" 1;overflow-x:clip}
+.copy p{word-break:auto-phrase;text-wrap:pretty;line-break:strict}
 h1,h2,.stmt{text-wrap:balance;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word}
 a{color:inherit}
 a:focus-visible,button:focus-visible{outline:2px solid var(--kinari);outline-offset:3px}
@@ -38,18 +39,19 @@ img{display:block;max-width:100%;height:auto}
 .top small{font-family:var(--en);font-size:10px;font-weight:600;letter-spacing:.16em;color:var(--fg-3)}
 
 /* ---- 舞台: 夜の町。スクロールで、灯りが病院から町へ広がる ---- */
-.stage{position:relative;background:linear-gradient(var(--sky-1),var(--sky-2) 58%,var(--sky-3))}
+.stage{position:relative;background:linear-gradient(var(--sky-1),var(--sky-2) 46%,var(--sky-3) 76%,var(--foot-bg))}
 .pin{position:relative}
 html.try3d .stage{height:calc(100lvh + var(--span))}
-html.try3d .pin{position:sticky;top:0;height:100lvh;overflow:hidden}
+html.try3d .stage{background:none}
+html.try3d .pin{position:sticky;top:0;height:100lvh;overflow:hidden;background:linear-gradient(var(--sky-1),var(--sky-2) 58%,var(--sky-3))}
 #c{position:absolute;inset:0;width:100%;height:100%;display:none;opacity:0;transition:opacity 1.1s var(--ease)}
 html.try3d #c{display:block}
 html.live #c{opacity:1}
-.copy{position:relative;z-index:2;padding:clamp(108px,17vh,170px) var(--pad) 0;max-width:calc(var(--pad) + 620px)}
+.copy{position:relative;z-index:2;padding:clamp(108px,17vh,170px) var(--pad) 0;max-width:calc(var(--pad)*2 + 700px)}
 html.try3d .copy{position:absolute;left:0;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:74px}
-.scrim{position:absolute;inset:0;z-index:1;pointer-events:none;display:none;background:linear-gradient(90deg,rgba(13,21,49,.94),rgba(13,21,49,.8) 30%,rgba(13,21,49,0) 56%)}
+.scrim{position:absolute;inset:0;z-index:1;pointer-events:none;display:none;background:linear-gradient(90deg,color-mix(in srgb,var(--sky-1) 88%,transparent),color-mix(in srgb,var(--sky-1) 76%,transparent) 30%,transparent 56%)}
 html.try3d .scrim{display:block}
-.copy h1{font-family:var(--town);font-weight:700;font-size:clamp(34px,5.2vw,78px);line-height:1.22;letter-spacing:.01em}
+.copy h1{font-family:var(--town);font-weight:700;font-size:clamp(34px,4.7vw,68px);line-height:1.26;letter-spacing:.01em}
 .copy p{font-size:15px;line-height:2.1;color:var(--fg-2);margin-top:clamp(18px,3vh,30px);max-width:26em}
 .cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:28px}
 .btn{display:inline-flex;align-items:center;height:46px;padding:0 26px;border-radius:100px;background:var(--kinari);color:var(--indigo);font-family:var(--town);font-size:14.5px;font-weight:700;text-decoration:none}
@@ -60,16 +62,13 @@ html.try3d .still{display:none}
 
 .tags{position:absolute;inset:0;z-index:3;pointer-events:none;display:none}
 html.live .tags{display:block}
-.tag{position:absolute;left:0;top:0;white-space:nowrap;font-family:var(--town);font-weight:700;font-size:12.5px;line-height:1;color:var(--indigo);background:var(--kinari);border-radius:100px;padding:7px 11px 7px 12px;opacity:0;transition:opacity .45s var(--ease);will-change:transform}
-.tag.on{opacity:1}
+/* 札: 灯りが着いた建物の名前。押すと、その建物の中身(一覧)へ */
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-family:var(--town);font-weight:700;font-size:12.5px;line-height:1;color:var(--indigo);background:var(--kinari);border-radius:100px;padding:7px 11px 7px 12px;text-decoration:none;pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s .45s;will-change:transform}
+.tag::after{content:"";position:absolute;inset:-9px -4px}
+.tag.on{opacity:1;visibility:visible;transition:opacity .45s var(--ease)}
 .tag b{font-family:var(--num);font-weight:600;font-size:13px;margin-left:7px;opacity:.72}
-.count{position:absolute;z-index:3;left:var(--pad);bottom:calc(26px + (100lvh - 100svh));opacity:0;transition:opacity .5s var(--ease);display:none}
-html.live .count{display:block}
-.count.on{opacity:1}
-.count .n{font-family:var(--num);font-weight:500;font-size:clamp(56px,9vw,128px);line-height:.9;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.count .of{font-family:var(--num);font-weight:500;font-size:clamp(18px,2.2vw,28px);color:var(--fg-3);margin-left:8px}
-.count .l{display:block;font-family:var(--town);font-size:13px;color:var(--fg-2);margin-top:12px;line-height:1.5}
-.foot-fade{position:absolute;left:0;right:0;bottom:0;height:22lvh;z-index:2;pointer-events:none;background:linear-gradient(rgba(22,27,43,0),var(--foot-bg));opacity:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.foot-fade{position:absolute;left:0;right:0;bottom:0;height:22lvh;z-index:2;pointer-events:none;background:linear-gradient(transparent,var(--foot-bg));opacity:0}
 html.try3d .foot-fade{display:block}
 
 /* ---- 町の建物(行。立体が無くても、行き先はここにぜんぶある) ---- */
@@ -92,12 +91,13 @@ footer{padding:26px var(--pad) 44px;border-top:1px solid var(--rule);font-size:1
 footer a{display:inline-flex;align-items:center;min-height:44px}
 
 @media(max-width:920px){
-  .scrim{background:linear-gradient(rgba(13,21,49,.96),rgba(13,21,49,.9) 36%,rgba(13,21,49,0) 54%)}
+  .scrim{background:linear-gradient(color-mix(in srgb,var(--sky-1) 96%,transparent),color-mix(in srgb,var(--sky-1) 90%,transparent) 44%,transparent 63%)}
   html.try3d .copy{justify-content:flex-start;padding-top:clamp(96px,15svh,130px);height:auto}
   .copy h1{font-size:clamp(32px,9.4vw,52px)}
-  .tag{font-size:11.5px;padding:6px 9px 6px 10px}
+  .tag{font-size:11.5px;padding:6px 10px}
+  .tag b{display:none}
 }
-@media(prefers-reduced-motion:reduce){#c,.tag,.count{transition:none}}
+@media(prefers-reduced-motion:reduce){#c,.tag{transition:none}}
 </style>
 </head>
 <body>
@@ -112,29 +112,28 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
       <canvas id="c" aria-hidden="true"></canvas>
       <div class="scrim" id="scrim"></div>
       <div class="copy" id="copy">
-        <h1>病院の一室から、町へ</h1>
-        <p>現場で抱えた問いを、ひとつずつ道具にしてきました。いま、町に28あります。</p>
+        <h1>病院の外にも、灯りのともる町がある</h1>
+        <p>臨床と経営の仕事で抱えた問いを、ひとつずつ道具にしてきました。息抜きの作品も含めて、いま町に28あります。</p>
         <div class="cta">
           <a class="btn" href="../../../compass/index.html">自分の場合を見てみる</a>
           <small>10の質問・約3分・登録不要</small>
         </div>
       </div>
       <div class="still"><img src="../../../town/img/town-night-1000.webp" width="1000" height="625" alt="夜の BRIDGE の町の模型。建物の窓に灯りがともっている"></div>
-      <div class="tags" id="tags" aria-hidden="true"></div>
-      <p class="count" id="count" aria-hidden="true"><span class="n" id="count-n">0</span><span class="of">/ 28</span><span class="l">灯りの届いた建物にある道具</span></p>
+      <nav class="tags" id="tags" aria-label="灯りの着いた建物"></nav>
       <div class="foot-fade" id="fade"></div>
     </div>
   </section>
 
   <section class="sec" aria-labelledby="places-h">
-    <h2 id="places-h">町の建物と、中にある道具</h2>
+    <h2 id="places-h">町の建物と、中にあるもの</h2>
     <ul class="rows">
-      <li><a href="../../../products/index.html#work"><span class="nm">病院</span><span class="ln">明日の業務を楽にする</span><span class="ct">3</span></a></li>
-      <li><a href="../../../products/index.html#career"><span class="nm">展望台</span><span class="ln">キャリア・経験を整理する</span><span class="ct">7</span></a></li>
-      <li><a href="../../../products/index.html#manage"><span class="nm">事務所</span><span class="ln">経営・管理の実務に使う</span><span class="ct">8</span></a></li>
-      <li><a href="../../../products/index.html#learn"><span class="nm">クリニック</span><span class="ln">医療経営を学ぶ</span><span class="ct">3</span></a></li>
-      <li><a href="../../../products/index.html#study"><span class="nm">図書館</span><span class="ln">学習を続ける</span><span class="ct">3</span></a></li>
-      <li><a href="../../../products/index.html#play"><span class="nm">公園</span><span class="ln">気軽に試す・作品を楽しむ</span><span class="ct">4</span></a></li>
+      <li><a href="../../../products/index.html#work"><span class="nm">病院</span><span class="ln">明日の業務を楽にする</span><span class="ct">3<span class="vh">つの道具</span></span></a></li>
+      <li><a href="../../../products/index.html#career"><span class="nm">展望台</span><span class="ln">キャリア・経験を整理する</span><span class="ct">7<span class="vh">つの道具</span></span></a></li>
+      <li><a href="../../../products/index.html#manage"><span class="nm">事務所</span><span class="ln">経営・管理の実務に使う</span><span class="ct">8<span class="vh">つの道具</span></span></a></li>
+      <li><a href="../../../products/index.html#learn"><span class="nm">クリニック</span><span class="ln">医療経営を学ぶ</span><span class="ct">3<span class="vh">つの道具</span></span></a></li>
+      <li><a href="../../../products/index.html#study"><span class="nm">図書館</span><span class="ln">学習を続ける</span><span class="ct">3<span class="vh">つの道具</span></span></a></li>
+      <li><a href="../../../products/index.html#play"><span class="nm">公園</span><span class="ln">気軽に試す・作品を楽しむ</span><span class="ct">4<span class="vh">つの道具</span></span></a></li>
       <li><a href="../../../about/index.html#founder"><span class="nm">アトリエ</span><span class="ln">理学療法士の私(橋本渉)が、ひとりで運営しています</span><span class="ct"></span></a></li>
       <li><a href="../../../philosophy/index.html"><span class="nm">広場</span><span class="ln">考え方</span><span class="ct"></span></a></li>
     </ul>
@@ -152,12 +151,12 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 </main>
 
 <footer>
-  試作 B「町に灯が渡る」。いまのトップとは別に置いた試作です。灯りが届く順は、病院からの距離で決めています。道具どうしの関係を表すものではありません。<br>
+  試作 B「町に灯が渡る」。いまのトップとは別に置いた試作です。灯りは、病院から道をたどった順に届くように作っています。道具が生まれた順や、道具どうしのつながりを表すものではありません。<br>
   <a href="../../../index.html">いまのトップ(町)へ</a>
 </footer>
 
 <script type="module">
-/* 町の立体は本番の town/ をそのまま読む。足すのは「病院からの距離で灯りが届く」1行だけ。
+/* 町の立体は本番の town/ をそのまま読む。足すのは「灯りが、病院から道をたどって届く」ことだけ。
    town/world.js は本番のコードなので書き換えない。読んだ文字列に、この試作の中だけで印を足して使う(足せなければ、止めた画像のまま)。 */
 import { BUILDINGS } from '../../../town/data.js';
 
@@ -168,26 +167,32 @@ const range = (v, a, b) => clamp((v - a) / (b - a));
 const smooth = (t) => t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 const fail = (why) => { console.warn('akari: 止めた画像のまま —', why); root.classList.remove('try3d', 'live'); };
+const HREF = { hospital: 'products/index.html#work', observatory: 'products/index.html#career', office: 'products/index.html#manage', clinic: 'products/index.html#learn', library: 'products/index.html#study', park: 'products/index.html#play', atelier: 'about/index.html#founder', plaza: 'philosophy/index.html' };
 
 async function loadWorld() {
   if (window.AKARI_WORLD) return import(window.AKARI_WORLD);   // 先に印を足した写しがあれば、それを読む
   let src = await (await fetch(TOWN + 'world.js')).text();
   const once = (a, b) => { if (src.split(a).length !== 2) throw new Error('印を足す場所が見つからない: ' + a.slice(0, 30)); src = src.replace(a, b); };
-  once('uniform float uNight; uniform float uTime;', 'uniform vec4 uWave; uniform float uNight; uniform float uTime;');
-  once('? uArc : uNight;', '? uArc : uNight;\nif (uWave.z > -.5) hkN *= 1.0 - smoothstep(uWave.z - uWave.w, uWave.z, length(vHkW.xz - uWave.xy));');
+  /* 印1・2: 夜の灯りの強さに「届いたか」を掛ける。建物(番号 2〜8)は建物ごと、病院と家並みは病院からの距離 */
+  once('uniform float uNight; uniform float uTime;', 'uniform vec4 uWave; uniform vec4 uLitA; uniform vec4 uLitB; uniform float uNight; uniform float uTime;');
+  once('? uArc : uNight;', '? uArc : uNight;\nif (uWave.z > -.5) hkN *= vBid > 1.5 ? dot(step(abs(vec4(1., 2., 3., 4.) - vBid), vec4(.5)), uLitA) + dot(step(abs(vec4(5., 6., 7., 8.) - vBid), vec4(.5)), uLitB) : 1.0 - smoothstep(uWave.z - uWave.w, uWave.z, length(vHkW.xz - uWave.xy));');
+  /* 印3: 小道の線(いまの町の小道そのもの)を外から読めるようにする */
+  if (!/\nconst PATHS = \[/.test(src) || !/\nfunction curveSF\(/.test(src)) throw new Error('小道が見つからない');
+  src += '\nexport { PATHS as AKARI_PATHS, curveSF as akariCurve };\n';
   src = src.replace(/from '\.\/([\w-]+\.js)'/g, (m, f) => `from '${TOWN}${f}'`).replace(/import\.meta\.url/g, JSON.stringify(TOWN + 'world.js'));
   return import(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
 }
 
 async function start() {
   const W3 = await loadWorld();
-  const { THREE, U, makeSceneAsync, makeLights, applyTod, aimCamera, fit, makeRenderer, samplePoints, plazaOverlook, LAYOUT, placePeople, placeVehicles, placeSky, placeSmall, ELEV } = W3;
+  const { THREE, U, makeSceneAsync, makeLights, applyTod, aimCamera, fit, makeRenderer, samplePoints, plazaOverlook, plazaFrame, groundY, walkLit, LAYOUT, placePeople, placeVehicles, placeSky, placeSmall, ELEV, ROAD_R, ROAD_W, AKARI_PATHS, akariCurve } = W3;
   const { BOXES } = await import(TOWN + 'buildings.js');
   const stage = document.getElementById('stage'), canvas = document.getElementById('c'), copy = document.getElementById('copy');
-  const scrim = document.getElementById('scrim'), tagsEl = document.getElementById('tags'), countEl = document.getElementById('count'), countN = document.getElementById('count-n'), fade = document.getElementById('fade');
+  const scrim = document.getElementById('scrim'), tagsEl = document.getElementById('tags'), fade = document.getElementById('fade');
   const small = () => innerWidth < 921;
 
-  U.uWave = { value: new THREE.Vector4(0, 0, -1, 1.4) };   // xy = 病院の位置、z = 灯りが届いた距離、w = 縁のやわらかさ
+  U.uWave = { value: new THREE.Vector4(0, 0, -1, 1.4) };   // xy = 病院の位置、z = 灯りが届いた距離(病院と家並み)、w = 縁のやわらかさ
+  U.uLitA = { value: new THREE.Vector4(1, 0, 0, 0) }; U.uLitB = { value: new THREE.Vector4(0, 0, 0, 0) };   // 建物ごとの「届いたか」(番号 1〜4・5〜8)
   const renderer = makeRenderer(canvas, 1, 2, 2, false);
   const S = await makeSceneAsync({ quality: small() ? 'mid' : 'high' });
   const L = makeLights(S.scene, small() ? 1024 : 2048);
@@ -195,22 +200,78 @@ async function start() {
   for (const M of U.uPM.value) M.identity();
   const T = 40; U.uTime.value = T;
   placePeople(S.dyn, T, null); placeVehicles(S.dyn, T, 0, null); placeSky(S.dyn, T, 1); placeSmall(S.dyn, T, true);
-  S.world.updateMatrixWorld(true);
-  const base = { pI: L.pI.intensity, pS: L.pS.intensity };
+  const base = { pI: L.pI.intensity, pS: L.pS.intensity, exp: renderer.toneMappingExposure };
 
-  /* 建物の位置と、病院からの距離(灯りが届く順は、これだけで決まる) */
-  const OV = plazaOverlook(S), hp = S.B.hospital.grp.position;
+  /* ---- 灯りの道すじ: 病院 → 交差の広場 → 小道が枝分かれして、それぞれの建物へ。届く順は、この道のりの長さだけで決まる ---- */
+  const hp = S.B.hospital.grp.position, OV = plazaOverlook(S), PF = plazaFrame();
   U.uWave.value.x = hp.x; U.uWave.value.y = hp.z;
+  const X = PF.map([132, 48.48]), dX = Math.hypot(X[0] - hp.x, X[1] - hp.z);   // ロゴの2本の線が交わる所
+  const FROM = { atelier: 'X', front: 'X', park: 'X', back: 'H', library: 'atelier', clinic: 'front', office: 'park', obs: 'back' };
+  const lines = {};
+  const lineOf = (id) => {
+    if (lines[id]) return lines[id];
+    const pts = akariCurve(AKARI_PATHS.find((q) => q.id === id).pts), cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const from = FROM[id]; let d0;
+    if (from === 'X') d0 = dX + Math.hypot(pts[0][0] - X[0], pts[0][1] - X[1]);
+    else if (from === 'H') d0 = Math.hypot(pts[0][0] - hp.x, pts[0][1] - hp.z);
+    else { const P = lineOf(from); let bi = 0, bd = 1e9; P.pts.forEach((q, i) => { const d = Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]); if (d < bd) { bd = d; bi = i; } }); d0 = P.d0 + P.cum[bi]; }
+    return (lines[id] = { pts, cum, d0, end: d0 + cum[cum.length - 1] });
+  };
+  for (const q of AKARI_PATHS) lineOf(q.id);
+  const ARRIVE = { hospital: 0, plaza: dX, atelier: lines.atelier.end, library: lines.library.end, clinic: lines.clinic.end, park: lines.park.end, office: lines.office.end, observatory: lines.obs.end };
+  /* 環状の道: 小道の先から道へ出て、両まわりに進む(角度 a の所に届く道のり) */
+  const RR = ROAD_R - ROAD_W / 2 + .06;
+  const gates = Object.values(lines).map((l) => { const e = l.pts[l.pts.length - 1]; return { a: Math.atan2(e[1], e[0]), d: l.end + Math.abs(RR - Math.hypot(e[0], e[1])) }; });
+  const ringD = (a) => Math.min(...gates.map((g) => { let da = Math.abs(a - g.a) % (Math.PI * 2); if (da > Math.PI) da = Math.PI * 2 - da; return g.d + RR * da; }));
+
+  /* 小道の上の光の帯(いまの小道と同じ線。1つの形・1回で描く)。先頭が明るく、通ったあとは淡く残る */
+  const pathU = { uT: { value: 0 }, uC: { value: walkLit(2, new THREE.Color()) } };
+  {
+    const pos = [], aD = [], aS = [], idx = [], HW = .16;
+    for (const l of Object.values(lines)) {
+      const b = pos.length / 3, n = l.pts.length;
+      for (let i = 0; i < n; i++) {
+        const a = l.pts[Math.max(0, i - 1)], c = l.pts[Math.min(n - 1, i + 1)], tl = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / tl, nz = (c[0] - a[0]) / tl;
+        for (const sd of [-1, 1]) { const x = l.pts[i][0] + nx * HW * sd, z = l.pts[i][1] + nz * HW * sd; pos.push(x, groundY(x, z) + .03, z); aD.push(l.d0 + l.cum[i]); aS.push(sd); }
+        if (i) idx.push(b + i * 2 - 2, b + i * 2 - 1, b + i * 2, b + i * 2 - 1, b + i * 2 + 1, b + i * 2);
+      }
+    }
+    { const b = pos.length / 3, N = 240;   // 環状の道の内の縁にそう、細い帯
+      for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, d = ringD(a); for (const sd of [-1, 1]) { const r = RR + .07 * sd, x = Math.cos(a) * r, z = Math.sin(a) * r; pos.push(x, groundY(x, z) + .03, z); aD.push(d); aS.push(sd); } if (i) idx.push(b + i * 2 - 2, b + i * 2 - 1, b + i * 2, b + i * 2 - 1, b + i * 2 + 1, b + i * 2); } }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aD', new THREE.Float32BufferAttribute(aD, 1)); g.setAttribute('aS', new THREE.Float32BufferAttribute(aS, 1)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+      uniforms: pathU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: 'attribute float aD; attribute float aS; varying float vD; varying float vS; void main(){ vD = aD; vS = aS; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform float uT; uniform vec3 uC; varying float vD; varying float vS; void main(){ float e = uT - vD; if (e < 0.0) discard; float k = (smoothstep(0.0, .4, e) * .46 + exp(-e * 2.0) * 1.1) * (1.0 - smoothstep(.35, 1.0, abs(vS))); gl_FragColor = vec4(uC * k, 1.0); }'
+    }));
+    m.frustumCulled = false; m.renderOrder = 2; S.world.add(m);
+  }
+  /* 街灯の光のたまり: 道の先が環状の道に出た所から、近い順に灯る(本番の形に、灯りごとの濃さを足す) */
+  const lamps = [];
+  if (S.dyn.pools) {
+    const pm = S.dyn.pools.mesh, P = pm.geometry.attributes.position, col = new THREE.Float32BufferAttribute(new Float32Array(P.count * 3), 3);
+    pm.geometry.setAttribute('color', col); pm.material.vertexColors = true; pm.material.needsUpdate = true;
+    for (let i = 0; i < P.count; i += 4) {
+      const x = (P.getX(i) + P.getX(i + 2)) / 2, z = (P.getZ(i) + P.getZ(i + 2)) / 2;
+      lamps.push({ i, d: ringD(Math.atan2(z, x)) });
+    }
+    lamps.col = col;
+  }
+  S.world.updateMatrixWorld(true);
+
   const places = BUILDINGS.map((b) => {
-    const p = b.id === 'plaza' ? OV.tags.plaza : S.B[b.id].grp.position;
-    const el = document.createElement('span'); el.className = 'tag'; el.textContent = b.name;
     const n = b.use ? b.tools.length : 0;
-    if (n) { const c = document.createElement('b'); c.textContent = n; el.append(c); }
+    const el = document.createElement('a'); el.className = 'tag'; el.href = '../../../' + HREF[b.id]; el.textContent = b.name;
+    if (n) { const c = document.createElement('b'); c.textContent = n; c.setAttribute('aria-hidden', 'true'); el.append(c); el.setAttribute('aria-label', `${b.name}(道具 ${n})`); }
     tagsEl.append(el);
-    return { id: b.id, bid: LAYOUT[b.id].bid, d: Math.hypot(p.x - hp.x, p.z - hp.z), at: OV.tags[b.id], el, n };
+    return { id: b.id, bid: LAYOUT[b.id].bid, d: ARRIVE[b.id], at: OV.tags[b.id], el };
   });
-  const far = Math.max(...places.map((p) => p.d)), obs = places.find((q) => q.id === 'observatory');
-  const R0 = .75, R1 = far + 2.6;
+  const obs = places.find((q) => q.id === 'observatory');
+  let ringFar = 0; for (let i = 0; i < 240; i++) ringFar = Math.max(ringFar, ringD(i / 240 * Math.PI * 2));
+  const TMAX = Math.max(...places.map((q) => q.d), ringFar) + 1.0;
+  const RMAX = ROAD_R + ROAD_W + Math.hypot(hp.x, hp.z) + 1.6;   // 病院から、島のいちばん遠い縁まで(家並みと街灯の頭)
 
   /* 視点: はじめは病院、灯りが広がるのに合わせて、町ぜんたいが見える所まで引く */
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 300);
@@ -223,47 +284,48 @@ async function start() {
     const r = canvas.getBoundingClientRect(); W = Math.max(2, Math.round(r.width)); H = Math.max(2, Math.round(r.height));
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small() ? 1.75 : 2)); renderer.setSize(W, H, false);
     aimCamera(cam, new THREE.Vector3(), ELEV);
-    F0 = frameOf(hpts, small() ? [.2, .8, .5, .84] : [.56, .84, .26, .8]);
-    F1 = frameOf(ipts, small() ? [-.16, 1.16, .2, .8] : [.06, .94, .1, .9]);
+    F0 = frameOf(hpts, small() ? [.2, .8, .6, .92] : [.56, .84, .26, .8]);
+    F1 = frameOf(ipts, small() ? [-.1, 1.1, .2, .72] : [.06, .94, .1, .9]);
     cur = -1; ask();
   }
 
-  const v = new THREE.Vector3();
-  let cur = -1, shown = 0, target = 0, raf = 0, first = true;
+  const v = new THREE.Vector3(), litOf = (t, d) => smooth(range(t, d - .15, d + .9));
+  let cur = -1, target = 0, raf = 0, first = true;
   function draw(p) {
-    const k = smooth(range(p, .03, .78)), s = Math.exp(lerp(Math.log(F0.s), Math.log(F1.s), k)), cx = lerp(F0.cx, F1.cx, k), cy = lerp(F0.cy, F1.cy, k);
+    const k = smooth(range(p, .03, .86)), s = Math.exp(lerp(Math.log(F0.s), Math.log(F1.s), k)), cx = lerp(F0.cx, F1.cx, k), cy = lerp(F0.cy, F1.cy, k);
     cam.left = cx - W / 2 / s; cam.right = cx + W / 2 / s; cam.top = cy + H / 2 / s; cam.bottom = cy - H / 2 / s; cam.updateProjectionMatrix();
-    const reach = lerp(R0, R1, smooth(range(p, .05, .9)));
-    U.uWave.value.z = reach;
-    /* 灯りが着いた建物は、着いた瞬間だけ全体が少し明るむ(いちばん近い1棟だけ。進みの関数なので、戻せば戻る) */
+    const t = TMAX * range(p, .05, .9);   // 灯りが道を進んだ長さ(進みに比例。速さは一定)
+    pathU.uT.value = t;
+    U.uWave.value.z = lerp(.75, RMAX, t / TMAX);
+    const lit = {}; for (const q of places) lit[q.id] = litOf(t, q.d);
+    U.uLitA.value.set(1, lit.observatory, lit.clinic, lit.office); U.uLitB.value.set(lit.library, lit.park, lit.atelier, lerp(.2, 1, lit.plaza));   // 交差の弧は、灯る前も淡く見せる(黒い線にしない)
+    /* 灯りが着いた建物は、着いた瞬間だけ全体が少し明るむ(進みの関数なので、戻せば戻る) */
     let hi = null, hk = 0;
-    for (const q of places) { if (q.id === 'hospital') continue; const e = reach - q.d, b = e > 0 ? Math.max(0, 1 - e / 1.5) * Math.min(1, e / .35) : 0; if (b > hk) { hk = b; hi = q; } }
-    U.uHi.value = hi ? hi.bid : -1; U.uHiAmt.value = hk * .16;
-    U.uOpenA.value = reach >= obs.d ? -1 : 2;   // 展望台の回る光は、灯りが届いてから
-    const pz = places.find((q) => q.id === 'plaza'), lit = smooth(range(reach, pz.d - .6, pz.d + 1));
-    L.pI.intensity = base.pI * lit; L.pS.intensity = base.pS * lit;
+    for (const q of places) { if (q.id === 'hospital') continue; const e = t - q.d, b = e > 0 ? Math.max(0, 1 - e / 1.5) * Math.min(1, e / .35) : 0; if (b > hk) { hk = b; hi = q; } }
+    U.uHi.value = hi ? hi.bid : -1; U.uHiAmt.value = hk * .1;
+    U.uOpenA.value = t >= obs.d ? -1 : 2;   // 展望台の回る光は、灯りが届いてから
+    L.pI.intensity = base.pI * lit.plaza; L.pS.intensity = base.pS * lit.plaza;
+    if (lamps.col) { for (const q of lamps) { const c = litOf(t, q.d); for (let j = 0; j < 4; j++) lamps.col.setXYZ(q.i + j, c, c, c); } lamps.col.needsUpdate = true; }
+    renderer.toneMappingExposure = base.exp * lerp(.74, 1, smooth(t / TMAX));   // 灯りが増えるぶん、町ぜんたいが少し明るくなる
     renderer.render(S.scene, cam);
-    let n = 0;
     for (const q of places) {
-      const on = reach >= q.d + .9 && p > .08;
-      if (on) n += q.n;
+      const on = t >= q.d + .5 && p > .13;
       q.el.classList.toggle('on', on);
       v.copy(q.at).project(cam);
-      q.el.style.transform = `translate(${((v.x * .5 + .5) * W).toFixed(1)}px,${((-v.y * .5 + .5) * H).toFixed(1)}px) translate(-50%,-130%)`;
+      const x = clamp((v.x * .5 + .5) * W, 46, W - 46), y = Math.max((-v.y * .5 + .5) * H, 74 + 44);
+      q.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-130%)`;
     }
-    if (n !== shown) { shown = n; countN.textContent = n; }
-    const out = range(p, .07, .2);
+    const out = range(p, .05, .12);
     copy.style.opacity = 1 - out; scrim.style.opacity = 1 - out; copy.style.pointerEvents = out > .6 ? 'none' : ''; copy.style.visibility = out >= 1 ? 'hidden' : '';
-    countEl.classList.toggle('on', p > .16 && p < .985);
-    fade.style.opacity = range(p, .9, 1);
+    fade.style.opacity = range(p, .92, 1);
     if (first) { first = false; root.classList.add('live'); }
   }
-  /* 進みはスクロール位置だけで決まる。スクロールには手を加えない。表示は、少し遅れて追う(ホイールの段を均す) */
+  /* 進みはスクロール位置だけで決まる。スクロールには手を加えない。表示は少し遅れて追い、速さに上限を置く(速くはじいても、灯りは道を飛ばさない) */
   function tick() {
     raf = 0;
     const r = stage.getBoundingClientRect(), travel = r.height - innerHeight;
     target = travel > 0 ? clamp(-r.top / travel) : 0;
-    if (cur < 0) cur = target; else cur += (target - cur) * .2;
+    if (cur < 0) cur = target; else cur += clamp((target - cur) * .2, -.007, .007);
     if (Math.abs(target - cur) < .0004) cur = target;
     draw(cur);
     if (cur !== target) ask();
