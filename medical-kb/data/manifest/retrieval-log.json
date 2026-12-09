@@ -311,9 +311,10 @@
     {
       "id": "r08-ssk-edt-ika",
       "url": "https://www.ssk.or.jp/seikyushiharai/tensuhyo/ikashika/index.files/tensuhyo_02.zip",
-      "dest": "data/sources/r08/masters/ssk_ika_denshitensuhyo_R08.zip",
+      "dest": "data/sources/r08/masters/ssk_ika_denshitensuhyo_R08_0731.zip",
       "sha256": "89fccf22c1d93b47bfe17d6f9b983ec50f0eec88c97767e62637e3c1e0aca3bc",
-      "retrieved_at": "2026-08-28T22:52:43.201876+00:00"
+      "retrieved_at": "2026-08-28T22:52:43.201876+00:00",
+      "note": "令和8年7月31日版。2026-12-08 に 12月1日版を取り込むため ssk_ika_denshitensuhyo_R08.zip から退避(中身は変えていない)"
     },
     {
       "id": "r08-ssk-edt-tebiki",
@@ -433,6 +434,13 @@
       "dest": "data/sources/r08/mhlw/tsuchi8_tokkei_todokede_1202fix.pdf",
       "sha256": "37f35811b62b93ede719ceaed865eacbd93a4420b1338a2c82d52f5322e84d1b",
       "retrieved_at": "2026-12-06T03:12:32.083Z"
+    },
+    {
+      "id": "r08-ssk-edt-ika",
+      "url": "https://www.hpdx.or.jp/seikyushiharai/tensuhyo/ikashika/index.files/tensuhyo_02.zip",
+      "dest": "data/sources/r08/masters/ssk_ika_denshitensuhyo_R08.zip",
+      "sha256": "5b17c4654b3d3b61239e431b5ed03b6b850a61a2f0f8cfa0ba67684e83e2f5aa",
+      "retrieved_at": "2026-12-08T10:19:57.569Z"
     }
   ]
 }

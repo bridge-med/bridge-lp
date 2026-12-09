@@ -3,12 +3,16 @@ __pycache__/
 # 末尾スラッシュなし: 検証用symlinkにも効かせるため(スラッシュ付きはディレクトリ実体のみ)
 node_modules
 
-# medical-kb: 派生物(再生成可能)はコミットしない。原典(data/sources)と正規データ(data/kb)はコミットする
+# medical-kb: 派生物(再生成可能)はコミットしない。原典(data/sources)は再配布できるものだけ、正規データ(data/kb)はコミットする
 medical-kb/data/db/*.sqlite
 medical-kb/data/validation-report.json
 medical-kb/data/manifest/crawl-report.*.json
 # ZIP原典の展開ディレクトリ(スクリプトが再展開する)
 medical-kb/data/sources/*/masters/*_x/
+# DX審査支払機構(旧 社会保険診療報酬支払基金)の原典は、発行元のサイトポリシーが「無断使用・転載を禁止」とするため
+# 公開リポジトリに置かない(2026-12-08。medical-kb/README.md「出典と利用条件」)。取得は fetch_sources.mjs、照合は sha256
+medical-kb/data/sources/*/masters/ssk_*
+medical-kb/data/sources/*/mhlw/ssk_*
 
 # showreel: 音は sound.mjs から再生成できる(書き出しの MP4 に入る)
 showreel/sound.wav

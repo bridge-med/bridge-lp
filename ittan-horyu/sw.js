@@ -1,5 +1,5 @@
 /* いったん保留 — Service Worker (簡易オフラインキャッシュ / PWA) */
-var CACHE = 'ittan-horyu-v3';
+var CACHE = 'ittan-horyu-v4';
 var ASSETS = [
   './',
   './index.html',

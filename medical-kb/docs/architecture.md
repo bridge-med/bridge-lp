@@ -36,8 +36,9 @@ data/sources/r08/**(原典PDF/ZIP) ── retrieval-log.json(取得台帳)
    ▼
 data/db/kb.sqlite(派生物・コミットしない・数秒で再生成)
   ├ 正規データ由来: items / facility_standards / billing_rules / qa_entries / evidence / scenarios
-  └ 原典CSV直接取込: master_items(11,829) / edt_hojo / edt_hokatsu(包括248,141) /
-                     edt_haihan(背反77,998) / edt_nyuin_kasan / edt_santei_kaisu(6,349)
+  └ 原典CSV直接取込: master_items(11,829) / edt_hojo / edt_hokatsu(包括248,404) /
+                     edt_haihan(背反78,816) / edt_nyuin_kasan / edt_santei_kaisu(6,355)
+                     (件数は電子点数表 令和8年12月1日版。正は build_db.mjs の出力)
 ```
 
 機械可読の一次データ(マスター・医科電子点数表)は JSON を介さず原典CSV→DBへ直接投入する。
@@ -74,6 +75,7 @@ billing_rules は「source_item × target_item × rule_type(排他/同日/同月
 ## 既知の制約
 
 - ネットワーク: 実行環境の許可ドメインに mhlw.go.jp / *.mhlw.go.jp /
-  shinryohoshu.mhlw.go.jp / www.ssk.or.jp が必要(2026-08-28に環境設定へ追加済み)
+  shinryohoshu.mhlw.go.jp / www.ssk.or.jp が必要(2026-08-28に環境設定へ追加済み)。
+  www.ssk.or.jp の電子点数表は www.hpdx.or.jp の同じ道へ転送されるため、www.hpdx.or.jp も要る(2026-12-08 に到達を確認)
 - 告示・通知PDFからの構造化抽出は自動化しきれない。点数・要件の転記は
   人(またはAI+人の照合)が evidence 付きで行う運用とする(疑義解釈の機械抽出はdraft扱い)

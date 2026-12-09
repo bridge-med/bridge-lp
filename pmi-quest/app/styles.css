@@ -199,7 +199,7 @@ a { color: inherit; text-decoration: none; }
   border-radius: 999px;
   padding: 8px 14px;
 }
-.day-chip small, .quiz-count small { font-weight: 600; opacity: 0.6; }
+.day-chip small, .quiz-count small { font-weight: 500; } /* 分母。以前は opacity .6 で 2.0〜2.7:1 だった。太さで一段下げる */
 .quiz-count {
   font: 800 14px/1 var(--en);
   letter-spacing: 0.08em;

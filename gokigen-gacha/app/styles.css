@@ -329,7 +329,7 @@ button:active { transform: scale(0.985); }
   background: var(--persimmon);
 }
 .cap-dot.on.bonus::after { background: var(--sand); }
-.capsule-meter .cap-note { margin-left: auto; color: var(--cocoa-faint); font-weight: 600; text-align: right; }
+.capsule-meter .cap-note { margin-left: auto; color: var(--cocoa-soft); font-weight: 600; text-align: right; }
 
 /* 「カプセルが1個もどってきました」— ぽとんと落ちてくる演出 */
 .capsule-back {
@@ -825,15 +825,15 @@ button:active { transform: scale(0.985); }
   font-family: var(--font-display);
   font-size: var(--fs-xs);
   font-weight: 700;
-  color: var(--cocoa-faint);
+  color: var(--cocoa-soft);
 }
 .dex-card .emoji { font-size: 1.85rem; }
 .dex-card .ttl { font-size: var(--fs-xs); font-weight: 700; line-height: 1.4; }
 .dex-card .heart { position: absolute; top: 7px; right: 9px; font-size: 0.9rem; color: var(--persimmon); }
 .dex-card.locked { background: var(--paper-2); box-shadow: none; border-style: dashed; border-color: var(--soft-border-strong); }
 .dex-card.locked .emoji { filter: grayscale(1) opacity(0.28); }
-.dex-card.locked .ttl { color: var(--cocoa-faint); letter-spacing: 3px; font-family: var(--font-display); font-size: var(--fs-md); }
-.dex-card.locked .sub { font-size: 0.65rem; color: var(--cocoa-faint); }
+.dex-card.locked .ttl { color: var(--cocoa-soft); letter-spacing: 3px; font-family: var(--font-display); font-size: var(--fs-md); }
+.dex-card.locked .sub { font-size: 0.65rem; color: var(--cocoa-soft); }
 
 /* =========================================================================
  * 設定
