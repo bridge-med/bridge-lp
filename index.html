@@ -31,10 +31,10 @@
   try { t = localStorage.getItem('bridge-theme'); } catch (e) {}
   var dark = t === 'dark' || (t !== 'light' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
   r.dataset.tod = /^(day|dusk|night)$/.test(q || '') ? q : dark ? 'night' : (h >= 6 && h < 16 ? 'day' : h >= 16 && h < 18 ? 'dusk' : 'night');
-  /* 灯りが渡る区間(舞台の手前): 立体を描ける端末で、動きを減らす設定でないときだけ。この区間は夜から始まる(?tod= の指定があれば、区間を作らない)。
+  /* 灯りが渡る区間(舞台の手前): 立体を描ける端末で、動きを減らす設定でないときだけ。この区間は夜から始まり、着いた町は見る人の時刻になる(?tod= の指定があれば、区間を作らない)。
      条件は town/hiraku.js の upgrade と同じ(外れたら hiraku.js が畳む) */
   try { var S = new URLSearchParams(location.search), c = navigator.connection;
-    if (!q && !/^#town\//.test(location.hash) && !S.get('capture') && S.get('still') !== '1' && S.get('static') !== '1' && S.get('ak') !== '0' && !(c && c.saveData) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')) { r.classList.add('ak', 'akon'); r.dataset.tod = 'night'; }
+    if (!q && !/^#town\//.test(location.hash) && !S.get('capture') && S.get('still') !== '1' && S.get('static') !== '1' && S.get('ak') !== '0' && !(c && c.saveData) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')) { r.classList.add('ak', 'akon'); if (r.dataset.tod !== 'night') r.dataset.tod0 = r.dataset.tod; r.dataset.tod = 'night'; }   /* 見る人の時刻は覚えておく(着いたら、その時刻へ明ける) */
   } catch (e) {} })();
 </script>
 <style>

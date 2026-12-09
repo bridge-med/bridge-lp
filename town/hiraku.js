@@ -794,7 +794,7 @@ function boot() {
   /* 舞台の上にいるか(スクロールの進みか表示の進みのどちらかが舞台に入っている間)。最初の画面の建物は、表示の進みが最初の画面に戻りきってから押せる */
   /* 灯りが渡る区間にいる間(akon): 建物は押せない・誘いと札は出さない・夜に固定(時刻のボタンは着いてから) */
   const busy = () => R.classList.contains('scrub') || akOn === true;
-  let akTod = null;
+  let akTod = R.dataset.tod0 || null;   // 区間を抜けたら戻す時刻。最初は見る人の時刻(index.html の head が覚えている)。夜のときは無い
   const akSetTod = t => { R.dataset.tod = t; btnTod.setAttribute('aria-label', todLabel()); if (ctl) ctl.setTod(TODS.indexOf(t)); R.classList.toggle('hd-night', t === 'night'); };
   function akSync() {
     const on = akq() > 0 && (rawA < AK_DONE || shownA < AK_DONE);
@@ -816,6 +816,7 @@ function boot() {
     if (!akq()) return;
     const st = stage.getBoundingClientRect().top + scrollY, px = span() * AKQ / (QMAX + AKQ), y = scrollY;
     R.classList.remove('ak', 'akon'); akOn = false; rawA = shownA = 1; lastA = -1;
+    if (akTod) { akSetTod(akTod); akTod = null; }
     if (y > st) scrollTo({ top: Math.max(st, y - px), behavior: 'instant' });
     akPoster();
   }
