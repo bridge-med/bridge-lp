@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BRIDGE | 一本の線・試作 A</title>
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.setAttribute('data-theme',t);d.classList.add('js')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600&family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 試作 A「一本の線が渡っていく」。本番には結線しない(noindex)。
+   色は shared/bridge.css の4系統(紙・炭・藍・砂)と同じ値を、この試作の :root に写して持つ。 */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#FBFAF7;--bg-2:#F4EFE6;--ink:#1B1B1E;--ink-2:#45464C;--ink-3:#63646B;--ink-4:#B6B3AB;
+  --line:rgba(27,27,30,.10);--mark-line:#16233E;--blue:#24365C;--on-fill:#FFFFFF;
+  --dawn:#A98F63;--dawn-deep:#7D6845;
+  --mincho:'Shippori Mincho B1','Noto Serif JP',serif;--sans:'Noto Sans JP',sans-serif;--en:'Inter',sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --pad:clamp(20px,5vw,72px);
+  --gut:clamp(150px,21vw,320px);      /* 線の左の余白(現場の名が入る) */
+  --sx:calc(var(--pad) + var(--gut)); /* 線の x */
+  --reach:clamp(40px,5vw,72px);       /* 線から中身までの枝の長さ */
+}
+[data-theme="dark"]{
+  --bg:#111521;--bg-2:#161B2B;--ink:#EDEAE2;--ink-2:#C2BFB6;--ink-3:#8A8D98;--ink-4:#565A68;
+  --line:rgba(237,234,226,.10);--mark-line:#EDEAE2;--blue:#9FB1D4;--on-fill:#08131E;
+  --dawn:#C2A97E;--dawn-deep:#C2A97E;
+}
+@media(max-width:760px){:root{--gut:0px;--sx:18px;--reach:26px}}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;background:var(--bg)}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:2;font-feature-settings:"palt" 1;overflow-x:clip}
+h1,h2,h3,.stmt{text-wrap:balance;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+
+/* ---- 上の帯 ---- */
+.top{display:flex;align-items:center;justify-content:space-between;height:74px;padding:0 var(--pad);position:relative;z-index:2}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--en);font-weight:500;font-size:14px;letter-spacing:.2em;text-decoration:none;min-height:44px}
+.logo svg{width:40px;height:18px;fill:none;stroke-linecap:round}
+.logo .n{stroke:var(--mark-line)}.logo .s{stroke:var(--dawn)}
+.top small{font-family:var(--en);font-size:10px;font-weight:600;letter-spacing:.16em;color:var(--ink-3)}
+
+/* ---- 線の舞台(線は .wrap の全体に重ねた SVG 1枚) ---- */
+.wrap{position:relative;max-width:1680px;margin:0 auto}
+#spine{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+#spine path{fill:none;stroke:var(--mark-line);stroke-width:2}
+#spine .twig{stroke-width:1.5}
+#spine .pick{stroke:var(--dawn);stroke-width:2;transition:stroke-dashoffset .7s var(--ease)}
+#spine .knot{fill:var(--bg);stroke:var(--mark-line);stroke-width:2}
+#spine .tip{fill:var(--mark-line);opacity:0;transition:opacity .25s}
+#spine .tip.on{opacity:1}
+#spine .ring{fill:none;stroke:var(--mark-line);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
+#spine .ring.on{animation:ring .9s var(--ease) 1}
+@keyframes ring{from{opacity:.55;transform:scale(.3)}to{opacity:0;transform:scale(1)}}
+#spine .you{fill:var(--dawn)}
+.mk{position:absolute;left:var(--sx);width:0;height:0}
+/* JS なし: 線は描けないので、同じ位置に止まった罫を置く */
+html:not(.js) .wrap::before{content:"";position:absolute;left:var(--sx);top:0;bottom:0;width:2px;background:var(--mark-line);opacity:.9}
+.wrap>*:not(#spine){position:relative;z-index:1}
+
+.col{padding-left:calc(var(--sx) + var(--reach));padding-right:var(--pad)}
+
+/* ---- 最初の画面 ---- */
+.hero{padding-top:clamp(28px,7vh,84px);padding-bottom:clamp(24px,4vh,48px)}
+.hero h1{font-weight:900;font-size:clamp(38px,6.5vw,108px);line-height:1.16;letter-spacing:-.02em;max-width:11.5em}
+.hero .rule{height:0;margin:clamp(30px,5vh,56px) 0}
+.hero p.lead{font-size:15px;line-height:2.1;color:var(--ink-2);max-width:34em}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;height:45px;padding:0 26px;border-radius:100px;background:var(--blue);color:var(--on-fill);font-size:14px;font-weight:700;text-decoration:none}
+.cta small{font-size:12px;color:var(--ink-3)}
+
+/* ---- 現場(線の左に名、右に生まれた道具) ---- */
+.leg{position:relative;padding-top:clamp(64px,11vh,120px);padding-bottom:clamp(30px,6vh,70px)}
+.leg-name{position:absolute;left:var(--pad);top:clamp(64px,11vh,120px);width:var(--gut);padding-right:clamp(24px,3vw,48px);text-align:right}
+.leg-name .no{display:block;font-family:var(--en);font-size:10px;font-weight:700;letter-spacing:.24em;color:var(--ink-3);text-transform:uppercase;line-height:1}
+.leg-name h2{font-weight:900;font-size:clamp(46px,6.6vw,104px);line-height:1.1;letter-spacing:-.02em;margin-top:14px}
+.leg .from{font-size:15px;line-height:2.1;color:var(--ink-2);max-width:32em;min-height:44px}
+.leg .from small{display:block;font-size:13px;color:var(--ink-3)}
+.shot{display:block;margin:clamp(26px,4vh,44px) calc(var(--pad) * -1) 0 0;text-decoration:none}
+.shot img{width:100%;aspect-ratio:16/8.6;object-fit:cover;object-position:var(--pos,left top);border:1px solid var(--line);border-right:0;border-radius:4px 0 0 4px;background:var(--bg-2)}
+.shot figcaption,.cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin-top:14px;padding-right:var(--pad)}
+.t{font-family:var(--mincho);font-weight:600;font-size:clamp(18px,1.7vw,23px);line-height:1.6}
+.d{font-size:13px;color:var(--ink-2);line-height:1.8}
+.ar{font-family:var(--en);color:var(--ink-4);margin-left:6px}
+.rows{list-style:none;margin-top:clamp(22px,4vh,40px);max-width:44em}
+.rows a{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;padding:13px 0;min-height:44px;text-decoration:none;border-top:1px solid var(--line)}
+.rows li:last-child a{border-bottom:1px solid var(--line)}
+.rows a:hover .t,.shot:hover .t{color:var(--blue)}
+figure.town{margin-top:clamp(26px,4vh,44px);max-width:860px}
+figure.town img{width:100%;border-radius:4px}
+figure.town .night,[data-theme="dark"] figure.town .day{display:none}
+[data-theme="dark"] figure.town .night{display:block}
+
+/* ---- 分かれ道(選ぶと、線が分かれる) ---- */
+.fork{padding-top:clamp(90px,16vh,190px);padding-bottom:clamp(50px,9vh,100px)}
+.fork h2{font-weight:900;font-size:clamp(30px,4.4vw,68px);line-height:1.25;letter-spacing:-.02em}
+.fork .hint{font-size:13px;color:var(--ink-3);margin-top:10px}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;max-width:46em}
+.picks button,.picks a{font:inherit;font-size:13.5px;line-height:1.4;color:var(--ink);background:transparent;border:1px solid var(--ink-4);border-radius:100px;min-height:45px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.picks button:hover{border-color:var(--ink)}
+.picks button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--on-fill)}
+#picked{margin-top:clamp(30px,5vh,52px);min-height:1px}
+#picked .rows{margin-top:0}
+#picked .all{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-size:13px;color:var(--ink-2)}
+
+/* ---- 閉じ ---- */
+.close{padding-top:clamp(60px,11vh,130px);padding-bottom:clamp(70px,12vh,140px)}
+.stmt{font-family:var(--mincho);font-weight:600;font-size:clamp(24px,3.3vw,46px);line-height:1.6;max-width:16em}
+.ways{list-style:none;display:flex;flex-wrap:wrap;gap:0 34px;margin-top:clamp(30px,5vh,50px)}
+.ways a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-underline-offset:6px;text-decoration-color:var(--ink-4)}
+.enough{margin-top:18px;font-size:13px;color:var(--ink-3)}
+footer{padding:28px var(--pad) 44px;background:var(--bg-2);font-size:12px;color:var(--ink-3);line-height:1.9;position:relative;z-index:1}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+
+@media(max-width:760px){
+  .leg-name{position:static;width:auto;text-align:left;padding:0;margin-bottom:14px}
+  .leg-name h2{font-size:46px;margin-top:10px}
+  .shot img{aspect-ratio:4/3}
+  .hero h1{font-size:clamp(36px,10.4vw,56px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #spine .pick{transition:none}
+  #spine .ring.on{animation:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="../../../index.html" aria-label="BRIDGE ホームへ"><svg viewBox="0 0 240 110" aria-hidden="true"><path class="n" stroke-width="6" d="M8 74 C 62 16, 118 24, 176 84"/><path class="s" stroke-width="6" d="M58 94 C 118 60, 158 22, 232 12"/></svg>BRIDGE</a>
+  <small>PROTOTYPE A</small>
+</header>
+
+<main class="wrap" id="wrap">
+  <svg id="spine" aria-hidden="true"></svg>
+  <i class="mk" id="mk-x" style="top:0"></i>
+
+  <section class="hero col">
+    <h1>ひとりの経験を、次の人の選択肢へ</h1>
+    <div class="rule" id="mk-start"></div>
+    <p class="lead">理学療法士として、臨床・研究・経営の現場で抱えた問いを、道具にしてきました。どの現場が、どの道具につながったのかを、この下に並べています。</p>
+    <div class="cta">
+      <a class="btn" href="../../../compass/index.html">自分の場合を見てみる</a>
+      <small>10の質問・約3分・登録不要</small>
+    </div>
+  </section>
+
+  <section class="leg col" aria-labelledby="leg1">
+    <div class="leg-name" data-origin><span class="no">01 Clinical</span><h2 id="leg1">臨床</h2></div>
+    <p class="from">理学療法士として現場に立つ。患者の「もっとできるのに」を、ここで知った。</p>
+    <figure><a class="shot" data-node data-dy="40" href="../../../compass/index.html">
+      <img style="--pos:left 72%" src="../../../images/products/compass-1280.webp" width="1280" height="800" alt="BRIDGE Compass の実際の画面" loading="lazy" decoding="async">
+      <figcaption><span class="t">BRIDGE Compass<span class="ar">→</span></span><span class="d">10の質問で、これまでの経験を別の言葉に翻訳する</span></figcaption>
+    </a></figure>
+    <ul class="rows">
+      <li><a data-node href="../../../tanaoroshi/index.html"><span class="t">経験の棚卸し</span><span class="d">18の質問で、職務経歴書のたねをつくる</span></a></li>
+      <li><a data-node href="../../../iikae/index.html"><span class="t">現場のことば 言いかえ帳</span><span class="d">現場のことばを、履歴書で通じる言葉に</span></a></li>
+    </ul>
+  </section>
+
+  <section class="leg col" aria-labelledby="leg2">
+    <div class="leg-name" data-origin><span class="no">02 Research</span><h2 id="leg2">研究</h2></div>
+    <p class="from">大学院で「評価の客観性」と向き合い、英語論文を発表。検証する目を得た。<small>ここから: 測ってから語る設計</small></p>
+    <figure><a class="shot" data-node data-dy="40" href="../../../rehaboard/index.html">
+      <img src="../../../images/products/rehaboard.png" width="1440" height="900" alt="RehaBoard の実際の画面" loading="lazy" decoding="async">
+      <figcaption><span class="t">RehaBoard<span class="ar">→</span></span><span class="d">リハ部門の運営を、1画面に</span></figcaption>
+    </a></figure>
+    <ul class="rows">
+      <li><a data-node href="../../../medboard/index.html"><span class="t">MedBoard</span><span class="d">外来の患者フローを、2施設で見比べる</span></a></li>
+    </ul>
+  </section>
+
+  <section class="leg col" aria-labelledby="leg3">
+    <div class="leg-name" data-origin><span class="no">03 Management</span><h2 id="leg3">経営</h2></div>
+    <p class="from">事業会社で医療経営・PMIの数字に責任を持つ。「医療を持続可能にする」視点が言語化された。</p>
+    <figure><a class="shot" data-node data-dy="40" href="../../../clinic-flow-3d/index.html">
+      <img src="../../../images/products/clinic-flow-3d.png" width="1440" height="900" alt="クリニックタウン3D の実際の画面" loading="lazy" decoding="async">
+      <figcaption><span class="t">クリニックタウン3D<span class="ar">→</span></span><span class="d">クリニック経営を、1日ずつ動かして学ぶ</span></figcaption>
+    </a></figure>
+    <ul class="rows">
+      <li><a data-node href="../../../medops/index.html"><span class="t">医療管理実務ライブラリ</span><span class="d">医療管理の実務手順と、無料テンプレート</span></a></li>
+      <li><a data-node href="../../../pmi-quest/index.html"><span class="t">クリニックPMIクエスト</span><span class="d">承継直後の30日を、10問で診断する</span></a></li>
+    </ul>
+  </section>
+
+  <section class="leg col" aria-labelledby="leg4">
+    <div class="leg-name" data-origin><span class="no">04 Now</span><h2 id="leg4">いま</h2></div>
+    <p class="from">28の道具を公開している。置き場所は、小さな町。</p>
+    <figure class="town"><a data-node data-dy=".45" href="../../../index.html" style="display:block;text-decoration:none">
+      <img class="day" src="../../../town/img/town-day-1000.webp" width="1000" height="625" alt="道具を建物に置いた、BRIDGE の町の模型" loading="lazy" decoding="async">
+      <img class="night" src="../../../town/img/town-night-1000.webp" width="1000" height="625" alt="道具を建物に置いた、BRIDGE の町の模型(夜)" loading="lazy" decoding="async">
+      <span class="cap" style="padding-right:0"><span class="t">町を歩く<span class="ar">→</span></span><span class="d">建物をひらくと、中に道具があります</span></span>
+    </a></figure>
+  </section>
+
+  <section class="fork col" aria-labelledby="fork-h">
+    <i class="mk" id="mk-fork"></i>
+    <h2 id="fork-h">いま気になるのは、どれですか</h2>
+    <p class="hint" id="fork-hint">選ぶと、線がその道具へ分かれます。</p>
+    <div class="picks" id="picks">
+      <noscript>
+        <a href="../../../products/index.html#work">明日の業務を楽にする</a>
+        <a href="../../../products/index.html#career">キャリア・経験を整理する</a>
+        <a href="../../../products/index.html#learn">医療経営を学ぶ</a>
+        <a href="../../../products/index.html#manage">経営・管理の実務に使う</a>
+        <a href="../../../products/index.html#study">学習を続ける</a>
+        <a href="../../../products/index.html#play">気軽に試す・作品を楽しむ</a>
+      </noscript>
+    </div>
+    <div id="picked" aria-live="polite"></div>
+  </section>
+
+  <section class="close col">
+    <p class="stmt">正解を与えるのではなく、選択肢を増やす</p>
+    <ul class="ways">
+      <li><a href="../../../philosophy/index.html">考え方を読む</a></li>
+      <li><a href="../../../community/index.html">話をする</a></li>
+      <li><a href="../../../products/index.html">すべての道具を見る</a></li>
+    </ul>
+    <p class="enough">読んだだけで閉じても、十分です。</p>
+  </section>
+</main>
+
+<footer>
+  試作 A「一本の線」。いまのトップとは別に置いた試作です。現場と道具の対応は、運営者についてのページの記載によります。<br>
+  <a href="../../../index.html">いまのトップ(町)へ</a>
+</footer>
+
+<script type="module">
+import { TOOLS, BUILDINGS } from '../../../town/data.js';
+
+const ROOT = '../../../';
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (id) => document.getElementById(id);
+const wrap = $('wrap'), svg = $('spine');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const easeOut = (t) => 1 - (1 - t) ** 3;
+const el = (name, attrs) => { const n = document.createElementNS(NS, name); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+
+/* ---- 分かれ道: 用途と道具は町と同じ情報源(town/data.js)から。ここで文言を作らない ---- */
+const USES = BUILDINGS.filter((b) => b.use);
+const picks = $('picks'), picked = $('picked');
+let chosen = null;
+for (const b of USES) {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.textContent = b.line; btn.setAttribute('aria-pressed', 'false');
+  btn.addEventListener('click', () => choose(b, btn));
+  picks.append(btn);
+}
+function choose(b, btn) {
+  chosen = b;
+  for (const x of picks.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === btn));
+  const ul = document.createElement('ul'); ul.className = 'rows';
+  for (const id of b.tools.slice(0, 3)) {
+    const t = TOOLS[id];
+    const li = document.createElement('li'), a = document.createElement('a');
+    a.href = t.ext ? t.href : ROOT + t.href; a.dataset.pick = '';
+    const n = document.createElement('span'); n.className = 't'; n.textContent = t.name;
+    const d = document.createElement('span'); d.className = 'd'; d.textContent = t.t;
+    a.append(n, d); li.append(a); ul.append(li);
+  }
+  const all = document.createElement('a');
+  all.className = 'all'; all.href = ROOT + 'products/index.html#' + b.use;
+  all.textContent = b.tools.length > 3 ? `この用途の道具をすべて見る(${b.tools.length})` : 'この用途を一覧で見る';
+  picked.replaceChildren(ul, all);
+  $('fork-hint').textContent = `「${b.line}」に近い道具です。`;
+  build(true);
+}
+
+/* ---- 線の形: 中身の実際の位置から毎回つくる(飾りの座標を持たない) ---- */
+let G = null;   // いまの形
+function build(freshPick = false) {
+  const wr = wrap.getBoundingClientRect();
+  const W = wr.width, H = wrap.scrollHeight;
+  const sx = $('mk-x').getBoundingClientRect().left - wr.left;
+  const y0 = $('mk-start').getBoundingClientRect().top - wr.top;
+  const yEnd = $('mk-fork').getBoundingClientRect().top - wr.top + 30;
+  const reach = Math.min(34, (sx > 40 ? 34 : 16));
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.replaceChildren();
+
+  /* 幹: 左の端から入り、下へ折れて、分かれ道まで */
+  const r = sx > 60 ? 28 : 0;
+  const d = r ? `M0 ${y0} H${sx - r} A${r} ${r} 0 0 1 ${sx} ${y0 + r} V${yEnd}` : `M${sx} ${y0} V${yEnd}`;
+  const trunk = el('path', { d, class: 'trunk' });
+  svg.append(trunk);
+  const total = trunk.getTotalLength();
+  const lead = r ? (sx - r) + Math.PI * r / 2 : 0;   // 折れ終わるまでの長さ
+  trunk.style.strokeDasharray = `${total} ${total}`;
+
+  /* 枝: 現場の印(幹の上)と、道具へ分かれる枝 */
+  const twigs = [];
+  for (const o of wrap.querySelectorAll('[data-origin]')) {
+    const h = o.querySelector('h2').getBoundingClientRect();
+    const y = h.top - wr.top + h.height / 2;
+    const ring = el('circle', { cx: sx, cy: y, r: 22, class: 'ring' });
+    const knot = el('circle', { cx: sx, cy: y, r: 6, class: 'knot' });
+    knot.style.opacity = 0;
+    svg.append(ring, knot);
+    twigs.push({ y, knot, ring, span: 1 });
+  }
+  for (const n of wrap.querySelectorAll('[data-node]')) {
+    const b = n.getBoundingClientRect();
+    const dy = Number(n.dataset.dy || 26);
+    const ty = b.top - wr.top + (dy <= 1 ? b.height * dy : dy);
+    const tx = b.left - wr.left - 12;
+    const p = el('path', { d: `M${sx} ${ty - 26} C${sx} ${ty - 6} ${sx + 8} ${ty} ${sx + reach} ${ty} H${tx}`, class: 'twig', pathLength: 1 });
+    p.style.strokeDasharray = '1 1';
+    const tip = el('circle', { cx: tx, cy: ty, r: 3, class: 'tip' });
+    svg.append(p, tip);
+    twigs.push({ y: ty - 26, path: p, tip });
+  }
+
+  /* 選んだ先への枝(砂=選択の瞬間)。時間で引く(選んだことへの応答) */
+  const rows = [...picked.querySelectorAll('[data-pick]')];
+  rows.forEach((a, i) => {
+    const b = a.getBoundingClientRect();
+    const ty = b.top - wr.top + 26, tx = b.left - wr.left - 12;
+    const p = el('path', { d: `M${sx} ${yEnd} C${sx} ${yEnd + (ty - yEnd) * .7} ${sx + 8} ${ty} ${sx + reach} ${ty} H${tx}`, class: 'pick', pathLength: 1 });
+    p.style.strokeDasharray = '1 1';
+    p.style.strokeDashoffset = freshPick && !reduced.matches ? 1 : 0;
+    p.style.transitionDelay = `${i * 90}ms`;
+    svg.append(p);
+    if (freshPick) requestAnimationFrame(() => requestAnimationFrame(() => { p.style.strokeDashoffset = 0; }));
+  });
+
+  /* 現在地(砂の点)。線の先端に乗る */
+  const you = el('circle', { r: sx > 40 ? 6 : 5, class: 'you' });
+  svg.append(you);
+
+  G = { wr, sx, y0, yEnd, r, trunk, total, lead, twigs, you };
+  last = -1; frame();
+}
+
+/* ---- 進み: スクロール位置だけで決まる。スクロールには手を加えない ---- */
+let intro = reduced.matches ? 1 : 0;   // 最初の画面で、左から折れ目まで引く(一度だけ)
+let last = -1, queued = false;
+function frame() {
+  queued = false;
+  if (!G) return;
+  const top = wrap.getBoundingClientRect().top;
+  const vh = innerHeight;
+  const startY = G.y0 + G.r;
+  /* 先端は画面の 6 割の高さ。動きを減らす設定では、最後まで引いた姿 */
+  const tipY = reduced.matches ? G.yEnd : clamp(-top + vh * .6, startY + (intro >= 1 ? 40 : 0), G.yEnd);
+  const key = tipY + intro * 1e6;
+  if (key === last) return;
+  last = key;
+  const drawn = G.lead * easeOut(intro) + (intro >= 1 ? tipY - startY : 0);
+  G.trunk.style.strokeDashoffset = G.total - drawn;
+  const pt = G.trunk.getPointAtLength(drawn);
+  G.you.setAttribute('cx', pt.x); G.you.setAttribute('cy', pt.y);
+  for (const t of G.twigs) {
+    const p = reduced.matches ? 1 : easeOut(clamp((tipY - t.y) / (vh * .16)));
+    if (t.path) {
+      t.path.style.strokeDashoffset = 1 - p;
+      t.path.style.opacity = p > 0 ? 1 : 0;
+      t.tip.classList.toggle('on', p >= 1);
+    } else {
+      const on = tipY >= t.y;
+      t.knot.style.opacity = on ? 1 : 0;
+      if (on !== t.was) { t.was = on; t.ring.classList.toggle('on', on && !reduced.matches && t.seen); }
+      t.seen = true;
+    }
+  }
+}
+const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+addEventListener('scroll', ask, { passive: true });
+reduced.addEventListener('change', () => { intro = 1; build(); });
+
+/* 形の作り直し: 幅が変わったとき、画像や書体が入って高さが変わったとき */
+let rz = 0;
+new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => build()); }).observe(wrap);
+document.fonts?.ready.then(() => build());
+build();
+
+if (!reduced.matches) {
+  const t0 = performance.now();
+  const step = (now) => {
+    intro = clamp((now - t0 - 200) / 1000);
+    last = -1; frame();
+    if (intro < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+</script>
+</body>
+</html>
