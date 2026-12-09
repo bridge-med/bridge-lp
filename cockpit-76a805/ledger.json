@@ -23,7 +23,7 @@
       "status": "計測中",
       "measure": "local",
       "note": "",
-      "lastCommit": "2026-12-06"
+      "lastCommit": "2026-12-08"
     },
     {
       "id": "medboard",
@@ -401,10 +401,10 @@
       ],
       "stage": "実践",
       "serves": "整形外科クリニックのリハ部門。スプレッドシート1枚でKPI管理を明日から始められるようにする",
-      "status": "計測中",
+      "status": "未掲載",
       "measure": "local",
-      "note": "starter-kitsハブ(KIT 03)から導線接続(2026-07-16)。副業設計の収益の器。売れ行きは計測で見る",
-      "lastCommit": "2026-11-03"
+      "note": "2026-12-08 表示を実態に合わせた(社長の承認・D-2026-045): スプレッドシート版は販売しておらず、問い合わせでの申し込みも受けていない。紹介ページは残し、購入ボタンと計測(starter-purchase)を外した。starter-kits の KIT 03 は『販売していません』。残すか畳むかと販売の予定は社長の判断待ち(design-system §0 の境界)。経緯: starter-kits ハブ(KIT 03)から導線接続(2026-07-16)",
+      "lastCommit": "2026-12-08"
     },
     {
       "id": "medops",
