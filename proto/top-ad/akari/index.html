@@ -36,7 +36,7 @@ img{display:block;max-width:100%;height:auto}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--en);font-weight:500;font-size:14px;letter-spacing:.2em;text-decoration:none;min-height:44px}
 .logo svg{width:40px;height:18px;fill:none;stroke-linecap:round}
 .logo .n{stroke:var(--kinari)}.logo .s{stroke:var(--sand)}
-.top small{font-family:var(--en);font-size:10px;font-weight:600;letter-spacing:.16em;color:var(--fg-3)}
+.top small{font-family:var(--en);font-size:10px;font-weight:600;letter-spacing:.16em;color:var(--fg);background:color-mix(in srgb,var(--sky-1) 78%,transparent);padding:6px 10px;border-radius:100px}
 
 /* ---- 舞台: 夜の町。スクロールで、灯りが病院から町へ広がる ---- */
 .stage{position:relative;background:linear-gradient(var(--sky-1),var(--sky-2) 46%,var(--sky-3) 76%,var(--foot-bg))}
@@ -96,6 +96,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   .copy h1{font-size:clamp(32px,9.4vw,52px)}
   .tag{font-size:11.5px;padding:6px 10px}
   .tag b{display:none}
+  .tag::after{inset:-11px -4px}
+  .cta small{color:var(--fg-2);background:color-mix(in srgb,var(--sky-1) 78%,transparent);padding:1px 9px;border-radius:100px;margin-left:-9px}
 }
 @media(prefers-reduced-motion:reduce){#c,.tag{transition:none}}
 </style>
