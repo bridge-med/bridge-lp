@@ -793,14 +793,19 @@ function boot() {
   /* 舞台の上にいるか(スクロールの進みか表示の進みのどちらかが舞台に入っている間)。最初の画面の建物は、表示の進みが最初の画面に戻りきってから押せる */
   /* 灯りが渡る区間にいる間(akon): 建物は押せない・誘いと札は出さない・夜に固定(時刻のボタンは着いてから) */
   const busy = () => R.classList.contains('scrub') || akOn === true;
+  let akTod = null;
+  const akSetTod = t => { R.dataset.tod = t; btnTod.setAttribute('aria-label', todLabel()); if (ctl) ctl.setTod(TODS.indexOf(t)); R.classList.toggle('hd-night', t === 'night'); };
   function akSync() {
     const on = akq() > 0 && (rawA < AK_DONE || shownA < AK_DONE);
     if (on === akOn) return;
     akOn = on; R.classList.toggle('akon', on);
     if (on) {
       if (openId) closeB(false); stopInvite(); showTag(null); hoverId = null; if (ctl) ctl.hover(null);
-      if (R.dataset.tod !== 'night') { R.dataset.tod = 'night'; btnTod.setAttribute('aria-label', todLabel()); if (ctl) ctl.setTod(2); }
-    } else if (!touched && !R.classList.contains('scrub')) startInvite();
+      if (R.dataset.tod !== 'night') { akTod = R.dataset.tod; akSetTod('night'); }   // 選んだ時刻は覚えておき、区間を抜けたら戻す
+    } else {
+      if (akTod) { akSetTod(akTod); akTod = null; }
+      if (!touched && !R.classList.contains('scrub')) startInvite();
+    }
     lastA = -1;
   }
   /* 区間の途中で、キーボード・読み上げが建物に届いたら: 灯りが渡りきった町(いつもの最初の画面)へ、動きなしで送る */
