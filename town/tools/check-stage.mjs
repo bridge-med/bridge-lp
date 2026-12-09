@@ -13,7 +13,7 @@ for (const tod of ['day', 'night', 'ak']) for (const hash of tod === 'ak' ? ['']
   await p.goto(`${BASE}index.html?${tod === 'ak' ? '' : 'tod=' + tod + '&'}nudge=0&clock=manual${hash}`, { waitUntil: 'load' });   // 手で進める時計: この環境(ソフトウェアの描画)の遅さで低性能の止めた画像に替わらないように。こまは下で進める
   await p.waitForFunction(() => window.__ctl, null, { timeout: 120000, polling: 10 });   // 立体に替わった直後(戻ってきたときの restore の途中)から指で進める
   const cdp = await ctx.newCDPSession(p);
-  const ty = await p.evaluate(() => { const st = document.getElementById('stage'), hero = document.getElementById('top'), span = st.offsetHeight - hero.offsetHeight, aq = document.documentElement.classList.contains('ak') ? 2.85 : 0; return Math.round(st.offsetTop + (.75 / 1.5 + aq) / (1.48167 + aq) * span); });   // 病院ぜんたい(3F の手前)
+  const ty = await p.evaluate(() => { const st = document.getElementById('stage'), hero = document.getElementById('top'), span = st.offsetHeight - hero.offsetHeight, aq = document.documentElement.classList.contains('ak') ? 1.9 / 1.5 : 0; return Math.round(st.offsetTop + (.75 / 1.5 + aq) / (1.48167 + aq) * span); });   // 病院ぜんたい(3F の手前)
   for (let k = 0; k < 60; k++) {
     const y = await p.evaluate(() => scrollY); if (y >= ty - 8) break;
     const dy = Math.min(260, ty - y + 20), x = 200, y0 = 320;   // 島の上(ひらいたシートの上)を指で払う

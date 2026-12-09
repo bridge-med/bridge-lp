@@ -639,7 +639,8 @@ function boot() {
   const span = () => stage.offsetHeight - hero.offsetHeight;
   /* 灯りが渡る区間(舞台の手前。html.ak のときだけ。index.html の <head> が、立体を描ける端末にだけ付ける): 進みの単位で AKQ ぶん(= 1.9 画面)。
      rawA = その区間の進み(0 = 夜の病院の一室、AK_DONE から先 = いつもの歩ける町)。rawP(いまの舞台の進み)は、その区間を抜けてから 0 を離れる(いまの舞台の区切りは変えない) */
-  const AKQ = 2.85, AK_DONE = .87, akq = () => R.classList.contains('ak') ? AKQ : 0;
+  const AKQ = 1.9 / 1.5,   /* 区間の長さ 190svh(index.html の --span ののび)を、進みの単位(1 = 150svh)で */
+     AK_DONE = .87, akq = () => R.classList.contains('ak') ? AKQ : 0;
   let rawA = 1, shownA = 1, lastA = -1, akOn = null;
   const stageP = () => { const r = stage.getBoundingClientRect(), sp = span(), aq = akq(), tot = sp > 0 ? Math.max(0, Math.min(1, -r.top / sp)) * (QMAX + aq) : 0; rawA = aq ? Math.min(1, tot / aq) : 1; return Math.max(0, tot - aq); };   // v7: v6 の単位(1 = v6 の 1.5 画面)で返す
   const yOf = q => stage.getBoundingClientRect().top + scrollY + span() * (q + akq()) / (QMAX + akq());   // 進み q の所のページの位置
@@ -662,7 +663,7 @@ function boot() {
     if (chips.length && (!chipWH || !chipWH[0][0])) chipWH = chips.map(c => [c.offsetWidth, c.offsetHeight]);
     const ox = cr.left - hr.left, oy = cr.top - hr.top;
     const lo = 1 - SM(CL.out[0], CL.out[1], q), gk = SM(CL.ground[0], CL.ground[1], q);   // v7 閉じ: 病院の中の札と言葉が消える / 島の下のもやと下の端の地
-    const cp0 = 1 - SM(.024, .144, q), cp = akq() ? 1 - SM(.05, .12, shownA) : cp0;   // 灯りが渡る区間があるとき: 最初の画面の言葉は、灯りが動き出す前に消える
+    const cp0 = 1 - SM(.024, .144, q), cp = akq() ? (shownA >= AK_DONE ? SM(AK_DONE, .95, shownA) * cp0 : 1 - SM(.05, .12, shownA)) : cp0;   // 灯りが渡る区間があるとき: 最初の画面の言葉は、灯りが動き出す前に消え、町に着いたら戻る(いつもの最初の画面)
     if (akq()) R.style.setProperty('--hn', (akOn ? 0 : cp0).toFixed(3));   // 「建物にふれると…」は、町に着いてから
     R.style.setProperty('--cp', cp.toFixed(3));   // 最初の画面の言葉と入口
     R.classList.toggle('cp-off', cp < .02);       // 消えきったら Tab と読み上げからも外す
@@ -825,7 +826,7 @@ function boot() {
     if (ctl || !akOn || done) { poster.style.transform = ''; poster.style.transformOrigin = ''; poster.srcset = posterSet(R.dataset.tod); poster.src = posterSrc(R.dataset.tod); R.classList.remove('akp'); return; }
     const hr = heroRect(), br = still.getBoundingClientRect(); if (!br.width) return;
     const [x0, y0, x1, y1] = AK_BOX, W = hr.width, H = hr.height;
-    const r = phone() ? { l: W * .14, t: H * .25, r: W * .86, b: H * .74 } : { l: W * .56, t: H * .26, r: W * .84, b: H * .8 };
+    const r = phone() ? { l: W * .14, t: H * .25, r: W * .86, b: H * .74 } : { l: W * .54, t: H * .30, r: W * .82, b: H * .84 };
     const bw = (x1 - x0) / 100 * br.width, bh = (y1 - y0) / 100 * br.height, cx = br.left - hr.left + (x0 + x1) / 200 * br.width, cy = br.top - hr.top + (y0 + y1) / 200 * br.height;
     const k = 1 - SM(.12, .70, rawA), sc = Math.exp(Math.log(Math.max(1, Math.min((r.r - r.l) / bw, (r.b - r.t) / bh))) * k);
     poster.style.transformOrigin = ((x0 + x1) / 2).toFixed(2) + '% ' + ((y0 + y1) / 2).toFixed(2) + '%';

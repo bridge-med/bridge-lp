@@ -349,7 +349,7 @@ export async function live(o) {
   const akSm = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
   const akLit = (t, d) => akSm(d - .15, d + .9, t);
   function akariKeys() {   // 寄りの枠: 病院の外形を、言葉の脇(PC)・言葉の下(スマホ)に収める。角度はいつもの町のまま(拡大と位置だけ)
-    const pl = placeOf(S, 'hospital'), pts = boundsOf('hospital', S.B.hospital.ex).pts, r = o.akariSafe ? o.akariSafe() : small ? { l: W * .14, t: H * .25, r: W * .86, b: H * .74 } : { l: W * .56, t: H * .26, r: W * .84, b: H * .8 };
+    const pl = placeOf(S, 'hospital'), pts = boundsOf('hospital', S.B.hospital.ex).pts, r = o.akariSafe ? o.akariSafe() : small ? { l: W * .14, t: H * .25, r: W * .86, b: H * .74 } : { l: W * .54, t: H * .30, r: W * .82, b: H * .84 };
     aimCamera(tmpCam, origin, ELEV);
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const q of pts) { const v = q.clone().applyAxisAngle(Y, pl.yaw).add(pl.p).applyMatrix4(tmpCam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
@@ -379,7 +379,7 @@ export async function live(o) {
     AR.mesh.visible = true; AR.uT.value = t; AR.uK.value = 1 - akSm(AK.fade[0], AK.fade[1], x);
     if (AR.pools) { for (const q of AR.lamps) { const c = akLit(t, q.d); for (let j = 0; j < 4; j++) AR.pools.setXYZ(q.i + j, c, c, c); } AR.pools.needsUpdate = true; }
     // 灯りが着いた建物は、着いた瞬間だけ全体が少し明るむ(乗せた・誘いの光がないとき)
-    if (U.uHiAmt.value < .01) { let hi = null, hk = 0; for (const id of AR.ids) { const e = t - AR.arrive[id], b = e > 0 ? Math.max(0, 1 - e / 1.5) * Math.min(1, e / .35) : 0; if (b > hk) { hk = b; hi = id; } } if (hi) { U.uHi.value = LAYOUT[hi].bid; U.uHiAmt.value = hk * .1; } }
+    if (U.uHiAmt.value < .01) { let hi = null, hk = 0; for (const id of AR.ids) { const e = t - AR.arrive[id], b = e > 0 ? Math.max(0, 1 - e / 1.5) * Math.min(1, e / .35) : 0; if (b > hk) { hk = b; hi = id; } } if (hi) { U.uHi.value = LAYOUT[hi].bid; U.uHiAmt.value = hk * .035; } }
     L.pI.intensity *= L1.plaza; L.pS.intensity *= L1.plaza;
     if (S.dyn.beam && t < AR.arrive.observatory) S.dyn.beam.visible = false;   // 展望台の回る光は、灯りが届いてから
     renderer.toneMappingExposure = expNow * (.74 + .26 * akSm(0, 1, t / AR.tmax));   // 灯りが増えるぶん、町ぜんたいが少し明るくなる
