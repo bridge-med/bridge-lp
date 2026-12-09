@@ -87,6 +87,8 @@ export function groundY(x, z) {
 export const U = {
   uNight: { value: 0 }, uTime: { value: 0 },
   uHi: { value: -1 }, uHiAmt: { value: 0 }, uHiColor: { value: new THREE.Color('#FFE7C2') },
+  // 灯りが渡る(トップの最初の区間): 夜の灯りに「届いたか」を掛ける。uWave = 病院の位置 xz・届いた距離(病院と家並み。負なら掛けない=いつもの町)・縁のやわらかさ。uLitA/B = 建物ごと(番号 1〜4・5〜8)
+  uWave: { value: new THREE.Vector4(0, 0, -1, 1.4) }, uLitA: { value: new THREE.Vector4(1, 1, 1, 1) }, uLitB: { value: new THREE.Vector4(1, 1, 1, 1) },
   uFocus: { value: -1 }, uDim: { value: 0 },
   uAir: { value: 0 }, uMainInv: { value: new THREE.Matrix4() }, uMainB: { value: new THREE.Vector2(0, 0) },   // v6: 病院に着いたとき、主棟(uFocus の建物の uMainB の内側)のほかを、光の計算のあとでその時刻の空気(uHazeC)へ溶かす割合(建物 .45・地面 .25)。最初の画面は 0
   // v6(見直し 第1回): 主棟の外形に重なる物と、画面で 8px 以内に接する物は .85 まで溶かす(一個の物として切り出す)。uMainD = 主棟の座標でのカメラの向き(xyz)と余白(w)、
@@ -158,7 +160,7 @@ const VBEGIN = `float hkC; mat4 hkM = hkPart(hkC); vec3 transformed = (hkM * vec
 if (abs(aBid - uLiftBid) < .5) transformed.y += uLift;
 vFx = aFx; vBid = aBid; vWin = aWin; vLm = aLm; vCut = hkC; vHkW = (modelMatrix * vec4(transformed, 1.0)).xyz; vHkY = vHkW.y;`;
 const FCOMMON = `
-uniform float uNight; uniform float uTime; uniform float uHi; uniform float uHiAmt; uniform vec3 uHiColor;
+uniform vec4 uWave; uniform vec4 uLitA; uniform vec4 uLitB; uniform float uNight; uniform float uTime; uniform float uHi; uniform float uHiAmt; uniform vec3 uHiColor;
 uniform float uGroundCut; uniform float uArcFade; uniform float uAir; uniform mat4 uMainInv; uniform vec2 uMainB;
 uniform vec4 uMainD; uniform vec4 uMainY; uniform vec4 uMainP; uniform vec4 uMoon; uniform vec3 uMoonC;
 uniform float uFocus; uniform float uDim; uniform vec3 uGlowW; uniform vec3 uGlowI; uniform vec3 uGlowS; uniform vec3 uGlowC; uniform vec3 uGlowL; uniform vec3 uGlowK; uniform vec3 uHazeC; uniform float uHazeK; uniform float uArc; uniform float uRim; uniform vec3 uGlowR; uniform vec3 uGlowV; uniform float uDay; uniform vec3 uJoint;
@@ -193,6 +195,7 @@ float gk = vFx.x, gq = abs(gk - 10.0) < .5 ? 3.0 : abs(gk - 11.0) < .5 ? 2.0 : g
 vec3 hkG = gq < 1.5 ? uGlowW : gq < 2.5 ? uGlowI : gq < 3.5 ? uGlowS : gq < 4.5 ? uGlowC : gq < 5.5 ? uGlowL : gq < 6.5 ? uGlowK : gq < 7.5 ? uGlowI : uGlowS;
 float gi = gq < 1.5 ? 1.9 : gq < 3.5 ? 1.15 : gq < 4.5 ? .95 : gq < 5.5 ? 1.6 : gq < 6.5 ? 1.3 : .42;
 float hkN = (gq > 1.5 && gq < 3.5) || (gq > 6.5 && gq < 8.5) ? uArc : uNight;   // 広場の弧と床の帯は、夜だけ灯る(夕方は灯らない)
+if (uWave.z > -.5) hkN *= vBid > 1.5 ? dot(step(abs(vec4(1., 2., 3., 4.) - vBid), vec4(.5)), uLitA) + dot(step(abs(vec4(5., 6., 7., 8.) - vBid), vec4(.5)), uLitB) : 1.0 - smoothstep(uWave.z - uWave.w, uWave.z, length(vHkW.xz - uWave.xy));   // 灯りが渡る: 建物は建物ごと、病院と家並みは病院からの距離
 totalEmissiveRadiance += hkG * gi * step(.5, gq) * step(gq, 8.5) * hkLit * hkN;
 totalEmissiveRadiance += uGlowR * (1.0 - step(.5, abs(gk - 10.0))) * uRim * 1.4;   // 夕方: 砂の弧の縁が金に光る
 totalEmissiveRadiance += uGlowV * (1.0 - step(.5, abs(gk - 11.0))) * uRim * .4;   // 夕方: 藍の弧の上の縁が、空の藤色を拾う(冷たく、金より控えめ)
@@ -625,6 +628,48 @@ function paths(g) {
 }
 /* v7 閉じ: 広場の見晴らしで灯る道(広場の左の階段からアトリエへ・病院の裏から展望台へ)。いまの小道と同じ線の上に、細い帯を1つの形で重ねる。
    町の形(まとめた形)には手を入れない(最初の画面と寄る道筋の絵は v6 のまま)。素材と濃さは live.js が決める(描き方は外枠の切り口と同じ) */
+/* 灯りが渡る道すじ(トップの最初の区間): 病院 → 交差の広場(ロゴの2本の線が交わる所)→ 小道が枝分かれして各建物へ → 小道の先から環状の道へ出て、両まわりに。
+   届く順は、この道のりの長さだけで決まる(道具どうしの関係ではない)。小道と環状の道の内の縁に、細い光の帯を1つの形で重ねる(先頭が明るく、通ったあとは淡く残る)。
+   返すもの: mesh(帯。uT.value = 灯りが進んだ長さ)、arrive(建物ごとの道のり)、lamps(街灯の光のたまりごとの道のり。i = 頂点の始まり)、tmax(ぜんぶ届く長さ)、rmax(病院から島の縁まで) */
+export function lightRoute(S = LAST_S) {
+  const hp = S.B.hospital.grp.position, PF = plazaFrame(), X = PF.map([LOGO_X.u, LOGO_X.v]), dX = Math.hypot(X[0] - hp.x, X[1] - hp.z);
+  const FROM = { atelier: 'X', front: 'X', park: 'X', back: 'H', library: 'atelier', clinic: 'front', office: 'park', obs: 'back' }, lines = {};
+  const lineOf = id => {
+    if (lines[id]) return lines[id];
+    const pts = curveSF(PATHS.find(q => q.id === id).pts), cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const from = FROM[id]; let d0;
+    if (from === 'X') d0 = dX + Math.hypot(pts[0][0] - X[0], pts[0][1] - X[1]);
+    else if (from === 'H') d0 = Math.hypot(pts[0][0] - hp.x, pts[0][1] - hp.z);
+    else { const P = lineOf(from); let bi = 0, bd = 1e9; P.pts.forEach((q, i) => { const d = Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]); if (d < bd) { bd = d; bi = i; } }); d0 = P.d0 + P.cum[bi]; }
+    return (lines[id] = { pts, cum, d0, end: d0 + cum[cum.length - 1] });
+  };
+  for (const q of PATHS) lineOf(q.id);
+  const RR = ROAD_R - ROAD_W / 2 + .06;
+  const gates = Object.values(lines).map(l => { const e = l.pts[l.pts.length - 1]; return { a: Math.atan2(e[1], e[0]), d: l.end + Math.abs(RR - Math.hypot(e[0], e[1])) }; });
+  const ringD = a => Math.min(...gates.map(g => { let da = Math.abs(a - g.a) % TAU; if (da > Math.PI) da = TAU - da; return g.d + RR * da; }));
+  const pos = [], aD = [], aS = [], idx = [], HW = .16;
+  const strip = (n, at) => { const b = pos.length / 3; for (let i = 0; i < n; i++) { for (const sd of [-1, 1]) { const [x, z, d] = at(i, sd); pos.push(x, groundY(x, z) + .03, z); aD.push(d); aS.push(sd); } if (i) idx.push(b + i * 2 - 2, b + i * 2 - 1, b + i * 2, b + i * 2 - 1, b + i * 2 + 1, b + i * 2); } };
+  for (const l of Object.values(lines)) {
+    const n = l.pts.length;
+    strip(n, (i, sd) => { const a = l.pts[Math.max(0, i - 1)], c = l.pts[Math.min(n - 1, i + 1)], tl = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [l.pts[i][0] - (c[1] - a[1]) / tl * HW * sd, l.pts[i][1] + (c[0] - a[0]) / tl * HW * sd, l.d0 + l.cum[i]]; });
+  }
+  const N = 240; let ringFar = 0;
+  strip(N + 1, (i, sd) => { const a = i / N * TAU, d = ringD(a); ringFar = Math.max(ringFar, d); return [Math.cos(a) * (RR + .07 * sd), Math.sin(a) * (RR + .07 * sd), d]; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aD', new THREE.Float32BufferAttribute(aD, 1)); g.setAttribute('aS', new THREE.Float32BufferAttribute(aS, 1)); g.setIndex(idx);
+  const uT = { value: 0 }, uK = { value: 1 };
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: { uT, uK, uC: { value: walkLit(2, new THREE.Color()) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    vertexShader: 'attribute float aD; attribute float aS; varying float vD; varying float vS; void main(){ vD = aD; vS = aS; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uT; uniform float uK; uniform vec3 uC; varying float vD; varying float vS; void main(){ float e = uT - vD; if (e < 0.0) discard; float k = (smoothstep(0.0, .4, e) * .46 + exp(-e * 2.0) * 1.1) * (1.0 - smoothstep(.35, 1.0, abs(vS))) * uK; gl_FragColor = vec4(uC * k, 1.0); }'
+  }));
+  mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.castShadow = false; mesh.receiveShadow = false; mesh.userData.keep = true;
+  const arrive = { hospital: 0, plaza: dX, atelier: lines.atelier.end, library: lines.library.end, clinic: lines.clinic.end, park: lines.park.end, office: lines.office.end, observatory: lines.obs.end };
+  const lamps = [], pm = S.dyn && S.dyn.pools && S.dyn.pools.mesh;
+  if (pm) { const P = pm.geometry.attributes.position; for (let i = 0; i < P.count; i += 4) lamps.push({ i, d: ringD(Math.atan2((P.getZ(i) + P.getZ(i + 2)) / 2, (P.getX(i) + P.getX(i + 2)) / 2)) }); }
+  return { mesh, uT, uK, arrive, lamps, pools: pm ? pm.geometry.attributes.color : null, tmax: Math.max(...Object.values(arrive), ringFar) + 1.0, rmax: ROAD_R + ROAD_W + Math.hypot(hp.x, hp.z) + 1.6, origin: [hp.x, hp.z] };
+}
 export function closePaths(mat) {
   const lines = [PATHS.find(p => p.id === 'atelier').pts, [[-.6, -2.95], [-.6, -3.35], [-.8, -4.0], [.4, -4.5], [1.2, -4.75]]];
   const pos = [], nor = [], idx = [];
@@ -969,8 +1014,8 @@ function lampPools(world, dyn, angles) {
     for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const du = (u * 2 - 1) * RT, dv = (v * 2 - 1) * RN; pos.push(cx + tx * du + nx * dv, .03, cz + tz * du + nz * dv); uv.push(u, v); }
     idx.push(b, b + 1, b + 2, b, b + 2, b + 3);   // 上を向く面(片面で1回だけ描く)
   }
-  const geom = new THREE.BufferGeometry(); geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geom.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geom.setIndex(idx); geom.computeBoundingSphere();
-  const mat = new THREE.MeshBasicMaterial({ map: tex, color: '#FFC88A', transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
+  const geom = new THREE.BufferGeometry(); geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geom.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geom.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pos.length).fill(1), 3)); geom.setIndex(idx); geom.computeBoundingSphere();
+  const mat = new THREE.MeshBasicMaterial({ map: tex, color: '#FFC88A', vertexColors: true, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
   mat.onBeforeCompile = s => { s.uniforms.uNight = U.uNight; s.fragmentShader = 'uniform float uNight;\n' + s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a *= uNight;'); };
   mat.customProgramCacheKey = () => 'hk-pool';
   const m = new THREE.Mesh(geom, mat); m.userData.keep = true; m.renderOrder = 1; m.visible = false; world.add(m);

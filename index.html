@@ -30,7 +30,12 @@
 (function () { var r = document.documentElement, q = new URLSearchParams(location.search).get('tod'), t = null, h = new Date().getHours();
   try { t = localStorage.getItem('bridge-theme'); } catch (e) {}
   var dark = t === 'dark' || (t !== 'light' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
-  r.dataset.tod = /^(day|dusk|night)$/.test(q || '') ? q : dark ? 'night' : (h >= 6 && h < 16 ? 'day' : h >= 16 && h < 18 ? 'dusk' : 'night'); })();
+  r.dataset.tod = /^(day|dusk|night)$/.test(q || '') ? q : dark ? 'night' : (h >= 6 && h < 16 ? 'day' : h >= 16 && h < 18 ? 'dusk' : 'night');
+  /* 灯りが渡る区間(舞台の手前): 立体を描ける端末で、動きを減らす設定でないときだけ。この区間は夜から始まる(?tod= の指定があれば、区間を作らない)。
+     条件は town/hiraku.js の upgrade と同じ(外れたら hiraku.js が畳む) */
+  try { var S = new URLSearchParams(location.search), c = navigator.connection;
+    if (!q && !/^#town\//.test(location.hash) && !S.get('capture') && S.get('still') !== '1' && S.get('static') !== '1' && S.get('ak') !== '0' && !(c && c.saveData) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')) { r.classList.add('ak', 'akon'); r.dataset.tod = 'night'; }
+  } catch (e) {} })();
 </script>
 <style>
 /* ================================================================
@@ -353,6 +358,16 @@ html.cp-off .copy,html.cp-off .cta-wrap,html.cp-off .hint{visibility:hidden}   /
 html.scrub .hits,html.scrub .nudge{visibility:hidden}
 html.scrub #tagB,html.scrub #tagS{opacity:0}
 .mist{opacity:var(--mk,1)}   /* 島の下のもやは、病院に寄るにつれて消す(1階を隠さない) */
+/* 灯りが渡る区間(html.ak): 舞台を手前に 1.9 画面のばす。その間(html.akon)は、建物の見えないボタン・誘い・札・時刻のボタンを出さない。立体に替わるまでは、町の止めた画像(灯りが渡りきった全景)を出さない */
+html.ak{--span:412.25svh}
+html.js.ak .stage{height:calc(100vh + 412.25vh);height:calc(100lvh + var(--span))}
+html.js.ak:not(.rm) .cls{height:calc(100vh + 412.25vh);height:calc(100lvh + var(--span));margin-top:calc(-100vh - 412.25vh);margin-top:calc(-100lvh - var(--span))}
+html.akon .nudge,html.akon #btnTod{visibility:hidden}
+html.akon .hits,html.akon .hits *{pointer-events:none}   /* 押せないが、キーボードと読み上げからは届く(届いたら、灯りが渡りきった町へ送る。hiraku.js の akSkip) */
+html.akon #tagB,html.akon #tagS{opacity:0}
+html.akon:not(.live):not(.akp) #poster{opacity:0}   /* 病院へ寄せて置くまで(hiraku.js の akPoster)は出さない */
+html.ak .hint{opacity:var(--hn,0)}
+html.ak:not(.akon):not(.scrub) .hint{visibility:visible}
 html.scrub .hero::after{opacity:var(--hz,0);transition:none}   /* 病院の中が画面の上まで来たら、見出しの帯と「病院の中」の下に、地の色の薄い霞(ひらいたときと同じ) */
 .endfade{position:absolute;left:0;right:0;top:calc(var(--gy,76svh) + 40px);bottom:0;z-index:3;pointer-events:none;opacity:var(--ek,0);background:linear-gradient(180deg,rgb(var(--mist) / 0),rgb(var(--mist)) var(--bf,120px))}   /* 舞台の終わり: 下の端を、次の面の色(空の下の色)へ */
 /* 病院の中: 最初の画面の一行と同じ場所・同じ形の小さな見出しと、一文。階ごとに降りるときは、一文の場所に、その階の道具の一行 */
@@ -631,8 +646,8 @@ html.capture body > *:not(#cap){display:none!important}
   <div class="sky" aria-hidden="true"><i class="s-day"></i><i class="s-dusk"></i><i class="s-night"><span class="stars"></span></i></div>
   <canvas id="world" aria-hidden="true"></canvas>
   <div class="still" id="still">
-    <img class="poster" id="poster" width="1600" height="1440" sizes="(max-width: 920px) 330px, 66vw" alt="浮かぶ島の小さな町。真ん中に白い病院と広場、まわりに展望台・クリニック・ガラスの事務所・図書館・公園・煉瓦のアトリエがある" data-day="town/img/town-day.webp" data-dusk="town/img/town-dusk.webp" data-night="town/img/town-night.webp">
-    <script>/* 止めた画像は、その端末が描く品質の段で撮ったもの(スマホは中 -mid、PC は高。hiraku.js の段の選び方と同じ)。幅の違う2枚(スマホは 1000) */(function () { var p = document.getElementById('poster'), q = new URLSearchParams(location.search).get('q'), s = null; try { s = localStorage.getItem('bridge-hiraku-q'); } catch (e) {} var t = q || s || (innerWidth < 921 ? 'mid' : 'high'), m = navigator.deviceMemory || 8, c = navigator.hardwareConcurrency || 8; if (!q && t === 'high' && (m <= 4 || c <= 4)) t = 'mid'; var k = t === 'high' ? '' : '-mid', u = (p.dataset[document.documentElement.dataset.tod] || p.dataset.day).replace('.webp', k + '.webp'); p.dataset.tier = k; p.srcset = u.replace('.webp', '-1000.webp') + ' 1000w, ' + u + ' 1600w'; p.src = u; })();</script>
+    <img class="poster" id="poster" width="1600" height="1440" sizes="(max-width: 920px) 330px, 66vw" alt="浮かぶ島の小さな町。真ん中に白い病院と広場、まわりに展望台・クリニック・ガラスの事務所・図書館・公園・煉瓦のアトリエがある" data-day="town/img/town-day.webp" data-dusk="town/img/town-dusk.webp" data-night="town/img/town-night.webp" data-ak="town/img/town-night-ak.webp">
+    <script>/* 止めた画像は、その端末が描く品質の段で撮ったもの(スマホは中 -mid、PC は高。hiraku.js の段の選び方と同じ)。幅の違う2枚(スマホは 1000) */(function () { var p = document.getElementById('poster'), q = new URLSearchParams(location.search).get('q'), s = null; try { s = localStorage.getItem('bridge-hiraku-q'); } catch (e) {} var t = q || s || (innerWidth < 921 ? 'mid' : 'high'), m = navigator.deviceMemory || 8, c = navigator.hardwareConcurrency || 8; if (!q && t === 'high' && (m <= 4 || c <= 4)) t = 'mid'; var k = t === 'high' ? '' : '-mid', u = (document.documentElement.classList.contains('akon') ? p.dataset.ak : p.dataset[document.documentElement.dataset.tod] || p.dataset.day).replace('.webp', k + '.webp');   /* 灯りが渡る区間から始まるときは、病院の一室だけが灯る夜の町 */ p.dataset.tier = k; p.srcset = u.replace('.webp', '-1000.webp') + ' 1000w, ' + u + ' 1600w'; p.src = u; })();</script>
     <noscript><img class="poster" src="town/img/town-day.webp" srcset="town/img/town-day-1000.webp 1000w, town/img/town-day.webp 1600w" sizes="(max-width: 920px) 330px, 66vw" width="1600" height="1440" alt="浮かぶ島の小さな町。真ん中に白い病院と広場、まわりに展望台・クリニック・ガラスの事務所・図書館・公園・煉瓦のアトリエがある"></noscript>
   </div>
   <div class="shut" id="shut" aria-hidden="true"><img id="shutImg" alt="" decoding="async"></div>
@@ -649,7 +664,7 @@ html.capture body > *:not(#cap){display:none!important}
   <div class="copy">
     <p class="eyebrow">医療職のための道具と経営ゲーム</p>
     <h1 id="h1" tabindex="-1" data-bx="1"><span class="br">病院の外にも</span><span class="br">町がある</span></h1>
-    <p class="lead" data-bx="1"><span class="ph">真ん中に病院。</span><span class="ph">まわりに、</span><span class="ph">ほかの仕事や学びの</span><span class="ph">建物があります。</span></p>
+    <p class="lead" data-bx="1"><span class="ph">病院のまわりに、</span><span class="ph">ほかの仕事や学びの</span><span class="ph">建物があります。</span></p>
   </div>
   <div class="cta-wrap">
     <a class="cta" href="compass/index.html" aria-describedby="ctaMeta">経験を別の言葉にしてみる<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
