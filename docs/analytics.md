@@ -36,7 +36,7 @@
 | `compass-result` | Compass の結果に着いた | 同上 | 同上 |
 | `starter-purchase` | (2026-12-08 廃止。Starter Kit は販売していないため、ボタンを外した)RehaBoard Starter Kit の「購入を申し込む」を押した | ― | ― |
 | `rehaboard-purchase` | RehaBoard(Web版・¥1,980)の購入ボタンを押した(行き先は note の販売記事。押した数であって、買われた数ではない) | `rehaboard/index.html` の2か所と `starter-kits/index.html` の1か所の `data-goatcounter-click` 属性(2026-11-23 の便) | 防がない(3か所は同じ名前で1つに数える) |
-| `services-consult` | 仕事のご依頼の「相談メールを書く」(上下2か所)を押した | `services/index.html` の `data-goatcounter-click` 属性 | 同上(2か所は同じ名前で1つに数える) |
+| `services-consult` | (2026-12-09 に廃止。仕事の依頼の受付を止め、ボタンを外した)仕事のご依頼の「相談メールを書く」(上下2か所)を押した | `services/index.html` の `data-goatcounter-click` 属性 | 同上(2か所は同じ名前で1つに数える) |
 
 - 仕組み: `shared/bridge.js` の `BRIDGE.countEvent(path, title)`。count.js は非同期に読むので、まだ無いときは 250ms おきに最大 10 秒待ってから送り、読めなければ捨てる。GoatCounter が止まっていても、ボタンや画面の動きは変わらない
 - 増やすときの規則: 名前は `面-操作` の形(面は道具かページ。先頭に `/` を付けない=イベントと見分ける)で、この表と `legal/site-privacy.html`・`legal/privacy.html` の計測の説明を同じコミットで直す(第32条)。数えるのは「次の行動」に当たる操作だけで、画面の中の細かな操作(選択肢を選んだ・テーマを替えた)は数えない。2026-11-03 の初回は社長の依頼の4つに限った。次の候補は `starter-consult`(Starter Kit の「先に相談する」。購入意思だけでは相談意思を取り落とす)と services の X DM。足すのは30日の読みで必要になったとき

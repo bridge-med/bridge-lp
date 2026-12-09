@@ -43,7 +43,7 @@ export const TOOLS = {
   futatsume: { name: 'ふたつめの波', t: '二つの波が重なる、水面のパズル', href: P + 'futatsume/index.html', th: 'os', thumb: 'futatsume', for: '点数も時間制限もないパズルで、一息つきたい人に', facts: ['無料', '登録不要', '端末内保存', 'ホーム画面に追加できる'], cta: '遊ぶ', kind: 'app' },
   /* アトリエ(運営者)と広場(考え方)。道具ではない。アトリエの3つめは、物の id は note のまま、行き先を手記(journal)に(情報設計の提案。一行は NAV の journal の一言) */
   about: { name: '運営者について', t: '名前の由来と、これまでの歩み', href: P + 'about/index.html#founder' },
-  community: { name: '話をする', t: '共感も、異論も、相談も', href: P + 'community/index.html' },
+  community: { name: '話をする', t: '共感も、異論も、感想も', href: P + 'community/index.html' },
   note: { name: '手記', t: '完成していない考えも、そのまま公開しています', href: P + 'journal/index.html' },
   philosophy: { name: '考え方', t: 'BRIDGE が何を大切にしているか', href: P + 'philosophy/index.html' }
 };
