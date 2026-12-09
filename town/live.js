@@ -330,6 +330,53 @@ export async function live(o) {
   let inK = 1;
   tod.set(o.tod || 0);
   applyTod(L, renderer, tod.x);
+  let expNow = renderer.toneMappingExposure;   // いまの時刻の露出(灯りが渡る区間は、これに掛ける)
+
+  /* ---- 灯りが渡る(舞台の手前の区間。進み a: 0 = 夜の病院の一室だけが灯る寄り、AK.done = 灯りが町に渡りきった全景 = いつもの歩ける町)。
+     a はページが渡す(スクロールの位置だけで決まる)。表示は上限の速さとばねで追う。届く順は world.js の lightRoute(病院 → 交差の広場 → 小道 → 環状の道)。
+     AK.done から先は、町に何も足さない・掛けない(いつもの町と画素まで同じ)。夜に固定(時刻のボタンは着いてから) ---- */
+  const AK = { cam: [.12, .70], light: [.08, .74], fade: [.76, .86], done: .87, vmax: .42 };
+  const AR = o.akari && WORLD.lightRoute ? WORLD.lightRoute(S) : null, aks = new Spring(1, 8.5, 1), ak = { t: 1, c: 1, on: false, kf: null };
+  if (AR) { S.world.add(AR.mesh); AR.mesh.visible = false; AR.ids = Object.keys(AR.arrive).filter(id => id !== 'hospital'); }
+  const akSm = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const akLit = (t, d) => akSm(d - .15, d + .9, t);
+  function akariKeys() {   // 寄りの枠: 病院の外形を、言葉の脇(PC)・言葉の下(スマホ)に収める。角度はいつもの町のまま(拡大と位置だけ)
+    const pl = placeOf(S, 'hospital'), pts = boundsOf('hospital', S.B.hospital.ex).pts, r = o.akariSafe ? o.akariSafe() : small ? { l: W * .14, t: H * .25, r: W * .86, b: H * .74 } : { l: W * .56, t: H * .26, r: W * .84, b: H * .8 };
+    aimCamera(tmpCam, origin, ELEV);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const q of pts) { const v = q.clone().applyAxisAngle(Y, pl.yaw).add(pl.p).applyMatrix4(tmpCam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ppu = Math.max(base.ppu, Math.min((r.r - r.l) / (x1 - x0), (r.b - r.t) / (y1 - y0)));
+    return { cx, cy, ppu, sx: (r.l + r.r) / 2, sy: (r.t + r.b) / 2, sx0: W / 2 + (cx - base.x) * base.ppu, sy0: H / 2 - (cy - base.y) * base.ppu };
+  }
+  function akariOff() {   // いつもの町へ(何も掛けない)
+    ak.on = false; U.uWave.value.z = -1; U.uLitA.value.set(1, 1, 1, 1); U.uLitB.value.set(1, 1, 1, 1); AR.mesh.visible = false;
+    if (AR.pools) { AR.pools.array.fill(1); AR.pools.needsUpdate = true; }
+    renderer.toneMappingExposure = expNow;
+    if (!scrub && !A.id && base) { camX.set(base.x); camY.set(base.y); camZ.set(Math.log(base.ppu)); }
+    dirty = true;
+  }
+  function applyAkari() {
+    const x = aks.x;
+    if (x >= AK.done) { if (ak.on) akariOff(); return; }
+    ak.on = true;
+    if (tod.t !== 2) tod.t = 2;   // この区間は夜
+    if (!scrub && !A.id) {
+      const K = ak.kf || (ak.kf = akariKeys()), k = 1 - akSm(AK.cam[0], AK.cam[1], x), ppu = Math.exp(Math.log(base.ppu) + (Math.log(K.ppu) - Math.log(base.ppu)) * k), sx = K.sx0 + (K.sx - K.sx0) * k, sy = K.sy0 + (K.sy - K.sy0) * k;
+      rot.set(0); elev.set(ELEV); camZ.set(Math.log(ppu)); camX.set(K.cx - (sx - W / 2) / ppu); camY.set(K.cy + (sy - H / 2) / ppu);
+    }
+    const t = AR.tmax * clamp01((x - AK.light[0]) / (AK.light[1] - AK.light[0])), L1 = {};
+    for (const id of AR.ids) L1[id] = akLit(t, AR.arrive[id]);
+    U.uWave.value.set(AR.origin[0], AR.origin[1], .75 + (AR.rmax - .75) * t / AR.tmax, 1.4);
+    U.uLitA.value.set(1, L1.observatory, L1.clinic, L1.office); U.uLitB.value.set(L1.library, L1.park, L1.atelier, .2 + .8 * L1.plaza);   // 交差の弧は、灯る前も淡く見せる(黒い線にしない)
+    AR.mesh.visible = true; AR.uT.value = t; AR.uK.value = 1 - akSm(AK.fade[0], AK.fade[1], x);
+    if (AR.pools) { for (const q of AR.lamps) { const c = akLit(t, q.d); for (let j = 0; j < 4; j++) AR.pools.setXYZ(q.i + j, c, c, c); } AR.pools.needsUpdate = true; }
+    // 灯りが着いた建物は、着いた瞬間だけ全体が少し明るむ(乗せた・誘いの光がないとき)
+    if (U.uHiAmt.value < .01) { let hi = null, hk = 0; for (const id of AR.ids) { const e = t - AR.arrive[id], b = e > 0 ? Math.max(0, 1 - e / 1.5) * Math.min(1, e / .35) : 0; if (b > hk) { hk = b; hi = id; } } if (hi) { U.uHi.value = LAYOUT[hi].bid; U.uHiAmt.value = hk * .1; } }
+    L.pI.intensity *= L1.plaza; L.pS.intensity *= L1.plaza;
+    if (S.dyn.beam && t < AR.arrive.observatory) S.dyn.beam.visible = false;   // 展望台の回る光は、灯りが届いてから
+    renderer.toneMappingExposure = expNow * (.74 + .26 * akSm(0, 1, t / AR.tmax));   // 灯りが増えるぶん、町ぜんたいが少し明るくなる
+    dirty = true;
+  }
 
   /* ---- 枠: 止めた画像の枠に、立体の島がぴったり重なる ---- */
   function baseFrame() {
@@ -353,6 +400,7 @@ export async function live(o) {
     if (base && w === W && h === H && Math.abs(nb.x - base.x) < 1e-6 && Math.abs(nb.y - base.y) < 1e-6 && Math.abs(nb.ppu - base.ppu) < 1e-6) return;
     if (w !== W || h !== H) { W = w; H = h; renderer.setSize(W, H, false); }
     base = nb;
+    ak.kf = null;
     if (scrub) scrub.kf = null;   // 案A: 寄る道筋を、新しい大きさで作り直す(次のこまで)
     else if (!A.id) { camX.set(base.x); camY.set(base.y); camZ.set(Math.log(base.ppu)); }
     else retarget();
@@ -938,7 +986,7 @@ export async function live(o) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
   /* ---- 1こま ---- */
-  const springs = [rot, camX, camY, camZ, elev, dim, lift, hiAmt, tod, inLight, dragOff, nearK, fly, sp, gate];
+  const springs = [rot, camX, camY, camZ, elev, dim, lift, hiAmt, tod, inLight, dragOff, nearK, fly, sp, gate, aks];
   /* 重さの計測: 動いている間のフレームの間隔(中央値)。42ms(24fps)を超えたら一段下げる。下げたらページに知らせる(次の訪問はその段から) */
   const ft = [];
   let pendTier = null, pendAt = 0;   // 下げると決めた段。次に飛ぶとき・回すとき(なければ 6 秒後)に下げる
@@ -980,6 +1028,7 @@ export async function live(o) {
     const f0 = performance.now();   // このこまの手番の時間(JS と描く命令。?perf=1 の表示と計測に)
     const gap = now - last, dt = Math.min(.05, gap / 1000); last = now; frameN++;
     // 舞台の表示の進み: ばねの目標を、上限の速さでスクロールの進みへ(上限の秒は実の時間で数える。1こまが長い端末でも、追いつくまでの秒は同じ)
+    if (AR && (ak.c !== ak.t || aks.moving || ak.on)) { const d = ak.t - ak.c, m = AK.vmax * Math.min(.25, gap / 1000); ak.c = Math.abs(d) <= m ? ak.t : ak.c + Math.sign(d) * m; aks.t = ak.c; }
     if (scrub && cq !== scrub.t) { cq = capStep(cq, scrub.t, Math.min(.25, gap / 1000)); chaseAt = now; }
     if (scrub) sp.t = cq;
     if (running && visible && !document.hidden) measure(gap);
@@ -1022,7 +1071,7 @@ export async function live(o) {
     signMats();
     U.uTime.value = t;
     // 昼・夕・夜
-    if (tod.moving) { const g = applyTod(L, renderer, tod.x); for (const id in interiors) interiors[id] && interiors[id].setNight && interiors[id].setNight(g); o.onTod && o.onTod(tod.x); }   // ページの空も、同じ道筋(夕方を通る)・同じ速さで
+    if (tod.moving) { const g = applyTod(L, renderer, tod.x); expNow = renderer.toneMappingExposure; for (const id in interiors) interiors[id] && interiors[id].setNight && interiors[id].setNight(g); o.onTod && o.onTod(tod.x); }   // ページの空も、同じ道筋(夕方を通る)・同じ速さで
     // 中の灯り
     if (A.id || Bk.id) {
       const id = A.id || Bk.id; if (id !== 'plaza') { const pl = placeOf(S, id), il = inLightOf(id); if (scrub) { const bx = BOXES[id]; il.p.y = bx.h / (bx.floors || 3) * (lightF(sp.x) + .62); }   // v6: 中の灯りは p に合わせて 3F から 1F へ続けて降りる(各階の真ん中で少し留まる)
@@ -1040,6 +1089,7 @@ export async function live(o) {
       placePeople(S.dyn, t, blocked, scrub && sp.x > .14 && sp.x < CL.people ? hideF : null); placeVehicles(S.dyn, t, dt, blockedAng); placeSky(S.dyn, t, U.uNight.value); placeSmall(S.dyn, t, !(A.id === 'atelier'));   // v7: 閉じで、正面の広場の人が戻る(CL.people)
     }
     for (const id in interiors) { const it = interiors[id]; if (it && it.group.visible) it.update(dt, t, tod.x < .5 ? 'day' : tod.x < 1.5 ? 'dusk' : 'night'); }
+    if (AR) applyAkari();   // 灯りが渡る区間: カメラと、届いた灯り(上の値を上書き)
     S.world.rotation.y = rot.x;
     setCamera();
     if (scrub) mainAir(S, camera, H, clamp01((tod.x - 1.2) / .8) * U.uAir.value);   // 着いた病院を切り出す箱と、夜の月の光(寄るのに合わせて)
@@ -1087,6 +1137,7 @@ export async function live(o) {
       const na = ex && nudgeAt(id, ex); if (na) { const v = new THREE.Vector3(...na); if (liftId === id) v.y += lift.x; v.applyMatrix4(m).project(camera); out.b[id].nudge = [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }
     }
     if (A.id) out.st = stationsOnScreen();
+    out.ak = AR ? aks.x : 1;
     out.scrub = scrub ? { p: sp.x, sid: scrub.sid, fi: scrub.fi, ...scrubMarks() } : null;
     if (scrub && sp.x > CL.zoom[0] && ovInfo() && ovInfo().tags) {   // v7 閉じ: 3つの行き先の札(見晴らしの札と同じ置き場)と、広場の真ん中(砂の点)
       out.cl = {}; S.world.updateMatrixWorld();
@@ -1103,6 +1154,7 @@ export async function live(o) {
   /* ---- 最初の1枚を描いてから、止めた画像と入れ替える ---- */
   resize();
   placePeople(S.dyn, 0, null); placeVehicles(S.dyn, 0, 0, null); placeSky(S.dyn, 0, U.uNight.value); placeSmall(S.dyn, 0, true);
+  if (AR) { const a0 = clamp01(+(o.akari() ?? 1)); ak.t = ak.c = a0; aks.set(a0); applyAkari(); }   // 最初の1枚から、その進みの絵で
   setCamera();
   // シェーダーの準備を、主スレッドを長く止めずに済ませる(KHR_parallel_shader_compile があれば並行に)。使えなければ、そのまま描く
   const tc = performance.now();
@@ -1125,6 +1177,9 @@ export async function live(o) {
     press(id) { pressFx(id); },
     invite: doInvite,
     setTod(m) { tod.t = m; kick(); },
+    /* 灯りが渡る区間の進み(0..1)。jump: ばねと上限を通さずに(立体に替わった瞬間・舞台が画面の外のとき) */
+    akariTo(a, jump) { if (!AR) return; a = clamp01(+a || 0); ak.t = a; if (jump) { ak.c = a; aks.set(a); } lastInput = clock(); dirty = true; kick(); },
+    get akari() { return AR ? { a: aks.x, on: ak.on, done: AK.done } : null; },
     /* 案A: スクロールの進み(0..1)。jump: いまの進みへ、ばねを通さずに(立体に替わった瞬間・舞台が画面の外のとき)。
        free: 上限の速さを外す(キーボードで来た物を、待たせずに見せる。ばねだけで追う) */
     scrubTo(p, jump, free) {

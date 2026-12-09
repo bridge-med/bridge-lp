@@ -30,7 +30,12 @@
 (function () { var r = document.documentElement, q = new URLSearchParams(location.search).get('tod'), t = null, h = new Date().getHours();
   try { t = localStorage.getItem('bridge-theme'); } catch (e) {}
   var dark = t === 'dark' || (t !== 'light' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
-  r.dataset.tod = /^(day|dusk|night)$/.test(q || '') ? q : dark ? 'night' : (h >= 6 && h < 16 ? 'day' : h >= 16 && h < 18 ? 'dusk' : 'night'); })();
+  r.dataset.tod = /^(day|dusk|night)$/.test(q || '') ? q : dark ? 'night' : (h >= 6 && h < 16 ? 'day' : h >= 16 && h < 18 ? 'dusk' : 'night');
+  /* 灯りが渡る区間(舞台の手前): 立体を描ける端末で、動きを減らす設定でないときだけ。この区間は夜から始まる(?tod= の指定があれば、区間を作らない)。
+     条件は town/hiraku.js の upgrade と同じ(外れたら hiraku.js が畳む) */
+  try { var S = new URLSearchParams(location.search), c = navigator.connection;
+    if (!q && !S.get('capture') && S.get('still') !== '1' && S.get('static') !== '1' && S.get('ak') !== '0' && !(c && c.saveData) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')) { r.classList.add('ak', 'akon'); r.dataset.tod = 'night'; }
+  } catch (e) {} })();
 </script>
 <style>
 /* ================================================================
@@ -353,6 +358,15 @@ html.cp-off .copy,html.cp-off .cta-wrap,html.cp-off .hint{visibility:hidden}   /
 html.scrub .hits,html.scrub .nudge{visibility:hidden}
 html.scrub #tagB,html.scrub #tagS{opacity:0}
 .mist{opacity:var(--mk,1)}   /* 島の下のもやは、病院に寄るにつれて消す(1階を隠さない) */
+/* 灯りが渡る区間(html.ak): 舞台を手前に 1.9 画面のばす。その間(html.akon)は、建物の見えないボタン・誘い・札・時刻のボタンを出さない。立体に替わるまでは、町の止めた画像(灯りが渡りきった全景)を出さない */
+html.ak{--span:412.25svh}
+html.js.ak .stage{height:calc(100vh + 412.25vh);height:calc(100lvh + var(--span))}
+html.js.ak:not(.rm) .cls{height:calc(100vh + 412.25vh);height:calc(100lvh + var(--span));margin-top:calc(-100vh - 412.25vh);margin-top:calc(-100lvh - var(--span))}
+html.akon .hits,html.akon .nudge,html.akon #btnTod{visibility:hidden}
+html.akon #tagB,html.akon #tagS{opacity:0}
+html.akon:not(.live) #poster{opacity:0}
+html.ak .hint{opacity:var(--hn,0)}
+html.ak:not(.akon):not(.scrub) .hint{visibility:visible}
 html.scrub .hero::after{opacity:var(--hz,0);transition:none}   /* 病院の中が画面の上まで来たら、見出しの帯と「病院の中」の下に、地の色の薄い霞(ひらいたときと同じ) */
 .endfade{position:absolute;left:0;right:0;top:calc(var(--gy,76svh) + 40px);bottom:0;z-index:3;pointer-events:none;opacity:var(--ek,0);background:linear-gradient(180deg,rgb(var(--mist) / 0),rgb(var(--mist)) var(--bf,120px))}   /* 舞台の終わり: 下の端を、次の面の色(空の下の色)へ */
 /* 病院の中: 最初の画面の一行と同じ場所・同じ形の小さな見出しと、一文。階ごとに降りるときは、一文の場所に、その階の道具の一行 */
