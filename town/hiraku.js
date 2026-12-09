@@ -810,6 +810,20 @@ function boot() {
     R.classList.remove('ak', 'akon'); akOn = false; rawA = shownA = 1; lastA = -1;
     if (y > st) scrollTo({ top: Math.max(st, y - px), behavior: 'instant' });
   }
+  /* 立体に替わるまでの、灯りが渡る区間の絵: 病院の一室だけが灯る夜の町の止めた画像(town-night-ak)を、立体の寄りと同じ枠(live.js の akariKeys)へ寄せて置く。
+     区間を抜けたら、いつもの夜の町の画像へ戻す */
+  function akPoster(done) {
+    if (!R.classList.contains('akp') && (ctl || !akOn)) return;
+    if (ctl || !akOn || done) { poster.style.transform = ''; poster.style.transformOrigin = ''; poster.srcset = posterSet(R.dataset.tod); poster.src = posterSrc(R.dataset.tod); R.classList.remove('akp'); return; }
+    const hr = heroRect(), br = still.getBoundingClientRect(); if (!br.width) return;
+    const [x0, y0, x1, y1] = hits.get('hospital').dataset.box.split(',').map(Number), W = hr.width, H = hr.height;
+    const r = phone() ? { l: W * .14, t: H * .25, r: W * .86, b: H * .74 } : { l: W * .56, t: H * .26, r: W * .84, b: H * .8 };
+    const bw = (x1 - x0) / 100 * br.width, bh = (y1 - y0) / 100 * br.height, cx = br.left - hr.left + (x0 + x1) / 200 * br.width, cy = br.top - hr.top + (y0 + y1) / 200 * br.height;
+    const k = 1 - SM(.12, .70, rawA), sc = Math.exp(Math.log(Math.max(1, Math.min((r.r - r.l) / bw, (r.b - r.t) / bh))) * k);
+    poster.style.transformOrigin = ((x0 + x1) / 2).toFixed(2) + '% ' + ((y0 + y1) / 2).toFixed(2) + '%';
+    poster.style.transform = 'translate(' + (((r.l + r.r) / 2 - cx) * k).toFixed(1) + 'px,' + (((r.t + r.b) / 2 - cy) * k).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+    R.classList.add('akp');
+  }
   function syncOn() {
     const on = rawP > .02 || shownP > .02;
     if (on !== R.classList.contains('scrub')) {
@@ -862,6 +876,7 @@ function boot() {
     }
     else if (reduce()) { shownP = rawP; stillScrub(rawP); syncOn(); }   // 動きを減らす設定: 舞台を畳む(追わない)
     else stillGo(jump, free);
+    akPoster();   // 止めた画像の寄せ(stillScrub)の後に
   }
   /* キーボードで舞台の中の物に来たとき: 上限の速さを外して、ばねだけで追う(フォーカスした物が見えないまま待たせない) */
   function rush(to) { const t = performance.now(); freeTil = t + 1500; freeQ = to == null ? null : to; freeEnd = t + 4000; onStage(); }   // to: 進める先の進み(滑らかなスクロールがそこへ着くまで外す)
@@ -1059,11 +1074,11 @@ function boot() {
       if (!clOpen) for (const f of $$('.pent .pshot', pTools)) { f.parentNode.classList.remove('shot'); f.remove(); }   // 写しの元は、町の中の画面ひとつに
       if (openId && !clOpen) { pStill.hidden = true; await ctl.restore(openId, openId === 'plaza' ? null : pinSid); if (openId) { applyFind(); if (openId === 'plaza') ovTags(true); revealRow(pinSid); } }
       // 寄っている途中で立体に替わったら、いまの進みの姿から。止めた画像は、立体がその姿を描いてから外す(最初の画面の言葉や閉じた病院が、1こま出ないように)
-      const unshut = () => { poster.style.opacity = ''; poster.style.transform = ''; R.classList.remove('shut-on'); };
+      const unshut = () => { poster.style.opacity = ''; if (!R.classList.contains('akp')) poster.style.transform = ''; R.classList.remove('shut-on'); };
       fOn = false; if (fRaf) { cancelAnimationFrame(fRaf); fRaf = 0; }   // ここからは立体が表示の進みを持つ(#slow なら goStill で止めた画像の側へ戻す)
       if (rawP > .02 && stageStill === 'pending') { poster.style.opacity = ''; poster.style.transform = ''; goStill(); }   // 舞台を止めた画像で見せる指定(#slow)なら、立体の舞台には入らない
       else if (rawP > .02 || shownP > .02) { ctl.scrubTo(shownP, true); ctl.scrubTo(rawP); requestAnimationFrame(() => requestAnimationFrame(unshut)); } else unshut();   // 止めた画像の表示の進みの所から(追いかけの途中なら、そのまま続ける)
-      requestAnimationFrame(() => { R.classList.add('live'); dispatchEvent(new Event('hiraku:live')); });
+      requestAnimationFrame(() => { R.classList.add('live'); akPoster(true); dispatchEvent(new Event('hiraku:live')); });
     }).catch(err => { console.warn(err); akDrop(); stillSharp(); onStage(); });
   }
   const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300));

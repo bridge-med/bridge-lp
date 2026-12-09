@@ -216,6 +216,14 @@ export async function capture(Q) {
     for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) pts.push(new THREE.Vector3(x, y, z));
     fit(camera, pts, W, H, { x0: W * .05, x1: W * .95, y0: H * .05, y1: H * .95 });
   } else capFrame(camera);
+  /* ak=0: 灯りが渡る区間の始まり(病院の一室だけが灯る夜の町)。立体に替わるまでの最初の画面に使う(town-night-ak[-mid][-1000].webp)。live の applyAkari の a = 0 と同じ値 */
+  if (Q.get('ak') === '0' && WORLD.lightRoute) {
+    const AR = WORLD.lightRoute(S);
+    U.uWave.value.set(AR.origin[0], AR.origin[1], .75, 1.4); U.uLitA.value.set(1, 0, 0, 0); U.uLitB.value.set(0, 0, 0, .2);
+    if (AR.pools) { AR.pools.array.fill(0); AR.pools.needsUpdate = true; }
+    L.pI.intensity = L.pS.intensity = 0; if (S.dyn.beam) S.dyn.beam.visible = false;
+    renderer.toneMappingExposure *= .74;
+  }
   renderer.render(S.scene, camera);
   await new Promise(r => requestAnimationFrame(r));
   renderer.render(S.scene, camera);

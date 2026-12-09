@@ -364,7 +364,7 @@ html.js.ak .stage{height:calc(100vh + 412.25vh);height:calc(100lvh + var(--span)
 html.js.ak:not(.rm) .cls{height:calc(100vh + 412.25vh);height:calc(100lvh + var(--span));margin-top:calc(-100vh - 412.25vh);margin-top:calc(-100lvh - var(--span))}
 html.akon .hits,html.akon .nudge,html.akon #btnTod{visibility:hidden}
 html.akon #tagB,html.akon #tagS{opacity:0}
-html.akon:not(.live) #poster{opacity:0}
+html.akon:not(.live):not(.akp) #poster{opacity:0}   /* 病院へ寄せて置くまで(hiraku.js の akPoster)は出さない */
 html.ak .hint{opacity:var(--hn,0)}
 html.ak:not(.akon):not(.scrub) .hint{visibility:visible}
 html.scrub .hero::after{opacity:var(--hz,0);transition:none}   /* 病院の中が画面の上まで来たら、見出しの帯と「病院の中」の下に、地の色の薄い霞(ひらいたときと同じ) */
@@ -645,8 +645,8 @@ html.capture body > *:not(#cap){display:none!important}
   <div class="sky" aria-hidden="true"><i class="s-day"></i><i class="s-dusk"></i><i class="s-night"><span class="stars"></span></i></div>
   <canvas id="world" aria-hidden="true"></canvas>
   <div class="still" id="still">
-    <img class="poster" id="poster" width="1600" height="1440" sizes="(max-width: 920px) 330px, 66vw" alt="浮かぶ島の小さな町。真ん中に白い病院と広場、まわりに展望台・クリニック・ガラスの事務所・図書館・公園・煉瓦のアトリエがある" data-day="town/img/town-day.webp" data-dusk="town/img/town-dusk.webp" data-night="town/img/town-night.webp">
-    <script>/* 止めた画像は、その端末が描く品質の段で撮ったもの(スマホは中 -mid、PC は高。hiraku.js の段の選び方と同じ)。幅の違う2枚(スマホは 1000) */(function () { var p = document.getElementById('poster'), q = new URLSearchParams(location.search).get('q'), s = null; try { s = localStorage.getItem('bridge-hiraku-q'); } catch (e) {} var t = q || s || (innerWidth < 921 ? 'mid' : 'high'), m = navigator.deviceMemory || 8, c = navigator.hardwareConcurrency || 8; if (!q && t === 'high' && (m <= 4 || c <= 4)) t = 'mid'; var k = t === 'high' ? '' : '-mid', u = (p.dataset[document.documentElement.dataset.tod] || p.dataset.day).replace('.webp', k + '.webp'); p.dataset.tier = k; p.srcset = u.replace('.webp', '-1000.webp') + ' 1000w, ' + u + ' 1600w'; p.src = u; })();</script>
+    <img class="poster" id="poster" width="1600" height="1440" sizes="(max-width: 920px) 330px, 66vw" alt="浮かぶ島の小さな町。真ん中に白い病院と広場、まわりに展望台・クリニック・ガラスの事務所・図書館・公園・煉瓦のアトリエがある" data-day="town/img/town-day.webp" data-dusk="town/img/town-dusk.webp" data-night="town/img/town-night.webp" data-ak="town/img/town-night-ak.webp">
+    <script>/* 止めた画像は、その端末が描く品質の段で撮ったもの(スマホは中 -mid、PC は高。hiraku.js の段の選び方と同じ)。幅の違う2枚(スマホは 1000) */(function () { var p = document.getElementById('poster'), q = new URLSearchParams(location.search).get('q'), s = null; try { s = localStorage.getItem('bridge-hiraku-q'); } catch (e) {} var t = q || s || (innerWidth < 921 ? 'mid' : 'high'), m = navigator.deviceMemory || 8, c = navigator.hardwareConcurrency || 8; if (!q && t === 'high' && (m <= 4 || c <= 4)) t = 'mid'; var k = t === 'high' ? '' : '-mid', u = (document.documentElement.classList.contains('akon') ? p.dataset.ak : p.dataset[document.documentElement.dataset.tod] || p.dataset.day).replace('.webp', k + '.webp');   /* 灯りが渡る区間から始まるときは、病院の一室だけが灯る夜の町 */ p.dataset.tier = k; p.srcset = u.replace('.webp', '-1000.webp') + ' 1000w, ' + u + ' 1600w'; p.src = u; })();</script>
     <noscript><img class="poster" src="town/img/town-day.webp" srcset="town/img/town-day-1000.webp 1000w, town/img/town-day.webp 1600w" sizes="(max-width: 920px) 330px, 66vw" width="1600" height="1440" alt="浮かぶ島の小さな町。真ん中に白い病院と広場、まわりに展望台・クリニック・ガラスの事務所・図書館・公園・煉瓦のアトリエがある"></noscript>
   </div>
   <div class="shut" id="shut" aria-hidden="true"><img id="shutImg" alt="" decoding="async"></div>
