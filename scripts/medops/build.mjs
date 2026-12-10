@@ -686,7 +686,7 @@ ${breadcrumbs(root, [['プランと料金', null]])}
   <p class="lead">${paidTpls.length ? '現在は無料コンテンツと有料テンプレートの単品販売(決済準備中)のみです。' : '現在公開しているのは無料コンテンツのみです。有料テンプレートの単品販売と'}会員プランは構想の段階で、内容も価格もまだ決めていません。</p>
 </div>
 <div class="wrap" style="padding-bottom:50px">
-  <div class="plans" style="margin-top:10px">
+  <div class="plans" style="margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));max-width:680px">
     ${plans.map((p) => `
     <div class="plan${p.id === 'personal' ? ' hl' : ''}">
       <div class="pn">${esc(p.name)}</div>
