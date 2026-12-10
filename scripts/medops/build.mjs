@@ -699,7 +699,7 @@ ${breadcrumbs(root, [['プランと料金', null]])}
   <div class="text-wrap" style="margin-top:30px">
     <div class="notice">
       <div class="h">会員プランは準備中です</div>
-      いま使える資料は、${paidTpls.length ? `無料テンプレートと有料パック(<a href="${root}templates/${paidTpls[0].slug}/index.html" style="text-decoration:underline">${esc(paidTpls[0].shortTitle)}</a>)` : `<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>`}です。会員プランの開始時期・確定価格は、決まり次第このページと${esc(SITE.parent.name)}のnote・Xで告知します。法人での利用を先行して検討したい場合は、購入のお問い合わせとして<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>からご連絡ください。
+      いま使える資料は、${paidTpls.length ? `無料テンプレートと有料パック(<a href="${root}templates/${paidTpls[0].slug}/index.html" style="text-decoration:underline">${esc(paidTpls[0].shortTitle)}</a>)` : `<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>`}です。会員プランの開始時期・確定価格は、決まり次第このページと${esc(SITE.parent.name)}のnote・Xで告知します。法人での購入を先行して検討したい場合は、<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>からご連絡ください。
     </div>
   </div>
 </div>`;
