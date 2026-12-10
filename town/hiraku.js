@@ -894,7 +894,7 @@ function boot() {
     // 表示の進みをすぐ合わせる: 読み込んだ時点・舞台が画面の外(フッターまで一気に。舞台を抜けて、町が半分より多く上へ出たら)・最初の画面へ一気に戻った(画面の外や、着いた所で追いかけを描かない)
     const jump = stageFirst || hb.bottom < hb.height * .5 || (rawP <= .02 && Math.abs(shownP - rawP) > .1), now = performance.now(), free = now < freeTil || (freeQ != null && now < freeEnd);   // キーボードで進めた滑らかなスクロールが着くまでは、外したまま(4 秒まで)
     if (freeQ != null && Math.abs(rawP - freeQ) < .005) freeQ = null;
-    if (ctl && ctl.akariTo && akq()) ctl.akariTo(rawA, stageFirst || hb.bottom < hb.height * .5); else shownA = rawA;
+    if (ctl && ctl.akariTo && akq()) ctl.akariTo(rawA, stageFirst || hb.bottom < hb.height * .5 || rawP > .02)   /* 舞台の中へ一気に飛んだら、区間の追いかけを描かない(舞台の途中で時刻が替わらないように) */; else shownA = rawA;
     stageFirst = false;
     akSync();
     syncOn();
