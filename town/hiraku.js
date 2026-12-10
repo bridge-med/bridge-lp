@@ -809,10 +809,10 @@ function boot() {
     // 言葉と入口: 明けるときは、墨の文字が読める空(境の少し先)から出す。夜へ戻るときは、境までに消しきる
     const k = akPend.to === 'night' ? (akPend.x0 < thr - .1 ? Math.max(0, Math.min(1, (thr - .1 - x) / (thr - .1 - akPend.x0))) : 0) : Math.max(0, Math.min(1, (thr - .1 - x) / ((thr - .1 - to) * .75)));
     akCpK = k * k * (3 - 2 * k);
-    if (Math.abs(x - to) < .04) { if (akPend.to !== 'night') akCpK = 1; akPend = null; R.classList.remove('aktod'); }
+    if (Math.abs(x - to) < .04) { if (akPend.to !== 'night') akCpK = 1; akPend = null; setTimeout(() => { if (!akPend) R.classList.remove('aktod'); }, 80); }   // aktod は、色を替えたこまの後に外す(同じこまで外すと、色のゆっくりした移りが走る)
     lastA = -1;
   }
-  function akGo(t, day) { if (!ctl) { akSetTod(t); return; } akPend = { to: t, day, x0: skyX }; R.classList.add('aktod'); ctl.setTod(TODS.indexOf(t)); akSky(skyX); }
+  function akGo(t, day, jump) { if (!ctl) { akSetTod(t); return; } akPend = { to: t, day, x0: skyX }; R.classList.add('aktod'); ctl.setTod(TODS.indexOf(t), jump); akSky(skyX); }   // jump: 空を動きなしで替える。文字の色は、空が替わったこま(onTod)で一緒に替わる
   function akSync() {
     const on = akq() > 0 && (akOn === false ? rawA < AK_BACK : (rawA < AK_DONE || shownA < AK_DONE));
     if (on === akOn) return;
@@ -822,7 +822,7 @@ function boot() {
       const d = R.dataset.tod !== 'night' ? R.dataset.tod : akPend ? akPend.day : null;   // 選んだ時刻は覚えておき、区間を抜けたら戻す(明ける途中で戻ったときも)
       if (d) { akTod = d; akGo('night', d); }
     } else {
-      if (akTod) { if (rawP > AK_CUT) akSetTod(akTod, true); else akGo(akTod, akTod); akTod = null; }   // 舞台の中へ一気に飛んだときは、動きなしで替える(舞台の途中で時刻を移さない)
+      if (akTod) { akGo(akTod, akTod, rawP > AK_CUT); akTod = null; }   // 舞台の中へ一気に飛んだときは、動きなしで替える(舞台の途中で時刻を移さない)
       if (!touched && !R.classList.contains('scrub')) startInvite();
     }
     lastA = -1;
