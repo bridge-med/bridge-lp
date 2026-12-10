@@ -180,6 +180,7 @@ h1{margin-top:10px;font:700 clamp(26px,7.2vw,28px)/1.36 var(--jp);letter-spacing
 h1 .br{display:block}
 .lead{display:none;margin-top:18px;font-size:15px;line-height:1.95;color:var(--hero-fg-2);max-width:23em}
 .eyebrow,h1,.lead,.meta{transition:color 1.2s var(--ease),opacity .45s var(--ease)}
+html.aktod .eyebrow,html.aktod h1,html.aktod .lead,html.aktod .meta{transition:opacity .2s var(--ease)}   /* 灯りが渡る区間の出入りで時刻が移る間: 文字の色は、空が合う所で一度に替える(色をゆっくり移さない) */
 .cta-wrap{position:absolute;z-index:6}
 .cta{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 22px;background:var(--cta-bg);color:var(--cta-fg);text-decoration:none;border-radius:12px;font-weight:700;font-size:15.5px;letter-spacing:.02em;box-shadow:var(--sh-cta);transition:transform .15s var(--ease),background-color .2s}
 .cta .ico{width:18px;height:18px;color:var(--cta-ico)}

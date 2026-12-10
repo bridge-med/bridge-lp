@@ -72,7 +72,7 @@ function boot() {
   btnTod.addEventListener('click', () => {
     const next = TODS[(TODS.indexOf(R.dataset.tod) + 1) % 3];
     if (!ctl) { const im = new Image(); im.sizes = poster.sizes; im.srcset = posterSet(next); im.src = posterSrc(next); (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { poster.srcset = im.srcset; poster.src = im.src; R.dataset.tod = next; }); }
-    else { akPend = null; akCpK = 1; R.dataset.tod = next; ctl.setTod(TODS.indexOf(next)); }
+    else { akPend = null; akCpK = 1; R.classList.remove('aktod'); R.dataset.tod = next; ctl.setTod(TODS.indexOf(next)); }
     btnTod.setAttribute('aria-label', todLabel());
     say.textContent = { day: '昼', dusk: '夕方', night: '夜' }[next] + 'になりました';
   });
@@ -797,19 +797,21 @@ function boot() {
   let akTod = R.dataset.tod0 || null;   // 区間を抜けたら戻す時刻。最初は見る人の時刻(index.html の head が覚えている)。夜のときは無い
   /* 区間の出入りで時刻を移すとき: 空(立体)を先に動かし、文字とヘッダーの色(html[data-tod]・hd-night)は、空がその色に合う所まで来てから替える。
      最初の画面の言葉と入口は、空が着く先に寄るまで出さない(akCpK)。夜へ戻る境には遊びを置く(AK_BACK。境の行き来で夜と昼がばたつかないように) */
-  const AK_BACK = .82;
+  const AK_BACK = .82, AK_FLIP = 1.3;   // AK_FLIP: 文字の色を替える空の値(昼 0・夕 1・夜 2。生成りの文字と墨の文字のコントラストが並ぶ所。designer の実測)
   let akPend = null, akCpK = 1, skyX = TODS.indexOf(R.dataset.tod);
   const akTok = t => { if (R.dataset.tod === t) return; R.dataset.tod = t; btnTod.setAttribute('aria-label', todLabel()); R.classList.toggle('hd-night', t === 'night'); };
-  const akSetTod = t => { akPend = null; akCpK = 1; akTok(t); if (ctl) ctl.setTod(TODS.indexOf(t)); };   // すぐに替える(立体がないとき・区間を畳むとき)
+  const akSetTod = t => { akPend = null; akCpK = 1; R.classList.remove('aktod'); akTok(t); if (ctl) ctl.setTod(TODS.indexOf(t)); };   // すぐに替える(立体がないとき・区間を畳むとき)
   function akSky(x) {
     skyX = x; if (!akPend) return;
-    const thr = akPend.day === 'day' ? .9 : 1.15, to = TODS.indexOf(akPend.to);
+    const thr = AK_FLIP, to = TODS.indexOf(akPend.to);
     akTok(x > thr ? 'night' : akPend.day);
-    if (akPend.to === 'night') akCpK = 1; else { const k = Math.max(0, Math.min(1, (thr - x) / ((thr - to) * .75))); akCpK = k * k * (3 - 2 * k); }
-    if (Math.abs(x - to) < .04) { akPend = null; akCpK = 1; }
+    // 言葉と入口: 明けるときは、墨の文字が読める空(境の少し先)から出す。夜へ戻るときは、境までに消しきる
+    const k = akPend.to === 'night' ? (akPend.x0 < thr - .1 ? Math.max(0, Math.min(1, (thr - .1 - x) / (thr - .1 - akPend.x0))) : 0) : Math.max(0, Math.min(1, (thr - .1 - x) / ((thr - .1 - to) * .75)));
+    akCpK = k * k * (3 - 2 * k);
+    if (Math.abs(x - to) < .04) { if (akPend.to !== 'night') akCpK = 1; akPend = null; R.classList.remove('aktod'); }
     lastA = -1;
   }
-  function akGo(t, day) { if (!ctl) { akSetTod(t); return; } akPend = { to: t, day }; ctl.setTod(TODS.indexOf(t)); akSky(skyX); }
+  function akGo(t, day) { if (!ctl) { akSetTod(t); return; } akPend = { to: t, day, x0: skyX }; R.classList.add('aktod'); ctl.setTod(TODS.indexOf(t)); akSky(skyX); }
   function akSync() {
     const on = akq() > 0 && (akOn === false ? rawA < AK_BACK : (rawA < AK_DONE || shownA < AK_DONE));
     if (on === akOn) return;
