@@ -1041,7 +1041,7 @@ ${breadcrumbs(root, [[title, null]])}
 <div class="wrap text-wrap prose" style="padding-bottom:50px">
 <!-- 仮文面。本番公開(決済開始)前に弁護士等の専門家確認が必要(medops法務3枚と同時に) -->
 ${bodyHtml}
-<p style="font-size:12px;color:var(--ink-3)">制定日: 2026年7月18日</p>
+<p style="font-size:12px;color:var(--ink-3)">制定日: 2026年7月18日 / 改定日: 2026年12月10日</p>
 </div>`,
     ld: [breadcrumbLd([[title, `legal/${file}`]])],
   }));
