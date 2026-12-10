@@ -699,7 +699,7 @@ ${breadcrumbs(root, [['プランと料金', null]])}
   <div class="text-wrap" style="margin-top:30px">
     <div class="notice">
       <div class="h">会員プランは準備中です</div>
-      いま使える資料は、${paidTpls.length ? `無料テンプレートと有料パック(<a href="${root}templates/${paidTpls[0].slug}/index.html" style="text-decoration:underline">${esc(paidTpls[0].shortTitle)}</a>)` : `<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>`}です。会員プランの開始時期・確定価格は、決まり次第このページと${esc(SITE.parent.name)}のnote・Xで告知します。先行して法人利用を相談したい場合は<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>からどうぞ。
+      いま使える資料は、${paidTpls.length ? `無料テンプレートと有料パック(<a href="${root}templates/${paidTpls[0].slug}/index.html" style="text-decoration:underline">${esc(paidTpls[0].shortTitle)}</a>)` : `<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>`}です。会員プランの開始時期・確定価格は、決まり次第このページと${esc(SITE.parent.name)}のnote・Xで告知します。法人での購入を先行して検討したい場合は、<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>からご連絡ください。
     </div>
   </div>
 </div>`;
@@ -777,7 +777,7 @@ ${breadcrumbs(root, [['運営者について', null]])}
     ['テンプレートを法人内で共有できますか', '無料テンプレートは院内・法人内で自由に共有できます。今後販売する有料パックは、1法人内での共有・複数拠点での利用を想定しています。いずれも法人外への配布・転売はできません。'],
     ['再配布はできますか', 'できません。購入者の法人内利用に限ります。SNSやブログへの転載もご遠慮ください(記事へのリンクは歓迎です)。'],
     ['返金はできますか', 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。有料テンプレートの販売開始時に、サンプルと「解決できないこと」を購入前に確認できるようにし、正式な返金条件を利用規約に明記します。'],
-    ['法人契約はできますか', '法人会員プランを準備中です。先行して相談したい場合はお問い合わせからご連絡ください。'],
+    ['法人契約はできますか', '法人会員プランを準備中です。法人での利用を先行して検討したい場合は、購入のお問い合わせとしてご連絡ください。'],
     ['テンプレートに患者情報を入力してもよいですか', '自院の管理下で使う分には自院の情報管理規程に従ってください。外部に共有する場合や、生成AIに入力する場合は、患者情報・個人情報を必ず除いてください。'],
     ['コンサルティングは受けられますか', '受けていません。このサイトが届けるのは資料までです。職場の規程と実態に合わせて編集して使ってください。'],
   ];

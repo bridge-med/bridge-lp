@@ -48,6 +48,15 @@
   5. **RehaBoard の購入意思** = `rehaboard-purchase` ÷ (`/rehaboard/` と `/starter-kits/` の訪問者)。実際の購入数は note の管理画面にしか無い(読むのは社長)。押した数と買われた数の差が、note の販売記事の側で離れた人
 - 決め方(第15条): 数字は最低 30 日分を溜めてから読む。1件の増減で判断しない。ゼロは「使われていない」の最初の事実として台帳(ledger.json)の note に日付つきで書く
 
+## 計測が入っていない面(2026-12-10 に実物で確認)
+
+ローカル配信と Playwright で、紹介ページ 20 枚の GoatCounter への送信を確かめた(記録は `bridge-hq` の `ops/phase9/monetization/`)。
+
+- `manager-starter/` と `medops/` は、`shared/bridge.js` も `shared/usage.js` も読まない。**訪問者数も操作も数えていない。** それぞれの `legal/privacy.html` は「アクセス解析ツールを導入していません」「導入する場合は本ポリシーに追記してから運用を開始します」と書いている。計測を足すときは、この 2 つのポリシーの改定が先(第32条)
+- `ms.js`・`medops.js` の `track()` は `window._msEvents`・`window._moEvents` に積むだけで、どこにも送らない(スタブ)。管理職パックの「購入を問い合わせる」を押した数は、いまは取れない
+- デモ・アプリを開くリンク(`bridge-med.github.io/rehaboard-demo/`・`him-quiz/` など)と、問い合わせの `mailto:` は、押した数を数えていない。足すときは上の「増やすときの規則」による
+- utm つきの URL で開くと、GoatCounter への送信の `q` に `utm_source`・`utm_medium`・`utm_campaign` がそのまま入る(4 ページで確認)。canonical のないページでは、送信の path にも問い合わせ文字列が付く。GoatCounter の側で path から utm を外して数えているかは未確認
+
 ## 手順B: 自前エンドポイント
 
 `shared/bridge.js` の `ANALYTICS_ENDPOINT` にURLを入れると、ページ表示ごとに
