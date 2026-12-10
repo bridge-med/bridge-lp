@@ -798,7 +798,7 @@ function boot() {
   /* 区間の出入りで時刻を移すとき: 空(立体)を先に動かし、文字とヘッダーの色(html[data-tod]・hd-night)は、空がその色に合う所まで来てから替える。
      最初の画面の言葉と入口は、空が着く先に寄るまで出さない(akCpK)。夜へ戻る境には遊びを置く(AK_BACK。境の行き来で夜と昼がばたつかないように) */
   const AK_BACK = .82, AK_CUT = .2, AK_FLIP = 1.3;   // AK_CUT: 舞台の進みがここを越えていたら(病院へ寄り始めている)、区間の追いかけと明ける動きを描かず、着いた状態にする。手前で止まる速いスクロールでは、明ける動きを見せる
-  //   // AK_FLIP: 文字の色を替える空の値(昼 0・夕 1・夜 2。生成りの文字と墨の文字のコントラストが並ぶ所。designer の実測)
+  // AK_FLIP: 文字の色を替える空の値(昼 0・夕 1・夜 2。生成りの文字と墨の文字のコントラストが並ぶ所。designer の実測)
   let akPend = null, akCpK = 1, skyX = TODS.indexOf(R.dataset.tod);
   const akTok = t => { if (R.dataset.tod === t) return; R.dataset.tod = t; btnTod.setAttribute('aria-label', todLabel()); R.classList.toggle('hd-night', t === 'night'); };
   const akSetTod = (t, jump) => { akPend = null; akCpK = 1; R.classList.remove('aktod'); akTok(t); if (ctl) ctl.setTod(TODS.indexOf(t), jump); };   // すぐに替える(立体がないとき・区間を畳むとき)
