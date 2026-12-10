@@ -342,7 +342,7 @@ export async function live(o) {
 
   /* ---- 灯りが渡る(舞台の手前の区間。進み a: 0 = 夜の病院の一室だけが灯る寄り、AK.done = 灯りが町に渡りきった全景 = いつもの歩ける町)。
      a はページが渡す(スクロールの位置だけで決まる)。表示は上限の速さとばねで追う。届く順は world.js の lightRoute(病院 → 交差の広場 → 小道 → 環状の道)。
-     AK.done から先は、町に何も足さない・掛けない(いつもの町と画素まで同じ)。夜に固定(時刻のボタンは着いてから) ---- */
+     AK.done から先は、町に何も足さない・掛けない(着いた瞬間は、いつもの夜の町と画素まで同じ。そこからページが最初の時刻へ移す)。区間の間は夜に固定(時刻のボタンは着いてから) ---- */
   const AK = { cam: [.12, .70], light: [.08, .74], fade: [.76, .86], done: .87, vmax: .42 };
   const AR = o.akari && WORLD.lightRoute ? WORLD.lightRoute(S) : null, aks = new Spring(1, 8.5, 1), ak = { t: 1, c: 1, on: false, kf: null };
   if (AR) { S.world.add(AR.mesh); AR.mesh.visible = false; AR.ids = Object.keys(AR.arrive).filter(id => id !== 'hospital'); }
