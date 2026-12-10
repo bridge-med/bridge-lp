@@ -338,11 +338,11 @@ export async function live(o) {
   let inK = 1;
   tod.set(o.tod || 0);
   applyTod(L, renderer, tod.x);
-  let expNow = renderer.toneMappingExposure;   // いまの時刻の露出(灯りが渡る区間は、これに掛ける)
+  let todNow = false, expNow = renderer.toneMappingExposure;   // いまの時刻の露出(灯りが渡る区間は、これに掛ける)
 
   /* ---- 灯りが渡る(舞台の手前の区間。進み a: 0 = 夜の病院の一室だけが灯る寄り、AK.done = 灯りが町に渡りきった全景 = いつもの歩ける町)。
      a はページが渡す(スクロールの位置だけで決まる)。表示は上限の速さとばねで追う。届く順は world.js の lightRoute(病院 → 交差の広場 → 小道 → 環状の道)。
-     AK.done から先は、町に何も足さない・掛けない(いつもの町と画素まで同じ)。夜に固定(時刻のボタンは着いてから) ---- */
+     AK.done から先は、町に何も足さない・掛けない(着いた瞬間は、いつもの夜の町と画素まで同じ。そこからページが最初の時刻へ移す)。区間の間は夜に固定(時刻のボタンは着いてから) ---- */
   const AK = { cam: [.12, .70], light: [.08, .74], fade: [.76, .86], done: .87, vmax: .42 };
   const AR = o.akari && WORLD.lightRoute ? WORLD.lightRoute(S) : null, aks = new Spring(1, 8.5, 1), ak = { t: 1, c: 1, on: false, kf: null };
   if (AR) { S.world.add(AR.mesh); AR.mesh.visible = false; AR.ids = Object.keys(AR.arrive).filter(id => id !== 'hospital'); }
@@ -367,7 +367,6 @@ export async function live(o) {
     const x = aks.x;
     if (x >= AK.done) { if (ak.on) akariOff(); return; }
     ak.on = true;
-    if (tod.t !== 2) tod.t = 2;   // この区間は夜
     if (!scrub && !A.id) {
       const K = ak.kf || (ak.kf = akariKeys()), k = 1 - akSm(AK.cam[0], AK.cam[1], x), ppu = Math.exp(Math.log(base.ppu) + (Math.log(K.ppu) - Math.log(base.ppu)) * k), sx = K.sx0 + (K.sx - K.sx0) * k, sy = K.sy0 + (K.sy - K.sy0) * k;
       rot.set(0); elev.set(ELEV); camZ.set(Math.log(ppu)); camX.set(K.cx - (sx - W / 2) / ppu); camY.set(K.cy + (sy - H / 2) / ppu);
@@ -376,7 +375,7 @@ export async function live(o) {
     for (const id of AR.ids) L1[id] = akLit(t, AR.arrive[id]);
     U.uWave.value.set(AR.origin[0], AR.origin[1], .75 + (AR.rmax - .75) * t / AR.tmax, 1.4);
     U.uLitA.value.set(1, L1.observatory, L1.clinic, L1.office); U.uLitB.value.set(L1.library, L1.park, L1.atelier, .2 + .8 * L1.plaza);   // 交差の弧は、灯る前も淡く見せる(黒い線にしない)
-    AR.mesh.visible = true; AR.uT.value = t; AR.uK.value = 1 - akSm(AK.fade[0], AK.fade[1], x);
+    AR.mesh.visible = true; AR.uT.value = t; AR.uK.value = (1 - akSm(AK.fade[0], AK.fade[1], x)) * clamp01(tod.x - 1);   // 時刻はページが決める(区間の間は夜)。夜へ戻る境の遊びの間(昼・夕のまま)は、道の灯りを出さない
     if (AR.pools) { for (const q of AR.lamps) { const c = akLit(t, q.d); for (let j = 0; j < 4; j++) AR.pools.setXYZ(q.i + j, c, c, c); } AR.pools.needsUpdate = true; }
     // 灯りが着いた建物は、着いた瞬間だけ全体が少し明るむ(乗せた・誘いの光がないとき)
     if (U.uHiAmt.value < .01) { let hi = null, hk = 0; for (const id of AR.ids) { const e = t - AR.arrive[id], b = e > 0 ? Math.max(0, 1 - e / 1.5) * Math.min(1, e / .35) : 0; if (b > hk) { hk = b; hi = id; } } if (hi) { U.uHi.value = LAYOUT[hi].bid; U.uHiAmt.value = hk * .035; } }
@@ -1079,7 +1078,7 @@ export async function live(o) {
     signMats();
     U.uTime.value = t;
     // 昼・夕・夜
-    if (tod.moving) { const g = applyTod(L, renderer, tod.x); expNow = renderer.toneMappingExposure; for (const id in interiors) interiors[id] && interiors[id].setNight && interiors[id].setNight(g); o.onTod && o.onTod(tod.x); }   // ページの空も、同じ道筋(夕方を通る)・同じ速さで
+    if (tod.moving || todNow) { todNow = false; const g = applyTod(L, renderer, tod.x); expNow = renderer.toneMappingExposure; for (const id in interiors) interiors[id] && interiors[id].setNight && interiors[id].setNight(g); o.onTod && o.onTod(tod.x); }   // ページの空も、同じ道筋(夕方を通る)・同じ速さで
     // 中の灯り
     if (A.id || Bk.id) {
       const id = A.id || Bk.id; if (id !== 'plaza') { const pl = placeOf(S, id), il = inLightOf(id); if (scrub) { const bx = BOXES[id]; il.p.y = bx.h / (bx.floors || 3) * (lightF(sp.x) + .62); }   // v6: 中の灯りは p に合わせて 3F から 1F へ続けて降りる(各階の真ん中で少し留まる)
@@ -1184,7 +1183,7 @@ export async function live(o) {
     hover(id) { setHover(id); },
     press(id) { pressFx(id); },
     invite: doInvite,
-    setTod(m) { tod.t = m; kick(); },
+    setTod(m, jump) { tod.t = m; if (jump) { tod.set(m); todNow = true; dirty = true; } kick(); },   // jump: 動きなしで替える(舞台の中へ一気に飛んだとき)
     /* 灯りが渡る区間の進み(0..1)。jump: ばねと上限を通さずに(立体に替わった瞬間・舞台が画面の外のとき) */
     akariTo(a, jump) { if (!AR) return; a = clamp01(+a || 0); ak.t = a; if (jump) { ak.c = a; aks.set(a); } lastInput = clock(); dirty = true; kick(); },
     get akari() { return AR ? { a: aks.x, on: ak.on, done: AK.done } : null; },

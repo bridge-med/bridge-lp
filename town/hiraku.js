@@ -72,7 +72,7 @@ function boot() {
   btnTod.addEventListener('click', () => {
     const next = TODS[(TODS.indexOf(R.dataset.tod) + 1) % 3];
     if (!ctl) { const im = new Image(); im.sizes = poster.sizes; im.srcset = posterSet(next); im.src = posterSrc(next); (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { poster.srcset = im.srcset; poster.src = im.src; R.dataset.tod = next; }); }
-    else { R.dataset.tod = next; ctl.setTod(TODS.indexOf(next)); }
+    else { akPend = null; akCpK = 1; R.classList.remove('aktod'); R.dataset.tod = next; ctl.setTod(TODS.indexOf(next)); }
     btnTod.setAttribute('aria-label', todLabel());
     say.textContent = { day: '昼', dusk: '夕方', night: '夜' }[next] + 'になりました';
   });
@@ -663,7 +663,7 @@ function boot() {
     if (chips.length && (!chipWH || !chipWH[0][0])) chipWH = chips.map(c => [c.offsetWidth, c.offsetHeight]);
     const ox = cr.left - hr.left, oy = cr.top - hr.top;
     const lo = 1 - SM(CL.out[0], CL.out[1], q), gk = SM(CL.ground[0], CL.ground[1], q);   // v7 閉じ: 病院の中の札と言葉が消える / 島の下のもやと下の端の地
-    const cp0 = 1 - SM(.024, .144, q), cp = akq() ? (shownA >= AK_DONE ? SM(AK_DONE, .95, shownA) * cp0 : 1 - SM(.05, .12, shownA)) : cp0;   // 灯りが渡る区間があるとき: 最初の画面の言葉は、灯りが動き出す前に消え、町に着いたら戻る(いつもの最初の画面)
+    const cp0 = 1 - SM(.024, .144, q), cp = akq() ? (shownA >= AK_DONE ? SM(AK_DONE, .95, shownA) * cp0 * akCpK : 1 - SM(.05, .12, shownA)) : cp0;   // 灯りが渡る区間があるとき: 最初の画面の言葉は、灯りが動き出す前に消え、町に着いたら戻る(いつもの最初の画面)
     if (akq()) R.style.setProperty('--hn', (akOn ? 0 : cp0).toFixed(3));   // 「建物にふれると…」は、町に着いてから
     R.style.setProperty('--cp', cp.toFixed(3));   // 最初の画面の言葉と入口
     R.classList.toggle('cp-off', cp < .02);       // 消えきったら Tab と読み上げからも外す
@@ -794,17 +794,35 @@ function boot() {
   /* 舞台の上にいるか(スクロールの進みか表示の進みのどちらかが舞台に入っている間)。最初の画面の建物は、表示の進みが最初の画面に戻りきってから押せる */
   /* 灯りが渡る区間にいる間(akon): 建物は押せない・誘いと札は出さない・夜に固定(時刻のボタンは着いてから) */
   const busy = () => R.classList.contains('scrub') || akOn === true;
-  let akTod = null;
-  const akSetTod = t => { R.dataset.tod = t; btnTod.setAttribute('aria-label', todLabel()); if (ctl) ctl.setTod(TODS.indexOf(t)); R.classList.toggle('hd-night', t === 'night'); };
+  let akTod = R.dataset.tod0 || null;   // 区間を抜けたら戻す時刻。最初は見る人の時刻(index.html の head が覚えている)。夜のときは無い
+  /* 区間の出入りで時刻を移すとき: 空(立体)を先に動かし、文字とヘッダーの色(html[data-tod]・hd-night)は、空がその色に合う所まで来てから替える。
+     最初の画面の言葉と入口は、空が着く先に寄るまで出さない(akCpK)。夜へ戻る境には遊びを置く(AK_BACK。境の行き来で夜と昼がばたつかないように) */
+  const AK_BACK = .82, AK_CUT = .2, AK_FLIP = 1.3;   // AK_CUT: 舞台の進みがここを越えていたら(病院へ寄り始めている)、区間の追いかけと明ける動きを描かず、着いた状態にする。手前で止まる速いスクロールでは、明ける動きを見せる
+  // AK_FLIP: 文字の色を替える空の値(昼 0・夕 1・夜 2。生成りの文字と墨の文字のコントラストが並ぶ所。designer の実測)
+  let akPend = null, akCpK = 1, skyX = TODS.indexOf(R.dataset.tod);
+  const akTok = t => { if (R.dataset.tod === t) return; R.dataset.tod = t; btnTod.setAttribute('aria-label', todLabel()); R.classList.toggle('hd-night', t === 'night'); };
+  const akSetTod = (t, jump) => { akPend = null; akCpK = 1; R.classList.remove('aktod'); akTok(t); if (ctl) ctl.setTod(TODS.indexOf(t), jump); };   // すぐに替える(立体がないとき・区間を畳むとき)
+  function akSky(x) {
+    skyX = x; if (!akPend) return;
+    const thr = AK_FLIP, to = TODS.indexOf(akPend.to);
+    akTok(x > thr ? 'night' : akPend.day);
+    // 言葉と入口: 明けるときは、墨の文字が読める空(境の少し先)から出す。夜へ戻るときは、境までに消しきる
+    const k = akPend.to === 'night' ? (akPend.x0 < thr - .1 ? Math.max(0, Math.min(1, (thr - .1 - x) / (thr - .1 - akPend.x0))) : 0) : Math.max(0, Math.min(1, (thr - .1 - x) / ((thr - .1 - to) * .75)));
+    akCpK = k * k * (3 - 2 * k);
+    if (Math.abs(x - to) < .04) { if (akPend.to !== 'night') akCpK = 1; akPend = null; setTimeout(() => { if (!akPend) R.classList.remove('aktod'); }, 80); }   // aktod は、色を替えたこまの後に外す(同じこまで外すと、色のゆっくりした移りが走る)
+    lastA = -1;
+  }
+  function akGo(t, day, jump) { if (!ctl) { akSetTod(t); return; } akPend = { to: t, day, x0: skyX }; R.classList.add('aktod'); ctl.setTod(TODS.indexOf(t), jump); akSky(skyX); }   // jump: 空を動きなしで替える。文字の色は、空が替わったこま(onTod)で一緒に替わる
   function akSync() {
-    const on = akq() > 0 && (rawA < AK_DONE || shownA < AK_DONE);
+    const on = akq() > 0 && (akOn === false ? rawA < AK_BACK : (rawA < AK_DONE || shownA < AK_DONE));
     if (on === akOn) return;
     akOn = on; R.classList.toggle('akon', on);
     if (on) {
       if (openId) closeB(false); stopInvite(); showTag(null); hoverId = null; if (ctl) ctl.hover(null);
-      if (R.dataset.tod !== 'night') { akTod = R.dataset.tod; akSetTod('night'); }   // 選んだ時刻は覚えておき、区間を抜けたら戻す
+      const d = R.dataset.tod !== 'night' ? R.dataset.tod : akPend ? akPend.day : null;   // 選んだ時刻は覚えておき、区間を抜けたら戻す(明ける途中で戻ったときも)
+      if (d) { akTod = d; akGo('night', d); }
     } else {
-      if (akTod) { akSetTod(akTod); akTod = null; }
+      if (akTod) { akGo(akTod, akTod, rawP > AK_CUT); akTod = null; }   // 舞台の中へ一気に飛んだときは、動きなしで替える(舞台の途中で時刻を移さない)
       if (!touched && !R.classList.contains('scrub')) startInvite();
     }
     lastA = -1;
@@ -816,6 +834,7 @@ function boot() {
     if (!akq()) return;
     const st = stage.getBoundingClientRect().top + scrollY, px = span() * AKQ / (QMAX + AKQ), y = scrollY;
     R.classList.remove('ak', 'akon'); akOn = false; rawA = shownA = 1; lastA = -1;
+    { const t = akTod || (akPend && akPend.to); if (t) akSetTod(t); akTod = null; }
     if (y > st) scrollTo({ top: Math.max(st, y - px), behavior: 'instant' });
     akPoster();
   }
@@ -876,7 +895,7 @@ function boot() {
     // 表示の進みをすぐ合わせる: 読み込んだ時点・舞台が画面の外(フッターまで一気に。舞台を抜けて、町が半分より多く上へ出たら)・最初の画面へ一気に戻った(画面の外や、着いた所で追いかけを描かない)
     const jump = stageFirst || hb.bottom < hb.height * .5 || (rawP <= .02 && Math.abs(shownP - rawP) > .1), now = performance.now(), free = now < freeTil || (freeQ != null && now < freeEnd);   // キーボードで進めた滑らかなスクロールが着くまでは、外したまま(4 秒まで)
     if (freeQ != null && Math.abs(rawP - freeQ) < .005) freeQ = null;
-    if (ctl && ctl.akariTo && akq()) ctl.akariTo(rawA, stageFirst || hb.bottom < hb.height * .5); else shownA = rawA;
+    if (ctl && ctl.akariTo && akq()) ctl.akariTo(rawA, stageFirst || hb.bottom < hb.height * .5 || rawP > AK_CUT)   /* 舞台の中へ一気に飛んだら、区間の追いかけを描かない(舞台の途中で時刻が替わらないように) */; else shownA = rawA;
     stageFirst = false;
     akSync();
     syncOn();
@@ -1038,7 +1057,7 @@ function boot() {
         onHover(id) { if (busy()) return; hoverId = id; if (openId) return; if (id) showTag(id, true, true); else showTag(null); },   // 乗せただけでは誘いを止めない
         onPress(id) { if (busy()) return; firstTouch(); ringAt(id); },   // 舞台の上(低性能の端末で止めた絵を寄せているときも)では、立体は押さない(閉じの建物はページの側で受ける)
         onQuality(q) { store.set('bridge-hiraku-q', q); },
-        onTod(x) { R.classList.add('skylive'); skyMix(x); },
+        onTod(x) { R.classList.add('skylive'); skyMix(x); akSky(x); },
         onPick(id) { if (busy()) return; firstTouch(); if (id === openId) { if (findNow()) { clearFind(); applyFind(); } return; } openB(id, hits.get(id)); },
         onEmpty() { if (!openId || busy()) return; if (findNow()) { clearFind(); applyFind(); } else closeB(false); },   // 寄っているときは、まず建物ぜんたいに戻る
         onStation(sid, how) {

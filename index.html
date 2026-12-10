@@ -31,10 +31,10 @@
   try { t = localStorage.getItem('bridge-theme'); } catch (e) {}
   var dark = t === 'dark' || (t !== 'light' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
   r.dataset.tod = /^(day|dusk|night)$/.test(q || '') ? q : dark ? 'night' : (h >= 6 && h < 16 ? 'day' : h >= 16 && h < 18 ? 'dusk' : 'night');
-  /* 灯りが渡る区間(舞台の手前): 立体を描ける端末で、動きを減らす設定でないときだけ。この区間は夜から始まる(?tod= の指定があれば、区間を作らない)。
+  /* 灯りが渡る区間(舞台の手前): 立体を描ける端末で、動きを減らす設定でないときだけ。この区間は夜から始まり、着いた町は見る人の時刻になる(?tod= の指定があれば、区間を作らない)。
      条件は town/hiraku.js の upgrade と同じ(外れたら hiraku.js が畳む) */
   try { var S = new URLSearchParams(location.search), c = navigator.connection;
-    if (!q && !/^#town\//.test(location.hash) && !S.get('capture') && S.get('still') !== '1' && S.get('static') !== '1' && S.get('ak') !== '0' && !(c && c.saveData) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')) { r.classList.add('ak', 'akon'); r.dataset.tod = 'night'; }
+    if (!q && !/^#town\//.test(location.hash) && !S.get('capture') && S.get('still') !== '1' && S.get('static') !== '1' && S.get('ak') !== '0' && !(c && c.saveData) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')) { r.classList.add('ak', 'akon'); if (r.dataset.tod !== 'night') r.dataset.tod0 = r.dataset.tod; r.dataset.tod = 'night'; }   /* 見る人の時刻は覚えておく(着いたら、その時刻へ明ける) */
   } catch (e) {} })();
 </script>
 <style>
@@ -180,6 +180,7 @@ h1{margin-top:10px;font:700 clamp(26px,7.2vw,28px)/1.36 var(--jp);letter-spacing
 h1 .br{display:block}
 .lead{display:none;margin-top:18px;font-size:15px;line-height:1.95;color:var(--hero-fg-2);max-width:23em}
 .eyebrow,h1,.lead,.meta{transition:color 1.2s var(--ease),opacity .45s var(--ease)}
+html.aktod .eyebrow,html.aktod h1,html.aktod .lead,html.aktod .meta{transition:opacity .2s var(--ease)}   /* 灯りが渡る区間の出入りで時刻が移る間: 文字の色は、空が合う所で一度に替える(色をゆっくり移さない) */
 .cta-wrap{position:absolute;z-index:6}
 .cta{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 22px;background:var(--cta-bg);color:var(--cta-fg);text-decoration:none;border-radius:12px;font-weight:700;font-size:15.5px;letter-spacing:.02em;box-shadow:var(--sh-cta);transition:transform .15s var(--ease),background-color .2s}
 .cta .ico{width:18px;height:18px;color:var(--cta-ico)}
