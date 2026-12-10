@@ -338,7 +338,7 @@ export async function live(o) {
   let inK = 1;
   tod.set(o.tod || 0);
   applyTod(L, renderer, tod.x);
-  let expNow = renderer.toneMappingExposure;   // いまの時刻の露出(灯りが渡る区間は、これに掛ける)
+  let todNow = false, expNow = renderer.toneMappingExposure;   // いまの時刻の露出(灯りが渡る区間は、これに掛ける)
 
   /* ---- 灯りが渡る(舞台の手前の区間。進み a: 0 = 夜の病院の一室だけが灯る寄り、AK.done = 灯りが町に渡りきった全景 = いつもの歩ける町)。
      a はページが渡す(スクロールの位置だけで決まる)。表示は上限の速さとばねで追う。届く順は world.js の lightRoute(病院 → 交差の広場 → 小道 → 環状の道)。
@@ -1078,7 +1078,7 @@ export async function live(o) {
     signMats();
     U.uTime.value = t;
     // 昼・夕・夜
-    if (tod.moving) { const g = applyTod(L, renderer, tod.x); expNow = renderer.toneMappingExposure; for (const id in interiors) interiors[id] && interiors[id].setNight && interiors[id].setNight(g); o.onTod && o.onTod(tod.x); }   // ページの空も、同じ道筋(夕方を通る)・同じ速さで
+    if (tod.moving || todNow) { todNow = false; const g = applyTod(L, renderer, tod.x); expNow = renderer.toneMappingExposure; for (const id in interiors) interiors[id] && interiors[id].setNight && interiors[id].setNight(g); o.onTod && o.onTod(tod.x); }   // ページの空も、同じ道筋(夕方を通る)・同じ速さで
     // 中の灯り
     if (A.id || Bk.id) {
       const id = A.id || Bk.id; if (id !== 'plaza') { const pl = placeOf(S, id), il = inLightOf(id); if (scrub) { const bx = BOXES[id]; il.p.y = bx.h / (bx.floors || 3) * (lightF(sp.x) + .62); }   // v6: 中の灯りは p に合わせて 3F から 1F へ続けて降りる(各階の真ん中で少し留まる)
@@ -1183,7 +1183,7 @@ export async function live(o) {
     hover(id) { setHover(id); },
     press(id) { pressFx(id); },
     invite: doInvite,
-    setTod(m) { tod.t = m; kick(); },
+    setTod(m, jump) { tod.t = m; if (jump) { tod.set(m); todNow = true; dirty = true; } kick(); },   // jump: 動きなしで替える(舞台の中へ一気に飛んだとき)
     /* 灯りが渡る区間の進み(0..1)。jump: ばねと上限を通さずに(立体に替わった瞬間・舞台が画面の外のとき) */
     akariTo(a, jump) { if (!AR) return; a = clamp01(+a || 0); ak.t = a; if (jump) { ak.c = a; aks.set(a); } lastInput = clock(); dirty = true; kick(); },
     get akari() { return AR ? { a: aks.x, on: ak.on, done: AK.done } : null; },

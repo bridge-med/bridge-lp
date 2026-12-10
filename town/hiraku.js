@@ -800,7 +800,7 @@ function boot() {
   const AK_BACK = .82, AK_FLIP = 1.3;   // AK_FLIP: 文字の色を替える空の値(昼 0・夕 1・夜 2。生成りの文字と墨の文字のコントラストが並ぶ所。designer の実測)
   let akPend = null, akCpK = 1, skyX = TODS.indexOf(R.dataset.tod);
   const akTok = t => { if (R.dataset.tod === t) return; R.dataset.tod = t; btnTod.setAttribute('aria-label', todLabel()); R.classList.toggle('hd-night', t === 'night'); };
-  const akSetTod = t => { akPend = null; akCpK = 1; R.classList.remove('aktod'); akTok(t); if (ctl) ctl.setTod(TODS.indexOf(t)); };   // すぐに替える(立体がないとき・区間を畳むとき)
+  const akSetTod = (t, jump) => { akPend = null; akCpK = 1; R.classList.remove('aktod'); akTok(t); if (ctl) ctl.setTod(TODS.indexOf(t), jump); };   // すぐに替える(立体がないとき・区間を畳むとき)
   function akSky(x) {
     skyX = x; if (!akPend) return;
     const thr = AK_FLIP, to = TODS.indexOf(akPend.to);
@@ -821,7 +821,7 @@ function boot() {
       const d = R.dataset.tod !== 'night' ? R.dataset.tod : akPend ? akPend.day : null;   // 選んだ時刻は覚えておき、区間を抜けたら戻す(明ける途中で戻ったときも)
       if (d) { akTod = d; akGo('night', d); }
     } else {
-      if (akTod) { akGo(akTod, akTod); akTod = null; }
+      if (akTod) { if (rawP > .02) akSetTod(akTod, true); else akGo(akTod, akTod); akTod = null; }   // 舞台の中へ一気に飛んだときは、動きなしで替える(舞台の途中で時刻を移さない)
       if (!touched && !R.classList.contains('scrub')) startInvite();
     }
     lastA = -1;
