@@ -797,7 +797,8 @@ function boot() {
   let akTod = R.dataset.tod0 || null;   // 区間を抜けたら戻す時刻。最初は見る人の時刻(index.html の head が覚えている)。夜のときは無い
   /* 区間の出入りで時刻を移すとき: 空(立体)を先に動かし、文字とヘッダーの色(html[data-tod]・hd-night)は、空がその色に合う所まで来てから替える。
      最初の画面の言葉と入口は、空が着く先に寄るまで出さない(akCpK)。夜へ戻る境には遊びを置く(AK_BACK。境の行き来で夜と昼がばたつかないように) */
-  const AK_BACK = .82, AK_FLIP = 1.3;   // AK_FLIP: 文字の色を替える空の値(昼 0・夕 1・夜 2。生成りの文字と墨の文字のコントラストが並ぶ所。designer の実測)
+  const AK_BACK = .82, AK_CUT = .2, AK_FLIP = 1.3;   // AK_CUT: 舞台の進みがここを越えていたら(病院へ寄り始めている)、区間の追いかけと明ける動きを描かず、着いた状態にする。手前で止まる速いスクロールでは、明ける動きを見せる
+  //   // AK_FLIP: 文字の色を替える空の値(昼 0・夕 1・夜 2。生成りの文字と墨の文字のコントラストが並ぶ所。designer の実測)
   let akPend = null, akCpK = 1, skyX = TODS.indexOf(R.dataset.tod);
   const akTok = t => { if (R.dataset.tod === t) return; R.dataset.tod = t; btnTod.setAttribute('aria-label', todLabel()); R.classList.toggle('hd-night', t === 'night'); };
   const akSetTod = (t, jump) => { akPend = null; akCpK = 1; R.classList.remove('aktod'); akTok(t); if (ctl) ctl.setTod(TODS.indexOf(t), jump); };   // すぐに替える(立体がないとき・区間を畳むとき)
@@ -821,7 +822,7 @@ function boot() {
       const d = R.dataset.tod !== 'night' ? R.dataset.tod : akPend ? akPend.day : null;   // 選んだ時刻は覚えておき、区間を抜けたら戻す(明ける途中で戻ったときも)
       if (d) { akTod = d; akGo('night', d); }
     } else {
-      if (akTod) { if (rawP > .02) akSetTod(akTod, true); else akGo(akTod, akTod); akTod = null; }   // 舞台の中へ一気に飛んだときは、動きなしで替える(舞台の途中で時刻を移さない)
+      if (akTod) { if (rawP > AK_CUT) akSetTod(akTod, true); else akGo(akTod, akTod); akTod = null; }   // 舞台の中へ一気に飛んだときは、動きなしで替える(舞台の途中で時刻を移さない)
       if (!touched && !R.classList.contains('scrub')) startInvite();
     }
     lastA = -1;
@@ -894,7 +895,7 @@ function boot() {
     // 表示の進みをすぐ合わせる: 読み込んだ時点・舞台が画面の外(フッターまで一気に。舞台を抜けて、町が半分より多く上へ出たら)・最初の画面へ一気に戻った(画面の外や、着いた所で追いかけを描かない)
     const jump = stageFirst || hb.bottom < hb.height * .5 || (rawP <= .02 && Math.abs(shownP - rawP) > .1), now = performance.now(), free = now < freeTil || (freeQ != null && now < freeEnd);   // キーボードで進めた滑らかなスクロールが着くまでは、外したまま(4 秒まで)
     if (freeQ != null && Math.abs(rawP - freeQ) < .005) freeQ = null;
-    if (ctl && ctl.akariTo && akq()) ctl.akariTo(rawA, stageFirst || hb.bottom < hb.height * .5 || rawP > .02)   /* 舞台の中へ一気に飛んだら、区間の追いかけを描かない(舞台の途中で時刻が替わらないように) */; else shownA = rawA;
+    if (ctl && ctl.akariTo && akq()) ctl.akariTo(rawA, stageFirst || hb.bottom < hb.height * .5 || rawP > AK_CUT)   /* 舞台の中へ一気に飛んだら、区間の追いかけを描かない(舞台の途中で時刻が替わらないように) */; else shownA = rawA;
     stageFirst = false;
     akSync();
     syncOn();
