@@ -22,7 +22,8 @@ parse系は仕様書照合済みレイアウト(master-layout.json)以外では�
 - 正規データ(手動キュレーション): `data/kb/common/` + `data/kb/r08/` のJSON。
   points を持つレコードは evidence(資料ID・ページ・原文引用)が必須
 - 機械可読一次データ: `data/sources/r08/masters/` の原典CSV(ZIP)から
-  build_db.mjs が直接 `master_items` / `edt_*` テーブルへ取込む(JSONを介さない)
+  build_db.mjs が直接 `master_items` / `edt_*` テーブルへ取込む(JSONを介さない)。
+  原典はリポジトリに置かず、手元に取得して使う(下の「出典と利用条件」)
 - 派生DB: `data/db/kb.sqlite`(約63MB・全35万行。コミットせず数秒で再生成)
 - スキーマ: `data/schema/schema.sql` / 詳細: `docs/architecture.md`・`docs/data-dictionary.md`
 
@@ -57,9 +58,16 @@ www.ssk.or.jp の電子点数表は www.hpdx.or.jp へ転送されるため、ww
 |---|---|---|
 | 厚生労働省(www.mhlw.go.jp)・関東信越厚生局 | 公共データ利用規約 第1.0版(PDL1.0。CC BY 4.0 と互換)に準拠。出典の記載と、加工したときはその旨の記載が条件。告示・通知は著作権法第13条の対象でもある | 原典を置く。出典は下の表示と、文書ごとの `data/manifest/sources.r08.json`(文書名・URL)・`retrieval-log.json`(取得日・sha256) |
 | DX審査支払機構(旧 社会保険診療報酬支払基金。www.hpdx.or.jp・www.ssk.or.jp) | サイトのご利用にあたって(https://www.hpdx.or.jp/riyo.html)で「本ホームページ上の文書・画像等の無断使用・転載を禁止」 | **原典を置かない**(`.gitignore`)。`node medical-kb/scripts/fetch_sources.mjs --only <id>` で手元に取得し、sha256 で照合する。同じ URL のファイルが差し替わるため、旧版は取り直せない |
-| 診療報酬情報提供サービス(shinryohoshu.mhlw.go.jp) | サイトの注意書きは著作権・編集著作物・無断改変の禁止を述べ、再配布の可否は明示していない(未確認) | 扱いを見直し中(`issues.md` #13) |
+| 診療報酬情報提供サービス(shinryohoshu.mhlw.go.jp) | 注意書き(https://shinryohoshu.mhlw.go.jp/shinryohoshu/faq/)は著作権・編集著作物・無断改変の禁止を述べ、再配布の可否は明示していない(未確認)。PDL1.0 は採っていない | **原典を置かない**(`.gitignore`。2026-12-08。未確認を可として扱わない)。マスター(医科診療行為・医薬品・特定器材・コメント)・訪問看護療養費のテーブル 5 件・マスターファイル仕様説明書 R08rec1〜3(編集 社会保険診療報酬支払基金)・トップの写しの 13 件。`node medical-kb/scripts/fetch_sources.mjs --rev r08 --only <id>` で手元に取得し、sha256 で照合する。同じ URL のファイルが差し替わるため、旧版は取り直せない(医科診療行為マスターはすでに 12-01 版に替わっている。`issues.md` #12)。トップの写しは manifest に文書が無く、どのスクリプトも読まない |
 
-原典の無い clone では、`build_db` は電子点数表の表(`edt_*`)だけを飛ばし、その旨を出す。電子点数表を DB に入れるときは、先に `node medical-kb/scripts/fetch_sources.mjs --rev r08 --only r08-ssk-edt-ika` で取得する。`validate_kb` は原典が無ければ原文の照合(E7)を飛ばす。
+masters/ の原典はどれもリポジトリに無い。原典の無い clone での振る舞い(手元に無い ZIP の表だけを飛ばし、取得の手順を出す。展開先 `*_x` だけが残っていても古い版を読まないよう、有無は ZIP で決める):
+
+- `build_db`: 医科診療行為マスター(`master_items`)と電子点数表(`edt_*`)を、それぞれ ZIP が無ければ飛ばす。取得は `--only r08-master-ika-zip`・`--only r08-ssk-edt-ika`
+- `validate_kb`: 医科診療行為・特定器材・医薬品マスターとの突合(E7)を、手元に無いマスターの分だけ飛ばし、警告に取得の手順を出す。ほかの検査はそのまま。取得は `--only r08-master-ika-zip`・`r08-master-kizai-zip`・`r08-master-iyakuhin-zip`
+- `parse_masters`: 手元に無いマスター・電子点数表の表示を飛ばす。列マッピングを仕様説明書と照合し直すときは `--only r08-spec-rec1`(〜`rec3`)で取得する
+- 読込の関数(`lib/edt.mjs` の `loadIkaMaster` など)は、ZIP が無ければ取得の手順を添えて止まる
+- `fetch_sources` は取得のたびに `retrieval-log.json` に行を足す。手元の作業用に取り直しただけなら、その行はコミットしない(`git checkout medical-kb/data/manifest/retrieval-log.json`)。新しい版を取り込むときは `docs/update-guide.md` の手順による
+- テスト(`clinic-flow-3d/tests/medical-kb-zip.test.mjs`)は、原典と同じ形の小さな ZIP で CI を回し、原典そのものは手元にあるときだけ確かめる(手元にあって sha256 が retrieval-log と違えば失敗)
 
 出典の表示: 出典 厚生労働省ホームページ(各文書の URL は `data/manifest/sources.r08.json`)、関東信越厚生局ホームページ。`data/kb`・DB・ゲームパック(`clinic-flow-3d/data/kb-r08.js`)は、これらの資料をもとに BRIDGE が加工して作成したもので、国が作成したものではない。
 

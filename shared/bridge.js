@@ -38,7 +38,7 @@ document.documentElement.classList.add('js');
     { h: '思想', links: [navLink('philosophy'), link({ en: 'Manifesto', jp: '宣言', href: 'philosophy/index.html#manifesto' }), navLink('stories')] },
     { h: '活動', links: [navLink('projects'), navLink('journal'), navLink('about')] },
     { h: 'つくったもの', links: [navLink('products'), link({ id: 'compass', en: 'BRIDGE Compass', href: 'compass/index.html' }), link({ id: 'starter-kits', en: 'Starter Kits', href: 'starter-kits/index.html' })] },
-    { h: 'つながる', links: [navLink('community'), link({ en: 'note', href: 'https://note.com/prime_duck4944', ext: true }), link({ en: 'X', href: 'https://x.com/WataruPT1013', ext: true })] },
+    { h: 'つながる', links: [navLink('community'), link({ en: 'note', href: 'https://note.com/prime_duck4944', ext: true }), link({ en: 'X', href: 'https://x.com/WataruPT1013', ext: true }), link({ en: 'YouTube', href: 'https://www.youtube.com/@tarutaru-x2w', ext: true }), link({ en: 'TikTok', href: 'https://www.tiktok.com/@netatatatarou', ext: true })] },
   ];
   const PRIVACY = link({ en: 'Privacy', jp: 'プライバシーポリシー', href: 'legal/site-privacy.html' }); // サイト全体のポリシー(2026-10-30)。legal/privacy.html はキャリアログのストア審査に結線した URL なので動かさない
 
