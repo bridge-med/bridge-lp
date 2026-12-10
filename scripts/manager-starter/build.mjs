@@ -901,7 +901,7 @@ ${breadcrumbs(root, [['プランと料金', null]])}
   <div class="text-wrap" style="margin-top:30px">
     <div class="notice">
       <div class="h">スターターパックは決済準備中です</div>
-      いま使える資料は<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>と記事です。${packAvailable ? `スターターパックの内容は<a href="${root}pack/index.html" style="text-decoration:underline">商品ページ</a>で公開しており、先行利用についてのお問い合わせは<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>で受け付けています。` : ''}開始時期・確定価格は決まり次第、このページと${esc(SITE.parent.name)}のnote・Xで告知します。
+      いま使える資料は<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>と記事です。${packAvailable ? `スターターパックの内容は<a href="${root}pack/index.html" style="text-decoration:underline">商品ページ</a>で公開しており、先行利用についてのお問い合わせは<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>で受け付けています。` : ''}販売を始める時期は、決まり次第このページと${esc(SITE.parent.name)}のnote・Xで告知します。
     </div>
   </div>
 </div>`;
@@ -1001,7 +1001,7 @@ ${breadcrumbs(root, [['法人・教育担当の方へ', null]])}
     <ul>
       <li><strong>いますぐ(無料)</strong> — 無料テンプレートと記事は法人内で自由に共有できます。新任管理職に<a href="${root}templates/first-7days-checklist/index.html">7日チェックリスト</a>と<a href="${root}check/index.html">現在地チェック</a>を案内するところから始められます。</li>
       ${packAvailable ? `<li><strong>スターターパック(決済準備中)</strong> — 20種の実務シート一式。法人購入では1法人内の共有・複数拠点での利用を想定しています。<a href="${root}pack/index.html">内容はこちら</a>。</li>` : ''}
-      <li><strong>法人プラン(構想中)</strong> — 複数名利用・研修利用・導入ガイドを含む年間契約を構想しています。内容も価格も、まだ決めていません。内容は、法人での購入のお問い合わせを参考に固めていく段階です。</li>
+      <li><strong>法人プラン(構想中)</strong> — 複数名利用・研修利用・導入ガイドを含む年間契約を構想しています。内容も価格もまだ決めておらず、法人での購入のお問い合わせを参考に固めていきます。</li>
     </ul>
     <h2>お引き受けできないこと</h2>
     <ul>
@@ -1085,7 +1085,7 @@ legalPage('privacy.html', 'プライバシーポリシー',
 </ul>
 <h2>2. ページを開くと外部へ届くもの</h2>
 <ul>
-<li><strong>訪問者数の計測(GoatCounter)</strong> — どのページが何回読まれたかを知り、資料の改善に使うために、アクセス解析サービス GoatCounter を利用しています。届くのは、見たページ・参照元・ブラウザと OS の種類・画面の幅・言語と、IP アドレスです。GoatCounter は IP アドレスからおおよその地域を割り出すだけで、IP アドレスそのものは保存せず、Cookie も使いません(<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter の説明 ↗</a>)。ページが読まれた回数のほかに、スターターパックの「購入を問い合わせる」ボタンを押した回数も、同じ仕組みで数えています。そのときに加わるのは、その操作の名前だけです。検索した言葉、絞り込みの選択、セルフチェックの回答、テンプレートに記入した内容は送りません。</li>
+<li><strong>訪問者数の計測(GoatCounter)</strong> — どのページが何回読まれたかを知り、資料の改善に使うために、アクセス解析サービス GoatCounter を利用しています。届くのは、見たページ・参照元・ブラウザと OS の種類・画面の幅・言語と、IP アドレスです。GoatCounter は IP アドレスからおおよその地域を割り出すだけで、IP アドレスそのものは保存せず、Cookie も使いません(<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter の説明 ↗</a>)。ページが読まれた回数のほかに、スターターパックの「購入を問い合わせる」「購入方法を問い合わせる」ボタンを押した回数も、同じ仕組みで数えています。そのときに加わるのは、その操作の名前だけです。検索した言葉、絞り込みの選択、セルフチェックの回答、テンプレートに記入した内容は送りません。</li>
 <li><strong>書体の読み込み(Google Fonts)</strong> — 書体を Google のサーバーから読み込んでいます。そのとき、IP アドレスやブラウザの種類などが Google に届きます。</li>
 <li><strong>サイトの配信(GitHub Pages)</strong> — このサイトは GitHub Pages から配信しています。GitHub は、安全のために訪問者の IP アドレスを記録します。</li>
 </ul>

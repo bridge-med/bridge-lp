@@ -163,7 +163,7 @@
       apply();
     });
 
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(typeof window.__bridgeQuery === 'string' ? window.__bridgeQuery : location.search);
     if (params.get('cat')) {
       const chip = document.querySelector('.fchip[data-fkey="cat"][data-fval="' + params.get('cat') + '"]');
       if (chip) chip.click();
