@@ -3,14 +3,36 @@
    ページ本体は scripts/manager-starter/build.mjs が静的生成する。
    このファイルは操作系のみ:
    テーマ / ドロワー / 絞り込み / 検索 / コピー / 問い合わせダイアログ /
-   現在地チェック(セルフチェック) / 計測スタブ
+   現在地チェック(セルフチェック) / 計測
    ================================================================ */
 (function () {
   'use strict';
 
-  /* ---- 計測スタブ(ツール接続時に window._msEvents を送信する) ---- */
+  /* ---- 計測 ----
+     ページの閲覧は shared/usage.js が GoatCounter へ送る(2026-12-10 から)。
+     track() は端末の中の window._msEvents に積むだけで、外へは送らない。
+     外へ送るのは SEND に挙げた「次の行動」に当たる操作だけ(docs/analytics.md の規則)。
+     送るのは操作の名前(path)と題(title)だけで、検索語・絞り込み・セルフチェックの回答は送らない。
+     SEND を変えるときは、同じコミットで docs/analytics.md と manager-starter/legal/privacy.html
+     (scripts/manager-starter/build.mjs)、legal/site-privacy.html、legal/privacy.html を直す(第32条)。 ---- */
+  const SEND = { product_purchase_click: { path: 'pack-inquiry', title: '管理職パックの購入を問い合わせる' } };
+  const sendEvent = (ev) => {
+    let tries = 0;
+    const go = () => {
+      if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+        try { window.goatcounter.count({ path: ev.path, title: ev.title, event: true }); } catch (e) {}
+        return;
+      }
+      /* count.js は非同期に読む。最大 10 秒待ち、読めなければ捨てる(操作は妨げない) */
+      if (++tries < 40) setTimeout(go, 250);
+    };
+    go();
+  };
   window._msEvents = window._msEvents || [];
-  const track = (name, params) => { window._msEvents.push({ name, params: params || {}, t: Date.now() }); };
+  const track = (name, params) => {
+    window._msEvents.push({ name, params: params || {}, t: Date.now() });
+    if (SEND[name]) sendEvent(SEND[name]);
+  };
 
   /* ---- テーマ(BRIDGE本体と同じキーで永続化) ---- */
   const themeBtn = document.getElementById('moTheme');

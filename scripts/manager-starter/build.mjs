@@ -886,10 +886,10 @@ ${breadcrumbs(root, [['プランと料金', null]])}
 <div class="wrap page-head">
   <p class="eyebrow">Pricing</p>
   <h1>プランと料金の考え方</h1>
-  <p class="lead">現在使えるのは無料コンテンツです。スターターパックは決済準備中、会員・法人プランは構想段階のため、内容と価格は変わる可能性があります。</p>
+  <p class="lead">現在使えるのは無料コンテンツです。スターターパックは決済準備中です。</p>
 </div>
 <div class="wrap" style="padding-bottom:50px">
-  <div class="plans c4" style="margin-top:10px">
+  <div class="plans" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:680px">
     ${plans.map((p) => `
     <div class="plan${p.id === 'pack' ? ' hl' : ''}">
       <div class="pn">${esc(p.name)}</div>
@@ -908,7 +908,7 @@ ${breadcrumbs(root, [['プランと料金', null]])}
   out('pricing/index.html', page({
     path: 'pricing/index.html',
     title: 'プランと料金',
-    description: SITE.name + 'の料金の考え方。無料コンテンツ、スターターパック(準備中)、個人会員・法人プラン(構想中)について説明します。',
+    description: SITE.name + 'の料金の考え方。無料コンテンツと、スターターパック(準備中)について説明します。',
     pageId: '',
     event: E.PRICING_VIEW,
     body,
@@ -1001,7 +1001,7 @@ ${breadcrumbs(root, [['法人・教育担当の方へ', null]])}
     <ul>
       <li><strong>いますぐ(無料)</strong> — 無料テンプレートと記事は法人内で自由に共有できます。新任管理職に<a href="${root}templates/first-7days-checklist/index.html">7日チェックリスト</a>と<a href="${root}check/index.html">現在地チェック</a>を案内するところから始められます。</li>
       ${packAvailable ? `<li><strong>スターターパック(決済準備中)</strong> — 20種の実務シート一式。法人購入では1法人内の共有・複数拠点での利用を想定しています。<a href="${root}pack/index.html">内容はこちら</a>。</li>` : ''}
-      <li><strong>法人プラン(構想中)</strong> — 複数名利用・研修利用・導入ガイドを含む年間契約を構想しています(<a href="${root}pricing/index.html">料金の考え方</a>)。内容は、法人での購入のお問い合わせを参考に固めていく段階です。</li>
+      <li><strong>法人プラン(構想中)</strong> — 複数名利用・研修利用・導入ガイドを含む年間契約を構想しています。内容も価格も、まだ決めていません。内容は、法人での購入のお問い合わせを参考に固めていく段階です。</li>
     </ul>
     <h2>お引き受けできないこと</h2>
     <ul>
@@ -1077,18 +1077,27 @@ legalPage('terms.html', '利用規約',
 legalPage('privacy.html', 'プライバシーポリシー',
   SITE.name + 'のプライバシーポリシー。取得する情報と利用目的について定めています。', `
 <p>${esc(SITE.parent.name)}(以下「当方」)は、「${esc(SITE.name)}」(以下「本サービス」)における利用者の情報を、次のとおり取り扱います。</p>
-<h2>1. 現在取得している情報</h2>
+<h2>1. 端末の中にだけ置くもの</h2>
 <ul>
 <li><strong>表示設定(ライト/ダークテーマ等)</strong> — お使いの端末のローカルストレージにのみ保存され、外部には送信されません。</li>
+<li><strong>このサイトを開いた日</strong> — いちばん最近に開いた日付だけを、端末のローカルストレージに残します。外部には送信されません。</li>
 <li><strong>セルフチェックの回答</strong> — 端末上でのみ処理され、保存も送信もされません。</li>
-<li><strong>お問い合わせ内容</strong> — お問い合わせは${esc(SITE.parent.name)}の窓口を通じて受け付け、回答のためにのみ利用します。</li>
 </ul>
-<p>本サービスは現時点で、アクセス解析ツール・広告配信・会員登録の仕組みを導入していません。</p>
-<h2>2. 今後導入する場合の方針</h2>
-<p>アクセス解析・会員機能・決済を導入する場合は、取得する情報・利用目的・委託先を本ポリシーに追記してから運用を開始します。</p>
-<h2>3. 利用者への注意</h2>
+<h2>2. ページを開くと外部へ届くもの</h2>
+<ul>
+<li><strong>訪問者数の計測(GoatCounter)</strong> — どのページが何回読まれたかを知り、資料の改善に使うために、アクセス解析サービス GoatCounter を利用しています。届くのは、見たページ・参照元・ブラウザと OS の種類・画面の幅・言語と、IP アドレスです。GoatCounter は IP アドレスからおおよその地域を割り出すだけで、IP アドレスそのものは保存せず、Cookie も使いません(<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter の説明 ↗</a>)。ページが読まれた回数のほかに、スターターパックの「購入を問い合わせる」ボタンを押した回数も、同じ仕組みで数えています。そのときに加わるのは、その操作の名前だけです。検索した言葉、絞り込みの選択、セルフチェックの回答、テンプレートに記入した内容は送りません。</li>
+<li><strong>書体の読み込み(Google Fonts)</strong> — 書体を Google のサーバーから読み込んでいます。そのとき、IP アドレスやブラウザの種類などが Google に届きます。</li>
+<li><strong>サイトの配信(GitHub Pages)</strong> — このサイトは GitHub Pages から配信しています。GitHub は、安全のために訪問者の IP アドレスを記録します。</li>
+</ul>
+<p>当方が見られるのは、GoatCounter の画面に出る、ページごとの読まれた回数と、参照元・ブラウザ・地域などの内訳です。氏名や連絡先は含まれず、誰が読んだかは分かりません。Google・GitHub に届いたものを、当方が受け取ることはありません。</p>
+<h2>3. お問い合わせ</h2>
+<p>お問い合わせは${esc(SITE.parent.name)}の窓口を通じて受け付けます。内容の扱いは、<a href="../../legal/site-privacy.html">${esc(SITE.parent.name)}のプライバシーポリシー</a>に記載しています。</p>
+<p>本サービスは現時点で、広告配信・会員登録・決済の仕組みを導入していません。</p>
+<h2>4. 変更する場合の方針</h2>
+<p>計測の内容や送り先を変える場合、会員機能・決済を導入する場合は、取得する情報・利用目的・委託先を本ポリシーに追記してから運用を開始します。</p>
+<h2>5. 利用者への注意</h2>
 <p>テンプレートに記入する職員・患者の情報を本サービスへ送信する必要はありません。生成AIと組み合わせて利用する場合は、個人情報を入力しないでください。</p>
-<h2>4. お問い合わせ</h2>
+<h2>6. 本ポリシーに関する連絡</h2>
 <p>本ポリシーに関する連絡は、<a href="../../community/index.html">${esc(SITE.parent.name)}のお問い合わせ</a>からお願いします。</p>`);
 
 legalPage('disclaimer.html', '免責事項',

@@ -25,7 +25,7 @@ medops/
     articles.mjs   記事(公開5 + 下書き)
   assets/
     medops.css     サブサイト専用デザインシステム(BRIDGEトークン踏襲・ライト/ダーク)
-    medops.js      ランタイム(テーマ/ドロワー/絞り込み/検索/コピー/購入モック/計測スタブ)
+    medops.js      ランタイム(テーマ/ドロワー/絞り込み/検索/コピー/計測(端末内の記録。閲覧は shared/usage.js))
   index.html ほか  すべて生成物。手で編集しない
 
 scripts/medops/
@@ -64,7 +64,7 @@ scripts/medops/
 1. 統合・閉院実務パックの実ファイル20点の作成 → 公開再開(社長判断)
 2. 決済(Stripe Payment Links が最小)+ **特定商取引法に基づく表記**(決済開始の必須条件)+ 利用規約の専門家確認
 3. 無料テンプレートのExcel/Word実ファイル配布、残りdraft(有料9・記事12)の順次公開
-4. アクセス解析の接続(`medops.js` の `window._moEvents` を送信するだけの状態にしてある)
+4. 操作の計測(訪問者数は 2026-12-10 から GoatCounter で計測中。`medops.js` の `window._moEvents` は端末内の記録で、外へ送る操作を足すときは `docs/analytics.md` の規則とプライバシーポリシーの改定が先)
 5. メール登録(発売告知)→ 会員プラン(Supabase/Clerk等) → AI実務アシスタント
 6. BRIDGE本体の products 配列・サムネイル掲載(社長判断)
 

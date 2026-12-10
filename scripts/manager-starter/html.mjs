@@ -153,6 +153,7 @@ ${header(root, pageId)}
 ${body}
 </main>
 ${footer(root)}
+<script src="${root}../shared/usage.js" defer></script>
 <script src="${root}assets/ms.js" defer></script>
 </body>
 </html>

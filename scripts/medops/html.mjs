@@ -148,6 +148,7 @@ ${header(root, pageId)}
 ${body}
 </main>
 ${footer(root)}
+<script src="${root}../shared/usage.js" defer></script>
 <script src="${root}assets/medops.js" defer></script>
 </body>
 </html>

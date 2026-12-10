@@ -683,7 +683,7 @@ ${breadcrumbs(root, [['プランと料金', null]])}
 <div class="wrap page-head">
   <p class="eyebrow">Pricing</p>
   <h1>プランと料金の考え方</h1>
-  <p class="lead">${paidTpls.length ? '現在は無料コンテンツと有料テンプレートの単品販売(決済準備中)のみです。' : '現在公開しているのは無料コンテンツのみです。有料テンプレートの単品販売と'}会員プランは構想段階のため、内容と価格は変わる可能性があります。</p>
+  <p class="lead">${paidTpls.length ? '現在は無料コンテンツと有料テンプレートの単品販売(決済準備中)のみです。' : '現在公開しているのは無料コンテンツのみです。有料テンプレートの単品販売と'}会員プランは構想の段階で、内容も価格もまだ決めていません。</p>
 </div>
 <div class="wrap" style="padding-bottom:50px">
   <div class="plans" style="margin-top:10px">
@@ -698,15 +698,15 @@ ${breadcrumbs(root, [['プランと料金', null]])}
   </div>
   <div class="text-wrap" style="margin-top:30px">
     <div class="notice">
-      <div class="h">会員プランは準備中です</div>
-      いま使える資料は、${paidTpls.length ? `無料テンプレートと有料パック(<a href="${root}templates/${paidTpls[0].slug}/index.html" style="text-decoration:underline">${esc(paidTpls[0].shortTitle)}</a>)` : `<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>`}です。会員プランの開始時期・確定価格は、決まり次第このページと${esc(SITE.parent.name)}のnote・Xで告知します。法人での購入を先行して検討したい場合は、<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>からご連絡ください。
+      <div class="h">会員プランは構想の段階です</div>
+      いま使える資料は、${paidTpls.length ? `無料テンプレートと有料パック(<a href="${root}templates/${paidTpls[0].slug}/index.html" style="text-decoration:underline">${esc(paidTpls[0].shortTitle)}</a>)` : `<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>`}です。会員プランを始めるときは、内容と価格をこのページと${esc(SITE.parent.name)}のnote・Xで告知します。法人での購入を先行して検討したい場合は、<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>からご連絡ください。
     </div>
   </div>
 </div>`;
   out('pricing/index.html', page({
     path: 'pricing/index.html',
     title: 'プランと料金',
-    description: SITE.name + 'の料金の考え方。無料コンテンツ、有料テンプレートの単品販売、準備中の個人・法人会員プランについて説明します。',
+    description: SITE.name + 'の料金の考え方。いま公開しているのは無料コンテンツです。会員プランは構想の段階です。',
     pageId: '',
     event: E.VIEW_PRICING,
     body,
@@ -777,7 +777,7 @@ ${breadcrumbs(root, [['運営者について', null]])}
     ['テンプレートを法人内で共有できますか', '無料テンプレートは院内・法人内で自由に共有できます。今後販売する有料パックは、1法人内での共有・複数拠点での利用を想定しています。いずれも法人外への配布・転売はできません。'],
     ['再配布はできますか', 'できません。購入者の法人内利用に限ります。SNSやブログへの転載もご遠慮ください(記事へのリンクは歓迎です)。'],
     ['返金はできますか', 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。有料テンプレートの販売開始時に、サンプルと「解決できないこと」を購入前に確認できるようにし、正式な返金条件を利用規約に明記します。'],
-    ['法人契約はできますか', '法人会員プランを準備中です。法人での利用を先行して検討したい場合は、購入のお問い合わせとしてご連絡ください。'],
+    ['法人契約はできますか', '法人会員プランは構想の段階で、内容も価格もまだ決めていません。法人での利用を先行して検討したい場合は、購入のお問い合わせとしてご連絡ください。'],
     ['テンプレートに患者情報を入力してもよいですか', '自院の管理下で使う分には自院の情報管理規程に従ってください。外部に共有する場合や、生成AIに入力する場合は、患者情報・個人情報を必ず除いてください。'],
     ['コンサルティングは受けられますか', '受けていません。このサイトが届けるのは資料までです。職場の規程と実態に合わせて編集して使ってください。'],
   ];
@@ -857,17 +857,26 @@ legalPage('terms.html', '利用規約',
 legalPage('privacy.html', 'プライバシーポリシー',
   SITE.name + 'のプライバシーポリシー。取得する情報と利用目的について定めています。', `
 <p>${esc(SITE.parent.name)}(以下「当方」)は、「${esc(SITE.name)}」(以下「本サービス」)における利用者の情報を、次のとおり取り扱います。</p>
-<h2>1. 現在取得している情報</h2>
+<h2>1. 端末の中にだけ置くもの</h2>
 <ul>
 <li><strong>表示設定(ライト/ダークテーマ等)</strong> — お使いの端末のローカルストレージにのみ保存され、外部には送信されません。</li>
-<li><strong>お問い合わせ内容</strong> — お問い合わせは${esc(SITE.parent.name)}の窓口を通じて受け付け、回答のためにのみ利用します。</li>
+<li><strong>このサイトを開いた日</strong> — いちばん最近に開いた日付だけを、端末のローカルストレージに残します。外部には送信されません。</li>
 </ul>
-<p>本サービスは現時点で、アクセス解析ツール・広告配信・会員登録の仕組みを導入していません。</p>
-<h2>2. 今後導入する場合の方針</h2>
-<p>アクセス解析・会員機能・決済を導入する場合は、取得する情報・利用目的・委託先を本ポリシーに追記してから運用を開始します。</p>
-<h2>3. 利用者への注意</h2>
+<h2>2. ページを開くと外部へ届くもの</h2>
+<ul>
+<li><strong>訪問者数の計測(GoatCounter)</strong> — どのページが何回読まれたかを知り、資料の改善に使うために、アクセス解析サービス GoatCounter を利用しています。届くのは、見たページ・参照元・ブラウザと OS の種類・画面の幅・言語と、IP アドレスです。GoatCounter は IP アドレスからおおよその地域を割り出すだけで、IP アドレスそのものは保存せず、Cookie も使いません(<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter の説明 ↗</a>)。数えているのはページが読まれた回数だけです。検索した言葉、絞り込みの選択、テンプレートに記入した内容は送りません。</li>
+<li><strong>書体の読み込み(Google Fonts)</strong> — 書体を Google のサーバーから読み込んでいます。そのとき、IP アドレスやブラウザの種類などが Google に届きます。</li>
+<li><strong>サイトの配信(GitHub Pages)</strong> — このサイトは GitHub Pages から配信しています。GitHub は、安全のために訪問者の IP アドレスを記録します。</li>
+</ul>
+<p>当方が見られるのは、GoatCounter の画面に出る、ページごとの読まれた回数と、参照元・ブラウザ・地域などの内訳です。氏名や連絡先は含まれず、誰が読んだかは分かりません。Google・GitHub に届いたものを、当方が受け取ることはありません。</p>
+<h2>3. お問い合わせ</h2>
+<p>お問い合わせは${esc(SITE.parent.name)}の窓口を通じて受け付けます。内容の扱いは、<a href="../../legal/site-privacy.html">${esc(SITE.parent.name)}のプライバシーポリシー</a>に記載しています。</p>
+<p>本サービスは現時点で、広告配信・会員登録・決済の仕組みを導入していません。</p>
+<h2>4. 変更する場合の方針</h2>
+<p>計測の内容や送り先を変える場合、会員機能・決済を導入する場合は、取得する情報・利用目的・委託先を本ポリシーに追記してから運用を開始します。</p>
+<h2>5. 利用者への注意</h2>
 <p>テンプレートを編集して利用する際、患者情報・職員の個人情報を含む資料を本サービスに送信する必要はありません。生成AIと組み合わせて利用する場合は、個人情報を入力しないでください。</p>
-<h2>4. お問い合わせ</h2>
+<h2>6. 本ポリシーに関する連絡</h2>
 <p>本ポリシーに関する連絡は、<a href="../../community/index.html">${esc(SITE.parent.name)}のお問い合わせ</a>からお願いします。</p>`);
 
 legalPage('disclaimer.html', '免責事項',

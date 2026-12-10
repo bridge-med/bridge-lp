@@ -7,7 +7,10 @@
 (function () {
   'use strict';
 
-  /* ---- 計測スタブ(ツール接続時に window._moEvents を送信する) ---- */
+  /* ---- 計測 ----
+     ページの閲覧は shared/usage.js が GoatCounter へ送る(2026-12-10 から)。
+     track() は端末の中の window._moEvents に積むだけで、外へは送らない(検索語・絞り込みを含むため)。
+     操作を外へ送るときは、docs/analytics.md の規則と medops/legal/privacy.html の改定が先(第32条)。 ---- */
   window._moEvents = window._moEvents || [];
   const track = (name, params) => { window._moEvents.push({ name, params: params || {}, t: Date.now() }); };
   window.moTrack = track;
