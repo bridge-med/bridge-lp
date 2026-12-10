@@ -72,7 +72,7 @@ function boot() {
   btnTod.addEventListener('click', () => {
     const next = TODS[(TODS.indexOf(R.dataset.tod) + 1) % 3];
     if (!ctl) { const im = new Image(); im.sizes = poster.sizes; im.srcset = posterSet(next); im.src = posterSrc(next); (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { poster.srcset = im.srcset; poster.src = im.src; R.dataset.tod = next; }); }
-    else { R.dataset.tod = next; ctl.setTod(TODS.indexOf(next)); }
+    else { akPend = null; akCpK = 1; R.dataset.tod = next; ctl.setTod(TODS.indexOf(next)); }
     btnTod.setAttribute('aria-label', todLabel());
     say.textContent = { day: '昼', dusk: '夕方', night: '夜' }[next] + 'になりました';
   });
@@ -663,7 +663,7 @@ function boot() {
     if (chips.length && (!chipWH || !chipWH[0][0])) chipWH = chips.map(c => [c.offsetWidth, c.offsetHeight]);
     const ox = cr.left - hr.left, oy = cr.top - hr.top;
     const lo = 1 - SM(CL.out[0], CL.out[1], q), gk = SM(CL.ground[0], CL.ground[1], q);   // v7 閉じ: 病院の中の札と言葉が消える / 島の下のもやと下の端の地
-    const cp0 = 1 - SM(.024, .144, q), cp = akq() ? (shownA >= AK_DONE ? SM(AK_DONE, .95, shownA) * cp0 : 1 - SM(.05, .12, shownA)) : cp0;   // 灯りが渡る区間があるとき: 最初の画面の言葉は、灯りが動き出す前に消え、町に着いたら戻る(いつもの最初の画面)
+    const cp0 = 1 - SM(.024, .144, q), cp = akq() ? (shownA >= AK_DONE ? SM(AK_DONE, .95, shownA) * cp0 * akCpK : 1 - SM(.05, .12, shownA)) : cp0;   // 灯りが渡る区間があるとき: 最初の画面の言葉は、灯りが動き出す前に消え、町に着いたら戻る(いつもの最初の画面)
     if (akq()) R.style.setProperty('--hn', (akOn ? 0 : cp0).toFixed(3));   // 「建物にふれると…」は、町に着いてから
     R.style.setProperty('--cp', cp.toFixed(3));   // 最初の画面の言葉と入口
     R.classList.toggle('cp-off', cp < .02);       // 消えきったら Tab と読み上げからも外す
@@ -795,16 +795,31 @@ function boot() {
   /* 灯りが渡る区間にいる間(akon): 建物は押せない・誘いと札は出さない・夜に固定(時刻のボタンは着いてから) */
   const busy = () => R.classList.contains('scrub') || akOn === true;
   let akTod = R.dataset.tod0 || null;   // 区間を抜けたら戻す時刻。最初は見る人の時刻(index.html の head が覚えている)。夜のときは無い
-  const akSetTod = t => { R.dataset.tod = t; btnTod.setAttribute('aria-label', todLabel()); if (ctl) ctl.setTod(TODS.indexOf(t)); R.classList.toggle('hd-night', t === 'night'); };
+  /* 区間の出入りで時刻を移すとき: 空(立体)を先に動かし、文字とヘッダーの色(html[data-tod]・hd-night)は、空がその色に合う所まで来てから替える。
+     最初の画面の言葉と入口は、空が着く先に寄るまで出さない(akCpK)。夜へ戻る境には遊びを置く(AK_BACK。境の行き来で夜と昼がばたつかないように) */
+  const AK_BACK = .82;
+  let akPend = null, akCpK = 1, skyX = TODS.indexOf(R.dataset.tod);
+  const akTok = t => { if (R.dataset.tod === t) return; R.dataset.tod = t; btnTod.setAttribute('aria-label', todLabel()); R.classList.toggle('hd-night', t === 'night'); };
+  const akSetTod = t => { akPend = null; akCpK = 1; akTok(t); if (ctl) ctl.setTod(TODS.indexOf(t)); };   // すぐに替える(立体がないとき・区間を畳むとき)
+  function akSky(x) {
+    skyX = x; if (!akPend) return;
+    const thr = akPend.day === 'day' ? .9 : 1.15, to = TODS.indexOf(akPend.to);
+    akTok(x > thr ? 'night' : akPend.day);
+    if (akPend.to === 'night') akCpK = 1; else { const k = Math.max(0, Math.min(1, (thr - x) / ((thr - to) * .75))); akCpK = k * k * (3 - 2 * k); }
+    if (Math.abs(x - to) < .04) { akPend = null; akCpK = 1; }
+    lastA = -1;
+  }
+  function akGo(t, day) { if (!ctl) { akSetTod(t); return; } akPend = { to: t, day }; ctl.setTod(TODS.indexOf(t)); akSky(skyX); }
   function akSync() {
-    const on = akq() > 0 && (rawA < AK_DONE || shownA < AK_DONE);
+    const on = akq() > 0 && (akOn === false ? rawA < AK_BACK : (rawA < AK_DONE || shownA < AK_DONE));
     if (on === akOn) return;
     akOn = on; R.classList.toggle('akon', on);
     if (on) {
       if (openId) closeB(false); stopInvite(); showTag(null); hoverId = null; if (ctl) ctl.hover(null);
-      if (R.dataset.tod !== 'night') { akTod = R.dataset.tod; akSetTod('night'); }   // 選んだ時刻は覚えておき、区間を抜けたら戻す
+      const d = R.dataset.tod !== 'night' ? R.dataset.tod : akPend ? akPend.day : null;   // 選んだ時刻は覚えておき、区間を抜けたら戻す(明ける途中で戻ったときも)
+      if (d) { akTod = d; akGo('night', d); }
     } else {
-      if (akTod) { akSetTod(akTod); akTod = null; }
+      if (akTod) { akGo(akTod, akTod); akTod = null; }
       if (!touched && !R.classList.contains('scrub')) startInvite();
     }
     lastA = -1;
@@ -816,7 +831,7 @@ function boot() {
     if (!akq()) return;
     const st = stage.getBoundingClientRect().top + scrollY, px = span() * AKQ / (QMAX + AKQ), y = scrollY;
     R.classList.remove('ak', 'akon'); akOn = false; rawA = shownA = 1; lastA = -1;
-    if (akTod) { akSetTod(akTod); akTod = null; }
+    { const t = akTod || (akPend && akPend.to); if (t) akSetTod(t); akTod = null; }
     if (y > st) scrollTo({ top: Math.max(st, y - px), behavior: 'instant' });
     akPoster();
   }
@@ -1039,7 +1054,7 @@ function boot() {
         onHover(id) { if (busy()) return; hoverId = id; if (openId) return; if (id) showTag(id, true, true); else showTag(null); },   // 乗せただけでは誘いを止めない
         onPress(id) { if (busy()) return; firstTouch(); ringAt(id); },   // 舞台の上(低性能の端末で止めた絵を寄せているときも)では、立体は押さない(閉じの建物はページの側で受ける)
         onQuality(q) { store.set('bridge-hiraku-q', q); },
-        onTod(x) { R.classList.add('skylive'); skyMix(x); },
+        onTod(x) { R.classList.add('skylive'); skyMix(x); akSky(x); },
         onPick(id) { if (busy()) return; firstTouch(); if (id === openId) { if (findNow()) { clearFind(); applyFind(); } return; } openB(id, hits.get(id)); },
         onEmpty() { if (!openId || busy()) return; if (findNow()) { clearFind(); applyFind(); } else closeB(false); },   // 寄っているときは、まず建物ぜんたいに戻る
         onStation(sid, how) {

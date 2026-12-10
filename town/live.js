@@ -367,7 +367,6 @@ export async function live(o) {
     const x = aks.x;
     if (x >= AK.done) { if (ak.on) akariOff(); return; }
     ak.on = true;
-    if (tod.t !== 2) tod.t = 2;   // この区間は夜
     if (!scrub && !A.id) {
       const K = ak.kf || (ak.kf = akariKeys()), k = 1 - akSm(AK.cam[0], AK.cam[1], x), ppu = Math.exp(Math.log(base.ppu) + (Math.log(K.ppu) - Math.log(base.ppu)) * k), sx = K.sx0 + (K.sx - K.sx0) * k, sy = K.sy0 + (K.sy - K.sy0) * k;
       rot.set(0); elev.set(ELEV); camZ.set(Math.log(ppu)); camX.set(K.cx - (sx - W / 2) / ppu); camY.set(K.cy + (sy - H / 2) / ppu);
@@ -376,7 +375,7 @@ export async function live(o) {
     for (const id of AR.ids) L1[id] = akLit(t, AR.arrive[id]);
     U.uWave.value.set(AR.origin[0], AR.origin[1], .75 + (AR.rmax - .75) * t / AR.tmax, 1.4);
     U.uLitA.value.set(1, L1.observatory, L1.clinic, L1.office); U.uLitB.value.set(L1.library, L1.park, L1.atelier, .2 + .8 * L1.plaza);   // 交差の弧は、灯る前も淡く見せる(黒い線にしない)
-    AR.mesh.visible = true; AR.uT.value = t; AR.uK.value = 1 - akSm(AK.fade[0], AK.fade[1], x);
+    AR.mesh.visible = true; AR.uT.value = t; AR.uK.value = (1 - akSm(AK.fade[0], AK.fade[1], x)) * clamp01(tod.x - 1);   // 時刻はページが決める(区間の間は夜)。夜へ戻る境の遊びの間(昼・夕のまま)は、道の灯りを出さない
     if (AR.pools) { for (const q of AR.lamps) { const c = akLit(t, q.d); for (let j = 0; j < 4; j++) AR.pools.setXYZ(q.i + j, c, c, c); } AR.pools.needsUpdate = true; }
     // 灯りが着いた建物は、着いた瞬間だけ全体が少し明るむ(乗せた・誘いの光がないとき)
     if (U.uHiAmt.value < .01) { let hi = null, hk = 0; for (const id of AR.ids) { const e = t - AR.arrive[id], b = e > 0 ? Math.max(0, 1 - e / 1.5) * Math.min(1, e / .35) : 0; if (b > hk) { hk = b; hi = id; } } if (hi) { U.uHi.value = LAYOUT[hi].bid; U.uHiAmt.value = hk * .035; } }
