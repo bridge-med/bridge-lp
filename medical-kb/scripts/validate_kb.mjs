@@ -44,19 +44,28 @@ const qa = loadOr(join(kbDir, 'qa_entries.json'), []);
 const evidence = loadOr(join(kbDir, 'evidence.json'), []);
 const specialties = loadOr(join(KB_ROOT, 'data', 'kb', 'common', 'specialties.json'), []);
 const manifest = loadOr(join(KB_ROOT, 'data', 'manifest', `sources.${rev}.json`), { documents: [] });
+const errors = [];
+const warns = [];
+
+/* E7 の原典(マスター ZIP)は公開リポジトリに置かない(README「出典と利用条件」)。
+   手元に無いマスターの突合だけを飛ばし、取得の手順を警告に出す(有無は ZIP で決め、古い展開先を読まない) */
 let master = null;
 let kizai = null;
 let iyakuhin = null;
 try {
-  const { ensureExtracted, loadIkaMaster, loadKizaiMaster, loadIyakuhinMaster } = await import('./lib/edt.mjs');
+  const { ensureExtracted, loadIkaMaster, loadKizaiMaster, loadIyakuhinMaster, hasSourceZip, missingSourceMessage, SOURCE_ZIPS } = await import('./lib/edt.mjs');
   ensureExtracted(rev);
-  master = loadIkaMaster(rev);
-  kizai = loadKizaiMaster(rev);
-  iyakuhin = loadIyakuhinMaster(rev);
-} catch { /* 原典未取得・レイアウト未検証時はE7をスキップ */ }
-
-const errors = [];
-const warns = [];
+  const load = (key, label, fn) => {
+    if (!hasSourceZip(rev, SOURCE_ZIPS[key])) {
+      warns.push(`E7 ${label}との突合をスキップ: ${missingSourceMessage(rev, SOURCE_ZIPS[key])}`);
+      return null;
+    }
+    return fn(rev);
+  };
+  master = load('ika', '医科診療行為マスター', loadIkaMaster);
+  kizai = load('kizai', '特定器材マスター', loadKizaiMaster);
+  iyakuhin = load('iyakuhin', '医薬品マスター', loadIyakuhinMaster);
+} catch (e) { warns.push(`E7 マスター突合をスキップ(${e.message})`); /* レイアウト未検証など */ }
 
 const CONF = new Set(['verified', 'search-located', 'draft', 'unknown']);
 const RELEVANCE = new Set(['primary', 'secondary', 'possible']);
@@ -175,6 +184,7 @@ if (master?.rows?.length) {
     // 薬剤({rev}-y{医薬品コード}[-数量接尾語]): 単価×使用量とG100/L200算式で点数を検算
     const isDrug = /^r\d\d-y\d{9}(-|$)/.test(it.id);
     if (isDrug) {
+      if (!iyakuhin) continue; // 医薬品マスターが手元に無い(上の警告)
       const dm = it.code ? byDrug.get(it.code) : null;
       if (!dm) { warns.push(`E7 ${it.id}: code=${it.code} が医薬品マスターに存在しない`); continue; }
       if (it.yakka_yen != null && it.yakka_units != null && dm.price_type === '1') {
@@ -198,6 +208,7 @@ if (master?.rows?.length) {
     }
     const isMat = /^r\d\d-t\d{9}$/.test(it.id);
     if (isMat) {
+      if (!kizai) continue; // 特定器材マスターが手元に無い(上の警告)
       const km = it.code ? byKizai.get(it.code) : null;
       if (!km) { warns.push(`E7 ${it.id}: code=${it.code} が特定器材マスターに存在しない`); continue; }
       if (km.price_type === '1' && Number.isFinite(Number(km.price_raw))) {

@@ -836,7 +836,7 @@
    "category": "E",
    "title": "レセプト電算処理システム マスターファイル仕様説明書 本編(R08rec1)",
    "doc_type": "spec",
-   "issuer": "診療報酬情報提供サービス(厚生労働省)",
+   "issuer": "社会保険診療報酬支払基金(編集)",
    "urls": [
     {
      "url": "https://shinryohoshu.mhlw.go.jp/shinryohoshu/file/spec/R08rec1.pdf",
@@ -848,14 +848,14 @@
    "fetch": "direct",
    "status": "retrieved",
    "verified": true,
-   "notes": "医科診療行為マスターの列定義はこの本編(7)節。列マッピング(scripts/config/master-layout.json)の根拠。"
+   "notes": "医科診療行為マスターの列定義はこの本編(7)節。列マッピング(scripts/config/master-layout.json)の根拠。発行者: 表紙「レセプト電算処理システム マスターファイル仕様説明書 令和 8 年度版」「編集 社会保険診療報酬支払基金」(2026-12-08 確認)。掲載は診療報酬情報提供サービス。原典は再配布の可否が未確認のため公開リポジトリにコミットしない(2026-12-08。README「出典と利用条件」)。sha256 は retrieval-log。"
   },
   {
    "id": "r08-spec-rec2",
    "category": "E",
    "title": "マスターファイル仕様説明書 別紙関係(R08rec2)",
    "doc_type": "spec",
-   "issuer": "診療報酬情報提供サービス(厚生労働省)",
+   "issuer": "社会保険診療報酬支払基金(編集)",
    "urls": [
     {
      "url": "https://shinryohoshu.mhlw.go.jp/shinryohoshu/file/spec/R08rec2.pdf",
@@ -866,14 +866,15 @@
    "save_as": "masters/spec_R08rec2.pdf",
    "fetch": "direct",
    "status": "retrieved",
-   "verified": true
+   "verified": true,
+   "notes": "発行者: 同じ仕様説明書の別紙関係(R08rec1 の目次「別紙関係」)。表紙は無く、R08rec1 の表紙の「編集 社会保険診療報酬支払基金」による(2026-12-08 確認)。掲載は診療報酬情報提供サービス。原典は再配布の可否が未確認のため公開リポジトリにコミットしない(2026-12-08。README「出典と利用条件」)。sha256 は retrieval-log。"
   },
   {
    "id": "r08-spec-rec3",
    "category": "E",
    "title": "マスターファイル仕様説明書 ファイルレイアウト(R08rec3)",
    "doc_type": "spec",
-   "issuer": "診療報酬情報提供サービス(厚生労働省)",
+   "issuer": "社会保険診療報酬支払基金(編集)",
    "urls": [
     {
      "url": "https://shinryohoshu.mhlw.go.jp/shinryohoshu/file/spec/R08rec3.pdf",
@@ -884,7 +885,8 @@
    "save_as": "masters/spec_R08rec3.pdf",
    "fetch": "direct",
    "status": "retrieved",
-   "verified": true
+   "verified": true,
+   "notes": "発行者: 同じ仕様説明書のファイルレイアウト。表紙は無く、R08rec1 の表紙の「編集 社会保険診療報酬支払基金」による(2026-12-08 確認)。掲載は診療報酬情報提供サービス。原典は再配布の可否が未確認のため公開リポジトリにコミットしない(2026-12-08。README「出典と利用条件」)。sha256 は retrieval-log。"
   },
   {
    "id": "r08-ssk-edt-ika",
