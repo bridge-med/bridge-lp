@@ -51,7 +51,25 @@ const relatedSection = (root, tplIds = [], artIds = []) => {
   </section>`;
 };
 
+/* 記事の末尾の「関連する記事」を2本にそろえる。手で選んだ relatedArticleIds を先に置き、足りない分だけ、
+   同じ分類(categoryId)の公開中の記事から data の並び順で機械的に足す。同じ分類にほかの記事がなければ足さない */
+const articleRelatedIds = (a, n = 2) => {
+  const ids = (a.relatedArticleIds || []).filter((id) => id !== a.id && artById(id));
+  for (const b of arts) {
+    if (ids.length >= n) break;
+    if (b.id !== a.id && b.categoryId === a.categoryId && !ids.includes(b.id)) ids.push(b.id);
+  }
+  return ids;
+};
+
 const packAvailable = PRODUCT.status === 'published';
+/* 販売中の切り替え。data/product.mjs の availability を 'available' にし、purchaseUrl に note の販売記事の URL を入れたときだけ true。
+   空の間は「決済準備中」の表示のまま(生成物は変わらない)。文面は bridge-hq ops/phase8/manager-pack/lp-patch.md による */
+const packOnSale = packAvailable && PRODUCT.availability === 'available' && /^https:\/\/note\.com\//.test(PRODUCT.purchaseUrl || '');
+const buyLink = (cls, label) => `<a class="${cls}" href="${PRODUCT.purchaseUrl}" target="_blank" rel="noopener noreferrer" data-goatcounter-click="manager-pack-purchase" data-goatcounter-title="スターターパックを購入する">${label} ↗</a>`;
+const REFUND_A = PRODUCT.refundable === false
+  ? 'ファイルを受け取った後の返金は受けていません。購入の前に、サンプルと「含まれないもの」を確認してください。'
+  : '返金は、販売先の note の返金の仕組みによります。条件は note の販売記事とヘルプをご確認ください。';
 
 /* ================================================================
    トップページ
@@ -223,9 +241,9 @@ ${packAvailable ? `
           <span class="now">${fmtPrice(P.launch)}</span>
           <span class="tax">税込</span>
         </div>
-        <div class="chips"><span>収録${packItems.length}ファイル</span><span>Excel / Word 編集可</span><span>AIプロンプト付き</span><span>決済準備中</span></div>
+        <div class="chips"><span>収録${packItems.length}ファイル</span><span>Excel / Word 編集可</span><span>AIプロンプト付き</span>${packOnSale ? '' : '<span>決済準備中</span>'}</div>
         <p><a class="btn cta" href="pack/index.html">スターターパックを詳しく見る</a></p>
-        <p style="font-size:11.5px;color:var(--band-dim);margin-top:10px">オンライン決済は準備中です。内容とサンプルは商品ページで公開しています。</p>
+        <p style="font-size:11.5px;color:var(--band-dim);margin-top:10px">${packOnSale ? 'note の有料記事で購入できます。' : 'オンライン決済は準備中です。'}内容とサンプルは商品ページで公開しています。</p>
       </div>
       <div class="inc">
         <div class="h">収録テンプレート(一部)</div>
@@ -301,7 +319,7 @@ ${packAvailable ? `
       <details><summary>Excelやパソコンが苦手でも使えますか</summary><div class="a">使えます。無料テンプレートはページ上でそのまま読め、コピーして使えます。関数の知識は不要で、印刷して手書きでも機能します。</div></details>
       <details><summary>どの職種でも使えますか</summary><div class="a">看護師・リハビリ職・医療事務・訪問看護など医療専門職に共通の構造で作っています。職種で変わる部分(数字・教育項目など)は記入式です。</div></details>
       <details><summary>法人内で共有できますか</summary><div class="a">無料テンプレートは院内・法人内で自由に共有できます。有料パックは1法人内での共有・複数拠点での利用を想定しています。</div></details>
-      <details><summary>返金はできますか</summary><div class="a">デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルを購入前に確認できるようにし、正式な条件を利用規約に明記します。</div></details>
+      <details><summary>返金はできますか</summary><div class="a">${packOnSale ? REFUND_A : 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルを購入前に確認できるようにし、正式な条件を利用規約に明記します。'}</div></details>
     </div>
     <p class="sec-more"><a class="btn ghost small" href="faq/index.html">すべての質問を見る</a></p>
   </div>
@@ -452,7 +470,7 @@ ${breadcrumbs(root, [['テンプレート', null]])}
   <section id="artResults" hidden style="margin-top:30px">
     <div class="related" style="border-top:1px solid var(--line-soft);padding-top:24px"><div class="h">記事の検索結果</div><div class="grid c2"></div></div>
   </section>
-  <p style="font-size:12px;color:var(--ink-3);margin:26px 0 40px">${packAvailable ? `20種の実務シート一式は<a href="${root}pack/index.html" style="text-decoration:underline">スターターパック</a>にまとめています(決済準備中)。` : '案件全体をまとめて整える有料パックは準備中です。'}施設運営・行政手続きの資料は<a href="${root}../medops/index.html" style="text-decoration:underline">${esc(SITE.sibling.name)}</a>にあります。</p>
+  <p style="font-size:12px;color:var(--ink-3);margin:26px 0 40px">${packAvailable ? `20種の実務シート一式は<a href="${root}pack/index.html" style="text-decoration:underline">スターターパック</a>にまとめています${packOnSale ? '' : '(決済準備中)'}。` : '案件全体をまとめて整える有料パックは準備中です。'}施設運営・行政手続きの資料は<a href="${root}../medops/index.html" style="text-decoration:underline">${esc(SITE.sibling.name)}</a>にあります。</p>
 </div>`;
   out('templates/index.html', page({
     path: 'templates/index.html',
@@ -536,7 +554,7 @@ if (packAvailable) {
 ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
 <div class="pack-hero">
   <div class="wrap">
-    <p><span class="badge paid">有料</span> <span class="badge prep">決済準備中</span></p>
+    <p><span class="badge paid">有料</span>${packOnSale ? '' : ' <span class="badge prep">決済準備中</span>'}</p>
     <p class="eyebrow" style="margin-top:10px">${esc(PRODUCT.title)}</p>
     <h1 style="font-size:clamp(21px,3.4vw,30px);font-weight:700;margin-top:8px">${esc(PRODUCT.heading)}</h1>
     <p class="lead" style="font-size:13.5px;color:var(--ink-2);margin-top:10px;max-width:var(--text-max)">${esc(PRODUCT.shortDescription)}</p>
@@ -579,7 +597,7 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
     <ul>${PRODUCT.notIncluded.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <h2 id="faq">よくある質問</h2>
     <div class="faq">
-      ${PRODUCT.faq.map((f) => `<details><summary>${esc(f.q)}</summary><div class="a">${esc(f.a)}</div></details>`).join('\n      ')}
+      ${PRODUCT.faq.map((f) => (!packOnSale ? f : f.q === '更新版は利用できますか' ? { q: f.q, a: '購入から1年間、新しい版を追加の費用なしで受け取れます。同じ受け取りのリンクの先を差し替え、note の記事と X で知らせます。' } : f.q === '返金はできますか' ? { q: f.q, a: REFUND_A } : f)).map((f) => `<details><summary>${esc(f.q)}</summary><div class="a">${esc(f.a)}</div></details>`).join('\n      ')}
     </div>
     <h2 id="license">利用条件</h2>
     <ul>
@@ -591,13 +609,13 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
   </div>
   <aside class="detail-side" aria-label="価格と購入">
     <div class="buy-card">
-      <span><span class="badge paid">有料</span> <span class="badge prep">決済準備中</span></span>
+      <span><span class="badge paid">有料</span>${packOnSale ? '' : ' <span class="badge prep">決済準備中</span>'}</span>
       <div>
         <div class="price-now">${fmtPrice(P.launch)} <small>税込</small></div>
       </div>
-      <button class="btn primary" data-buy="${PRODUCT.id}">購入方法を問い合わせる</button>
+      ${packOnSale ? buyLink('btn primary', 'note で購入する') : `<button class="btn primary" data-buy="${PRODUCT.id}">購入方法を問い合わせる</button>`}
       <a class="btn ghost" href="#sample">サンプルを確認する</a>
-      <p class="note">オンライン決済は準備中です。先行して利用したい場合は、お問い合わせから連絡してください。個別に案内します。</p>
+      <p class="note">${packOnSale ? 'note の有料記事で購入します。購入すると、記事の続きに、ファイルを受け取るリンクと使い始めの手順が出ます。' : 'オンライン決済は準備中です。先行して利用したい場合は、お問い合わせから連絡してください。個別に案内します。'}</p>
     </div>
     <div class="side-box">
       <div class="h">この商品について</div>
@@ -606,7 +624,7 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
         <dt>形式</dt><dd>Excel・Word</dd>
         <dt>バージョン</dt><dd>${esc(PRODUCT.version)}</dd>
         <dt>更新</dt><dd>${dateJp(PRODUCT.updatedAt)}</dd>
-        <dt>更新版</dt><dd>購入から1年間利用(方針)</dd>
+        <dt>更新版</dt><dd>購入から1年間${packOnSale ? '' : '利用(方針)'}</dd>
       </dl>
     </div>
   </aside>
@@ -615,9 +633,9 @@ ${relatedSection(root, ['first-7days', 'first-oneonone-questions', 'boss-report-
 <div class="sticky-cta">
   <span class="p">${fmtPrice(P.launch)} <span style="font-weight:500;color:var(--ink-3)">税込</span></span>
   <a class="btn ghost small" href="#sample">サンプル</a>
-  <button class="btn primary small" data-buy="${PRODUCT.id}">購入を問い合わせる</button>
+  ${packOnSale ? buyLink('btn primary small', 'note で購入する') : `<button class="btn primary small" data-buy="${PRODUCT.id}">購入を問い合わせる</button>`}
 </div>
-<dialog class="mo-dialog" id="buyDialog" aria-labelledby="buyDialogTitle">
+${packOnSale ? '' : `<dialog class="mo-dialog" id="buyDialog" aria-labelledby="buyDialogTitle">
   <div class="dh"><span id="buyDialogTitle">オンライン決済は準備中です</span><button data-close aria-label="閉じる">✕</button></div>
   <div class="db">
     <p>このパックの構成は確定していますが、オンライン決済と実ファイルの提供体制をまだ用意できていません。</p>
@@ -627,11 +645,11 @@ ${relatedSection(root, ['first-7days', 'first-oneonone-questions', 'boss-report-
     <a class="btn primary small" href="${root}../community/index.html">お問い合わせへ</a>
     <a class="btn ghost small" href="${SITE.parent.note}" target="_blank" rel="noopener noreferrer">noteを見る ↗</a>
   </div>
-</dialog>`;
+</dialog>`}`;
   out(path, page({
     path,
     title: PRODUCT.title,
-    description: PRODUCT.shortDescription + ' 収録' + packItems.length + 'ファイル・' + fmtPrice(P.launch) + '(税込・決済準備中)。',
+    description: PRODUCT.shortDescription + ' 収録' + packItems.length + 'ファイル・' + fmtPrice(P.launch) + (packOnSale ? '(税込)。note の有料記事で購入できます。' : '(税込・決済準備中)。'),
     pageId: 'pack',
     event: E.PRODUCT_VIEW,
     body,
@@ -642,7 +660,8 @@ ${relatedSection(root, ['first-7days', 'first-oneonone-questions', 'boss-report-
       isAccessibleForFree: false, dateModified: PRODUCT.updatedAt,
       author: { '@type': 'Person', name: '橋本渉' },
       url: SITE.baseUrl + 'pack/',
-      /* 決済開始前のため Offer(価格)の構造化データは載せない */
+      /* 決済開始前は Offer(価格)の構造化データを載せない */
+      ...(packOnSale ? { offers: { '@type': 'Offer', price: P.launch, priceCurrency: 'JPY', url: PRODUCT.purchaseUrl, availability: 'https://schema.org/InStock' } } : {}),
     }, breadcrumbLd([[PRODUCT.shortTitle, 'pack/index.html']])],
   }));
 }
@@ -718,7 +737,7 @@ ${breadcrumbs(root, [['記事', 'articles/index.html'], [a.title, null]])}
     </div>
   </div>
 </div>
-${relatedSection(root, a.relatedTemplateIds, a.relatedArticleIds)}`;
+${relatedSection(root, a.relatedTemplateIds, articleRelatedIds(a))}`;
   out(path, page({
     path,
     title: a.seoTitle || a.title,
@@ -767,7 +786,7 @@ ${breadcrumbs(root, [['初めての方へ', null]])}
     <li><strong>就任したばかり</strong> — <a href="${root}templates/first-7days-checklist/index.html">最初の7日チェックリスト</a>から順番にどうぞ。</li>
   </ol>
   <h2>無料と有料の違い</h2>
-  <p>無料テンプレートは、各テーマの入口になる1枚もので、ページ上でそのまま使えます。${packAvailable ? `有料の<a href="${root}pack/index.html">スターターパック</a>は、20種の実務シートを就任からの流れに沿って一式にしたものです(オンライン決済は準備中のため、当面はお問い合わせから個別に案内します)。` : '有料のスターターパックは準備中です。'}会員プランの構想は<a href="${root}pricing/index.html">プランのページ</a>にまとめています。</p>
+  <p>無料テンプレートは、各テーマの入口になる1枚もので、ページ上でそのまま使えます。${packAvailable ? `有料の<a href="${root}pack/index.html">スターターパック</a>は、20種の実務シートを就任からの流れに沿って一式にしたものです${packOnSale ? '(note の有料記事で購入できます)' : '(オンライン決済は準備中のため、当面はお問い合わせから個別に案内します)'}。` : '有料のスターターパックは準備中です。'}会員プランの構想は<a href="${root}pricing/index.html">プランのページ</a>にまとめています。</p>
   <h2>テンプレートの使い方</h2>
   <ol>
     <li>関連する記事で、進め方の全体像を確認する</li>
@@ -846,8 +865,8 @@ ${breadcrumbs(root, [['運営者について', null]])}
     ['1on1記録へ個人情報を書いてもよいですか', '業務に必要な最小限に留めてください。健康・家庭の情報は、本人が業務調整のために共有した事実のみを必要最小限で記録し、保管場所の閲覧範囲を確認する運用をおすすめします。'],
     ['AIへ部下の情報を入力してよいですか', '入力しないでください。職員の実名・評価・健康情報・面談記録は入力禁止が原則です。固有名詞を置き換えた抽象的な形での利用方法をAI利用ルール(1枚版)にまとめています。'],
     ['管理職の悩みを個別相談できますか', '受けていません。このサイトが届けるのは資料までです。職場の規程と実態に合わせて編集して使ってください。'],
-    ['更新版は利用できますか', '有料パックは購入から1年間、更新版を追加費用なしで利用できる方針です。提供方法は販売開始時に案内します。'],
-    ['返金はできますか', 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルと「含まれないもの」を購入前に確認できるようにし、正式な条件を利用規約に明記します。'],
+    ['更新版は利用できますか', packOnSale ? '有料パックは購入から1年間、新しい版を追加の費用なしで受け取れます。同じ受け取りのリンクの先を差し替え、note の記事と X で知らせます。' : '有料パックは購入から1年間、更新版を追加費用なしで利用できる方針です。提供方法は販売開始時に案内します。'],
+    ['返金はできますか', packOnSale ? REFUND_A : 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルと「含まれないもの」を購入前に確認できるようにし、正式な条件を利用規約に明記します。'],
     ['法人契約はできますか', '法人プランを構想中です。新任管理職教育での利用を先行して検討したい場合は、購入のお問い合わせとしてご連絡ください。'],
   ];
   const body = `
@@ -880,13 +899,13 @@ ${breadcrumbs(root, [['よくある質問', null]])}
    ================================================================ */
 {
   const root = '../';
-  const plans = SITE.pricing.plans;
+  const plans = SITE.pricing.plans.map((p) => (p.id === 'pack' && packOnSale ? { ...p, name: 'スターターパック', note: 'note の有料記事で購入します。' } : p));
   const body = `
 ${breadcrumbs(root, [['プランと料金', null]])}
 <div class="wrap page-head">
   <p class="eyebrow">Pricing</p>
   <h1>プランと料金の考え方</h1>
-  <p class="lead">現在使えるのは無料コンテンツです。スターターパックは決済準備中です。</p>
+  <p class="lead">${packOnSale ? 'いま使えるのは、無料コンテンツとスターターパックです。' : '現在使えるのは無料コンテンツです。スターターパックは決済準備中です。'}</p>
 </div>
 <div class="wrap" style="padding-bottom:50px">
   <div class="plans" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:680px">
@@ -900,15 +919,16 @@ ${breadcrumbs(root, [['プランと料金', null]])}
   </div>
   <div class="text-wrap" style="margin-top:30px">
     <div class="notice">
-      <div class="h">スターターパックは決済準備中です</div>
-      いま使える資料は<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>と記事です。${packAvailable ? `スターターパックの内容は<a href="${root}pack/index.html" style="text-decoration:underline">商品ページ</a>で公開しており、先行利用についてのお問い合わせは<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>で受け付けています。` : ''}販売を始める時期は、決まり次第このページと${esc(SITE.parent.name)}のnote・Xで告知します。
+      ${packOnSale ? `<div class="h">スターターパックは note で購入できます</div>
+      内容は<a href="${root}pack/index.html" style="text-decoration:underline">商品ページ</a>で公開しています。購入は note の有料記事からです。` : `<div class="h">スターターパックは決済準備中です</div>
+      いま使える資料は<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>と記事です。${packAvailable ? `スターターパックの内容は<a href="${root}pack/index.html" style="text-decoration:underline">商品ページ</a>で公開しており、先行利用についてのお問い合わせは<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>で受け付けています。` : ''}販売を始める時期は、決まり次第このページと${esc(SITE.parent.name)}のnote・Xで告知します。`}
     </div>
   </div>
 </div>`;
   out('pricing/index.html', page({
     path: 'pricing/index.html',
     title: 'プランと料金',
-    description: SITE.name + 'の料金の考え方。無料コンテンツと、スターターパック(準備中)について説明します。',
+    description: SITE.name + 'の料金の考え方。無料コンテンツと、スターターパック' + (packOnSale ? '' : '(準備中)') + 'について説明します。',
     pageId: '',
     event: E.PRICING_VIEW,
     body,
@@ -1000,7 +1020,7 @@ ${breadcrumbs(root, [['法人・教育担当の方へ', null]])}
     <h2>利用の形</h2>
     <ul>
       <li><strong>いますぐ(無料)</strong> — 無料テンプレートと記事は法人内で自由に共有できます。新任管理職に<a href="${root}templates/first-7days-checklist/index.html">7日チェックリスト</a>と<a href="${root}check/index.html">現在地チェック</a>を案内するところから始められます。</li>
-      ${packAvailable ? `<li><strong>スターターパック(決済準備中)</strong> — 20種の実務シート一式。法人購入では1法人内の共有・複数拠点での利用を想定しています。<a href="${root}pack/index.html">内容はこちら</a>。</li>` : ''}
+      ${packAvailable ? `<li><strong>スターターパック${packOnSale ? '' : '(決済準備中)'}</strong> — 20種の実務シート一式。法人購入では1法人内の共有・複数拠点での利用を想定しています。<a href="${root}pack/index.html">内容はこちら</a>。</li>` : ''}
       <li><strong>法人プラン(構想中)</strong> — 複数名利用・研修利用・導入ガイドを含む年間契約を構想しています。内容も価格もまだ決めておらず、法人での購入のお問い合わせを参考に固めていきます。</li>
     </ul>
     <h2>お引き受けできないこと</h2>
@@ -1068,7 +1088,7 @@ legalPage('terms.html', '利用規約',
 <h2>第4条(セルフチェックの位置づけ)</h2>
 <p>本サービスのセルフチェックは、管理職業務の整理を目的とするものであり、医学的・心理学的な診断ではありません。回答内容は利用者の端末上で処理され、当方は取得しません。</p>
 <h2>第5条(有料コンテンツ)</h2>
-<p>有料コンテンツの価格・提供方法・返金条件は、各商品ページおよび決済時の案内に定めます。オンライン決済の開始時に、特定商取引法に基づく表記を本サービス上に掲載します。</p>
+<p>${packOnSale ? '有料コンテンツは note で販売します。価格・提供の方法・返金の条件は、各商品ページと note の販売記事に定めます。' : '有料コンテンツの価格・提供方法・返金条件は、各商品ページおよび決済時の案内に定めます。オンライン決済の開始時に、特定商取引法に基づく表記を本サービス上に掲載します。'}</p>
 <h2>第6条(免責)</h2>
 <p>当方は、コンテンツの正確性・最新性・特定目的への適合性を保証しません。コンテンツの利用により生じた損害について、当方は故意または重過失がある場合を除き責任を負いません。くわしくは<a href="disclaimer.html">免責事項</a>をご覧ください。</p>
 <h2>第7条(規約の変更)</h2>
@@ -1085,7 +1105,7 @@ legalPage('privacy.html', 'プライバシーポリシー',
 </ul>
 <h2>2. ページを開くと外部へ届くもの</h2>
 <ul>
-<li><strong>訪問者数の計測(GoatCounter)</strong> — どのページが何回読まれたかを知り、資料の改善に使うために、アクセス解析サービス GoatCounter を利用しています。届くのは、見たページ・参照元・ブラウザと OS の種類・画面の幅・言語と、IP アドレスです。GoatCounter は IP アドレスからおおよその地域を割り出すだけで、IP アドレスそのものは保存せず、Cookie も使いません(<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter の説明 ↗</a>)。ページが読まれた回数のほかに、スターターパックの「購入を問い合わせる」「購入方法を問い合わせる」ボタンを押した回数も、同じ仕組みで数えています。そのときに加わるのは、その操作の名前だけです。検索した言葉、絞り込みの選択、セルフチェックの回答、テンプレートに記入した内容は送りません。</li>
+<li><strong>訪問者数の計測(GoatCounter)</strong> — どのページが何回読まれたかを知り、資料の改善に使うために、アクセス解析サービス GoatCounter を利用しています。届くのは、見たページ・参照元・ブラウザと OS の種類・画面の幅・言語と、IP アドレスです。GoatCounter は IP アドレスからおおよその地域を割り出すだけで、IP アドレスそのものは保存せず、Cookie も使いません(<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter の説明 ↗</a>)。ページが読まれた回数のほかに、${packOnSale ? 'スターターパックの「note で購入する」ボタンを押した回数' : 'スターターパックの「購入を問い合わせる」「購入方法を問い合わせる」ボタンを押した回数'}も、同じ仕組みで数えています。そのときに加わるのは、その操作の名前だけです。検索した言葉、絞り込みの選択、セルフチェックの回答、テンプレートに記入した内容は送りません。</li>
 <li><strong>書体の読み込み(Google Fonts)</strong> — 書体を Google のサーバーから読み込んでいます。そのとき、IP アドレスやブラウザの種類などが Google に届きます。</li>
 <li><strong>サイトの配信(GitHub Pages)</strong> — このサイトは GitHub Pages から配信しています。GitHub は、安全のために訪問者の IP アドレスを記録します。</li>
 </ul>
@@ -1124,7 +1144,9 @@ legalPage('disclaimer.html', '免責事項',
   const urls = written
     .filter((p) => p.endsWith('.html'))
     .map((p) => SITE.baseUrl + p.replace(/index\.html$/, ''))
-    .map((u) => `  <url><loc>${u}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`)
+    // lastmod は scripts/sitemap-lastmod.mjs が git から入れる。作り直しても消さないよう、いまの値を持ち越す
+    .map((u) => [u, (xml.match(new RegExp('<loc>' + u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</loc><lastmod>([^<]+)</lastmod>')) || [])[1]])
+    .map(([u, lm]) => `  <url><loc>${u}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}<changefreq>weekly</changefreq><priority>0.6</priority></url>`)
     .join('\n');
   const block = `${START}\n${urls}\n${END}`;
   const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

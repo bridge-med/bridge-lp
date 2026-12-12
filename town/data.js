@@ -33,7 +33,7 @@ export const TOOLS = {
   'daily-app': { name: 'キャリアログ', t: '日々の仕事と学びを記録して、キャリアの言葉に', href: P + 'daily-app/', th: 'light', thumb: 'careerlog', status: '更新休止', for: '日々の仕事を記録して、面接や1on1に使いたい人に', facts: ['登録不要', 'Web版(スマホ向けアプリのプレビュー)', '記録は端末内', '文章の整形だけ外部サーバー'], cta: 'Web版を開く', kind: 'app' },
   'growth-76a805': { name: 'Growth OS', t: '仕事の記録を、企画や発信のたねに', href: P + 'growth-76a805/index.html', thumb: 'growth', for: '仕事の記録を企画や発信につなげたい人に', facts: ['無料', '登録不要', '端末内保存'], cta: '記録を始める', kind: 'app' },
   /* 学習を続ける */
-  'him-quiz': { name: 'HIM Quiz', t: '診療情報管理士の模擬試験、全12章・360問', href: P + 'him-quiz/index.html', thumb: 'him-quiz', for: '診療情報管理士の独学者に', facts: ['無料', 'ログイン不要', '端末内保存', 'スマホ対応'], cta: '紹介を見る', kind: 'intro' },
+  'him-quiz': { name: 'HIM Quiz', t: '通信教育 専門課程12科目の問題集と模擬試験', href: P + 'him-quiz/index.html', thumb: 'him-quiz', for: '診療情報管理士の通信教育で学ぶ人に', facts: ['無料', 'ログイン不要', '端末内保存', 'スマホ対応'], cta: '紹介を見る', kind: 'intro' },
   'study-board': { name: 'StudyBoard', t: '複数科目の学習を、1枚のボードで続ける', href: P + 'study-board/index.html', thumb: 'studyboard', for: '複数科目を並行して学ぶ社会人に', facts: ['無料', 'ログイン不要', '端末内保存'], cta: '紹介を見る', kind: 'intro' },
   'english-trainer': { name: 'Daily English', t: '瞬間英作文を、通勤の合間に', href: P + 'english-trainer/index.html', thumb: 'english-trainer', for: '医療経営の英語まで学びたい人に', facts: ['無料', 'ログイン不要', '端末内保存', 'スマホ最適化'], cta: '紹介を見る', kind: 'intro' },
   /* 気軽に試す・作品を楽しむ */
