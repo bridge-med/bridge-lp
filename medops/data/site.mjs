@@ -60,29 +60,13 @@ export const SITE = {
         note: '登録は不要です。',
         status: 'available',
       },
-      {
-        id: 'personal',
-        name: '個人会員(準備中)',
-        price: 2980,
-        unit: '月',
-        yearly: 29800,
-        features: ['対象テンプレートの閲覧・ダウンロード', '更新版の利用', '会員向け記事とAI入力例', 'テンプレート活用ガイド'],
-        note: '価格は仮設定です。開始時に改めて告知します。',
-        status: 'planned',
-      },
-      {
-        id: 'corporate',
-        name: '法人会員(準備中)',
-        price: 98000,
-        unit: '年',
-        features: ['複数名・複数拠点での利用', 'テンプレートの法人内共有', '更新通知', '利用ガイド'],
-        note: '人数・拠点数に応じた料金は個別にご案内します。',
-        status: 'planned',
-      },
+      /* 個人会員・法人会員の料金表は外した(2026-12-10 社長決定。決済のない価格を置かない)。
+         需要を確かめてから戻す */
     ],
   },
 
-  /* 計測イベント名(計測ツール接続時にこの名前で送る) */
+  /* 端末内の記録名(window._moEvents に積むだけで、外へは送らない)。
+     外へ送っているのはページの閲覧(GoatCounter)だけ(docs/analytics.md) */
   events: {
     VIEW_HOME: 'view_home',
     VIEW_CATEGORY: 'view_category',

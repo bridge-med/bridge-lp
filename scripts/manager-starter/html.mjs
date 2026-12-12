@@ -31,7 +31,11 @@ export const dateNum = (iso) => iso ? Number(iso.replace(/-/g, '')) : 0;
 /* ノート+チェックのファビコン(medopsのクリップボードとは別図案) */
 const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Cpath d='M14 14h30a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H14z' fill='none' stroke='%2316233E' stroke-width='3.4'/%3E%3Cpath d='M14 14v40M22 24h18M22 32h18M22 40h10' stroke='%2316233E' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M40 40l4 5 8-10' stroke='%23A98F63' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
 
-const THEME_SCRIPT = "(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();";
+const THEME_SCRIPT = "(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();"
+  /* 検索語・絞り込み(?q= ?cat= ?free=)は GoatCounter に送らない(プライバシーポリシー)。
+     count.js は location.search を送るため、読み込みの前に退避して URL から消す。
+     ms.js / medops.js は window.__bridgeQuery を読む。 */
+  + "(function(){try{var s=location.search;window.__bridgeQuery=s;if(s&&history.replaceState)history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}})();";
 
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">';
 
@@ -153,6 +157,7 @@ ${header(root, pageId)}
 ${body}
 </main>
 ${footer(root)}
+<script src="${root}../shared/usage.js" defer></script>
 <script src="${root}assets/ms.js" defer></script>
 </body>
 </html>
