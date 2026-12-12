@@ -305,7 +305,7 @@ ${packAvailable ? `
     <div class="author-cols" style="margin-top:20px">
       <div class="col"><div class="h">臨床経験</div><div class="d">理学療法士として病院で臨床・後輩指導・多職種連携を経験。現場の言葉で書いています。</div></div>
       <div class="col"><div class="h">管理職経験</div><div class="d">約40名規模のリハビリ部門をマネジメント。1on1も報告も、教わらないまま現場で覚えました。</div></div>
-      <div class="col"><div class="h">いまの仕事</div><div class="d">現在は医療機関の経営支援を仕事にしています。このサイトの道具は、自分が管理職だったときの失敗から作ったものが原型です。</div></div>
+      <div class="col"><div class="h">いまの仕事</div><div class="d">現在は医療機関の経営支援を仕事にしています。このサイトの道具は、自分が管理職だったときにつまずいたことを起点に、あとから作ったものです。</div></div>
     </div>
     <p style="font-size:13px;color:var(--ink-2);margin-top:16px">当事者だったのはリハビリ部門の管理職です。ほかの職種については、その立場の違いを各ページに書いています。<a href="about/index.html" style="text-decoration:underline">運営者についてくわしく</a></p>
   </div>
@@ -319,7 +319,7 @@ ${packAvailable ? `
       <details><summary>Excelやパソコンが苦手でも使えますか</summary><div class="a">使えます。無料テンプレートはページ上でそのまま読め、コピーして使えます。関数の知識は不要で、印刷して手書きでも機能します。</div></details>
       <details><summary>どの職種でも使えますか</summary><div class="a">看護師・リハビリ職・医療事務・訪問看護など医療専門職に共通の構造で作っています。職種で変わる部分(数字・教育項目など)は記入式です。</div></details>
       <details><summary>法人内で共有できますか</summary><div class="a">無料テンプレートは院内・法人内で自由に共有できます。有料パックは1法人内での共有・複数拠点での利用を想定しています。</div></details>
-      <details><summary>返金はできますか</summary><div class="a">${packOnSale ? REFUND_A : 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルを購入前に確認できるようにし、正式な条件を利用規約に明記します。'}</div></details>
+      <details><summary>返金はできますか</summary><div class="a">${(packOnSale || PRODUCT.refundable === false) ? REFUND_A : 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルを購入前に確認できるようにし、正式な条件を利用規約に明記します。'}</div></details>
     </div>
     <p class="sec-more"><a class="btn ghost small" href="faq/index.html">すべての質問を見る</a></p>
   </div>
@@ -560,7 +560,7 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
     <p class="lead" style="font-size:13.5px;color:var(--ink-2);margin-top:10px;max-width:var(--text-max)">${esc(PRODUCT.shortDescription)}</p>
     <div class="pack-meta">
       <span>収録 <b>${packItems.length}ファイル</b></span>
-      <span>形式 <b>Excel・Word(スプレッドシート取込可)</b></span>
+      <span>形式 <b>Excel・Word</b></span>
       <span>価格 <b>${fmtPrice(P.launch)}</b> <span style="color:var(--ink-3)">税込</span></span>
       <span>更新 <b>${dateJp(PRODUCT.updatedAt)}</b></span>
     </div>
@@ -770,7 +770,7 @@ ${breadcrumbs(root, [['初めての方へ', null]])}
 </div>
 <div class="wrap text-wrap prose" style="padding-bottom:50px">
   <h2>このサイトが生まれた理由</h2>
-  <p>運営者自身が、理学療法士として臨床だけをしてきた状態から管理職になり、1on1も報告も会議も、誰にも教わらないまま始めた経験があります。書籍は一般企業向けで自分の職場に当てはめられず、研修を受ける時間もない。そのとき欲しかった「そのまま使える道具」を、自分で使ってきた形に整えて公開しています。</p>
+  <p>運営者自身が、理学療法士として臨床だけをしてきた状態から管理職になり、1on1も報告も会議も、誰にも教わらないまま始めた経験があります。書籍は一般企業向けで自分の職場に当てはめられず、研修を受ける時間もない。そのとき欲しかった「そのまま使える道具」を、あとから自分で作り直し、公開しています。</p>
   <h2>誰向けか</h2>
   <p>看護師・リハビリ職・医療事務・訪問看護師などの医療専門職から、初めて管理職(主任・リーダー・師長・部門責任者・管理者)になった方、または就任を控えている方が主な対象です。就任から時間が経っていても、管理方法を整理し直したい方に使えます。</p>
   <h2>誰向けではないか</h2>
@@ -866,7 +866,7 @@ ${breadcrumbs(root, [['運営者について', null]])}
     ['AIへ部下の情報を入力してよいですか', '入力しないでください。職員の実名・評価・健康情報・面談記録は入力禁止が原則です。固有名詞を置き換えた抽象的な形での利用方法をAI利用ルール(1枚版)にまとめています。'],
     ['管理職の悩みを個別相談できますか', '受けていません。このサイトが届けるのは資料までです。職場の規程と実態に合わせて編集して使ってください。'],
     ['更新版は利用できますか', packOnSale ? '有料パックは購入から1年間、新しい版を追加の費用なしで受け取れます。同じ受け取りのリンクの先を差し替え、note の記事と X で知らせます。' : '有料パックは購入から1年間、更新版を追加費用なしで利用できる方針です。提供方法は販売開始時に案内します。'],
-    ['返金はできますか', packOnSale ? REFUND_A : 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルと「含まれないもの」を購入前に確認できるようにし、正式な条件を利用規約に明記します。'],
+    ['返金はできますか', (packOnSale || PRODUCT.refundable === false) ? REFUND_A : 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルと「含まれないもの」を購入前に確認できるようにし、正式な条件を利用規約に明記します。'],
     ['法人契約はできますか', '法人プランを構想中です。新任管理職教育での利用を先行して検討したい場合は、購入のお問い合わせとしてご連絡ください。'],
   ];
   const body = `
