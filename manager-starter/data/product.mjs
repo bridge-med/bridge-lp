@@ -74,6 +74,10 @@ export const PRODUCT = {
   releaseDate: '',
   updatedAt: '2026-07-18',
   availability: 'preparing',
+  /* 販売を始めるとき: availability を 'available' にし、purchaseUrl に note の販売記事の URL を入れて
+     node scripts/manager-starter/build.mjs。返金の設定を「不可」にした場合だけ refundable を false に */
+  purchaseUrl: '',
+  refundable: true,
   status: 'published',
   /* サンプル: 上司報告フォーマット(週次)の記入例 */
   sample: {
