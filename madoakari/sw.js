@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE = 'madoakari-v7';
+const CACHE = 'madoakari-v8';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

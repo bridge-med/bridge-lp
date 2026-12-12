@@ -51,6 +51,17 @@ const relatedSection = (root, tplIds = [], artIds = []) => {
   </section>`;
 };
 
+/* 記事の末尾の「関連する記事」を2本にそろえる。手で選んだ relatedArticleIds を先に置き、足りない分だけ、
+   同じ分類(categoryId)の公開中の記事から data の並び順で機械的に足す。同じ分類にほかの記事がなければ足さない */
+const articleRelatedIds = (a, n = 2) => {
+  const ids = (a.relatedArticleIds || []).filter((id) => id !== a.id && artById(id));
+  for (const b of arts) {
+    if (ids.length >= n) break;
+    if (b.id !== a.id && b.categoryId === a.categoryId && !ids.includes(b.id)) ids.push(b.id);
+  }
+  return ids;
+};
+
 const packAvailable = PRODUCT.status === 'published';
 /* 販売中の切り替え。data/product.mjs の availability を 'available' にし、purchaseUrl に note の販売記事の URL を入れたときだけ true。
    空の間は「決済準備中」の表示のまま(生成物は変わらない)。文面は bridge-hq ops/phase8/manager-pack/lp-patch.md による */
@@ -726,7 +737,7 @@ ${breadcrumbs(root, [['記事', 'articles/index.html'], [a.title, null]])}
     </div>
   </div>
 </div>
-${relatedSection(root, a.relatedTemplateIds, a.relatedArticleIds)}`;
+${relatedSection(root, a.relatedTemplateIds, articleRelatedIds(a))}`;
   out(path, page({
     path,
     title: a.seoTitle || a.title,
@@ -1133,7 +1144,9 @@ legalPage('disclaimer.html', '免責事項',
   const urls = written
     .filter((p) => p.endsWith('.html'))
     .map((p) => SITE.baseUrl + p.replace(/index\.html$/, ''))
-    .map((u) => `  <url><loc>${u}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`)
+    // lastmod は scripts/sitemap-lastmod.mjs が git から入れる。作り直しても消さないよう、いまの値を持ち越す
+    .map((u) => [u, (xml.match(new RegExp('<loc>' + u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</loc><lastmod>([^<]+)</lastmod>')) || [])[1]])
+    .map(([u, lm]) => `  <url><loc>${u}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}<changefreq>weekly</changefreq><priority>0.6</priority></url>`)
     .join('\n');
   const block = `${START}\n${urls}\n${END}`;
   const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

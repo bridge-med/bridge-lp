@@ -121,6 +121,9 @@ export const breadcrumbLd = (items) => ({
   })),
 });
 
+/* og:image はサイト共通の画像(images/ogp.png、1200×630)。baseUrl の一つ上がサイトの根 */
+const OG_IMAGE = new URL('../images/ogp.png', SITE.baseUrl).href;
+
 const jsonld = (objs) => objs.filter(Boolean).map((o) =>
   `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
 
@@ -144,7 +147,10 @@ export function page({ path, title, description, pageId, event, body, ld = [], h
 <meta property="og:type" content="${isHome ? 'website' : 'article'}">
 <meta property="og:url" content="${url}">
 <meta property="og:site_name" content="${esc(SITE.name)}">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <script>${THEME_SCRIPT}</script>
 ${FONTS}
 <link rel="stylesheet" href="${root}assets/ms.css">

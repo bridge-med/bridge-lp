@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from
 import { dirname, resolve, relative, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPublishRules, classify, listRepoPaths } from './pages-publish.mjs';
+import { adaptHtml } from './pages-meta.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const oldBase = 'https://bridge-med.github.io/bridge-lp';
@@ -30,13 +31,15 @@ let changed = 0;
 for (const path of paths) {
   const target = resolve(output, path);
   mkdirSync(dirname(target), { recursive: true });
-  if (base !== oldBase && textExtensions.has(extname(path))) {
+  if (textExtensions.has(extname(path))) {
     const source = readFileSync(resolve(repo, path), 'utf8');
-    const updated = source
+    // 書き出しの生成物(daily-app/)に題・説明・canonical・noindex を足す(scripts/pages-meta.mjs)。URL の書き換えより先に通す
+    const adapted = adaptHtml(path, source);
+    const updated = base === oldBase ? adapted : adapted
       .replace(/https:\/\/bridge-med\.github\.io\/bridge-lp(?=[/"'`\s<#?]|$)/g, base)
       .replace(/(["'`(=])\/bridge-lp(?=[/"'`?#])/g, '$1');
-    writeFileSync(target, updated);
-    if (updated !== source) changed++;
+    if (updated === source) copyFileSync(resolve(repo, path), target);
+    else { writeFileSync(target, updated); changed++; }
   } else {
     copyFileSync(resolve(repo, path), target);
   }
