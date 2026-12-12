@@ -54,7 +54,6 @@
 ローカル配信と Playwright で、紹介ページ 20 枚の GoatCounter への送信を確かめた(記録は `bridge-hq` の `ops/phase9/monetization/`)。
 
 - `manager-starter/` と `medops/` は、2026-12-10 から `shared/usage.js` を読み、訪問者数を数える(それまでは数えていなかった)。それぞれの `legal/privacy.html`(生成元は `scripts/manager-starter/build.mjs`・`scripts/medops/build.mjs`)に計測の説明がある。計測を変えるときは、この 2 つも同じコミットで直す(第32条)
-- `keiji/`(掲示じたく)は、2026-12-12 から `shared/usage.js` を読み、訪問者数を数える(それまでは読んでいなかった)
 - `ms.js`・`medops.js` の `track()` は `window._msEvents`・`window._moEvents` に積むだけで、外へ送らない(検索語・絞り込み・セルフチェックの回答を含むため)。例外は `ms.js` の `SEND` に挙げた `pack-inquiry` だけ。medops には、外へ送る操作がない
 - デモ・アプリを開くリンク(`bridge-med.github.io/rehaboard-demo/`・`him-quiz/` など)と、問い合わせの `mailto:` は、押した数を数えていない。足すときは上の「増やすときの規則」による
 - utm つきの URL で開くと、GoatCounter への送信の `q` に `utm_source`・`utm_medium`・`utm_campaign` がそのまま入る(4 ページで確認)。canonical のないページでは、送信の path にも問い合わせ文字列が付く。GoatCounter の側で path から utm を外して数えているかは未確認

@@ -69,7 +69,7 @@ const packOnSale = packAvailable && PRODUCT.availability === 'available' && /^ht
 const buyLink = (cls, label) => `<a class="${cls}" href="${PRODUCT.purchaseUrl}" target="_blank" rel="noopener noreferrer" data-goatcounter-click="manager-pack-purchase" data-goatcounter-title="スターターパックを購入する">${label} ↗</a>`;
 const REFUND_A = PRODUCT.refundable === false
   ? 'ファイルを受け取った後の返金は受けていません。購入の前に、サンプルと「含まれないもの」を確認してください。'
-  : '販売先の note の仕組みによります。購入から24時間以内に、note の購入履歴から返金を申請できます。note の審査があり、申請が通らない場合があります。会員登録をせずに購入した場合は、対象になりません。';
+  : '返金は、販売先の note の返金の仕組みによります。条件は note の販売記事とヘルプをご確認ください。';
 
 /* ================================================================
    トップページ
