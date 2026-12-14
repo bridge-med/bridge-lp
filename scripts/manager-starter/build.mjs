@@ -106,7 +106,7 @@ const SCOPE_SITE = {
 }[DECISIONS.scope];
 const buyLink = (cls, label) => `<a class="${cls}" href="${PRODUCT.purchaseUrl}" target="_blank" rel="noopener noreferrer" data-goatcounter-click="manager-pack-purchase" data-goatcounter-title="スターターパックを購入する">${label} ↗</a>`;
 const REFUND_A = PRODUCT.refundable === false
-  ? 'ファイルを受け取った後の返金は受けていません。購入の前に、サンプルと「含まれないもの」を確認してください。'
+  ? 'ファイルを受け取った後の返金には応じていません。購入の前に、サンプルと「含まれないもの」を確認してください。'
   : '返金は、販売先の note の返金の仕組みによります。条件は note の販売記事とヘルプをご確認ください。';
 
 /* ================================================================
@@ -654,7 +654,7 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
       ${packOnSale ? buyLink('btn primary', 'note で購入する') : `<button class="btn primary" data-buy="${PRODUCT.id}">購入方法を問い合わせる</button>`}
       <a class="btn ghost" href="#sample">サンプルを確認する</a>
       <p class="note">${packOnSale ? (byAttach ? 'note の有料記事で購入します。購入すると、記事の続きに、ファイルと使い始めの手順が出ます。' : 'note の有料記事で購入します。購入すると、記事の続きに、ファイルを受け取るリンクと使い始めの手順が出ます。') : 'オンライン決済は準備中です。先行して利用したい場合は、お問い合わせから連絡してください。個別に案内します。'}</p>
-      <p class="note">購入の前に: <a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>${tpls.length}点で、職場に合うかを先に確かめられます。受け取った後の返金は受けていません。${esc(COMPAT)}${tokushohoPage ? `<br><a href="${root}legal/tokushoho.html" style="text-decoration:underline">特定商取引法に基づく表記</a>` : ''}</p>
+      <p class="note">購入の前に: <a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>${tpls.length}点で、職場に合うかを先に確かめられます。受け取った後の返金には応じていません。${esc(COMPAT)}${tokushohoPage ? `<br><a href="${root}legal/tokushoho.html" style="text-decoration:underline">特定商取引法に基づく表記</a>` : ''}</p>
     </div>
     <div class="side-box">
       <div class="h">この商品について</div>
@@ -1189,7 +1189,7 @@ if (tokushohoPage) {
     ['ほかの費用', 'インターネットの通信料'],
     ['支払い', '購入の手続きのときに、note が用意する方法で支払います。'],
     ['引き渡し', byAttach ? '支払いの手続きが終わると、すぐに note の記事の続きでファイルを受け取れます。' : '支払いの手続きが終わると、すぐに note の記事の続きに、ファイルを受け取るリンクが出ます。'],
-    ['返品・返金', 'デジタルのファイルのため、受け取った後の返品・返金は受けていません。'],
+    ['返品・返金', 'デジタルのファイルのため、受け取った後の返品・返金には応じていません。'],
     ['動作環境', 'Excel の形式(.xlsx)と Word の形式(.docx)のファイルです。マクロは使っていません。' + esc(COMPAT)],
     ['販売の場所', packOnSale ? `<a href="${PRODUCT.purchaseUrl}" target="_blank" rel="noopener noreferrer">note の販売記事 ↗</a>` : 'note の有料記事(販売の開始前です)'],
     ['問い合わせ', '<a href="../../community/index.html">お問い合わせ</a>'],
