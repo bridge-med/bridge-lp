@@ -10,7 +10,9 @@
   /* ---- 計測 ----
      ページの閲覧は shared/usage.js が GoatCounter へ送る(2026-12-10 から)。
      track() は端末の中の window._moEvents に積むだけで、外へは送らない(検索語・絞り込みを含むため)。
-     操作を外へ送るときは、docs/analytics.md の規則と medops/legal/privacy.html の改定が先(第32条)。 ---- */
+     外へ送る操作は、HTML に data-goatcounter-click で書いた固定の名前だけ(無料テンプレートの取得・関連する道具。
+     count.js が押した数を数える。2026-12-15 から)。この JS は名前を組み立てず、入力・検索語を外へ送らない。
+     操作を足すときは、docs/analytics.md の規則と medops/legal/privacy.html の改定が先(第32条)。 ---- */
   window._moEvents = window._moEvents || [];
   const track = (name, params) => { window._moEvents.push({ name, params: params || {}, t: Date.now() }); };
   window.moTrack = track;

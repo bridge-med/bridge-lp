@@ -134,7 +134,7 @@ body.menu-open .mo-drawer{display:block}
 .btn.primary:hover{opacity:.88;transform:translateY(-1px)}
 .btn.ghost{border:1.5px solid var(--line);color:var(--ink)}
 .btn.ghost:hover{border-color:var(--blue-soft);background:var(--bg-2)}
-.btn.small{padding:8px 14px;font-size:12.5px;min-height:38px}
+.btn.small{padding:8px 14px;font-size:12.5px;min-height:44px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 
 /* ===== バッジ ===== */

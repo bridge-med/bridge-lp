@@ -182,7 +182,8 @@ a { color: inherit; text-decoration: none; }
 /* ---------- ② 埋める ---------- */
 
 .view-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 22px 0 4px; }
-.view-head h1 {
+.view-head h1,
+.view-head h2 {
   font-family: var(--mincho);
   font-weight: 600;
   font-size: 21px;

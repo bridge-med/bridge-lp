@@ -5,9 +5,20 @@
    ================================================================ */
 import { SITE, NAV, FOOTER_LINKS, FORMATS, fmtPrice } from '../../medops/data/site.mjs';
 import { CATEGORIES } from '../../medops/data/categories.mjs';
+import { isEventName } from '../articles/validate.mjs';
 
 export const esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/* 操作の計測(GoatCounter のイベント)の属性。名前と題は、ここで HTML に書く固定の文字列だけ(docs/analytics.md)。
+   題を書かないと count.js が要素の中身を題として送るので、必ず付ける。参照元は空で送られる */
+export const gcClick = (event, title) => {
+  if (!isEventName(event)) throw new Error(`計測の名前「${event}」が規約の形でない(英小文字・数字をハイフンでつないだ 2 語以上、40 字まで)`);
+  return ` data-goatcounter-click="${event}" data-goatcounter-title="${esc(title)}"`;
+};
+export const tplGcAttr = (t) => tplGc(t);
+export const tplEvent = (t) => `medops-template-${t.eventKey || t.id}`;
+const tplGc = (t) => gcClick(tplEvent(t), `無料テンプレートの取得: ${t.shortTitle || t.title}`);
 
 export const formatLabel = (id) => (FORMATS.find((f) => f.id === id) || {}).label || id;
 /* ファイルの形式(Word・Excel)は配布していないので、無料テンプレの面には出さない(第15条・biz 2026-10-11)。
@@ -28,8 +39,9 @@ const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 const THEME_SCRIPT = "(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();"
   /* 検索語・絞り込み(?q= ?cat= ?free=)は GoatCounter に送らない(プライバシーポリシー)。
      count.js は location.search を送るため、読み込みの前に退避して URL から消す。
-     ms.js / medops.js は window.__bridgeQuery を読む。 */
-  + "(function(){try{var s=location.search;window.__bridgeQuery=s;if(s&&history.replaceState)history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}})();";
+     残すのは、どこから来たかの印(utm_source / utm_medium / utm_campaign。値は英数字と _ . - の64字まで)だけ
+     (manager-starter と同じ決まり。2026-12-15)。medops.js は window.__bridgeQuery を読む。 */
+  + "(function(){try{var s=location.search;window.__bridgeQuery=s;if(s&&history.replaceState){var k=s.slice(1).split('&').filter(function(p){return /^utm_(source|medium|campaign)=[A-Za-z0-9_.-]{1,64}$/.test(p)});history.replaceState(history.state,'',location.pathname+(k.length?'?'+k.join('&'):'')+location.hash)}}catch(e){}})();";
 
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">';
 
@@ -122,7 +134,7 @@ const jsonld = (objs) => objs.filter(Boolean).map((o) =>
 
 /* ---- ページ全体のシェル ----
    path は medops/ からの相対パス。root は自動計算。 */
-export function page({ path, title, description, pageId, event, body, ld = [], hasSticky = false, isHome = false }) {
+export function page({ path, title, description, pageId, event, body, ld = [], hasSticky = false, isHome = false, ogType }) {
   const depth = path.split('/').length - 1;
   const root = '../'.repeat(depth);
   const url = SITE.baseUrl + path.replace(/index\.html$/, '');
@@ -139,7 +151,7 @@ export function page({ path, title, description, pageId, event, body, ld = [], h
 <link rel="canonical" href="${url}">
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:type" content="${isHome ? 'website' : 'article'}">
+<meta property="og:type" content="${ogType || 'website'}">
 <meta property="og:url" content="${url}">
 <meta property="og:site_name" content="${esc(SITE.name)}">
 <meta name="twitter:card" content="summary_large_image">
@@ -229,12 +241,12 @@ export const contentHtml = (t) => {
           }).join('\n          ')}
         </ul>
       </div>`).join('') + '</div>';
-    html += `<p style="margin-top:18px"><button class="btn ghost small" data-copy-target="tpl-body-${t.id}">この内容をテキストでコピー</button></p>`;
+    html += `<p style="margin-top:18px"><button class="btn ghost small" data-copy-target="tpl-body-${t.id}"${tplGc(t)}>この内容をテキストでコピー</button></p>`;
   }
   if (c.letters) {
     html += c.letters.map((l, i) => `
       <div class="letter">
-        <div class="lh"><span>${esc(l.title)}</span><button class="btn ghost small" data-copy-target="letter-${t.id}-${i}">コピー</button></div>
+        <div class="lh"><span>${esc(l.title)}</span><button class="btn ghost small" data-copy-target="letter-${t.id}-${i}"${tplGc(t)}>コピー</button></div>
         <pre id="letter-${t.id}-${i}">${esc(l.body)}</pre>
       </div>`).join('');
   }
