@@ -52,7 +52,7 @@
   const sendEvent = (ev) => {
     let tries = 0;
     const go = () => {
-      if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+      if (!window.__bridgeNoCount && window.goatcounter && typeof window.goatcounter.count === 'function') {
         try { window.goatcounter.count({ path: ev.path, title: ev.title, event: true }); } catch (e) {}
         return;
       }

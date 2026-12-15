@@ -81,7 +81,7 @@
 
 「区画」と書いた名前は、2026-12-15 の便で上の表に載せた。記事の名前(`<記事ID>-to-<行き先>`)は、面の位置に記事の管理番号(小文字)を置く。`ms.js` の名前は HTML の属性ではなく `SEND`・`SEND_TEMPLATE` の固定の一覧に在り、check-site の 13 は HTML の属性だけを見る(`ms.js` の一覧は build が検査する)。
 
-utm の扱い: `manager-starter/` と `medops/` は、ページの冒頭のスクリプトが URL の `?` 以降を消してから計測に渡す。2026-12-15 から、`utm_source`・`utm_medium`・`utm_campaign`(英数字と `_ . -`、64 字まで)だけを残す(それまでは utm も消えていて、記録されていなかった)。検索語・絞り込みは従来どおり送らない。
+utm の扱い: `manager-starter/` と `medops/` は、ページの冒頭のスクリプトが URL の `?` 以降を消してから計測に渡す。2026-12-15 から、`utm_source`・`utm_medium`・`utm_campaign`(英数字と `_ . -`、64 字まで)だけを残す(それまでは utm も消えていて、記録されていなかった)。検索語・絞り込みは従来どおり送らない。ブランドの面(`shared/bridge.js` が計測を読むページ)は、画面が URL を読むことがあるので URL は消さず、`shared/bridge.js` が送る間だけ URL を同じ 3 つに絞り、すぐ元に戻す(2026-12-15。自動の送信を止めて、読み込みの後に自分で送る。`data-goatcounter-click` のイベントも同じ絞り込みを通る)。`shared/usage.js`(bridge.js を読まないプロダクトのページ)も同じ。参照元は「?」「#」より前だけを送る(サイト内の前のページの URL に付いていた文字列を送らないため)。URL を絞れなかったときは送らない(区画の冒頭のスクリプトも、消せなかったときは計測を止める)。
 
 - **utm**: 付け方(媒体ごとの `utm_source`・`utm_medium`・`utm_campaign`)の正本は、非公開の `bridge-hq` の `ops/marketing/utm.md`。ここに写さない。このリポジトリで守るのは次の 2 点
   1. **サイト内リンクに utm を付けない**(`bridge-med.jp`・`bridge-med.github.io` へのリンクと相対の道)。付けると、外から来たときの印が上書きされる。機械検査が止める
@@ -101,7 +101,7 @@ utm の扱い: `manager-starter/` と `medops/` は、ページの冒頭のス�
 
 - `manager-starter/` と `medops/` は、2026-12-10 から `shared/usage.js` を読み、訪問者数を数える(それまでは数えていなかった)。それぞれの `legal/privacy.html`(生成元は `scripts/manager-starter/build.mjs`・`scripts/medops/build.mjs`)に計測の説明がある。計測を変えるときは、この 2 つも同じコミットで直す(第32条)
 - `ms.js`・`medops.js` の `track()` は `window._msEvents`・`window._moEvents` に積むだけで、外へ送らない(検索語・絞り込み・セルフチェックの回答を含むため)。例外は `ms.js` の `SEND`・`SEND_TEMPLATE` に挙げた固定の名前だけ(上の表の `pack-inquiry`・`manager-template-<id>`・`manager-check-start`/`-complete`・`manager-to-pack`)。`medops.js` の `track()` から外へ送る操作はなく、medops の操作の計測は HTML の `data-goatcounter-click` だけで行う
-- utm つきの URL で開くと、GoatCounter への送信の `q` に `utm_source`・`utm_medium`・`utm_campaign` がそのまま入る(4 ページで確認)。canonical のないページでは、送信の path にも問い合わせ文字列が付く。GoatCounter の側で path から utm を外して数えているかは未確認
+- utm つきの URL で開くと、GoatCounter への送信の `q` に `utm_source`・`utm_medium`・`utm_campaign` だけが入る(utm 以外の問い合わせ文字列と、形の合わない utm の値は送らない。2026-12-15 に about・products・rehaboard・compass で送信を傍受して確認)。canonical のないページでは、送信の path にも問い合わせ文字列が付く。GoatCounter の側で path から utm を外して数えているかは未確認
 
 ## 手順B: 自前エンドポイント
 

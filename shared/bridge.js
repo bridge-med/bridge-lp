@@ -165,6 +165,45 @@ document.documentElement.classList.add('js');
     const gc = document.createElement('script');
     gc.dataset.goatcounter = 'https://' + GOATCOUNTER_CODE + '.goatcounter.com/count';
     gc.src = 'https://gc.zgo.at/count.js'; gc.async = true;
+    /* count.js は URL の「?」以降をそのまま送る。送ってよいのは utm_source・utm_medium・utm_campaign
+       (英数字と _ . -、64 字まで)だけなので、送る間だけ URL をその 3 つに絞り、すぐ元に戻す
+       (2026-12-15。画面が読む URL は変えない)。そのために自動の送信を止め、読み込みの後に自分で送る。 */
+    const UTM_OK = /^utm_(source|medium|campaign)=[A-Za-z0-9_.-]{1,64}$/;
+    /* 絞れなかったときは送らない(失敗したら全部送る、にしない)。 */
+    const withCleanQuery = (fn) => {
+      const s = location.search;
+      let orig = null;
+      if (s) {
+        const keep = s.slice(1).split('&').filter((p) => UTM_OK.test(p));
+        const clean = keep.length ? '?' + keep.join('&') : '';
+        if (clean !== s) {
+          try { history.replaceState(history.state, '', location.pathname + clean + location.hash); }
+          catch (e) { return undefined; }
+          orig = location.pathname + s + location.hash;
+        }
+      }
+      try { return fn(); }
+      finally { if (orig !== null) { try { history.replaceState(history.state, '', orig); } catch (e) {} } }
+    };
+    /* 参照元も「?」と「#」より前だけを送る(サイト内の前のページの URL に付いていた文字列を送らないため)。 */
+    const cleanReferrer = () => String(document.referrer || '').split(/[?#]/)[0];
+    window.goatcounter = Object.assign(window.goatcounter || {}, { no_onload: true });
+    gc.addEventListener('load', () => {
+      const g = window.goatcounter;
+      if (!g || typeof g.count !== 'function' || window.__bridgeNoCount) return;
+      const raw = g.count;
+      g.count = (vars) => {
+        const v = Object.assign({}, vars || {});
+        if (!v.referrer) v.referrer = cleanReferrer();
+        return withCleanQuery(() => raw(v));
+      };
+      const first = () => { try { g.count(); } catch (e) {} };
+      if (document.visibilityState === 'hidden') {
+        const once = () => { if (document.visibilityState !== 'visible') return; document.removeEventListener('visibilitychange', once); first(); };
+        document.addEventListener('visibilitychange', once);
+      } else first();
+      try { if (typeof g.bind_events === 'function') g.bind_events(); } catch (e) {}
+    });
     document.head.appendChild(gc);
   }
   /* ---- 操作の計測(GoatCounter のイベント。2026-11-03 の計測の便) ----

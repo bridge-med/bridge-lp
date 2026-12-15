@@ -41,7 +41,7 @@ const THEME_SCRIPT = "(function(){var t=null;try{t=localStorage.getItem('bridge-
      count.js は location.search を送るため、読み込みの前に退避して URL から消す。
      残すのは、どこから来たかの印(utm_source / utm_medium / utm_campaign。値は英数字と _ . - の64字まで)だけ
      (manager-starter と同じ決まり。2026-12-15)。medops.js は window.__bridgeQuery を読む。 */
-  + "(function(){try{var s=location.search;window.__bridgeQuery=s;if(s&&history.replaceState){var k=s.slice(1).split('&').filter(function(p){return /^utm_(source|medium|campaign)=[A-Za-z0-9_.-]{1,64}$/.test(p)});history.replaceState(history.state,'',location.pathname+(k.length?'?'+k.join('&'):'')+location.hash)}}catch(e){}})();";
+  + "(function(){var s=location.search;window.__bridgeQuery=s;if(!s)return;try{var k=s.slice(1).split('&').filter(function(p){return /^utm_(source|medium|campaign)=[A-Za-z0-9_.-]{1,64}$/.test(p)});history.replaceState(history.state,'',location.pathname+(k.length?'?'+k.join('&'):'')+location.hash)}catch(e){window.__bridgeNoCount=1;window.goatcounter={no_onload:true,no_events:true}}})();";
 
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">';
 
