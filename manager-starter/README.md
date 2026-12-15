@@ -54,6 +54,8 @@ scripts/manager-starter/
 4. `ship` スキルに従って出荷
 
 - 価格変更: `site.mjs` の `pricing` だけ
+- パックの販売の切り替え: `product.mjs` の `purchaseUrl` に note の販売記事の URL を入れる(1か所)。空の間は「決済準備中」の表示のまま
+- 経営者の判断待ちの事項(使える範囲・配り方・特定商取引法に基づく表記の置き場所・実機で確かめた環境): `product.mjs` の `DECISIONS`。既定の値では公開の文は変わらない。特商法の置き場所が決まるまで、販売には切り替えられない(build が止まる)
 - 診断の質問変更: `diagnosis.mjs`(質問は areaId 4種に3問ずつ。結果は最低点領域で決まる)
 - ブランド名変更: `site.mjs` の `name` → 再生成
 - `status:'draft'` はページ生成・一覧表示なし(憲法第14条)。パックの公開保留も `product.mjs` の status 1箇所
