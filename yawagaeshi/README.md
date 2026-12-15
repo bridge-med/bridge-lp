@@ -121,6 +121,9 @@ ReplyService.regenerate(request, label, mode) // もっと丁寧に / もっと�
 
 ## AI API 連携（Gemini / Cloudflare Worker）
 
+> **AI・API の方針（2026-12-15、経営者決定 D-2026-084）**: BRIDGE は Gemini API を原則使いません。この Gemini 連携は、経営者の承認（理由・代替手段・見込みの費用を示したうえでの個別承認）なしに、新しく有効化・配置しません。正本は非公開リポジトリ `bridge-hq` の `ops/ai-api-policy.md` です。すでに配置済みのものがある場合は、止める前に影響と移行の方法を整理します。
+
+
 API キーを**フロントエンドへ直接埋め込まない**構成です。
 
 ```
