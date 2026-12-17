@@ -105,7 +105,10 @@
 @media(max-width:860px){.cat-head{grid-template-columns:1fr}.cat-head p{justify-self:start}}
 .items{max-width:var(--max);margin:0 auto;border-top:1px solid var(--line)}
 .item{display:grid;grid-template-columns:168px minmax(0,1fr) auto;gap:8px 28px;align-items:center;padding:clamp(16px,2.4vh,22px) 0;border-bottom:1px solid var(--line);transition:background .3s}
-.item[hidden]{display:none}
+.item[hidden],.item-guide[hidden]{display:none}
+.item:has(+ .item-guide){border-bottom:0;padding-bottom:4px}
+.item-guide{display:flex;align-items:center;min-height:44px;margin:0;padding:0 0 10px 196px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-2);text-decoration:underline;text-underline-offset:4px}
+.item-guide:hover{color:var(--blue)}
 .item:hover{background:color-mix(in srgb,var(--blue) 4%,transparent)}
 .item:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .item-shot{width:168px;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:3px;background:var(--bg-3);display:block}
@@ -120,6 +123,7 @@
 .item-cta .ar{transition:transform .3s var(--ease)}
 .item:hover .item-cta .ar{transform:translateX(5px)}
 @media(max-width:860px){
+  .item-guide{padding-left:120px}
   .item{grid-template-columns:104px minmax(0,1fr);gap:6px 16px;align-items:start}
   .item-shot{width:104px}
   .item-cta{grid-column:2;min-height:0;padding-top:4px}
@@ -190,6 +194,20 @@
       <span class="d">臨時休診・診療時間の変更などの院内掲示を、種類を選んで数カ所埋めるだけでA4とSNS用の文面に。受付・事務の方に。</span>
       <span class="go">掲示をつくる <span class="ar" aria-hidden="true">→</span></span>
     </a>
+  </div>
+</section>
+
+<!-- 使う前に、見る・試す(2026-12-16 V4 から移植)。押したときだけ動く説明の例。数値はすべて架空で、製品本体の結果や実績ではない -->
+<section class="sec guides-sec" id="guides" aria-labelledby="guidesTitle">
+  <div class="first-head">
+    <div class="eyebrow">Guides — 使う前に、見る・試す</div>
+    <h2 id="guidesTitle">画面と使い方を、先に確かめる</h2>
+    <p>28点すべてに、対象者・最初の使い方・使う前に知っておくことをまとめた案内があります。次の3つは、押して動きを確かめられます(数値は説明用の架空の例です)。</p>
+  </div>
+  <div class="rows">
+    <a class="row" href="../rehaboard/index.html#screen-walk"><span class="row-num">01</span><span class="row-t">RehaBoard<span class="en">Manage</span></span><span class="row-p">月次レビューで見る3つの数字を、デモの画面の上で順に示します。</span><span class="row-arr" aria-hidden="true">→</span></a>
+    <a class="row" href="../consult-simulator/index.html#queue-guide"><span class="row-num">02</span><span class="row-t">ConsultSim<span class="en">Manage</span></span><span class="row-p">1診と2診で、同じ来院時刻の待ち時間がどう変わるかを比べます。</span><span class="row-arr" aria-hidden="true">→</span></a>
+    <a class="row" href="guide/clinic-flow-3d/index.html"><span class="row-num">03</span><span class="row-t">クリニックタウン3D<span class="en">Learn</span></span><span class="row-p">設定を1つ変えたとき、1日の結果のどこを見直すかを確かめます。</span><span class="row-arr" aria-hidden="true">→</span></a>
   </div>
 </section>
 
@@ -333,6 +351,9 @@ window.addEventListener('DOMContentLoaded', () => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const thumb = p => '../images/products/thumbs/' + p.img.replace('.png', '.webp');
   const useOf = id => USES.find(u => u.id === id);
+  // 使い方の案内(products/guide/<id>/)。紹介 LP を持つ2点は、LP の中の操作例へ
+  const GUIDE_AT = { rehaboard: '../rehaboard/index.html#screen-walk', 'consult-simulator': '../consult-simulator/index.html#queue-guide' };
+  const guideOf = p => GUIDE_AT[p.id] || 'guide/' + p.id + '/index.html';
   const ctaOf = p => esc(p.cta) + (p.ext ? ' ↗' : '') + ' <span class="ar" aria-hidden="true">→</span>';
 
   // 用途ごとのセクションと行
@@ -367,6 +388,11 @@ window.addEventListener('DOMContentLoaded', () => {
         '</span>' +
         '<span class="item-cta">' + ctaOf(p) + '</span>';
       list.appendChild(a);
+      const g = document.createElement('a');
+      g.className = 'item-guide';
+      g.href = guideOf(p);
+      g.textContent = p.name + 'の使い方を見る';
+      list.appendChild(g);
     });
     root.appendChild(sec);
   });
@@ -385,6 +411,7 @@ window.addEventListener('DOMContentLoaded', () => {
       sec.querySelectorAll('.item').forEach(a => {
         const hit = (use === 'all' || a.dataset.use === use) && words.every(w => a.dataset.text.includes(w));
         a.hidden = !hit; if (hit) k++;
+        if (a.nextElementSibling && a.nextElementSibling.classList.contains('item-guide')) a.nextElementSibling.hidden = !hit;
       });
       sec.hidden = k === 0; shown += k;
     });

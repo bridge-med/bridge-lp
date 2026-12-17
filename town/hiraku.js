@@ -27,6 +27,7 @@ else boot();
 
 function boot() {
   R.classList.add('js');
+  const refined = R.classList.contains('refined'), direct = R.classList.contains('town-direct');
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
   const hero = $('#top'), canvas = $('#world'), still = $('#still'), poster = $('#poster');
@@ -46,8 +47,9 @@ function boot() {
     chev: '<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>'
   };
   let ctl = null, openId = null, opener = null, touched = false, paused = false;
+  let returnY = null, directoryVisit = false;
   let clOpen = false, clOn = false, clSheetH = '';   // 閉じ(広場の見晴らし)で建物をひらいたとき: カメラは見晴らしのまま、パネルは止めた画像のときと同じ中身(写しと建物の中の絵)。clOn は閉じの島の札が出ている間
-  const live3d = () => !!ctl && !clOpen;   // 立体がその建物をひらいて見せているか(閉じでひらいたときは、立体は見晴らしのまま)
+  const live3d = () => !!ctl && !clOpen && !directoryVisit;   // 立体がその建物をひらいて見せているか(閉じでひらいたときは、立体は見晴らしのまま)
   let tagFor = null, tagTimer = 0, hoverId = null;
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 使えなくても壊れない */ } } };
   let nudgeOn = !store.get('bridge-hiraku-touched') && Q.get('nudge') !== '0';   // 最初の訪問だけ
@@ -340,16 +342,20 @@ function boot() {
   function openB(id, from, opt = {}) {
     if (openId === id) return;
     const wasOpen = !!openId;
-    if (!wasOpen) clOpen = R.classList.contains('scrub');   // 舞台の上(閉じ)でひらいた: 立体は見晴らしのまま(カメラを動かさない。閉じれば同じ見晴らしのまま)
+    if (!wasOpen && refined) {
+      returnY = window.scrollY;
+      directoryVisit = !!opt.directory;
+    }
+    if (!wasOpen) clOpen = R.classList.contains('scrub') && !directoryVisit;   // 舞台の上(閉じ)でひらいた: 立体は見晴らしのまま(カメラを動かさない。閉じれば同じ見晴らしのまま)
     R.classList.toggle('clopen', clOpen);   // PC: パネルを左の言葉の列の上に(島の建物を隠さない)
-    openId = id; opener = from || (clOpen ? $('#clsH') : hits.get(id));
+    openId = id; if (!refined || !wasOpen) opener = from || (clOpen ? $('#clsH') : hits.get(id));
     showTag(null); hoverId = null; clearFind(); armXY = mouseXY.slice();
     listOpen(false, true); ovTags(false);
     fillPanel(id);
     R.classList.add('opened');
     if (live3d()) ctl.open(id);
     else if (clOpen && ctl && ctl.glow) ctl.glow(id);   // 閉じ: ひらいている建物を明るく(下の道の先に乗せたときと同じ光り方)
-    if (id === 'plaza' && !clOpen && (!ctl || reduce())) ovTags(true);   // 動いているときは、見晴らしに着いてから(onOpened)
+    if (id === 'plaza' && !clOpen && !directoryVisit && (!ctl || reduce())) ovTags(true);   // 動いているときは、見晴らしに着いてから(onOpened)
     // パネルは押したその場で出し、町に寄る動きの間に現れる(0.26 秒後。CSS の時計なので、描画が重い端末でも、こまの数によらない)
     const enter = !(wasOpen || !live3d() || reduce() || opt.now);
     clSheetH = '';
@@ -373,6 +379,10 @@ function boot() {
     clOpen = false; R.classList.remove('clopen');
     writeHash();
     if (PERF) PERF.mark('close', id);
+    const y = returnY;
+    returnY = null;
+    directoryVisit = false;
+    if (back && refined && y !== null && Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
     if (back && opener) opener.focus({ preventScroll: true });
     say.textContent = BY_ID[id].name + 'を閉じました';
   }
@@ -398,6 +408,18 @@ function boot() {
   }
   pName.addEventListener('click', () => listOpen(pList.hidden));
   $('#pClose').addEventListener('click', () => closeB());
+  if (refined) for (const a of $$('.field-guide a[href^="#town/"],.town-quick a[href^="#town/"]')) {
+    a.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const id = a.hash.split('/')[1];
+      if (!BY_ID[id]) return;
+      const directory = !!a.closest('.field-guide');
+      if (!directory && busy() && !direct) return;
+      e.preventDefault();
+      firstTouch();
+      openB(id, a, { directory, now: directory });
+    });
+  }
 
   /* ---------- 広場の見晴らし: 建物の上の名前の札(ふれると、その建物へ渡る)。キーボードと読み上げは、パネルの「行き先を選ぶ」で ---------- */
   function ovTags(on) {
@@ -571,7 +593,7 @@ function boot() {
   panel.addEventListener('click', e => { if (performance.now() - swallow < 350 && head.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);   // 引いたあとの click は押したことにしない
 
   /* ---------- 見出しの帯: 最初の画面を過ぎたら、小さく上に固定(下の節からもヘッダーに届く)。ひらいている間は、いまのまま ---------- */
-  if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { if (!en.isIntersecting && openId) closeB(false); }, { rootMargin: '-72px 0px 0px 0px' }).observe(hero);   // ひらいたまま町が画面から出たら閉じる(ハッシュも消える)。帯の固定は、舞台の位置で決める(onStage)
+  if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { if (!en.isIntersecting && openId && !directoryVisit) closeB(false); }, { rootMargin: '-72px 0px 0px 0px' }).observe(hero);   // ひらいたまま町が画面から出たら閉じる(ハッシュも消える)。帯の固定は、舞台の位置で決める(onStage)
 
   /* ---------- ヘッダー・メニュー・フッター: 語・行き先・列は shared/bridge.js の NAV・CTA・フッターの列から描く(唯一の情報源。ia 提案 c・f) ----------
      受け取り口は bridge.js の window.BRIDGE(NAV=CTA を除く7つ・primary はヘッダーに常に出すもの/CTA/FOOTER=4列/PRIVACY。項目は { id, en, label, d, href(ROOT 解決済み), ext, primary })。
@@ -888,11 +910,13 @@ function boot() {
     stillKick();
   }
   function onStage() {
-    sq = 0; rawP = stageP();
+    sq = 0; rawP = direct ? 0 : stageP();
+    if (direct) rawA = 1;
     if (clOpen && openId && rawP < CL.tags[0]) closeB(false);   // 閉じでひらいたまま、閉じの前(病院の中)へ戻ったら閉じる
     const hb = hero.getBoundingClientRect(); R.classList.toggle('past', hb.top < -2); R.classList.toggle('gone', hb.bottom < 0);
     R.classList.toggle('hdband', hb.top < -2);   // v7: 舞台が外れたら(閉じの言葉が見出しの下へ入り始めたら)、見出しの帯を小さく固定。地はフッターと同じ。舞台の間は帯を出さない
     // 表示の進みをすぐ合わせる: 読み込んだ時点・舞台が画面の外(フッターまで一気に。舞台を抜けて、町が半分より多く上へ出たら)・最初の画面へ一気に戻った(画面の外や、着いた所で追いかけを描かない)
+    if (direct) return;  // Regular document scroll, no scene progress linked to it.
     const jump = stageFirst || hb.bottom < hb.height * .5 || (rawP <= .02 && Math.abs(shownP - rawP) > .1), now = performance.now(), free = now < freeTil || (freeQ != null && now < freeEnd);   // キーボードで進めた滑らかなスクロールが着くまでは、外したまま(4 秒まで)
     if (freeQ != null && Math.abs(rawP - freeQ) < .005) freeQ = null;
     if (ctl && ctl.akariTo && akq()) ctl.akariTo(rawA, stageFirst || hb.bottom < hb.height * .5 || rawP > AK_CUT)   /* 舞台の中へ一気に飛んだら、区間の追いかけを描かない(舞台の途中で時刻が替わらないように) */; else shownA = rawA;
@@ -928,7 +952,7 @@ function boot() {
   if (goA) goA.addEventListener('focus', () => { const go = rawP < .86 || rawP > CQ(.14); rush(go ? CQ(.05) : null); if (go) scrollTo({ top: yOf(CQ(.05)), behavior: reduce() ? 'auto' : 'smooth' }); });   // 下の入口が出る所(1F。.84–.88。病院を出る +.15 より前)まで
   // v7 閉じ: キーボードで道の先・文字リンクに来たら、それが出ている所(+.94)まで舞台を進める。乗せる・Tab で来ると、島の上のその札と建物が明るく
   for (const a of $$('#cls a')) {
-    a.addEventListener('focus', () => { if (!reduce() && !flow && rawP < CL.go[1]) { rush(CQ(.94)); scrollTo({ top: yOf(CQ(.94)), behavior: 'smooth' }); } });
+    a.addEventListener('focus', () => { if (!direct && !reduce() && !flow && rawP < CL.go[1]) { rush(CQ(.94)); scrollTo({ top: yOf(CQ(.94)), behavior: 'smooth' }); } });
     const id = a.dataset.id; if (!id) continue;
     const on = v => { for (const t of $$('.ctag[data-id="' + id + '"]')) t.classList.toggle('hi', v); if (ctl && ctl.glow) ctl.glow(v ? id : null); };
     a.addEventListener('mouseenter', () => on(true)); a.addEventListener('mouseleave', () => on(false));
@@ -1104,8 +1128,8 @@ function boot() {
       }, { once: true });
       if (paused) ctl.setPaused(true);
       // 止めた画像のうちにひらいていた建物(戻ってきたときのハッシュも)は、飛ばずに、その姿から立体にする
-      if (!clOpen) for (const f of $$('.pent .pshot', pTools)) { f.parentNode.classList.remove('shot'); f.remove(); }   // 写しの元は、町の中の画面ひとつに
-      if (openId && !clOpen) { pStill.hidden = true; await ctl.restore(openId, openId === 'plaza' ? null : pinSid); if (openId) { applyFind(); if (openId === 'plaza') ovTags(true); revealRow(pinSid); } }
+      if (!clOpen && !directoryVisit) for (const f of $$('.pent .pshot', pTools)) { f.parentNode.classList.remove('shot'); f.remove(); }   // 写しの元は、町の中の画面ひとつに
+      if (openId && !clOpen && !directoryVisit) { pStill.hidden = true; await ctl.restore(openId, openId === 'plaza' ? null : pinSid); if (openId) { applyFind(); if (openId === 'plaza') ovTags(true); revealRow(pinSid); } }
       // 寄っている途中で立体に替わったら、いまの進みの姿から。止めた画像は、立体がその姿を描いてから外す(最初の画面の言葉や閉じた病院が、1こま出ないように)
       const unshut = () => { poster.style.opacity = ''; if (!R.classList.contains('akp')) poster.style.transform = ''; R.classList.remove('shut-on'); };
       fOn = false; if (fRaf) { cancelAnimationFrame(fRaf); fRaf = 0; }   // ここからは立体が表示の進みを持つ(#slow なら goStill で止めた画像の側へ戻す)
