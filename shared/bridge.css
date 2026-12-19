@@ -300,7 +300,7 @@ a.row:hover .row-arr{transform:translateX(6px);color:var(--blue)}
 .footer-col a:hover{color:var(--ink)}
 .footer-base a{position:relative}
 .footer-base a::after{content:'';position:absolute;inset:-17px -8px} /* タップ領域44px */
-.footer-base{max-width:var(--max);margin:44px auto 0;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:500 10px/1.8 var(--en);letter-spacing:0.1em;color:var(--ink-4)}
+.footer-base{max-width:var(--max);margin:44px auto 0;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:500 10px/1.8 var(--en);letter-spacing:0.1em;color:var(--ink-3)}
 @media(max-width:860px){.footer-grid{grid-template-columns:1fr 1fr}}
 
 /* ===== 文字リンク(主ボタンの横・リードの下の一歩。3ページ目=services で昇格。B-23 を閉じる。designer 2026-10-11) ===== */

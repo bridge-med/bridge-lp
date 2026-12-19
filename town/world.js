@@ -87,6 +87,8 @@ export function groundY(x, z) {
 export const U = {
   uNight: { value: 0 }, uTime: { value: 0 },
   uHi: { value: -1 }, uHiAmt: { value: 0 }, uHiColor: { value: new THREE.Color('#FFE7C2') },
+  // 灯りが渡る(トップの最初の区間): 夜の灯りに「届いたか」を掛ける。uWave = 病院の位置 xz・届いた距離(病院と家並み。負なら掛けない=いつもの町)・縁のやわらかさ。uLitA/B = 建物ごと(番号 1〜4・5〜8)
+  uWave: { value: new THREE.Vector4(0, 0, -1, 1.4) }, uLitA: { value: new THREE.Vector4(1, 1, 1, 1) }, uLitB: { value: new THREE.Vector4(1, 1, 1, 1) },
   uFocus: { value: -1 }, uDim: { value: 0 },
   uAir: { value: 0 }, uMainInv: { value: new THREE.Matrix4() }, uMainB: { value: new THREE.Vector2(0, 0) },   // v6: 病院に着いたとき、主棟(uFocus の建物の uMainB の内側)のほかを、光の計算のあとでその時刻の空気(uHazeC)へ溶かす割合(建物 .45・地面 .25)。最初の画面は 0
   // v6(見直し 第1回): 主棟の外形に重なる物と、画面で 8px 以内に接する物は .85 まで溶かす(一個の物として切り出す)。uMainD = 主棟の座標でのカメラの向き(xyz)と余白(w)、
@@ -111,7 +113,15 @@ export const U = {
 /* 空の見え方の画像。読めるまでは白(効かない)。makeSceneAsync と撮る道具は skyReady を待つ
    灰色の画像なので、1色分(R8)で GPU に載せる(RGBA のままだと 2048×1536 で約 12.6MB、R8 で約 3.1MB。qa 2026-11-28)
    立体が画像を待ちきれずに作られたとき(SKY_LATE)は、届いた時点で 0.4 秒かけて暗がりを入れる(動きを減らす設定では即時。designer 2026-11-28) */
-const SKY_K = .6;
+// 磨いた見た目(トップの html.refined と対)。質感は物体空間の計算だけで、テクスチャも描画回数も増やさない
+const REFINED = typeof document !== 'undefined' && document.documentElement.classList.contains('refined');
+/* 磨いた見た目の係数はここ一か所(design-system §1「立体の色は描画コードの一か所」。designer 2026-12-16)。
+   昼・夕・夜に同じだけ掛かる。sky=空の見え方の強さ、fill=補助光、exp=露光、env=映り込み、warm=足元の暖色の偏り(plateFinish。REFINED のときだけ入る) */
+const REFINE = REFINED
+  ? { sky: .68, fill: 1.11, exp: 1.025, env: 1.16, warm: 'vec3(.023,.008,-.008)' }
+  : { sky: .6, fill: 1, exp: 1, env: 1, warm: 'vec3(0.)' };
+const SKY_K = REFINE.sky;
+U.uSkyK.value = SKY_K;
 let SKY_LATE = false;
 U.uSky.value = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat, THREE.UnsignedByteType); U.uSky.value.needsUpdate = true;
 function skyFadeIn() {
@@ -143,7 +153,7 @@ const VCOMMON = `
 attribute vec2 aFx; attribute float aBid; attribute float aPart; attribute float aWin; attribute vec2 aLm; varying vec2 vLm;
 uniform float uOpenA; uniform float uOpenB; uniform float uRoofA; uniform float uRoofB; uniform float uLiftBid; uniform float uLift;
 uniform mat4 uPM[8];
-varying vec2 vFx; varying float vBid; varying float vWin; varying float vCut; varying float vHkY; varying vec3 vHkW;
+varying vec2 vFx; varying float vBid; varying float vWin; varying float vCut; varying float vHkY; varying vec3 vHkW; varying vec3 vPlate;
 mat4 hkPart(out float cut) {
   cut = 1.0;
   float an = floor(aPart / 10.0 + .01), pa = aPart - an * 10.0;
@@ -156,13 +166,13 @@ mat4 hkPart(out float cut) {
 }`;
 const VBEGIN = `float hkC; mat4 hkM = hkPart(hkC); vec3 transformed = (hkM * vec4(position, 1.0)).xyz;
 if (abs(aBid - uLiftBid) < .5) transformed.y += uLift;
-vFx = aFx; vBid = aBid; vWin = aWin; vLm = aLm; vCut = hkC; vHkW = (modelMatrix * vec4(transformed, 1.0)).xyz; vHkY = vHkW.y;`;
+vFx = aFx; vBid = aBid; vWin = aWin; vLm = aLm; vCut = hkC; vHkW = (modelMatrix * vec4(transformed, 1.0)).xyz; vHkY = vHkW.y; vPlate = position;`;
 const FCOMMON = `
-uniform float uNight; uniform float uTime; uniform float uHi; uniform float uHiAmt; uniform vec3 uHiColor;
+uniform vec4 uWave; uniform vec4 uLitA; uniform vec4 uLitB; uniform float uNight; uniform float uTime; uniform float uHi; uniform float uHiAmt; uniform vec3 uHiColor;
 uniform float uGroundCut; uniform float uArcFade; uniform float uAir; uniform mat4 uMainInv; uniform vec2 uMainB;
 uniform vec4 uMainD; uniform vec4 uMainY; uniform vec4 uMainP; uniform vec4 uMoon; uniform vec3 uMoonC;
 uniform float uFocus; uniform float uDim; uniform vec3 uGlowW; uniform vec3 uGlowI; uniform vec3 uGlowS; uniform vec3 uGlowC; uniform vec3 uGlowL; uniform vec3 uGlowK; uniform vec3 uHazeC; uniform float uHazeK; uniform float uArc; uniform float uRim; uniform vec3 uGlowR; uniform vec3 uGlowV; uniform float uDay; uniform vec3 uJoint;
-varying vec2 vFx; varying float vBid; varying float vWin; varying float vCut; varying float vHkY; varying vec3 vHkW;
+varying vec2 vFx; varying float vBid; varying float vWin; varying float vCut; varying float vHkY; varying vec3 vHkW; varying vec3 vPlate;
 varying vec2 vLm; uniform sampler2D uSky; uniform float uSkyK;
 float hkBayer(vec2 p) { vec2 q = mod(floor(p), 4.0); float i = q.x + q.y * 4.0;
   return (i < 1.0 ? 0. : i < 2.0 ? 8. : i < 3.0 ? 2. : i < 4.0 ? 10. : i < 5.0 ? 12. : i < 6.0 ? 4. : i < 7.0 ? 14. : i < 8.0 ? 6. : i < 9.0 ? 3. : i < 10.0 ? 11. : i < 11.0 ? 1. : i < 12.0 ? 9. : i < 13.0 ? 15. : i < 14.0 ? 7. : i < 15.0 ? 13. : 5.) / 16.0 + 1.0 / 32.0; }
@@ -193,6 +203,7 @@ float gk = vFx.x, gq = abs(gk - 10.0) < .5 ? 3.0 : abs(gk - 11.0) < .5 ? 2.0 : g
 vec3 hkG = gq < 1.5 ? uGlowW : gq < 2.5 ? uGlowI : gq < 3.5 ? uGlowS : gq < 4.5 ? uGlowC : gq < 5.5 ? uGlowL : gq < 6.5 ? uGlowK : gq < 7.5 ? uGlowI : uGlowS;
 float gi = gq < 1.5 ? 1.9 : gq < 3.5 ? 1.15 : gq < 4.5 ? .95 : gq < 5.5 ? 1.6 : gq < 6.5 ? 1.3 : .42;
 float hkN = (gq > 1.5 && gq < 3.5) || (gq > 6.5 && gq < 8.5) ? uArc : uNight;   // 広場の弧と床の帯は、夜だけ灯る(夕方は灯らない)
+if (uWave.z > -.5) hkN *= vBid > 1.5 ? dot(step(abs(vec4(1., 2., 3., 4.) - vBid), vec4(.5)), uLitA) + dot(step(abs(vec4(5., 6., 7., 8.) - vBid), vec4(.5)), uLitB) : 1.0 - smoothstep(uWave.z - uWave.w, uWave.z, length(vHkW.xz - uWave.xy));   // 灯りが渡る: 建物は建物ごと、病院と家並みは病院からの距離
 totalEmissiveRadiance += hkG * gi * step(.5, gq) * step(gq, 8.5) * hkLit * hkN;
 totalEmissiveRadiance += uGlowR * (1.0 - step(.5, abs(gk - 10.0))) * uRim * 1.4;   // 夕方: 砂の弧の縁が金に光る
 totalEmissiveRadiance += uGlowV * (1.0 - step(.5, abs(gk - 11.0))) * uRim * .4;   // 夕方: 藍の弧の上の縁が、空の藤色を拾う(冷たく、金より控えめ)
@@ -219,6 +230,18 @@ if (uAir > .001) {
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uHazeC, hkK * uAir * hkMain);
 }`;
 const TM = {};
+const plateFinish = `
+  // Fine mineral mottling in object space, tapered with derivative footprint.
+  // The last gate excludes the window/lighting geometry and keeps the cutaway readable.
+  vec3 p = vPlate;
+  vec3 fp = fwidth(p);
+  float soft = 1.0 - smoothstep(.07,.32,max(max(fp.x,fp.y),fp.z));
+  float coarse = sin(p.x*5.6 + sin(p.z*4.3))*sin(p.y*7.7 + p.z*5.5);
+  float fine = sin(p.x*33.4 + p.z*23.8)*sin(p.y*29.1 - p.z*37.7);
+  float matK = soft * (1.0-step(.5,vFx.x))*(1.0-step(.5,vFx.y))*(1.0-.68*uAir);
+  diffuseColor.rgb *= 1.0 + (coarse*.044 + fine*.022) * matK;
+  diffuseColor.rgb += diffuseColor.rgb * ${REFINE.warm} * (1.0-smoothstep(.05,.6,p.y)) * matK;
+`;
 function townMat(cls) {
   if (TM[cls]) return TM[cls];
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: { g: .28, s: .6, r: .92, f: .95 }[cls], metalness: 0, flatShading: cls === 'f' });
@@ -230,6 +253,7 @@ function townMat(cls) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FCOMMON)
       .replace('#include <clipping_planes_fragment>', 'if (vCut < .999 && hkBayer(gl_FragCoord.xy) >= vCut) discard;\nif (vCut > 1.5 && vHkY < uGroundCut) discard;\nif (uArcFade > .001 && (abs(vFx.x - 2.0) < .5 || abs(vFx.x - 3.0) < .5 || abs(vFx.x - 10.0) < .5 || abs(vFx.x - 11.0) < .5) && hkBayer(gl_FragCoord.xy) < uArcFade) discard;\n#include <clipping_planes_fragment>')
       .replace('#include <color_fragment>', `#include <color_fragment>
+${REFINED && cls !== 'g' ? plateFinish : ''}
 if (vFx.y > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.075, .095, .15), uNight * .82);
 // 夕方の藍の弧は、逆光の影絵(真っ黒にはしない。空の照り返しで、深い藍が残る。下の emissive)
 if (vFx.x > 6.5 && vFx.x < 8.5) diffuseColor.rgb = mix(diffuseColor.rgb, uJoint, uDay * (vFx.x < 7.5 ? .6 : .45));   // 昼の床のロゴの帯は、目地に近い濃さ(真上からは読める)
@@ -625,6 +649,48 @@ function paths(g) {
 }
 /* v7 閉じ: 広場の見晴らしで灯る道(広場の左の階段からアトリエへ・病院の裏から展望台へ)。いまの小道と同じ線の上に、細い帯を1つの形で重ねる。
    町の形(まとめた形)には手を入れない(最初の画面と寄る道筋の絵は v6 のまま)。素材と濃さは live.js が決める(描き方は外枠の切り口と同じ) */
+/* 灯りが渡る道すじ(トップの最初の区間): 病院 → 交差の広場(ロゴの2本の線が交わる所)→ 小道が枝分かれして各建物へ → 小道の先から環状の道へ出て、両まわりに。
+   届く順は、この道のりの長さだけで決まる(道具どうしの関係ではない)。小道と環状の道の内の縁に、細い光の帯を1つの形で重ねる(先頭が明るく、通ったあとは淡く残る)。
+   返すもの: mesh(帯。uT.value = 灯りが進んだ長さ)、arrive(建物ごとの道のり)、lamps(街灯の光のたまりごとの道のり。i = 頂点の始まり)、tmax(ぜんぶ届く長さ)、rmax(病院から島の縁まで) */
+export function lightRoute(S = LAST_S) {
+  const hp = S.B.hospital.grp.position, PF = plazaFrame(), X = PF.map([LOGO_X.u, LOGO_X.v]), dX = Math.hypot(X[0] - hp.x, X[1] - hp.z);
+  const FROM = { atelier: 'X', front: 'X', park: 'X', back: 'H', library: 'atelier', clinic: 'front', office: 'park', obs: 'back' }, lines = {};
+  const lineOf = id => {
+    if (lines[id]) return lines[id];
+    const pts = curveSF(PATHS.find(q => q.id === id).pts), cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const from = FROM[id]; let d0;
+    if (from === 'X') d0 = dX + Math.hypot(pts[0][0] - X[0], pts[0][1] - X[1]);
+    else if (from === 'H') d0 = Math.hypot(pts[0][0] - hp.x, pts[0][1] - hp.z);
+    else { const P = lineOf(from); let bi = 0, bd = 1e9; P.pts.forEach((q, i) => { const d = Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]); if (d < bd) { bd = d; bi = i; } }); d0 = P.d0 + P.cum[bi]; }
+    return (lines[id] = { pts, cum, d0, end: d0 + cum[cum.length - 1] });
+  };
+  for (const q of PATHS) lineOf(q.id);
+  const RR = ROAD_R - ROAD_W / 2 + .06;
+  const gates = Object.values(lines).map(l => { const e = l.pts[l.pts.length - 1]; return { a: Math.atan2(e[1], e[0]), d: l.end + Math.abs(RR - Math.hypot(e[0], e[1])) }; });
+  const ringD = a => Math.min(...gates.map(g => { let da = Math.abs(a - g.a) % TAU; if (da > Math.PI) da = TAU - da; return g.d + RR * da; }));
+  const pos = [], aD = [], aS = [], idx = [], HW = .16;
+  const strip = (n, at) => { const b = pos.length / 3; for (let i = 0; i < n; i++) { for (const sd of [-1, 1]) { const [x, z, d] = at(i, sd); pos.push(x, groundY(x, z) + .03, z); aD.push(d); aS.push(sd); } if (i) idx.push(b + i * 2 - 2, b + i * 2 - 1, b + i * 2, b + i * 2 - 1, b + i * 2 + 1, b + i * 2); } };
+  for (const l of Object.values(lines)) {
+    const n = l.pts.length;
+    strip(n, (i, sd) => { const a = l.pts[Math.max(0, i - 1)], c = l.pts[Math.min(n - 1, i + 1)], tl = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [l.pts[i][0] - (c[1] - a[1]) / tl * HW * sd, l.pts[i][1] + (c[0] - a[0]) / tl * HW * sd, l.d0 + l.cum[i]]; });
+  }
+  const N = 240; let ringFar = 0;
+  strip(N + 1, (i, sd) => { const a = i / N * TAU, d = ringD(a); ringFar = Math.max(ringFar, d); return [Math.cos(a) * (RR + .07 * sd), Math.sin(a) * (RR + .07 * sd), d]; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aD', new THREE.Float32BufferAttribute(aD, 1)); g.setAttribute('aS', new THREE.Float32BufferAttribute(aS, 1)); g.setIndex(idx);
+  const uT = { value: 0 }, uK = { value: 1 };
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: { uT, uK, uC: { value: walkLit(2, new THREE.Color()) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    vertexShader: 'attribute float aD; attribute float aS; varying float vD; varying float vS; void main(){ vD = aD; vS = aS; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uT; uniform float uK; uniform vec3 uC; varying float vD; varying float vS; void main(){ float e = uT - vD; if (e < 0.0) discard; float k = (smoothstep(0.0, .4, e) * .46 + exp(-e * 2.0) * 1.1) * (1.0 - smoothstep(.35, 1.0, abs(vS))) * uK; gl_FragColor = vec4(uC * k, 1.0); }'
+  }));
+  mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.castShadow = false; mesh.receiveShadow = false; mesh.userData.keep = true;
+  const arrive = { hospital: 0, plaza: dX, atelier: lines.atelier.end, library: lines.library.end, clinic: lines.clinic.end, park: lines.park.end, office: lines.office.end, observatory: lines.obs.end };
+  const lamps = [], pm = S.dyn && S.dyn.pools && S.dyn.pools.mesh;
+  if (pm) { const P = pm.geometry.attributes.position; for (let i = 0; i < P.count; i += 4) lamps.push({ i, d: ringD(Math.atan2((P.getZ(i) + P.getZ(i + 2)) / 2, (P.getX(i) + P.getX(i + 2)) / 2)) }); }
+  return { mesh, uT, uK, arrive, lamps, pools: pm ? pm.geometry.attributes.color : null, tmax: Math.max(...Object.values(arrive), ringFar) + 1.0, rmax: ROAD_R + ROAD_W + Math.hypot(hp.x, hp.z) + 1.6, origin: [hp.x, hp.z] };
+}
 export function closePaths(mat) {
   const lines = [PATHS.find(p => p.id === 'atelier').pts, [[-.6, -2.95], [-.6, -3.35], [-.8, -4.0], [.4, -4.5], [1.2, -4.75]]];
   const pos = [], nor = [], idx = [];
@@ -798,18 +864,31 @@ function busStop() {
 }
 
 /* ================================================================
-   人(インスタンス): 体と頭の2つ。顔は描かない。スクラブ(青緑・藍)・白衣・事務服・普段着
+   人(インスタンス。2026-12 作り直し): 腰で上衣と脚を分け、頭は大きめ(約3.6頭身)。髪は頭と別の部品。顔は描かない
+   上衣・頭・髪・髪の厚み、腕と脚の8節、手、靴。寸法(FIG)と形は、中の担当(interiors.js)と同じ。interiors.js は建物をひらいたときに
+   読まれるので、町を先に出すために、同じ定義をここに置く。スクラブ(青緑・藍)・白衣・事務服・普段着
    ================================================================ */
+const FIG = { headR: .064, hip: .17, sitHip: .0525, head: .223, shY: .123, shX: .079, hipX: .033, upper: .068, fore: .062, armR: .023, foreR: .02, handR: .017, thigh: .082, shin: .072, sitThigh: .105, legR: .031, shinR: .026, shoeH: .016 };
+const HAIR2 = [null, [[0, .55, -.95], [.36, .36, .36]], [[0, -.36, -.3], [1.0, .6, .82]]];   // 髪型: 0 短い / 1 まとめ髪 / 2 ボブ。[頭の中心からの位置, 大きさ](頭の半径で)
 function personGeos() {
-  const H = PERSON_H;
-  const pts = [[0, 0], [.055, 0], [.06, .1], [.064, .2], [.075, .25], [.082, .3], [.07, .34], [.04, .355], [0, .36]].map(([x, y]) => new THREE.Vector2(x * H / .44, y * H / .44));
-  const body = new THREE.LatheGeometry(pts, 8);
-  const head = new THREE.SphereGeometry(.052 * H / .44, 8, 6); head.translate(0, .405 * H / .44, 0);
-  const hc = new Float32Array(head.attributes.position.count * 3);
-  for (let i = 0; i < head.attributes.position.count; i++) { const y = head.attributes.position.getY(i) - .405 * H / .44, z = head.attributes.position.getZ(i); const hair = y > -.004 || (z < -.01 && y > -.03); hc.set(hair ? [.32, .27, .24] : [1, 1, 1], i * 3); }
-  head.setAttribute('color', new THREE.BufferAttribute(hc, 3));
-  return { body, head };
+  const body = new THREE.LatheGeometry([[0, -.02], [.063, -.02], [.06, .04], [.064, .088], [.077, .112], [.08, .13], [.064, .146], [.024, .153], [0, .153]].map(([x, y]) => new THREE.Vector2(x, y)), 12); body.scale(1, 1, .66); body.computeVertexNormals();
+  const head = new THREE.SphereGeometry(FIG.headR, 14, 10); head.scale(.95, 1, .97);
+  // 髪: 頭より一回り大きい帽子。生え際は斜めの面で切り、前髪は片側へ流す
+  const R = FIG.headR * 1.09, src = new THREE.SphereGeometry(R, 18, 12).toNonIndexed(), a = src.attributes.position, nrm = src.attributes.normal, pos = [], nor = [];
+  for (let i = 0; i < a.count; i += 3) {
+    const x = (a.getX(i) + a.getX(i + 1) + a.getX(i + 2)) / 3 / R, y = (a.getY(i) + a.getY(i + 1) + a.getY(i + 2)) / 3 / R, z = (a.getZ(i) + a.getZ(i + 1) + a.getZ(i + 2)) / 3 / R;
+    if (y < .1 + .5 * z - .2 * x * Math.max(0, z)) continue;
+    for (let k = 0; k < 3; k++) { pos.push(a.getX(i + k), a.getY(i + k), a.getZ(i + k)); nor.push(nrm.getX(i + k), nrm.getY(i + k), nrm.getZ(i + k)); }
+  }
+  const hair = new THREE.BufferGeometry(); hair.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hair.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); hair.scale(.95, 1, .97);
+  const ball = new THREE.SphereGeometry(1, 8, 6);   // 手・まとめ髪・ボブの後ろの厚み
+  const shoe = new THREE.SphereGeometry(1, 8, 4, 0, TAU, 0, Math.PI / 2); shoe.scale(.027, .024, .044); shoe.translate(0, 0, .016);   // 靴: 低く、つま先の丸い形
+  { const a = shoe.attributes.position, c = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) c.fill(a.getY(i) < .004 ? .3 : 1, i * 3, i * 3 + 3); shoe.setAttribute('color', new THREE.BufferAttribute(c, 3)); }   // 靴底は暗く
+  const collar = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([.027, .147, .046, -.027, .147, .046, 0, .094, .054], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, .15, 1, 0, .15, 1, 0, .15, 1], 3)); return g; })();   // 白衣の首元の V字の合わせ(中の服の色)。上衣と同じ座標
+  return { body, head, hair, ball, shoe, collar };
 }
+/* 人の肌・髪・ズボン・靴の色は buildings.js の PALETTE の一か所から(中の人と同じ) */
+const SKIN = PALETTE.skin, HAIR = PALETTE.hair, PANTS = PALETTE.pants, SHOE = PALETTE.shoes;
 const CLOTH = { scrubT: '#4E9993', scrubI: '#33446A', coat: '#F3F1EB', officeG: '#5A646E', officeN: '#2F3B4E', c1: '#C79B87', c2: '#8FB1D1', c3: '#D7C7AC', c4: '#6F8A6A', c5: '#B07F5F', c6: '#E8E2D6' };
 
 /* ================================================================
@@ -956,8 +1035,8 @@ function lampPools(world, dyn, angles) {
     for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const du = (u * 2 - 1) * RT, dv = (v * 2 - 1) * RN; pos.push(cx + tx * du + nx * dv, .03, cz + tz * du + nz * dv); uv.push(u, v); }
     idx.push(b, b + 1, b + 2, b, b + 2, b + 3);   // 上を向く面(片面で1回だけ描く)
   }
-  const geom = new THREE.BufferGeometry(); geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geom.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geom.setIndex(idx); geom.computeBoundingSphere();
-  const mat = new THREE.MeshBasicMaterial({ map: tex, color: '#FFC88A', transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
+  const geom = new THREE.BufferGeometry(); geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geom.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geom.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pos.length).fill(1), 3)); geom.setIndex(idx); geom.computeBoundingSphere();
+  const mat = new THREE.MeshBasicMaterial({ map: tex, color: '#FFC88A', vertexColors: true, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
   mat.onBeforeCompile = s => { s.uniforms.uNight = U.uNight; s.fragmentShader = 'uniform float uNight;\n' + s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a *= uNight;'); };
   mat.customProgramCacheKey = () => 'hk-pool';
   const m = new THREE.Mesh(geom, mat); m.userData.keep = true; m.renderOrder = 1; m.visible = false; world.add(m);
@@ -1004,8 +1083,7 @@ function signAtlas() {
 /* ---------- 人: 建物の役割と時間帯に結びつけて動く(BRIEF 10.2「町の生活感」)。目立つ出来事は約5秒に1つ、騒がしくしない ----------
    腕と腿は、中の担当(interiors.js)の LIMB_GEO・LIMB と同じ形と寸法(公園の中の人とそろえる)。interiors.js は建物をひらいたときに
    読まれるので、町を先に出すために、同じ定義をここに置く */
-const LIMB_GEO = (() => { const g = new THREE.CylinderGeometry(1, .9, 1, 5, 1, true); g.translate(0, -.5, 0); return g; })();
-const LIMB = { shoulder: [.082, .3], upper: .085, fore: .08, armR: .016, foreR: .014, hip: [.036, .075], thigh: .12, legR: .021, shinR: .018 };
+const LIMB_GEO = (() => { const g = new THREE.CylinderGeometry(1, .88, 1, 8, 1, true); g.translate(0, -.5, 0); return g; })();
 /* 出来事の暦: CYC 秒の輪の中に、5.2 秒おきに出来事が始まる。時間帯(昼・夕・夜)ごとに並びが違う。夜は静か */
 const CYC = 36.4, SLOT = 5.2;
 const SCHED = [
@@ -1015,11 +1093,11 @@ const SCHED = [
 ];
 const EVD = { commute: 16, commute2: 16, lunch: 27, library: 21, clinic: 13, gallery: 17, bus: 24, bus2: 24, night: 15, night2: 15, ambulance: 24 };
 function people(world, dyn, rnd, B, plazaInfo, pathPts) {
-  const { body, head } = personGeos();
+  const G = personGeos();
   const N = 42;
-  const mk = (g, vc) => { const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .85, vertexColors: !!vc }), N); m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false; world.add(m); return m; };
-  const bodyM = mk(body), headM = mk(head, true); headM.castShadow = false;
-  const skins = ['#EECFB8', '#E0BB9B', '#CBA282'], col = new THREE.Color();
+  const mk = (g, n = N, vc = false) => { const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .85, vertexColors: vc }), n); m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; world.add(m); return m; };
+  const bodyM = mk(G.body), headM = mk(G.head), hairM = mk(G.hair), hair2M = mk(G.ball), handM = mk(G.ball, N * 2), shoeM = mk(G.shoe, N * 2, true), collarM = mk(G.collar); bodyM.castShadow = true;
+  const col = new THREE.Color();
   const doorOf = (id, k = 0) => { const b = B[id]; if (!b) return null; const [dx, dz] = b.ex.door; const v = new THREE.Vector3(dx + k, 0, dz).applyEuler(b.grp.rotation).add(b.grp.position); v.y = 0; return v; };
   const fwd = id => new THREE.Vector3(0, 0, 1).applyEuler(B[id].grp.rotation);
   const kinds = [];
@@ -1070,27 +1148,28 @@ function people(world, dyn, rnd, B, plazaInfo, pathPts) {
   while (kinds.length > N) kinds.pop();
   // 服の色と袖(スクラブは半袖で、前腕は肌)。座る人には腿とすねも
   const outfits = ['scrubT', 'scrubI', 'coat', 'c1', 'officeG', 'c2', 'officeN', 'c3', 'c4', 'c5', 'c6', 'c2', 'c3'];
-  let nl = 0;
-  kinds.forEach((k, i) => { k.li = nl; k.ln = k.k === 'ev' && (k.ev === 'lunch' || k.seated) ? 8 : 4; nl += k.ln; });
-  const limbM = new THREE.InstancedMesh(LIMB_GEO, new THREE.MeshStandardMaterial({ roughness: .85 }), nl); limbM.frustumCulled = false; limbM.castShadow = false; world.add(limbM);
+  kinds.forEach((k, i) => { k.li = i * 8; k.ln = 8; });
+  const limbM = mk(LIMB_GEO, N * 8);
   const P = [];
   kinds.forEach((k, i) => {
-    const o = k.o || outfits[i % outfits.length], cloth = CLOTH[o], skin = skins[i % 3], pants = o === 'scrubT' || o === 'scrubI' ? cloth : ['#4B5563', '#5B544D', '#3E4A5C', '#6B6355'][i % 4];
-    const short = o === 'scrubT' || o === 'scrubI' || (o.startsWith('c') && i % 3 === 0);
-    bodyM.setColorAt(i, col.set(cloth)); headM.setColorAt(i, col.set(skin));
-    const cols = [cloth, short ? skin : cloth, cloth, short ? skin : cloth, pants, pants, pants, pants];
-    for (let j = 0; j < k.ln; j++) limbM.setColorAt(k.li + j, col.set(cols[j]));
-    P.push(Object.assign(k, { i, pos: new THREE.Vector3(), yaw: 0, s: 1 }));
+    const o = k.o || outfits[i % outfits.length], cloth = CLOTH[o], skin = SKIN[i % SKIN.length], scrub = o === 'scrubT' || o === 'scrubI', pants = scrub ? cloth : PANTS[i % 4];
+    const short = scrub || (o.startsWith('c') && i % 3 === 0), th = o === 'coat' ? cloth : pants;   // 白衣は、腿までが裾
+    bodyM.setColorAt(i, col.set(cloth)); headM.setColorAt(i, col.set(skin)); hairM.setColorAt(i, col.set(HAIR[[0, 1, 2, 0, 4, 1, 2, 3][i % 8]])); hair2M.setColorAt(i, col); collarM.setColorAt(i, col.set(CLOTH.scrubI));   // 白髪は8人に1人
+    const cols = [cloth, short ? skin : cloth, cloth, short ? skin : cloth, th, pants, th, pants];
+    for (let j = 0; j < 8; j++) limbM.setColorAt(k.li + j, col.set(cols[j]));
+    for (let j = 0; j < 2; j++) { handM.setColorAt(i * 2 + j, col.set(skin)); shoeM.setColorAt(i * 2 + j, col.set(SHOE[scrub || o === 'coat' ? 0 : 1])); }
+    P.push(Object.assign(k, { i, coat: o === 'coat', hs: [0, 1, 0, 2, 0][i % 5], pos: new THREE.Vector3(), yaw: 0, s: 1 }));
   });
-  for (let i = kinds.length; i < N; i++) { bodyM.setColorAt(i, col.set('#FFFFFF')); headM.setColorAt(i, col.set('#FFFFFF')); }
-  bodyM.count = headM.count = kinds.length;
-  dyn.people = { bodyM, headM, limbM, P, B };
+  const all = [bodyM, headM, hairM, hair2M, limbM, handM, shoeM, collarM];
+  for (const m of all) m.count = m.count / N * kinds.length;
+  dyn.people = { bodyM, headM, hairM, hair2M, limbM, handM, shoeM, collarM, all, P, B };
 }
 /* 時間帯(applyTod が覚える。0 昼 / 1 夕 / 2 夜)。live.js を変えずに、人の動きを時間帯で変える */
 let TODK = 0;
 const whenK = w => { const i = Math.min(1, Math.floor(TODK)), k = TODK - i; return lerp(w[i], w[Math.min(2, i + 1)], k); };
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _qt = new THREE.Quaternion(), _s = new THREE.Vector3(), _mt = new THREE.Matrix4(), _p = new THREE.Vector3(), _j = new THREE.Vector3(), _w = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 const AXX = new THREE.Vector3(1, 0, 0), AXZ = new THREE.Vector3(0, 0, 1), ZERO3 = new THREE.Vector3(0, 0, 0);
+const _d1 = new THREE.Vector3(), _d2 = new THREE.Vector3(), _nn = new THREE.Vector3(), _ank = new THREE.Vector3(), _hj = new THREE.Vector3(), DOWN3 = new THREE.Vector3(0, -1, 0), _gone = new THREE.Matrix4().compose(new THREE.Vector3(0, 0, 0), new THREE.Quaternion(), new THREE.Vector3(0, 0, 0));
 /* 毎こま呼ばれる関数は、新しい物を作らない(下の作業用の物を使い回す)。長く動かしても記憶域が増えず、ごみ集めで止まらないように */
 const _AP = [0, 0, 0], _o3 = new THREE.Object3D(), _loc = new THREE.Vector3(), _cR = new THREE.Color();
 function alongPath(pts, u) { const n = pts.length - 1, f = clamp01(u) * n, i = Math.min(n - 1, Math.floor(f)), k = f - i, a = pts[i], b = pts[i + 1]; _AP[0] = lerp(a[0], b[0], k); _AP[1] = lerp(a[1], b[1], k); _AP[2] = Math.atan2(b[0] - a[0], b[1] - a[1]); return _AP; }
@@ -1177,39 +1256,67 @@ export function placePeople(dyn, t, blocked, hide) {   // hide(x, z): v6 の舞�
     y = yAbs !== null ? yAbs : y + groundY(x, z) + (sit ? .19 : 0);
     if (blocked && blocked(x, z)) y += WALL;
     if (hide && hide(x, z)) s = 0;
-    const sy = sit ? .7 : 1;
-    _p.set(x, y + bob, z); _q.setFromAxisAngle(_up, yaw); _s.set(s, s * sy, s); _mt.compose(_p, _q, _s);
-    D.bodyM.setMatrixAt(p.i, _mt);
-    _w.set(0, (sy * .36 + .045 - .405) * s, 0); _p.add(_w); _s.set(s, s, s); _mt.compose(_p, _q, _s); D.headM.setMatrixAt(p.i, _mt);
-    _p.sub(_w);
-    // 腕(肩から、ひじで曲がる)。歩く人は振り、話す人は片手で身ぶり、座る人は膝の上、読む人は本を胸の前に
-    const sw = walk ? Math.sin(t * 3.5 + p.i) * .38 : 0, gA = .55 + .2 * Math.sin(t * 1.3 + p.ph);
+    const i2 = p.i * 2;
+    if (s < .01) {
+      D.bodyM.setMatrixAt(p.i, _gone); D.headM.setMatrixAt(p.i, _gone); D.hairM.setMatrixAt(p.i, _gone); D.hair2M.setMatrixAt(p.i, _gone); D.collarM.setMatrixAt(p.i, _gone);
+      for (let j = 0; j < 8; j++) L.setMatrixAt(p.li + j, _gone);
+      for (let j = 0; j < 2; j++) { D.handM.setMatrixAt(i2 + j, _gone); D.shoeM.setMatrixAt(i2 + j, _gone); }
+      continue;
+    }
+    // 上衣は腰から、頭と髪はその上。座る人は、腰が座面
+    const hu = (sit ? FIG.sitHip : FIG.hip) * s, fx = Math.sin(yaw), fz = Math.cos(yaw), gait = walk ? Math.sin(t * 3.5 + p.i) : 0;
+    _p.set(x, y + bob, z); _q.setFromAxisAngle(_up, yaw);
+    _mt.compose(_j.set(x, y + bob + hu, z), _q, _s.set(s, s, s)); D.bodyM.setMatrixAt(p.i, _mt); D.collarM.setMatrixAt(p.i, p.coat ? _mt : _gone);
+    _j.y += FIG.head * s; _mt.compose(_j, _q, _s); D.headM.setMatrixAt(p.i, _mt); D.hairM.setMatrixAt(p.i, _mt);
+    const h2 = HAIR2[p.hs], HR = FIG.headR * s;
+    if (h2) { _w.set(h2[0][0] * HR, h2[0][1] * HR, h2[0][2] * HR).applyQuaternion(_q).add(_j); _mt.compose(_w, _q, _s.set(h2[1][0] * HR, h2[1][1] * HR, h2[1][2] * HR)); D.hair2M.setMatrixAt(p.i, _mt); } else D.hair2M.setMatrixAt(p.i, _gone);
+    // 腕(肩から、ひじで曲がる)と手。歩く人は振り、話す人は片手で身ぶり、座る人は膝の上、読む人は本を胸の前に
+    const sw = gait * .38, gA = .55 + .2 * Math.sin(t * 1.3 + p.ph);
     for (let si = 0; si < 2; si++) {
-      const side = si ? -1 : 1, j = p.li + (side > 0 ? 0 : 2);
+      const side = si ? -1 : 1, j = p.li + si * 2;
       let a, sp, e;   // 肩の前への振り・横への開き・ひじの曲げ
       if (read) { a = .85; sp = .1; e = 1.25; } else if (sit) { a = .5; sp = .08; e = .75; } else if (gest && side > 0) { a = gA; sp = .15; e = 1.05; } else { const w = side * sw; a = .06 + w; sp = .1; e = .18 + Math.max(0, w) * .4; }
-      if (s < .01) { _mt.compose(_w.set(0, -20, 0), _q2.identity(), ZERO3); L.setMatrixAt(j, _mt); L.setMatrixAt(j + 1, _mt); continue; }
-      _j.set(side * LIMB.shoulder[0] * s, sy * LIMB.shoulder[1] * s, 0).applyQuaternion(_q).add(_p);
+      _j.set(side * FIG.shX * s, hu + FIG.shY * s, 0).applyQuaternion(_q).add(_p);
       _q2.copy(_q).multiply(_qt.setFromAxisAngle(AXZ, side * sp)).multiply(_qt.setFromAxisAngle(AXX, -a));
-      _mt.compose(_j, _q2, _s.set(LIMB.armR * s, LIMB.upper * s, LIMB.armR * s)); L.setMatrixAt(j, _mt);
-      _j.add(_w.set(0, -LIMB.upper * s, 0).applyQuaternion(_q2));
+      _mt.compose(_j, _q2, _s.set(FIG.armR * s, FIG.upper * s, FIG.armR * s)); L.setMatrixAt(j, _mt);
+      _j.add(_w.set(0, -FIG.upper * s, 0).applyQuaternion(_q2));
       _q2.multiply(_qt.setFromAxisAngle(AXX, -e));
-      _mt.compose(_j, _q2, _s.set(LIMB.foreR * s, LIMB.fore * s, LIMB.foreR * s)); L.setMatrixAt(j + 1, _mt);
+      _mt.compose(_j, _q2, _s.set(FIG.foreR * s, FIG.fore * s, FIG.foreR * s)); L.setMatrixAt(j + 1, _mt);
+      _j.add(_w.set(0, -FIG.fore * s, 0).applyQuaternion(_q2));
+      _mt.compose(_j, _q2, _s.set(FIG.handR * s, FIG.handR * s, FIG.handR * s)); D.handM.setMatrixAt(i2 + si, _mt);
     }
-    // 座る人の腿とすね(腿は座面で前へ、すねは下へ)
-    if (p.ln > 4) for (let si = 0; si < 2; si++) {
-      const side = si ? -1 : 1, j = p.li + (side > 0 ? 4 : 6);
-      if (!sit || s < .01) { _mt.compose(_w.set(0, -20, 0), _q2.identity(), ZERO3); L.setMatrixAt(j, _mt); L.setMatrixAt(j + 1, _mt); continue; }
-      _j.set(side * LIMB.hip[0] * s, LIMB.hip[1] * sy * s, 0).applyQuaternion(_q).add(_p);
-      _q2.copy(_q).multiply(_qt.setFromAxisAngle(AXZ, side * .04)).multiply(_qt.setFromAxisAngle(AXX, -(Math.PI / 2 - .1)));
-      _mt.compose(_j, _q2, _s.set(LIMB.legR * s, LIMB.thigh * s, LIMB.legR * s)); L.setMatrixAt(j, _mt);
-      _j.add(_w.set(0, -LIMB.thigh * s, 0).applyQuaternion(_q2));
-      _q2.multiply(_qt.setFromAxisAngle(AXX, Math.PI / 2 - .1));
-      const shin = clamp(_j.y - (yAbs !== null ? yAbs - .14 : groundY(x, z)), .04, .2);
-      _mt.compose(_j, _q2, _s.set(LIMB.shinR * s, shin, LIMB.shinR * s)); L.setMatrixAt(j + 1, _mt);
+    // 脚と靴: 座る人は、腿は座面で前へ、すねは下へ。立つ人・歩く人は、腰から地面の足へ(歩く人は前後に振り、前の足を少し上げる)
+    for (let si = 0; si < 2; si++) {
+      const side = si ? -1 : 1, j = p.li + 4 + si * 2;
+      if (sit) {
+        _j.set(side * FIG.hipX * s, hu, 0).applyQuaternion(_q).add(_p);
+        _q2.copy(_q).multiply(_qt.setFromAxisAngle(AXZ, side * .04)).multiply(_qt.setFromAxisAngle(AXX, -(Math.PI / 2 - .1)));
+        _mt.compose(_j, _q2, _s.set(FIG.legR * s, FIG.sitThigh * s, FIG.legR * s)); L.setMatrixAt(j, _mt);
+        _j.add(_w.set(0, -FIG.sitThigh * s, 0).applyQuaternion(_q2));
+        _q2.multiply(_qt.setFromAxisAngle(AXX, Math.PI / 2 - .1));
+        const fl = yAbs !== null ? yAbs - .14 : groundY(x, z), shin = clamp(_j.y - fl - FIG.shoeH * s, .03, .2);
+        _mt.compose(_j, _q2, _s.set(FIG.shinR * s, shin, FIG.shinR * s)); L.setMatrixAt(j + 1, _mt);
+        _j.y -= shin + FIG.shoeH * s; _mt.compose(_j, _q, _s.set(s, s, s)); D.shoeM.setMatrixAt(i2 + si, _mt);
+        continue;
+      }
+      const fw = -side * gait * .045, lift = Math.max(0, -side * gait) * .014 * s;
+      _hj.set(side * FIG.hipX * s, hu, 0).applyQuaternion(_q).add(_p);
+      _ank.set(x + (fz * side * FIG.hipX + fx * fw) * s, y + FIG.shoeH * s + lift, z + (-fx * side * FIG.hipX + fz * fw) * s);
+      let l1 = FIG.thigh * s, l2 = FIG.shin * s; _d1.subVectors(_ank, _hj); const Ld = _d1.length(); _d1.divideScalar(Ld || 1);
+      if (Ld >= l1 + l2 - 1e-4) { const k2 = Math.min(1.25, Ld / (l1 + l2)); l1 *= k2; l2 *= k2; _d2.copy(_d1); }
+      else {
+        const cA = clamp((l1 * l1 + Ld * Ld - l2 * l2) / (2 * l1 * Ld), -1, 1), A = Math.acos(cA);
+        _nn.set(fx, 0, fz).addScaledVector(_d1, -(fx * _d1.x + fz * _d1.z)).normalize();
+        _d2.copy(_d1); _d1.multiplyScalar(cA).addScaledVector(_nn, Math.sin(A));
+        _d2.multiplyScalar(Ld).addScaledVector(_d1, -l1).normalize();
+      }
+      _mt.compose(_hj, _q2.setFromUnitVectors(DOWN3, _d1), _s.set(FIG.legR * s, l1, FIG.legR * s)); L.setMatrixAt(j, _mt);
+      _hj.addScaledVector(_d1, l1);
+      _mt.compose(_hj, _q2.setFromUnitVectors(DOWN3, _d2), _s.set(FIG.shinR * s, l2, FIG.shinR * s)); L.setMatrixAt(j + 1, _mt);
+      _ank.y -= FIG.shoeH * s; _mt.compose(_ank, _q, _s.set(s, s, s)); D.shoeM.setMatrixAt(i2 + si, _mt);
     }
   }
-  D.bodyM.instanceMatrix.needsUpdate = true; D.headM.instanceMatrix.needsUpdate = true; L.instanceMatrix.needsUpdate = true;
+  for (const m of D.all) m.instanceMatrix.needsUpdate = true;
 }
 
 /* ---------- 乗り物: 環状の道のバス(バス停で止まる)・車・自転車、救急口に着く白い車(青緑の線。赤十字は使わない) ---------- */
@@ -1244,11 +1351,25 @@ function vehicles(world, dyn, B) {
   dyn.hcar = { mesh: hc, pts, stop: new THREE.Vector3(pts[pts.length - 1][0], 0, pts[pts.length - 1][1]) };
   // 自転車(2台・乗る人つき)
   const bk = new THREE.InstancedMesh(bakeGeo(bike('#56606A')), vcMat({ r: .6 }), 2); bk.castShadow = true; bk.frustumCulled = false; world.add(bk);
-  const rider = personGeos();
-  const rd = new THREE.InstancedMesh(rider.body, new THREE.MeshStandardMaterial({ roughness: .85 }), 2), rh = new THREE.InstancedMesh(rider.head, new THREE.MeshStandardMaterial({ roughness: .8, vertexColors: true }), 2);
-  for (const m of [rd, rh]) { m.castShadow = true; m.frustumCulled = false; world.add(m); }
-  rd.setColorAt(0, new THREE.Color(CLOTH.c2)); rd.setColorAt(1, new THREE.Color(CLOTH.scrubT)); rh.setColorAt(0, new THREE.Color('#E0BB9B')); rh.setColorAt(1, new THREE.Color('#EECFB8'));
-  dyn.bikes = { mesh: bk, rd, rh, list: [{ a: deg(66), sp: .08, ph: 1.3, half: .29 }, { a: deg(262), sp: .08, ph: 3.4, half: .29 }] };
+  // 乗る人: 上衣・頭・髪と、ハンドルへ伸ばした腕、ペダルへ下ろした脚と靴(姿勢は動かさない。自転車の行列に、部品ごとの置き場を掛ける)
+  const rg = personGeos(), rmat = () => new THREE.MeshStandardMaterial({ roughness: .85 }), rparts = [], rcol = new THREE.Color();
+  const rmesh = (g, per, cols) => { const m = new THREE.InstancedMesh(g, rmat(), 2 * per); m.castShadow = per === 1 && g === rg.body; m.frustumCulled = false; world.add(m); const loc = []; rparts.push({ m, per, loc }); for (let b = 0; b < 2; b++) for (let k = 0; k < per; k++) m.setColorAt(b * per + k, rcol.set(cols(b, k))); return loc; };
+  const RC = [[CLOTH.c2, SKIN[1], HAIR[1], PANTS[0]], [CLOTH.scrubT, SKIN[0], HAIR[0], CLOTH.scrubT]], rm4 = (px, py, pz, dir, sx, sy, sz) => new THREE.Matrix4().compose(new THREE.Vector3(px, py, pz), dir ? new THREE.Quaternion().setFromUnitVectors(DOWN3, dir) : new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz));
+  const RH = .06;   // 腰(サドル)の高さ
+  rmesh(rg.body, 1, b => RC[b][0]).push(rm4(0, RH, 0, null, 1, 1, 1));
+  rmesh(rg.head, 1, b => RC[b][1]).push(rm4(0, RH + FIG.head, 0, null, 1, 1, 1));
+  rmesh(rg.hair, 1, b => RC[b][2]).push(rm4(0, RH + FIG.head, 0, null, 1, 1, 1));
+  const rl = rmesh(LIMB_GEO, 8, (b, k) => k < 4 ? RC[b][0] : RC[b][3]), rs = rmesh(rg.shoe, 2, () => SHOE[1]);
+  const aD = new THREE.Vector3(0, -.55, .83).normalize(), tD = new THREE.Vector3(0, -.5, .87).normalize(), sD = new THREE.Vector3(0, -1, .08).normalize();
+  for (const sd of [1, -1]) {
+    const sx = sd * FIG.shX, sy = RH + FIG.shY, hx = sd * FIG.hipX;
+    rl.push(rm4(sx, sy, 0, aD, FIG.armR, FIG.upper, FIG.armR), rm4(sx, sy + aD.y * FIG.upper, aD.z * FIG.upper, aD, FIG.foreR, FIG.fore, FIG.foreR));
+    const kx = tD.z * FIG.thigh, ky = RH + tD.y * FIG.thigh;
+    rl.push(rm4(hx, RH, 0, tD, FIG.legR, FIG.thigh, FIG.legR), rm4(hx, ky, kx, sD, FIG.shinR, FIG.shin, FIG.shinR));
+    rs.push(rm4(hx, ky + sD.y * FIG.shin - FIG.shoeH, kx + sD.z * FIG.shin, null, 1, 1, 1));
+  }
+  rl.splice(0, rl.length, rl[0], rl[1], rl[4], rl[5], rl[2], rl[3], rl[6], rl[7]);   // 腕4節(服の色)、脚4節(ズボンの色)の順に
+  dyn.bikes = { mesh: bk, rparts, list: [{ a: deg(66), sp: .08, ph: 1.3, half: .29 }, { a: deg(262), sp: .08, ph: 3.4, half: .29 }] };
   dyn.lane = [...dyn.cars.list, ...dyn.bikes.list];   // 内の車線の物(毎こま並べ直さない)
 }
 const STOP_DWELL = 2.6, BUS_P = 2 * CYC, BUS_PH = 11.0;
@@ -1324,9 +1445,9 @@ export function placeVehicles(dyn, t, dt, blockedAng) {
   // 自転車(内の車線の内側の寄り。動きは上の車線の計算で)
   for (let i = 0; i < bk.list.length; i++) {
     const m = _o3; placeOnRing(m, bk.list[i].a, LANE_IN - .04, y0, -1); m.updateMatrix(); bk.mesh.setMatrixAt(i, m.matrix);
-    m.position.y += .14; m.rotation.y += Math.PI / 2; m.updateMatrix(); bk.rd.setMatrixAt(i, m.matrix); bk.rh.setMatrixAt(i, m.matrix);   // 乗る人の形は顔が +Z。自転車の前(+X)へ向ける
+    m.position.y += .14; m.rotation.y += Math.PI / 2; m.updateMatrix(); for (const rp of bk.rparts) for (let k = 0; k < rp.per; k++) rp.m.setMatrixAt(i * rp.per + k, _mt.multiplyMatrices(m.matrix, rp.loc[k]));   // 乗る人の形は顔が +Z。自転車の前(+X)へ向ける
   }
-  bk.mesh.instanceMatrix.needsUpdate = bk.rd.instanceMatrix.needsUpdate = bk.rh.instanceMatrix.needsUpdate = true;
+  bk.mesh.instanceMatrix.needsUpdate = true; for (const rp of bk.rparts) rp.m.instanceMatrix.needsUpdate = true;
 }
 const fwdAng = (a, b) => ((b - a) % TAU + TAU) % TAU;   // a から前へ b までの角度
 /* 環状の道に置く。乗り物の形は前が +X。dir > 0 は左回り(a が増える。バス)、dir < 0 は右回り(a が減る。車と自転車)。
@@ -1565,8 +1686,8 @@ export function applyTod(L, renderer, m, clouds) {
   L.hemi.color.copy(ac.hemiS).lerp(bc.hemiS, k); L.hemi.groundColor.copy(ac.hemiG).lerp(bc.hemiG, k); L.hemi.intensity = lerp(a.hemi, b.hemi, k);
   L.sun.color.copy(ac.sun).lerp(bc.sun, k); L.sun.intensity = lerp(a.sunI, b.sunI, k);
   L.sun.position.set(lerp(a.sunPos[0], b.sunPos[0], k), lerp(a.sunPos[1], b.sunPos[1], k), lerp(a.sunPos[2], b.sunPos[2], k)); SUNDIR.copy(L.sun.position).normalize();
-  L.fill.color.copy(ac.fill).lerp(bc.fill, k); L.fill.intensity = lerp(a.fillI, b.fillI, k);
-  renderer.toneMappingExposure = lerp(a.exp, b.exp, k);
+  L.fill.color.copy(ac.fill).lerp(bc.fill, k); L.fill.intensity = lerp(a.fillI, b.fillI, k) * REFINE.fill;
+  renderer.toneMappingExposure = lerp(a.exp, b.exp, k) * REFINE.exp;
   const glow = lerp(a.glow, b.glow, k), pt = lerp(a.pt, b.pt, k);
   U.uNight.value = glow;
   U.uGlowC.value.copy(ac.gC).lerp(bc.gC, k);
@@ -1576,7 +1697,7 @@ export function applyTod(L, renderer, m, clouds) {
   L.pI.intensity = 5.5 * arcK; L.pS.intensity = 5.5 * arcK; L.pH.intensity = L.pH.userData.base = 1.4 * pt;
   if (L.pF) L.pF.intensity = L.pF.userData.base = FACE_I * lerp(a.face, b.face, k);
   const sc = L.scene || null; if (sc && sc.fog) sc.fog.color.copy(ac.fog).lerp(bc.fog, k);
-  if (envFor(renderer)) townMat('g').envMapIntensity = lerp(a.env, b.env, k);
+  if (envFor(renderer)) townMat('g').envMapIntensity = lerp(a.env, b.env, k) * REFINE.env;
   fitShadow(L.sun);
   void clouds;
   return glow;

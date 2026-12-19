@@ -6,7 +6,7 @@
  * ========================================================================= */
 
 :root {
-  --mint: #3FA796;
+  --mint: #3A9E8E;          /* 白い文字を乗せて 3:1 を越える濃さ(旧 #3FA796 は 2.93:1) */
   --mint-deep: #2E8C7D;
   --mint-soft: #DCF1ED;
   --mint-pale: #EEF8F6;
@@ -15,8 +15,12 @@
   --orange: #F5A35B;
   --orange-soft: #FCE8D5;
   --ink: #2C3A38;
-  --ink-soft: #6E7E7B;
-  --ink-faint: #A6B3B0;
+  --ink-soft: #566663;      /* 白い面で 6.0:1。--ink-faint(4.6:1)を読める濃さにしたので、補足の文がそれより薄くならないよう一段濃くする(旧 #6E7E7B は 4.3:1) */
+  --ink-faint: #687875;     /* 白い面で 4.6:1(旧 #A6B3B0 は 2.2:1 で、タブの名や注記が読みにくかった) */
+  --on-mint: #FFFFFF;       /* ミントの面に乗せる文字 */
+  --on-blue: #16302F;       /* 青の面に乗せる文字(白は 2.3:1 で読みにくい。青は明暗で同じ) */
+  --blue-ink: #2F6F80;      /* 文字に使う青(淡い青の面で 4.9:1。--blue は文字には薄い) */
+  --orange-ink: #9A5A22;    /* 文字に使う橙(--orange は白い面で 2:1) */
   --paper: #F5F8F7;
   --card: #FFFFFF;
   --line: #E9F0EE;
@@ -42,7 +46,10 @@
     --orange-soft: #3A2A1B;
     --ink: #ECF3F1;
     --ink-soft: #A7B5B2;
-    --ink-faint: #6F7D7A;
+    --ink-faint: #8A9895;
+    --on-mint: #161E1D;
+    --blue-ink: #6FB7C9;
+    --orange-ink: #F0A865;
     --paper: #161E1D;
     --card: #1F2A28;
     --line: #2A3735;
@@ -201,7 +208,7 @@ h2.section .hint { font-weight: 600; color: var(--mint-deep); font-size: 12px; m
 .hist-ico.star { background: var(--orange-soft); color: var(--orange); font-size: 20px; }
 .hist-body { flex: 1; min-width: 0; }
 .hist-title { font-weight: 800; font-size: 14.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.star-mini { color: var(--orange); font-size: 12px; }
+.star-mini { color: var(--orange-ink); font-size: 12px; }
 .hist-ex { font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; line-height: 1.5;
   display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .hist-ex.two { -webkit-line-clamp: 2; }
@@ -216,7 +223,7 @@ h2.section .hint { font-weight: 600; color: var(--mint-deep); font-size: 12px; m
 /* フォーム ----------------------------------------------------------------- */
 .field { margin-bottom: 18px; }
 .field > label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
-.field > label .req { font-size: 10.5px; font-weight: 800; color: #fff; background: var(--mint); padding: 2px 7px; border-radius: 999px; }
+.field > label .req { font-size: 10.5px; font-weight: 800; color: var(--on-mint); background: var(--mint); padding: 2px 7px; border-radius: 999px; }
 .field > label .opt { font-size: 10.5px; font-weight: 700; color: var(--ink-faint); background: var(--line); padding: 2px 7px; border-radius: 999px; }
 .paste-btn { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--mint-deep); background: var(--mint-soft); border: none; padding: 5px 10px; border-radius: 999px; cursor: pointer; font-family: inherit; }
 .input, .textarea {
@@ -238,8 +245,8 @@ h2.section .hint { font-weight: 600; color: var(--mint-deep); font-size: 12px; m
   transition: all .12s ease; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
 }
 .seg button .ico { font-size: 16px; }
-.seg button.active { background: var(--mint); border-color: var(--mint); color: #fff; box-shadow: var(--shadow-sm); }
-.seg.blue button.active { background: var(--blue); border-color: var(--blue); }
+.seg button.active { background: var(--mint); border-color: var(--mint); color: var(--on-mint); box-shadow: var(--shadow-sm); }
+.seg.blue button.active { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
 .seg.green button.active { background: var(--mint-deep); border-color: var(--mint-deep); }
 
 /* トーン選択グリッド ------------------------------------------------------- */
@@ -272,7 +279,7 @@ h2.section .hint { font-weight: 600; color: var(--mint-deep); font-size: 12px; m
   transition: transform .12s ease, opacity .12s ease;
 }
 .btn:active { transform: scale(.98); }
-.btn-primary { background: linear-gradient(135deg, var(--mint) 0%, var(--mint-deep) 100%); color: #fff; box-shadow: 0 8px 20px rgba(46,140,125,.28); margin-top: 4px; }
+.btn-primary { background: linear-gradient(135deg, var(--mint) 0%, var(--mint-deep) 100%); color: var(--on-mint); box-shadow: 0 8px 20px rgba(46,140,125,.28); margin-top: 4px; }
 .btn-ghost { background: var(--card); color: var(--ink); border: 1.5px solid var(--line-strong); }
 .btn-pick { background: var(--mint-soft); color: var(--mint-deep); margin-top: 12px; font-size: 14.5px; padding: 13px; }
 .btn-row { display: flex; gap: 12px; margin-top: 16px; }
@@ -296,8 +303,8 @@ h2.section .hint { font-weight: 600; color: var(--mint-deep); font-size: 12px; m
   font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px;
   background: var(--mint-soft); color: var(--mint-deep);
 }
-.sug-label.mid { background: var(--blue-soft); color: #4a8ea0; }
-.sug-label.short { background: var(--orange-soft); color: #c47b3e; }
+.sug-label.mid { background: var(--blue-soft); color: var(--blue-ink); }
+.sug-label.short { background: var(--orange-soft); color: var(--orange-ink); }
 .fav-btn { border: none; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: var(--ink-faint); padding: 2px 4px; transition: transform .12s ease; }
 .fav-btn.on { color: var(--orange); }
 .fav-btn:active { transform: scale(1.25); }
@@ -348,7 +355,7 @@ h2.section .hint { font-weight: 600; color: var(--mint-deep); font-size: 12px; m
   border: 1.5px solid var(--line-strong); border-radius: 999px; padding: 4px 14px; margin-bottom: 12px;
 }
 .search .s-ico { color: var(--ink-faint); font-size: 14px; }
-.s-input { flex: 1; border: none; background: transparent; outline: none; color: var(--ink); font-size: 15px; font-family: inherit; padding: 9px 0; }
+.s-input { flex: 1; border: none; background: transparent; outline: none; color: var(--ink); font-size: 16px; font-family: inherit; padding: 9px 0; }
 
 /* フィルターチップ --------------------------------------------------------- */
 .filters { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none; }
@@ -358,7 +365,7 @@ h2.section .hint { font-weight: 600; color: var(--mint-deep); font-size: 12px; m
   color: var(--ink-soft); font-size: 13px; font-weight: 700;
   padding: 8px 14px; border-radius: 999px; cursor: pointer; font-family: inherit;
 }
-.chip.active { background: var(--mint); color: #fff; border-color: var(--mint); }
+.chip.active { background: var(--mint); color: var(--on-mint); border-color: var(--mint); }
 
 /* 空状態 ------------------------------------------------------------------- */
 .empty { text-align: center; padding: 44px 20px; color: var(--ink-soft); }
@@ -387,7 +394,7 @@ h2.section .hint { font-weight: 600; color: var(--mint-deep); font-size: 12px; m
 .tab.active .ic { transform: translateY(-2px) scale(1.06); }
 .tab.add .ic {
   width: 46px; height: 46px; border-radius: 16px; margin-top: -16px;
-  background: linear-gradient(135deg, var(--mint), var(--mint-deep)); color: #fff;
+  background: linear-gradient(135deg, var(--mint), var(--mint-deep)); color: var(--on-mint);
   display: grid; place-items: center; box-shadow: 0 8px 18px rgba(46,140,125,.35); font-size: 24px;
 }
 

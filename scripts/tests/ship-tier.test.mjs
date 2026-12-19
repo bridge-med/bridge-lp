@@ -20,6 +20,9 @@ test('審査する側の規程は standard で、pm を呼ぶ(light に落ちな
   assert.ok(mixed.hints.some(h => /pm を呼ぶ/.test(h)) && mixed.hints.some(h => /ゲートが落ちることを実地で/.test(h)));
 });
 test('配信前の変換は critical', () => assert.equal(tier(F('scripts/prepare-pages.mjs')), 'critical'));
+test('配信対象の定義と秘密の検査は critical(light に落ちない)', () => {
+  for (const p of ['scripts/pages-publish.json', 'scripts/pages-publish.mjs', 'scripts/check-secrets.mjs', 'scripts/check-secrets.config.json']) assert.equal(tier(F(p)), 'critical', p);
+});
 test('既存のページ・プロダクトの変更は standard', () => {
   assert.equal(tier(F('philosophy/index.html')), 'standard');
   assert.equal(tier(F('clinic-flow-3d/app/main.js'), F('clinic-flow-3d/style.css')), 'standard');

@@ -10,7 +10,9 @@
   "ポータル掲載の点数表・通知PDFは訂正反映後の最新版(例: 医科点数表=0730訂正後)。訂正履歴の原文は訂正事務連絡(teisei-*)で追跡する。",
   "スコープは医科。歯科・調剤の点数表・様式は対象外(必要になったらポータルから追加)。",
   "疑義解釈は今後も追加され得る。追加時は qa-{連番} エントリを増やして fetch_sources を再実行する。",
-  "2026-08-28: 全37+14文書を取得。告示69(制定文の号数)/70/71の号数、保医発0305第6/7/8号、疑義解釈その1〜11の巻号をPDF実物で照合しverified化。施行日2026-06-01は留意事項通知制定文の「令和8年6月1日より適用される」で確認。"
+  "2026-08-28: 全37+14文書を取得。告示69(制定文の号数)/70/71の号数、保医発0305第6/7/8号、疑義解釈その1〜11の巻号をPDF実物で照合しverified化。施行日2026-06-01は留意事項通知制定文の「令和8年6月1日より適用される」で確認。",
+  "2026-12-06: 訂正事務連絡 2026-10-07・2026-12-02 を追加取得し、留意事項通知 別添1(医科)・0305第7号・0305第8号の3通知をポータル掲載の1202訂正後版へ差し替えた(旧0730訂正後版のファイルは data/sources に残す)。表題・番号・日付はPDF実物とポータル掲載名で照合。",
+  "2026-12-08: 医科電子点数表テーブルを令和8年7月31日版から令和8年12月1日版へ差し替えた(r08-ssk-edt-ika。旧版は masters/ssk_ika_denshitensuhyo_R08_0731.zip に退避し、保存名は変えない)。電子点数表ページ(ssk.or.jp は www.hpdx.or.jp の同じ道へ転送。2026-12-08 に開いたページの題は「医科及び歯科電子点数表｜医療情報基盤・診療報酬審査支払機構」。ページの保存は 2026-08-28 版のまま)の掲載名「医科電子点数表テーブル【令和8年12月1日】」、ZIP の Last-Modified 2026-12-01 01:24:24 GMT で照合。中の CSV 9 ファイルの名前と列数は7月31日版と同じ。活用の手引き(r08-ssk-edt-tebiki、令和8年7月24日)は取り直して sha256 が同じ。"
  ],
  "documents": [
   {
@@ -98,7 +100,7 @@
   {
    "id": "r08-ryuiji-ika",
    "category": "B",
-   "title": "留意事項通知(保医発0305第6号) 別添1 医科点数表に関する事項(0730訂正後)",
+   "title": "留意事項通知(保医発0305第6号) 別添1 医科点数表に関する事項(1202訂正後)",
    "doc_type": "tsuchi",
    "issuer": "厚生労働省保険局医療課",
    "doc_number": "令和8年3月5日 保医発0305第6号",
@@ -106,16 +108,16 @@
    "issued_date": "2026-03-05",
    "urls": [
     {
-     "url": "https://www.mhlw.go.jp/content/12400000/001732089.pdf",
+     "url": "https://www.mhlw.go.jp/content/12400000/001776038.pdf",
      "kind": "official",
      "confidence": "verified"
     }
    ],
-   "save_as": "mhlw/ryuiji_ika_0730fix.pdf",
+   "save_as": "mhlw/ryuiji_ika_1202fix.pdf",
    "fetch": "direct",
    "status": "retrieved",
    "verified": true,
-   "notes": "算定条件・併算定ルールの最重要一次資料。ポータル掲載は令和8年7月30日訂正反映版。"
+   "notes": "算定条件・併算定ルールの最重要一次資料。ポータル掲載は令和8年12月2日訂正反映版(2026-12-06に0730訂正後版 001732089 から差し替え)。"
   },
   {
    "id": "r08-ryuiji-yoshiki-ika",
@@ -161,7 +163,7 @@
   {
    "id": "r08-tsuchi7-kihon-todokede",
    "category": "C",
-   "title": "基本診療料の施設基準等及びその届出に関する手続きの取扱いについて(令和8年3月5日 保医発0305第7号)(0730訂正後)",
+   "title": "基本診療料の施設基準等及びその届出に関する手続きの取扱いについて(令和8年3月5日 保医発0305第7号)(1202訂正後)",
    "doc_type": "tsuchi",
    "issuer": "厚生労働省保険局医療課",
    "doc_number": "令和8年3月5日 保医発0305第7号",
@@ -169,16 +171,16 @@
    "issued_date": "2026-03-05",
    "urls": [
     {
-     "url": "https://www.mhlw.go.jp/content/12400000/001732097.pdf",
+     "url": "https://www.mhlw.go.jp/content/12400000/001776040.pdf",
      "kind": "official",
      "confidence": "verified"
     }
    ],
-   "save_as": "mhlw/tsuchi7_kihon_todokede_0730fix.pdf",
+   "save_as": "mhlw/tsuchi7_kihon_todokede_1202fix.pdf",
    "fetch": "direct",
    "status": "retrieved",
    "verified": true,
-   "notes": "約21MB。届出様式番号の根拠。"
+   "notes": "約21MB。届出様式番号の根拠。2026-12-06に0730訂正後版(001732097)から1202訂正後版へ差し替え。"
   },
   {
    "id": "r08-kokuji71-tokkei",
@@ -203,7 +205,7 @@
   {
    "id": "r08-tsuchi8-tokkei-todokede",
    "category": "C",
-   "title": "特掲診療料の施設基準等及びその届出に関する手続きの取扱いについて(令和8年3月5日 保医発0305第8号)(0730訂正後)",
+   "title": "特掲診療料の施設基準等及びその届出に関する手続きの取扱いについて(令和8年3月5日 保医発0305第8号)(1202訂正後)",
    "doc_type": "tsuchi",
    "issuer": "厚生労働省保険局医療課",
    "doc_number": "令和8年3月5日 保医発0305第8号",
@@ -211,16 +213,16 @@
    "issued_date": "2026-03-05",
    "urls": [
     {
-     "url": "https://www.mhlw.go.jp/content/12400000/001732104.pdf",
+     "url": "https://www.mhlw.go.jp/content/12400000/001776041.pdf",
      "kind": "official",
      "confidence": "verified"
     }
    ],
-   "save_as": "mhlw/tsuchi8_tokkei_todokede_0730fix.pdf",
+   "save_as": "mhlw/tsuchi8_tokkei_todokede_1202fix.pdf",
    "fetch": "direct",
    "status": "retrieved",
    "verified": true,
-   "notes": "約27MB。リハ・在宅・透析等の特掲施設基準の根拠。"
+   "notes": "約27MB。リハ・在宅・透析等の特掲施設基準の根拠。2026-12-06に0730訂正後版(001732104)から1202訂正後版へ差し替え。"
   },
   {
    "id": "r08-checklist-sofu",
@@ -662,6 +664,44 @@
    "verified": true
   },
   {
+   "id": "r08-teisei-20261007",
+   "category": "D",
+   "title": "令和8年度診療報酬改定関連通知の一部訂正について(令和8年10月7日 事務連絡)",
+   "doc_type": "jimu_renraku",
+   "issuer": "厚生労働省保険局医療課",
+   "issued_date": "2026-10-07",
+   "urls": [
+    {
+     "url": "https://www.mhlw.go.jp/content/12400000/001757358.pdf",
+     "kind": "official",
+     "confidence": "verified"
+    }
+   ],
+   "save_as": "q_and_a/teisei_20261007.pdf",
+   "fetch": "direct",
+   "status": "retrieved",
+   "verified": true
+  },
+  {
+   "id": "r08-teisei-20261202",
+   "category": "D",
+   "title": "令和8年度診療報酬改定関連通知の一部訂正について(令和8年12月2日 事務連絡)",
+   "doc_type": "jimu_renraku",
+   "issuer": "厚生労働省保険局医療課",
+   "issued_date": "2026-12-02",
+   "urls": [
+    {
+     "url": "https://www.mhlw.go.jp/content/12400000/001775725.pdf",
+     "kind": "official",
+     "confidence": "verified"
+    }
+   ],
+   "save_as": "q_and_a/teisei_20261202.pdf",
+   "fetch": "direct",
+   "status": "retrieved",
+   "verified": true
+  },
+  {
    "id": "r08-gaiyo-zentai",
    "category": "A",
    "title": "令和8年度診療報酬改定について【全体概要版】(保険局医療課)",
@@ -796,7 +836,7 @@
    "category": "E",
    "title": "レセプト電算処理システム マスターファイル仕様説明書 本編(R08rec1)",
    "doc_type": "spec",
-   "issuer": "診療報酬情報提供サービス(厚生労働省)",
+   "issuer": "社会保険診療報酬支払基金(編集)",
    "urls": [
     {
      "url": "https://shinryohoshu.mhlw.go.jp/shinryohoshu/file/spec/R08rec1.pdf",
@@ -808,14 +848,14 @@
    "fetch": "direct",
    "status": "retrieved",
    "verified": true,
-   "notes": "医科診療行為マスターの列定義はこの本編(7)節。列マッピング(scripts/config/master-layout.json)の根拠。"
+   "notes": "医科診療行為マスターの列定義はこの本編(7)節。列マッピング(scripts/config/master-layout.json)の根拠。発行者: 表紙「レセプト電算処理システム マスターファイル仕様説明書 令和 8 年度版」「編集 社会保険診療報酬支払基金」(2026-12-08 確認)。掲載は診療報酬情報提供サービス。原典は再配布の可否が未確認のため公開リポジトリにコミットしない(2026-12-08。README「出典と利用条件」)。sha256 は retrieval-log。"
   },
   {
    "id": "r08-spec-rec2",
    "category": "E",
    "title": "マスターファイル仕様説明書 別紙関係(R08rec2)",
    "doc_type": "spec",
-   "issuer": "診療報酬情報提供サービス(厚生労働省)",
+   "issuer": "社会保険診療報酬支払基金(編集)",
    "urls": [
     {
      "url": "https://shinryohoshu.mhlw.go.jp/shinryohoshu/file/spec/R08rec2.pdf",
@@ -826,14 +866,15 @@
    "save_as": "masters/spec_R08rec2.pdf",
    "fetch": "direct",
    "status": "retrieved",
-   "verified": true
+   "verified": true,
+   "notes": "発行者: 同じ仕様説明書の別紙関係(R08rec1 の目次「別紙関係」)。表紙は無く、R08rec1 の表紙の「編集 社会保険診療報酬支払基金」による(2026-12-08 確認)。掲載は診療報酬情報提供サービス。原典は再配布の可否が未確認のため公開リポジトリにコミットしない(2026-12-08。README「出典と利用条件」)。sha256 は retrieval-log。"
   },
   {
    "id": "r08-spec-rec3",
    "category": "E",
    "title": "マスターファイル仕様説明書 ファイルレイアウト(R08rec3)",
    "doc_type": "spec",
-   "issuer": "診療報酬情報提供サービス(厚生労働省)",
+   "issuer": "社会保険診療報酬支払基金(編集)",
    "urls": [
     {
      "url": "https://shinryohoshu.mhlw.go.jp/shinryohoshu/file/spec/R08rec3.pdf",
@@ -844,15 +885,21 @@
    "save_as": "masters/spec_R08rec3.pdf",
    "fetch": "direct",
    "status": "retrieved",
-   "verified": true
+   "verified": true,
+   "notes": "発行者: 同じ仕様説明書のファイルレイアウト。表紙は無く、R08rec1 の表紙の「編集 社会保険診療報酬支払基金」による(2026-12-08 確認)。掲載は診療報酬情報提供サービス。原典は再配布の可否が未確認のため公開リポジトリにコミットしない(2026-12-08。README「出典と利用条件」)。sha256 は retrieval-log。"
   },
   {
    "id": "r08-ssk-edt-ika",
    "category": "E",
-   "title": "医科電子点数表テーブル(令和8年度版・令和8年7月31日)(支払基金)",
+   "title": "医科電子点数表テーブル(令和8年度版・令和8年12月1日)(DX審査支払機構)",
    "doc_type": "master",
-   "issuer": "社会保険診療報酬支払基金",
+   "issuer": "医療情報基盤・診療報酬審査支払機構(旧 社会保険診療報酬支払基金。2026-10-01 改組)",
    "urls": [
+    {
+     "url": "https://www.hpdx.or.jp/seikyushiharai/tensuhyo/ikashika/index.files/tensuhyo_02.zip",
+     "kind": "official",
+     "confidence": "verified"
+    },
     {
      "url": "https://www.ssk.or.jp/seikyushiharai/tensuhyo/ikashika/index.files/tensuhyo_02.zip",
      "kind": "official",
@@ -863,7 +910,7 @@
    "fetch": "direct",
    "status": "retrieved",
    "verified": true,
-   "notes": "補助マスター/包括テーブル/背反テーブル1〜4(1日・同一月・同時・1週間)/入院基本料テーブル/算定回数テーブル。併算定・包括・回数制限の公式機械可読データ。"
+   "notes": "補助マスター/包括テーブル/背反テーブル1〜4(1日・同一月・同時・1週間)/入院基本料テーブル/算定回数テーブル。併算定・包括・回数制限の公式機械可読データ。2026-12-08に令和8年7月31日版(sha256 89fccf22…、masters/ssk_ika_denshitensuhyo_R08_0731.zip へ退避)から令和8年12月1日版へ差し替え。ssk.or.jp の URL は www.hpdx.or.jp の同じ道へ転送される。12月1日版の ZIP の中の名前は cp932(7月31日版は UTF-8)。原典は発行元のサイトポリシー(https://www.hpdx.or.jp/riyo.html、「無断使用・転載を禁止」)により公開リポジトリにコミットしない(2026-12-08。README「出典と利用条件」)。sha256 は retrieval-log。発行者: 支払基金は医療法等の一部を改正する法律(令和7年法律第87号)附則第1条第5号により、令和8年政令第18号で定めた 2026-10-01 に「医療情報基盤・診療報酬審査支払機構」(略称 DX審査支払機構)へ改組(機構のトップページ www.hpdx.or.jp「令和8年10月より支払基金はDX審査支払機構となりました」、2026-12-08 確認)。7月31日版は改組前の発行なので、retrieval-log の旧版の行は支払基金のまま。"
   },
   {
    "id": "r08-ssk-edt-tebiki",

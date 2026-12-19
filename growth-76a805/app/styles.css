@@ -97,7 +97,7 @@ input, select, textarea { font-family: inherit; font-size: 13.5px; color: var(--
 .nav-list a.active { background: var(--card); color: var(--ink); box-shadow: inset 2px 0 0 var(--dawn), var(--shadow); }
 .nav-list a.active .jp { color: var(--ink-2); }
 .nav-foot { display: flex; flex-direction: column; gap: 10px; }
-.foot-note { font-size: 10.5px; line-height: 1.7; color: var(--ink-4); }
+.foot-note { font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
 
 .theme-btn {
   width: 40px; height: 40px; border-radius: 50%;
@@ -153,7 +153,7 @@ input, select, textarea { font-family: inherit; font-size: 13.5px; color: var(--
 .panel-head .more { font-size: 11px; color: var(--ink-3); text-decoration: none; }
 .panel-head .more:hover { color: var(--blue); text-decoration: underline; }
 .panel-note { font-size: 11.5px; color: var(--ink-3); margin-bottom: 12px; max-width: var(--text-max); }
-.empty { font-size: 12px; color: var(--ink-4); padding: 8px 0; }
+.empty { font-size: 12px; color: var(--ink-3); padding: 8px 0; }
 
 /* ---- 今日のFocus ---- */
 .focus-card {
@@ -228,11 +228,11 @@ th.num { text-align: right; }
 .project-card .name { font-family: var(--mincho); font-weight: 600; font-size: 15.5px; }
 .project-card .desc { font-size: 12px; color: var(--ink-3); }
 .project-card .kv { font-size: 12px; color: var(--ink-2); }
-.project-card .kv .k { font: 600 9.5px/1 var(--en); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-4); margin-right: 6px; }
+.project-card .kv .k { font: 600 9.5px/1 var(--en); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin-right: 6px; }
 .project-card .tasks { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 2px; display: flex; flex-direction: column; gap: 4px; }
 .task-line { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; }
 .task-line input[type="checkbox"] { margin-top: 5px; accent-color: var(--blue); }
-.task-line.done label { color: var(--ink-4); text-decoration: line-through; }
+.task-line.done label { color: var(--ink-3); text-decoration: line-through; }
 .task-line label { cursor: pointer; }
 .task-add { display: flex; gap: 6px; margin-top: 4px; }
 .task-add input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px; background: var(--bg); font-size: 12px; }
@@ -242,7 +242,7 @@ th.num { text-align: right; }
 /* ---- コンテンツボード ---- */
 .pipe-sec { margin-bottom: 4px; }
 .pipe-head { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 6px; }
-.pipe-head .n { font: 600 11px/1 var(--en); color: var(--ink-4); }
+.pipe-head .n { font: 600 11px/1 var(--en); color: var(--ink-3); }
 .pipe-head h3 { font-size: 13px; font-weight: 700; }
 
 /* ---- フォーム ---- */
@@ -262,7 +262,7 @@ th.num { text-align: right; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .field.full { grid-column: 1 / -1; }
 .field label { font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
-.field .opt { font-weight: 400; color: var(--ink-4); margin-left: 4px; }
+.field .opt { font-weight: 400; color: var(--ink-3); margin-left: 4px; }
 .field input, .field select, .field textarea {
   border: 1px solid var(--line); border-radius: 8px;
   padding: 8px 10px; background: var(--bg); color: var(--ink);
@@ -291,7 +291,7 @@ th.num { text-align: right; }
 /* ---- AI変換 ---- */
 .convert-setup { margin-bottom: 16px; }
 .convert-setup .chip-row { margin: 14px 0 0; }
-.cv-note { font-size: 11px; color: var(--ink-4); }
+.cv-note { font-size: 11px; color: var(--ink-3); }
 .cv-result-card {
   background: var(--card); border: 1px solid var(--line); border-radius: 12px;
   padding: 18px 20px; margin-bottom: 16px;
@@ -315,11 +315,11 @@ th.num { text-align: right; }
 .side-sec h4 { font: 600 11px/1.4 var(--sans); letter-spacing: 0.02em; color: var(--ink-3); margin-bottom: 8px; }
 .side-item { font-size: 12px; line-height: 1.7; color: var(--ink-2); padding: 6px 0; border-bottom: 1px solid var(--line); }
 .side-item:last-child { border-bottom: none; }
-.side-item .s { display: block; font-size: 10.5px; color: var(--ink-4); }
+.side-item .s { display: block; font-size: 10.5px; color: var(--ink-3); }
 .side-item button { border: none; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .side-item button:hover { color: var(--blue); }
 .side-focus-text { font-family: var(--mincho); font-size: 13.5px; font-weight: 600; line-height: 1.7; }
-.side-empty { font-size: 11.5px; color: var(--ink-4); }
+.side-empty { font-size: 11.5px; color: var(--ink-3); }
 
 /* ---- toast ---- */
 .toast {

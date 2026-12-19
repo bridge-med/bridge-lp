@@ -157,7 +157,7 @@ npx eas-cli submit --platform ios --profile production --latest
 - 関数デプロイは **mobile/ で** `npx supabase login` → `link --project-ref <ref>` → `functions deploy ai --no-verify-jwt`。
 - secrets：`GEMINI_API_KEY`（**Paid/Billing有効キー**）、`APP_SHARED_SECRET`。
 - **新形式のGeminiキー（`AQ.`始まり）はヘッダ認証**（`x-goog-api-key`）。テンプレ対応済み。
-- クライアントのSupabase URL/公開キーは `lib/env.ts` に既定値で埋め込み済み（公開可）。
+- クライアントのSupabase URL/公開キー/アプリトークンは `lib/env.ts` に既定値を持たない（2026-12-05 に除去。公開リポジトリのため）。ビルド時に `.env` か EAS secrets の `EXPO_PUBLIC_*` で渡す。未設定なら同期とAI機能は無効のまま動く。
 
 ---
 

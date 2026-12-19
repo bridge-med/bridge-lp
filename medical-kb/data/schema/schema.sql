@@ -97,6 +97,9 @@ CREATE TABLE IF NOT EXISTS items (
   related_additions     TEXT,               -- 関連する加算(JSON配列: item id or 名称)
   related_reductions    TEXT,               -- 関連する減算(JSON配列)
   transitional_measure  TEXT,               -- 経過措置
+  yakka_yen             REAL,               -- 薬剤のみ: 使用量あたり薬価(円)。単価×yakka_units(v47)
+  yakka_units           REAL,               -- 薬剤のみ: 医薬品マスター単位の数(使用量)
+  yakka_formula         TEXT,               -- 薬剤のみ: 薬剤料の算式の区分番号('G100'/'L200' 等)
   effective_from        TEXT,
   effective_to          TEXT,
   updated_at            TEXT,
@@ -160,7 +163,8 @@ CREATE TABLE IF NOT EXISTS billing_rules (
   quote           TEXT,                   -- 根拠文章
   effective_from  TEXT,
   effective_to    TEXT,
-  confidence      TEXT NOT NULL DEFAULT 'unknown'
+  confidence      TEXT NOT NULL DEFAULT 'unknown',
+  machine         TEXT                    -- エンジンの機械判定ヒント(JSON。handled_externally・定める検査リスト等。build_game_pack が使う)
 );
 CREATE INDEX IF NOT EXISTS idx_rules_source ON billing_rules(revision, source_item);
 CREATE INDEX IF NOT EXISTS idx_rules_target ON billing_rules(revision, target_item);

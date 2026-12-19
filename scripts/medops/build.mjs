@@ -49,6 +49,17 @@ const relatedSection = (root, tplIds = [], artIds = []) => {
   </section>`;
 };
 
+/* 記事の末尾の「関連する記事」を2本にそろえる。手で選んだ relatedArticleIds を先に置き、足りない分だけ、
+   同じ分類(categoryId)の公開中の記事から data の並び順で機械的に足す。同じ分類にほかの記事がなければ足さない */
+const articleRelatedIds = (a, n = 2) => {
+  const ids = (a.relatedArticleIds || []).filter((id) => id !== a.id && artById(id));
+  for (const b of arts) {
+    if (ids.length >= n) break;
+    if (b.id !== a.id && b.categoryId === a.categoryId && !ids.includes(b.id)) ids.push(b.id);
+  }
+  return ids;
+};
+
 /* ================================================================
    トップページ
    ================================================================ */
@@ -66,7 +77,7 @@ const relatedSection = (root, tplIds = [], artIds = []) => {
     'AIに聞いても、一般論しか返ってこない',
   ];
   const features = [
-    ['実務経験をもとに作成', 'クリニック統合・行政手続き・採用・電子カルテ移行の支援実務で使っている構成をもとにしています。'],
+    ['実務経験をもとに作成', '医療機関の管理の実務でつまずきやすい場面に合わせて、構成を整えています。'],
     ['タスク・期限・確認先まで整理', '「何をするか」だけでなく、誰に確認し、いつまでにやるかまで書ける形にしています。'],
     ['編集して使う前提', 'チェックリストや文例はそのままコピーでき、自院の状況に合わせて書き換えて使えます。'],
     ['必要以上に細かくしない', '網羅的な一覧より、現場で実際に使う単位に絞っています。項目を減らすことも整理のうちです。'],
@@ -181,7 +192,7 @@ const relatedSection = (root, tplIds = [], artIds = []) => {
     </div>
     <div class="text-wrap" style="margin-top:26px">
       <h3 style="font-size:15px;font-weight:700;margin-bottom:6px">AIが作っただけの資料ではありません</h3>
-      <p style="font-size:13px;color:var(--ink-2)">資料の作成に生成AIも使っていますが、一般論のまま公開はしていません。医療現場と経営支援の実務経験をもとに、内容と粒度を整えています。<a href="about/index.html" style="text-decoration:underline">運営者について</a></p>
+      <p style="font-size:13px;color:var(--ink-2)">資料の作成に生成AIも使っていますが、一般論のまま公開はしていません。医療現場での実務経験をもとに、内容と粒度を整えています。<a href="about/index.html" style="text-decoration:underline">運営者について</a></p>
     </div>
   </div>
 </section>
@@ -531,7 +542,7 @@ ${breadcrumbs(root, [['記事', 'articles/index.html'], [a.title, null]])}
     </div>
   </div>
 </div>
-${relatedSection(root, a.relatedTemplateIds, a.relatedArticleIds)}`;
+${relatedSection(root, a.relatedTemplateIds, articleRelatedIds(a))}`;
   out(path, page({
     path,
     title: a.seoTitle || a.title,
@@ -637,7 +648,7 @@ ${breadcrumbs(root, [['初めての方へ', null]])}
   <ul>
     <li>法的・行政的な判断の代行。届出の要否や要件の最終確認は、所管の保健所・厚生局・自治体・専門家に確認してください</li>
     <li>行政への提出書類そのものの提供。テンプレートは検討・管理用の資料で、公式様式は各窓口で入手してください</li>
-    <li>個別コンサルティング。相談したい場合は<a href="${root}../services/index.html">${esc(SITE.parent.name)}の仕事のご依頼</a>をご覧ください</li>
+    <li>個別の相談や支援(このサイトが届けるのは資料までです)</li>
   </ul>
   <h2>どのような人向けか</h2>
   <p>訪問診療クリニックの事務長・事務長補佐、医療法人本部のスタッフ、看護師長・リハビリ部門責任者などの新任管理職を想定しています。医療職出身で管理業務を体系的に学んでいない方が、迷わず進められることを優先しています。</p>
@@ -683,10 +694,10 @@ ${breadcrumbs(root, [['プランと料金', null]])}
 <div class="wrap page-head">
   <p class="eyebrow">Pricing</p>
   <h1>プランと料金の考え方</h1>
-  <p class="lead">${paidTpls.length ? '現在は無料コンテンツと有料テンプレートの単品販売(決済準備中)のみです。' : '現在公開しているのは無料コンテンツのみです。有料テンプレートの単品販売と'}会員プランは構想段階のため、内容と価格は変わる可能性があります。</p>
+  <p class="lead">${paidTpls.length ? '現在は無料コンテンツと有料テンプレートの単品販売(決済準備中)のみです。' : '現在公開しているのは無料コンテンツのみです。有料テンプレートの単品販売と'}会員プランは構想の段階で、内容も価格もまだ決めていません。</p>
 </div>
 <div class="wrap" style="padding-bottom:50px">
-  <div class="plans" style="margin-top:10px">
+  <div class="plans" style="margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));max-width:680px">
     ${plans.map((p) => `
     <div class="plan${p.id === 'personal' ? ' hl' : ''}">
       <div class="pn">${esc(p.name)}</div>
@@ -698,15 +709,15 @@ ${breadcrumbs(root, [['プランと料金', null]])}
   </div>
   <div class="text-wrap" style="margin-top:30px">
     <div class="notice">
-      <div class="h">会員プランは準備中です</div>
-      いま使える資料は、${paidTpls.length ? `無料テンプレートと有料パック(<a href="${root}templates/${paidTpls[0].slug}/index.html" style="text-decoration:underline">${esc(paidTpls[0].shortTitle)}</a>)` : `<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>`}です。会員プランの開始時期・確定価格は、決まり次第このページと${esc(SITE.parent.name)}のnote・Xで告知します。先行して法人利用を相談したい場合は<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>からどうぞ。
+      <div class="h">会員プランは構想の段階です</div>
+      いま使える資料は、${paidTpls.length ? `無料テンプレートと有料パック(<a href="${root}templates/${paidTpls[0].slug}/index.html" style="text-decoration:underline">${esc(paidTpls[0].shortTitle)}</a>)` : `<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>`}です。会員プランへの関心は、<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>からお知らせください。始めるときの参考にします。個別の業務改善のご相談はお受けしていません。
     </div>
   </div>
 </div>`;
   out('pricing/index.html', page({
     path: 'pricing/index.html',
     title: 'プランと料金',
-    description: SITE.name + 'の料金の考え方。無料コンテンツ、有料テンプレートの単品販売、準備中の個人・法人会員プランについて説明します。',
+    description: SITE.name + 'の料金の考え方。いま公開しているのは無料コンテンツです。会員プランは構想の段階です。',
     pageId: '',
     event: E.VIEW_PRICING,
     body,
@@ -721,7 +732,7 @@ ${breadcrumbs(root, [['プランと料金', null]])}
   const root = '../';
   const exps = [
     ['医療現場', '理学療法士として病院で臨床・チームマネジメント・教育を経験。現場の業務がどう回っているかを、中から知っています。'],
-    ['医療機関の経営支援', '訪問診療クリニックの経営支援、業務改善、事務長・看護師・医師・リハビリ職の業務整理に携わっています。'],
+    ['医療機関の経営支援', '医療機関の経営支援に携わっています。'],
     ['クリニック統合・PMI', 'クリニック統合や承継の実務支援。行政手続き・職員対応・システム移行を含む段取り全体を扱います。'],
     ['行政手続き・施設基準', '管理医師変更、標榜時間変更、施設基準・診療報酬の整理など、保健所・厚生局への対応を実務として行っています。'],
     ['採用・面接設計', '医師・看護師・医療事務などの採用。求人票の設計、面接評価、採用フローの整理を担当しています。'],
@@ -736,7 +747,7 @@ ${breadcrumbs(root, [['運営者について', null]])}
 </div>
 <div class="wrap text-wrap" style="padding-bottom:50px">
   <div class="prose">
-    <p>私は理学療法士として病院で働いたあと、いまは医療機関の経営支援を仕事にしています。クリニックの統合、管理医師の変更、採用、電子カルテの移行——このサイトで扱っているのは、私が日々の仕事で実際に段取りしている業務です。</p>
+    <p>私は理学療法士として病院で働いたあと、いまは医療機関の経営支援を仕事にしています。このサイトでは、クリニックの統合、管理医師の変更、採用、電子カルテの移行など、医療機関の管理の実務で多くの人がつまずく場面を扱っています。</p>
     <h2>経験している領域</h2>
   </div>
   <div class="rows" style="margin:14px 0 26px">
@@ -745,7 +756,7 @@ ${breadcrumbs(root, [['運営者について', null]])}
   <div class="prose">
     <h2>このサイトを作った理由</h2>
     <p>医療の管理業務には、制度の解説はたくさんあるのに、「では明日、誰が何をするのか」に落とした資料がほとんどありません。統合を任された事務長が検索して見つかるのは制度の説明ばかりで、WBSやチェックリストは出てきません。結局、みんなExcelをゼロから作っています。</p>
-    <p>私自身、支援先で同じ資料を何度も作り直してきました。その資料を、同じ場面で困っている人がそのまま使える形に整えて公開する。それがこのサイトです。</p>
+    <p>同じ場面で困っている人が、資料を一から作らずに使える形に整えて公開する。それがこのサイトです。</p>
     <h2>AIの使い方について</h2>
     <p>資料の作成に生成AIも使っています。ただし、AIの出力は一般論になりやすく、そのままでは現場で使えません。項目を現場で使う単位に削り、確認先と期限を足し、実際の案件で通用した粒度に直してから公開しています。</p>
     <h2>${esc(SITE.parent.name)}について</h2>
@@ -755,7 +766,7 @@ ${breadcrumbs(root, [['運営者について', null]])}
   out('about/index.html', page({
     path: 'about/index.html',
     title: '運営者について',
-    description: SITE.name + 'の運営者について。理学療法士としての医療現場経験と、クリニック統合・行政手続き・採用・電子カルテ移行などの経営支援実務をもとに資料を作っています。',
+    description: SITE.name + 'の運営者について。理学療法士としての医療現場経験をもとに資料を作っています。',
     pageId: 'about',
     body,
     ld: [breadcrumbLd([['運営者について', 'about/index.html']])],
@@ -777,9 +788,9 @@ ${breadcrumbs(root, [['運営者について', null]])}
     ['テンプレートを法人内で共有できますか', '無料テンプレートは院内・法人内で自由に共有できます。今後販売する有料パックは、1法人内での共有・複数拠点での利用を想定しています。いずれも法人外への配布・転売はできません。'],
     ['再配布はできますか', 'できません。購入者の法人内利用に限ります。SNSやブログへの転載もご遠慮ください(記事へのリンクは歓迎です)。'],
     ['返金はできますか', 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。有料テンプレートの販売開始時に、サンプルと「解決できないこと」を購入前に確認できるようにし、正式な返金条件を利用規約に明記します。'],
-    ['法人契約はできますか', '法人会員プランを準備中です。先行して相談したい場合はお問い合わせからご連絡ください。'],
+    ['法人契約はできますか', '法人会員プランは構想の段階で、内容も価格もまだ決めていません。法人での利用に関心がある場合は、お問い合わせからその旨をお知らせください。'],
     ['テンプレートに患者情報を入力してもよいですか', '自院の管理下で使う分には自院の情報管理規程に従ってください。外部に共有する場合や、生成AIに入力する場合は、患者情報・個人情報を必ず除いてください。'],
-    ['コンサルティングは受けられますか', 'このサイト自体は資料の提供サービスですが、運営者は医療機関の経営支援を本業としています。個別支援の相談は' + SITE.parent.name + 'の「仕事のご依頼」からどうぞ。'],
+    ['コンサルティングは受けられますか', '受けていません。このサイトが届けるのは資料までです。職場の規程と実態に合わせて編集して使ってください。'],
   ];
   const body = `
 ${breadcrumbs(root, [['よくある質問', null]])}
@@ -823,7 +834,7 @@ ${breadcrumbs(root, [[title, null]])}
 <div class="wrap text-wrap prose" style="padding-bottom:50px">
 <!-- 仮文面。本番公開(決済開始)前に弁護士等の専門家確認が必要 -->
 ${bodyHtml}
-<p style="font-size:12px;color:var(--ink-3)">制定日: 2026年7月18日</p>
+<p style="font-size:12px;color:var(--ink-3)">制定日: 2026年7月18日 / 改定日: 2026年12月10日</p>
 </div>`,
     ld: [breadcrumbLd([[title, `legal/${file}`]])],
   }));
@@ -857,17 +868,26 @@ legalPage('terms.html', '利用規約',
 legalPage('privacy.html', 'プライバシーポリシー',
   SITE.name + 'のプライバシーポリシー。取得する情報と利用目的について定めています。', `
 <p>${esc(SITE.parent.name)}(以下「当方」)は、「${esc(SITE.name)}」(以下「本サービス」)における利用者の情報を、次のとおり取り扱います。</p>
-<h2>1. 現在取得している情報</h2>
+<h2>1. 端末の中にだけ置くもの</h2>
 <ul>
 <li><strong>表示設定(ライト/ダークテーマ等)</strong> — お使いの端末のローカルストレージにのみ保存され、外部には送信されません。</li>
-<li><strong>お問い合わせ内容</strong> — お問い合わせは${esc(SITE.parent.name)}の窓口を通じて受け付け、回答のためにのみ利用します。</li>
+<li><strong>このサイトを開いた日</strong> — いちばん最近に開いた日付だけを、端末のローカルストレージに残します。外部には送信されません。</li>
 </ul>
-<p>本サービスは現時点で、アクセス解析ツール・広告配信・会員登録の仕組みを導入していません。</p>
-<h2>2. 今後導入する場合の方針</h2>
-<p>アクセス解析・会員機能・決済を導入する場合は、取得する情報・利用目的・委託先を本ポリシーに追記してから運用を開始します。</p>
-<h2>3. 利用者への注意</h2>
+<h2>2. ページを開くと外部へ届くもの</h2>
+<ul>
+<li><strong>訪問者数の計測(GoatCounter)</strong> — どのページが何回読まれたかを知り、資料の改善に使うために、アクセス解析サービス GoatCounter を利用しています。届くのは、見たページ・参照元・ブラウザと OS の種類・画面の幅・言語と、IP アドレスです。GoatCounter は IP アドレスからおおよその地域を割り出すだけで、IP アドレスそのものは保存せず、Cookie も使いません(<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter の説明 ↗</a>)。数えているのはページが読まれた回数だけです。検索した言葉、絞り込みの選択、テンプレートに記入した内容は送りません。</li>
+<li><strong>書体の読み込み(Google Fonts)</strong> — 書体を Google のサーバーから読み込んでいます。そのとき、IP アドレスやブラウザの種類などが Google に届きます。</li>
+<li><strong>サイトの配信(GitHub Pages)</strong> — このサイトは GitHub Pages から配信しています。GitHub は、安全のために訪問者の IP アドレスを記録します。</li>
+</ul>
+<p>当方が見られるのは、GoatCounter の画面に出る、ページごとの読まれた回数と、参照元・ブラウザ・地域などの内訳です。氏名や連絡先は含まれず、誰が読んだかは分かりません。Google・GitHub に届いたものを、当方が受け取ることはありません。</p>
+<h2>3. お問い合わせ</h2>
+<p>お問い合わせは${esc(SITE.parent.name)}の窓口を通じて受け付けます。内容の扱いは、<a href="../../legal/site-privacy.html">${esc(SITE.parent.name)}のプライバシーポリシー</a>に記載しています。</p>
+<p>本サービスは現時点で、広告配信・会員登録・決済の仕組みを導入していません。</p>
+<h2>4. 変更する場合の方針</h2>
+<p>計測の内容や送り先を変える場合、会員機能・決済を導入する場合は、取得する情報・利用目的・委託先を本ポリシーに追記してから運用を開始します。</p>
+<h2>5. 利用者への注意</h2>
 <p>テンプレートを編集して利用する際、患者情報・職員の個人情報を含む資料を本サービスに送信する必要はありません。生成AIと組み合わせて利用する場合は、個人情報を入力しないでください。</p>
-<h2>4. お問い合わせ</h2>
+<h2>6. 本ポリシーに関する連絡</h2>
 <p>本ポリシーに関する連絡は、<a href="../../community/index.html">${esc(SITE.parent.name)}のお問い合わせ</a>からお願いします。</p>`);
 
 legalPage('disclaimer.html', '免責事項',
@@ -894,7 +914,9 @@ legalPage('disclaimer.html', '免責事項',
   const urls = written
     .filter((p) => p.endsWith('.html'))
     .map((p) => SITE.baseUrl + p.replace(/index\.html$/, ''))
-    .map((u) => `  <url><loc>${u}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`)
+    // lastmod は scripts/sitemap-lastmod.mjs が git から入れる。作り直しても消さないよう、いまの値を持ち越す
+    .map((u) => [u, (xml.match(new RegExp('<loc>' + u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</loc><lastmod>([^<]+)</lastmod>')) || [])[1]])
+    .map(([u, lm]) => `  <url><loc>${u}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}<changefreq>weekly</changefreq><priority>0.6</priority></url>`)
     .join('\n');
   const block = `${START}\n${urls}\n${END}`;
   if (xml.includes(START)) {

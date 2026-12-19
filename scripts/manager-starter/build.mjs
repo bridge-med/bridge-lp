@@ -51,7 +51,25 @@ const relatedSection = (root, tplIds = [], artIds = []) => {
   </section>`;
 };
 
+/* 記事の末尾の「関連する記事」を2本にそろえる。手で選んだ relatedArticleIds を先に置き、足りない分だけ、
+   同じ分類(categoryId)の公開中の記事から data の並び順で機械的に足す。同じ分類にほかの記事がなければ足さない */
+const articleRelatedIds = (a, n = 2) => {
+  const ids = (a.relatedArticleIds || []).filter((id) => id !== a.id && artById(id));
+  for (const b of arts) {
+    if (ids.length >= n) break;
+    if (b.id !== a.id && b.categoryId === a.categoryId && !ids.includes(b.id)) ids.push(b.id);
+  }
+  return ids;
+};
+
 const packAvailable = PRODUCT.status === 'published';
+/* 販売中の切り替え。data/product.mjs の availability を 'available' にし、purchaseUrl に note の販売記事の URL を入れたときだけ true。
+   空の間は「決済準備中」の表示のまま(生成物は変わらない)。文面は bridge-hq ops/phase8/manager-pack/lp-patch.md による */
+const packOnSale = packAvailable && PRODUCT.availability === 'available' && /^https:\/\/note\.com\//.test(PRODUCT.purchaseUrl || '');
+const buyLink = (cls, label) => `<a class="${cls}" href="${PRODUCT.purchaseUrl}" target="_blank" rel="noopener noreferrer" data-goatcounter-click="manager-pack-purchase" data-goatcounter-title="スターターパックを購入する">${label} ↗</a>`;
+const REFUND_A = PRODUCT.refundable === false
+  ? 'ファイルを受け取った後の返金は受けていません。購入の前に、サンプルと「含まれないもの」を確認してください。'
+  : '返金は、販売先の note の返金の仕組みによります。条件は note の販売記事とヘルプをご確認ください。';
 
 /* ================================================================
    トップページ
@@ -86,7 +104,7 @@ const packAvailable = PRODUCT.status === 'published';
     ['訪問看護管理者', '訪問を続けながら採用・教育・請求・シフトまで。管理業務の種類が最も多く、月1回の型に収める工夫が必要です。', profHref('homon')],
     ['医療事務責任者', '他部署・他職種との調整と新人教育が課題になりやすい立場です。決定事項の記録が特に効きます。', profHref('jimu')],
     ['クリニックの管理職', '院長との距離が近く、報告と相談の型があるだけで運営が変わります。少人数ゆえの属人化も課題です。', null],
-    ['管理職を育てる上司・法人', '新任管理職へ「何を渡して何から始めてもらうか」の共通の型として使えます。法人利用のご相談も受け付けています。', 'corporate/index.html'],
+    ['管理職を育てる上司・法人', '新任管理職へ「何を渡して何から始めてもらうか」の共通の型として使えます。法人での購入のお問い合わせも受け付けています。', 'corporate/index.html'],
   ];
   const body = `
 <section class="hero">
@@ -223,9 +241,9 @@ ${packAvailable ? `
           <span class="now">${fmtPrice(P.launch)}</span>
           <span class="tax">税込</span>
         </div>
-        <div class="chips"><span>収録${packItems.length}ファイル</span><span>Excel / Word 編集可</span><span>AIプロンプト付き</span><span>決済準備中</span></div>
+        <div class="chips"><span>収録${packItems.length}ファイル</span><span>Excel / Word 編集可</span><span>AIプロンプト付き</span>${packOnSale ? '' : '<span>決済準備中</span>'}</div>
         <p><a class="btn cta" href="pack/index.html">スターターパックを詳しく見る</a></p>
-        <p style="font-size:11.5px;color:var(--band-dim);margin-top:10px">オンライン決済は準備中です。内容とサンプルは商品ページで公開しています。</p>
+        <p style="font-size:11.5px;color:var(--band-dim);margin-top:10px">${packOnSale ? 'note の有料記事で購入できます。' : 'オンライン決済は準備中です。'}内容とサンプルは商品ページで公開しています。</p>
       </div>
       <div class="inc">
         <div class="h">収録テンプレート(一部)</div>
@@ -287,9 +305,9 @@ ${packAvailable ? `
     <div class="author-cols" style="margin-top:20px">
       <div class="col"><div class="h">臨床経験</div><div class="d">理学療法士として病院で臨床・後輩指導・多職種連携を経験。現場の言葉で書いています。</div></div>
       <div class="col"><div class="h">管理職経験</div><div class="d">約40名規模のリハビリ部門をマネジメント。1on1も報告も、教わらないまま現場で覚えました。</div></div>
-      <div class="col"><div class="h">医療機関支援</div><div class="d">現在は医療機関の経営支援・業務改善・採用支援に従事。支援先の管理職と一緒に道具を磨いています。</div></div>
+      <div class="col"><div class="h">いまの仕事</div><div class="d">現在は医療機関の経営支援を仕事にしています。このサイトの道具は、自分が管理職だったときにつまずいたことを起点に、あとから作ったものです。</div></div>
     </div>
-    <p style="font-size:13px;color:var(--ink-2);margin-top:16px">現場と経営の両方を知る立場から、本当に使う道具だけを残しています。<a href="about/index.html" style="text-decoration:underline">運営者についてくわしく</a></p>
+    <p style="font-size:13px;color:var(--ink-2);margin-top:16px">当事者だったのはリハビリ部門の管理職です。ほかの職種については、その立場の違いを各ページに書いています。<a href="about/index.html" style="text-decoration:underline">運営者についてくわしく</a></p>
   </div>
 </section>
 
@@ -301,7 +319,7 @@ ${packAvailable ? `
       <details><summary>Excelやパソコンが苦手でも使えますか</summary><div class="a">使えます。無料テンプレートはページ上でそのまま読め、コピーして使えます。関数の知識は不要で、印刷して手書きでも機能します。</div></details>
       <details><summary>どの職種でも使えますか</summary><div class="a">看護師・リハビリ職・医療事務・訪問看護など医療専門職に共通の構造で作っています。職種で変わる部分(数字・教育項目など)は記入式です。</div></details>
       <details><summary>法人内で共有できますか</summary><div class="a">無料テンプレートは院内・法人内で自由に共有できます。有料パックは1法人内での共有・複数拠点での利用を想定しています。</div></details>
-      <details><summary>返金はできますか</summary><div class="a">デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルを購入前に確認できるようにし、正式な条件を利用規約に明記します。</div></details>
+      <details><summary>返金はできますか</summary><div class="a">${(packOnSale || PRODUCT.refundable === false) ? REFUND_A : 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルを購入前に確認できるようにし、正式な条件を利用規約に明記します。'}</div></details>
     </div>
     <p class="sec-more"><a class="btn ghost small" href="faq/index.html">すべての質問を見る</a></p>
   </div>
@@ -452,7 +470,7 @@ ${breadcrumbs(root, [['テンプレート', null]])}
   <section id="artResults" hidden style="margin-top:30px">
     <div class="related" style="border-top:1px solid var(--line-soft);padding-top:24px"><div class="h">記事の検索結果</div><div class="grid c2"></div></div>
   </section>
-  <p style="font-size:12px;color:var(--ink-3);margin:26px 0 40px">${packAvailable ? `20種の実務シート一式は<a href="${root}pack/index.html" style="text-decoration:underline">スターターパック</a>にまとめています(決済準備中)。` : '案件全体をまとめて整える有料パックは準備中です。'}施設運営・行政手続きの資料は<a href="${root}../medops/index.html" style="text-decoration:underline">${esc(SITE.sibling.name)}</a>にあります。</p>
+  <p style="font-size:12px;color:var(--ink-3);margin:26px 0 40px">${packAvailable ? `20種の実務シート一式は<a href="${root}pack/index.html" style="text-decoration:underline">スターターパック</a>にまとめています${packOnSale ? '' : '(決済準備中)'}。` : '案件全体をまとめて整える有料パックは準備中です。'}施設運営・行政手続きの資料は<a href="${root}../medops/index.html" style="text-decoration:underline">${esc(SITE.sibling.name)}</a>にあります。</p>
 </div>`;
   out('templates/index.html', page({
     path: 'templates/index.html',
@@ -536,13 +554,13 @@ if (packAvailable) {
 ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
 <div class="pack-hero">
   <div class="wrap">
-    <p><span class="badge paid">有料</span> <span class="badge prep">決済準備中</span></p>
+    <p><span class="badge paid">有料</span>${packOnSale ? '' : ' <span class="badge prep">決済準備中</span>'}</p>
     <p class="eyebrow" style="margin-top:10px">${esc(PRODUCT.title)}</p>
     <h1 style="font-size:clamp(21px,3.4vw,30px);font-weight:700;margin-top:8px">${esc(PRODUCT.heading)}</h1>
     <p class="lead" style="font-size:13.5px;color:var(--ink-2);margin-top:10px;max-width:var(--text-max)">${esc(PRODUCT.shortDescription)}</p>
     <div class="pack-meta">
       <span>収録 <b>${packItems.length}ファイル</b></span>
-      <span>形式 <b>Excel・Word(スプレッドシート取込可)</b></span>
+      <span>形式 <b>Excel・Word</b></span>
       <span>価格 <b>${fmtPrice(P.launch)}</b> <span style="color:var(--ink-3)">税込</span></span>
       <span>更新 <b>${dateJp(PRODUCT.updatedAt)}</b></span>
     </div>
@@ -579,7 +597,7 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
     <ul>${PRODUCT.notIncluded.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <h2 id="faq">よくある質問</h2>
     <div class="faq">
-      ${PRODUCT.faq.map((f) => `<details><summary>${esc(f.q)}</summary><div class="a">${esc(f.a)}</div></details>`).join('\n      ')}
+      ${PRODUCT.faq.map((f) => (!packOnSale ? f : f.q === '更新版は利用できますか' ? { q: f.q, a: '購入から1年間、新しい版を追加の費用なしで受け取れます。同じ受け取りのリンクの先を差し替え、note の記事と X で知らせます。' } : f.q === '返金はできますか' ? { q: f.q, a: REFUND_A } : f)).map((f) => `<details><summary>${esc(f.q)}</summary><div class="a">${esc(f.a)}</div></details>`).join('\n      ')}
     </div>
     <h2 id="license">利用条件</h2>
     <ul>
@@ -591,13 +609,13 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
   </div>
   <aside class="detail-side" aria-label="価格と購入">
     <div class="buy-card">
-      <span><span class="badge paid">有料</span> <span class="badge prep">決済準備中</span></span>
+      <span><span class="badge paid">有料</span>${packOnSale ? '' : ' <span class="badge prep">決済準備中</span>'}</span>
       <div>
         <div class="price-now">${fmtPrice(P.launch)} <small>税込</small></div>
       </div>
-      <button class="btn primary" data-buy="${PRODUCT.id}">購入方法を問い合わせる</button>
+      ${packOnSale ? buyLink('btn primary', 'note で購入する') : `<button class="btn primary" data-buy="${PRODUCT.id}">購入方法を問い合わせる</button>`}
       <a class="btn ghost" href="#sample">サンプルを確認する</a>
-      <p class="note">オンライン決済は準備中です。先行して利用したい場合は、お問い合わせから連絡してください。個別に案内します。</p>
+      <p class="note">${packOnSale ? 'note の有料記事で購入します。購入すると、記事の続きに、ファイルを受け取るリンクと使い始めの手順が出ます。' : 'オンライン決済は準備中です。先行して利用したい場合は、お問い合わせから連絡してください。個別に案内します。'}</p>
     </div>
     <div class="side-box">
       <div class="h">この商品について</div>
@@ -606,7 +624,7 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
         <dt>形式</dt><dd>Excel・Word</dd>
         <dt>バージョン</dt><dd>${esc(PRODUCT.version)}</dd>
         <dt>更新</dt><dd>${dateJp(PRODUCT.updatedAt)}</dd>
-        <dt>更新版</dt><dd>購入から1年間利用(方針)</dd>
+        <dt>更新版</dt><dd>購入から1年間${packOnSale ? '' : '利用(方針)'}</dd>
       </dl>
     </div>
   </aside>
@@ -615,9 +633,9 @@ ${relatedSection(root, ['first-7days', 'first-oneonone-questions', 'boss-report-
 <div class="sticky-cta">
   <span class="p">${fmtPrice(P.launch)} <span style="font-weight:500;color:var(--ink-3)">税込</span></span>
   <a class="btn ghost small" href="#sample">サンプル</a>
-  <button class="btn primary small" data-buy="${PRODUCT.id}">購入を問い合わせる</button>
+  ${packOnSale ? buyLink('btn primary small', 'note で購入する') : `<button class="btn primary small" data-buy="${PRODUCT.id}">購入を問い合わせる</button>`}
 </div>
-<dialog class="mo-dialog" id="buyDialog" aria-labelledby="buyDialogTitle">
+${packOnSale ? '' : `<dialog class="mo-dialog" id="buyDialog" aria-labelledby="buyDialogTitle">
   <div class="dh"><span id="buyDialogTitle">オンライン決済は準備中です</span><button data-close aria-label="閉じる">✕</button></div>
   <div class="db">
     <p>このパックの構成は確定していますが、オンライン決済と実ファイルの提供体制をまだ用意できていません。</p>
@@ -627,11 +645,11 @@ ${relatedSection(root, ['first-7days', 'first-oneonone-questions', 'boss-report-
     <a class="btn primary small" href="${root}../community/index.html">お問い合わせへ</a>
     <a class="btn ghost small" href="${SITE.parent.note}" target="_blank" rel="noopener noreferrer">noteを見る ↗</a>
   </div>
-</dialog>`;
+</dialog>`}`;
   out(path, page({
     path,
     title: PRODUCT.title,
-    description: PRODUCT.shortDescription + ' 収録' + packItems.length + 'ファイル・' + fmtPrice(P.launch) + '(税込・決済準備中)。',
+    description: PRODUCT.shortDescription + ' 収録' + packItems.length + 'ファイル・' + fmtPrice(P.launch) + (packOnSale ? '(税込)。note の有料記事で購入できます。' : '(税込・決済準備中)。'),
     pageId: 'pack',
     event: E.PRODUCT_VIEW,
     body,
@@ -642,7 +660,8 @@ ${relatedSection(root, ['first-7days', 'first-oneonone-questions', 'boss-report-
       isAccessibleForFree: false, dateModified: PRODUCT.updatedAt,
       author: { '@type': 'Person', name: '橋本渉' },
       url: SITE.baseUrl + 'pack/',
-      /* 決済開始前のため Offer(価格)の構造化データは載せない */
+      /* 決済開始前は Offer(価格)の構造化データを載せない */
+      ...(packOnSale ? { offers: { '@type': 'Offer', price: P.launch, priceCurrency: 'JPY', url: PRODUCT.purchaseUrl, availability: 'https://schema.org/InStock' } } : {}),
     }, breadcrumbLd([[PRODUCT.shortTitle, 'pack/index.html']])],
   }));
 }
@@ -718,7 +737,7 @@ ${breadcrumbs(root, [['記事', 'articles/index.html'], [a.title, null]])}
     </div>
   </div>
 </div>
-${relatedSection(root, a.relatedTemplateIds, a.relatedArticleIds)}`;
+${relatedSection(root, a.relatedTemplateIds, articleRelatedIds(a))}`;
   out(path, page({
     path,
     title: a.seoTitle || a.title,
@@ -751,7 +770,7 @@ ${breadcrumbs(root, [['初めての方へ', null]])}
 </div>
 <div class="wrap text-wrap prose" style="padding-bottom:50px">
   <h2>このサイトが生まれた理由</h2>
-  <p>運営者自身が、理学療法士として臨床だけをしてきた状態から管理職になり、1on1も報告も会議も、誰にも教わらないまま始めた経験があります。書籍は一般企業向けで自分の職場に当てはめられず、研修を受ける時間もない。そのとき欲しかった「そのまま使える道具」を、いまの経営支援の実務で使っている形に整えて公開しています。</p>
+  <p>運営者自身が、理学療法士として臨床だけをしてきた状態から管理職になり、1on1も報告も会議も、誰にも教わらないまま始めた経験があります。書籍は一般企業向けで自分の職場に当てはめられず、研修を受ける時間もない。そのとき欲しかった「そのまま使える道具」を、あとから自分で作り直し、公開しています。</p>
   <h2>誰向けか</h2>
   <p>看護師・リハビリ職・医療事務・訪問看護師などの医療専門職から、初めて管理職(主任・リーダー・師長・部門責任者・管理者)になった方、または就任を控えている方が主な対象です。就任から時間が経っていても、管理方法を整理し直したい方に使えます。</p>
   <h2>誰向けではないか</h2>
@@ -767,7 +786,7 @@ ${breadcrumbs(root, [['初めての方へ', null]])}
     <li><strong>就任したばかり</strong> — <a href="${root}templates/first-7days-checklist/index.html">最初の7日チェックリスト</a>から順番にどうぞ。</li>
   </ol>
   <h2>無料と有料の違い</h2>
-  <p>無料テンプレートは、各テーマの入口になる1枚もので、ページ上でそのまま使えます。${packAvailable ? `有料の<a href="${root}pack/index.html">スターターパック</a>は、20種の実務シートを就任からの流れに沿って一式にしたものです(オンライン決済は準備中のため、当面はお問い合わせから個別に案内します)。` : '有料のスターターパックは準備中です。'}会員プランの構想は<a href="${root}pricing/index.html">プランのページ</a>にまとめています。</p>
+  <p>無料テンプレートは、各テーマの入口になる1枚もので、ページ上でそのまま使えます。${packAvailable ? `有料の<a href="${root}pack/index.html">スターターパック</a>は、20種の実務シートを就任からの流れに沿って一式にしたものです${packOnSale ? '(note の有料記事で購入できます)' : '(オンライン決済は準備中のため、当面はお問い合わせから個別に案内します)'}。` : '有料のスターターパックは準備中です。'}会員プランの構想は<a href="${root}pricing/index.html">プランのページ</a>にまとめています。</p>
   <h2>テンプレートの使い方</h2>
   <ol>
     <li>関連する記事で、進め方の全体像を確認する</li>
@@ -808,7 +827,7 @@ ${breadcrumbs(root, [['運営者について', null]])}
   <p>私は理学療法士です。病院で臨床を続けるなかでチームの責任者になり、最終的に約40名規模の部門のマネジメントをしていました。管理職としての研修は受けていません。1on1も、会議の回し方も、上司への報告も、業務分担も、やりながら覚えました。</p>
   <p>最初の頃の失敗はひととおり経験しています。面談が雑談で終わる。課題を口頭で管理して、問題が大きくなってから気づく。自分でやった方が早いと引き取り続けて、自分が休むと止まるチームを作る。上司から「もっと早く相談して」と言われる。このサイトの資料は、その失敗から作った道具が原型です。</p>
   <h2>いまの仕事</h2>
-  <p>現在は医療機関の経営支援を仕事にしています。クリニックや訪問診療の業務改善、採用・面接の設計、業務分担の整理、管理職の伴走支援など、立場を変えていまも管理の実務に触れ続けています。看護・医療事務・訪問看護の管理職の方々とは、この経営支援の立場で一緒に働いてきました。自分が当事者だったのはリハビリ部門の管理職で、他職種については伴走者としての経験に基づいています。この立場の違いは、各資料でも正直に書くようにしています。</p>
+  <p>現在は医療機関の経営支援を仕事にしています。自分が当事者だったのはリハビリ部門の管理職です。看護・医療事務・訪問看護については当事者ではなく、医療機関でそれぞれの管理職の方々と関わってきた範囲で書いています。この立場の違いは、各資料でも正直に書くようにしています。</p>
   <h2>情報提供の方針</h2>
   <ul>
     <li>精神論やリーダー論ではなく、記入して使える道具の形で提供します</li>
@@ -845,10 +864,10 @@ ${breadcrumbs(root, [['運営者について', null]])}
     ['人事評価へそのまま使えますか', 'そのままは使えません。評価制度は法人ごとに定められているためです。面談記録や業務分担表は、評価の際の事実確認の材料として使えます。'],
     ['1on1記録へ個人情報を書いてもよいですか', '業務に必要な最小限に留めてください。健康・家庭の情報は、本人が業務調整のために共有した事実のみを必要最小限で記録し、保管場所の閲覧範囲を確認する運用をおすすめします。'],
     ['AIへ部下の情報を入力してよいですか', '入力しないでください。職員の実名・評価・健康情報・面談記録は入力禁止が原則です。固有名詞を置き換えた抽象的な形での利用方法をAI利用ルール(1枚版)にまとめています。'],
-    ['管理職の悩みを個別相談できますか', 'このサイト自体は資料の提供サービスですが、運営者は医療機関の経営支援を本業としています。個別支援の相談は' + SITE.parent.name + 'の「仕事のご依頼」からどうぞ。'],
-    ['更新版は利用できますか', '有料パックは購入から1年間、更新版を追加費用なしで利用できる方針です。提供方法は販売開始時に案内します。'],
-    ['返金はできますか', 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルと「含まれないもの」を購入前に確認できるようにし、正式な条件を利用規約に明記します。'],
-    ['法人契約はできますか', '法人プランを構想中です。新任管理職教育への利用を先行して相談したい場合は、お問い合わせからご連絡ください。'],
+    ['管理職の悩みを個別相談できますか', '受けていません。このサイトが届けるのは資料までです。職場の規程と実態に合わせて編集して使ってください。'],
+    ['更新版は利用できますか', packOnSale ? '有料パックは購入から1年間、新しい版を追加の費用なしで受け取れます。同じ受け取りのリンクの先を差し替え、note の記事と X で知らせます。' : '有料パックは購入から1年間、更新版を追加費用なしで利用できる方針です。提供方法は販売開始時に案内します。'],
+    ['返金はできますか', (packOnSale || PRODUCT.refundable === false) ? REFUND_A : 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルと「含まれないもの」を購入前に確認できるようにし、正式な条件を利用規約に明記します。'],
+    ['法人契約はできますか', '法人プランを構想中です。新任管理職教育での利用を先行して検討したい場合は、購入のお問い合わせとしてご連絡ください。'],
   ];
   const body = `
 ${breadcrumbs(root, [['よくある質問', null]])}
@@ -880,16 +899,16 @@ ${breadcrumbs(root, [['よくある質問', null]])}
    ================================================================ */
 {
   const root = '../';
-  const plans = SITE.pricing.plans;
+  const plans = SITE.pricing.plans.map((p) => (p.id === 'pack' && packOnSale ? { ...p, name: 'スターターパック', note: 'note の有料記事で購入します。' } : p));
   const body = `
 ${breadcrumbs(root, [['プランと料金', null]])}
 <div class="wrap page-head">
   <p class="eyebrow">Pricing</p>
   <h1>プランと料金の考え方</h1>
-  <p class="lead">現在使えるのは無料コンテンツです。スターターパックは決済準備中、会員・法人プランは構想段階のため、内容と価格は変わる可能性があります。</p>
+  <p class="lead">${packOnSale ? 'いま使えるのは、無料コンテンツとスターターパックです。' : '現在使えるのは無料コンテンツです。スターターパックは決済準備中です。'}</p>
 </div>
 <div class="wrap" style="padding-bottom:50px">
-  <div class="plans c4" style="margin-top:10px">
+  <div class="plans" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:680px">
     ${plans.map((p) => `
     <div class="plan${p.id === 'pack' ? ' hl' : ''}">
       <div class="pn">${esc(p.name)}</div>
@@ -900,15 +919,16 @@ ${breadcrumbs(root, [['プランと料金', null]])}
   </div>
   <div class="text-wrap" style="margin-top:30px">
     <div class="notice">
-      <div class="h">スターターパックは決済準備中です</div>
-      いま使える資料は<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>と記事です。${packAvailable ? `スターターパックの内容は<a href="${root}pack/index.html" style="text-decoration:underline">商品ページ</a>で公開しており、先行利用の相談は<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>で受け付けています。` : ''}開始時期・確定価格は決まり次第、このページと${esc(SITE.parent.name)}のnote・Xで告知します。
+      ${packOnSale ? `<div class="h">スターターパックは note で購入できます</div>
+      内容は<a href="${root}pack/index.html" style="text-decoration:underline">商品ページ</a>で公開しています。購入は note の有料記事からです。` : `<div class="h">スターターパックは決済準備中です</div>
+      いま使える資料は<a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>と記事です。${packAvailable ? `スターターパックの内容は<a href="${root}pack/index.html" style="text-decoration:underline">商品ページ</a>で公開しており、先行利用についてのお問い合わせは<a href="${root}../community/index.html" style="text-decoration:underline">お問い合わせ</a>で受け付けています。` : ''}販売を始める時期は、決まり次第このページと${esc(SITE.parent.name)}のnote・Xで告知します。`}
     </div>
   </div>
 </div>`;
   out('pricing/index.html', page({
     path: 'pricing/index.html',
     title: 'プランと料金',
-    description: SITE.name + 'の料金の考え方。無料コンテンツ、スターターパック(準備中)、個人会員・法人プラン(構想中)について説明します。',
+    description: SITE.name + 'の料金の考え方。無料コンテンツと、スターターパック' + (packOnSale ? '' : '(準備中)') + 'について説明します。',
     pageId: '',
     event: E.PRICING_VIEW,
     body,
@@ -991,7 +1011,7 @@ ${breadcrumbs(root, [['法人・教育担当の方へ', null]])}
 </div>
 <div class="wrap" style="padding-bottom:50px">
   <div class="text-wrap prose">
-    <p>新任管理職が増えても、研修を毎回外注する予算はない。研修をしても、現場で何を実践するかまで落ちない。管理職によって基礎知識に差があり、1on1や評価の品質がばらつく——法人の教育担当の方から伺う悩みは、おおむねこの3つに集約されます。本サイトの資料は、この「研修と現場のあいだ」を埋めるために使えます。</p>
+    <p>新任管理職が増えても、研修を毎回外注する予算はない。研修をしても、現場で何を実践するかまで落ちない。管理職によって基礎知識に差があり、1on1や評価の品質がばらつく。本サイトの資料は、こうした「研修と現場のあいだ」を埋めるために使えます。</p>
   </div>
   <div class="grid c2" style="margin:22px 0">
     ${points.map(([t, d]) => `<div class="cat-card" style="cursor:default"><span class="t">${esc(t)}</span><span class="d">${esc(d)}</span></div>`).join('\n    ')}
@@ -1000,8 +1020,8 @@ ${breadcrumbs(root, [['法人・教育担当の方へ', null]])}
     <h2>利用の形</h2>
     <ul>
       <li><strong>いますぐ(無料)</strong> — 無料テンプレートと記事は法人内で自由に共有できます。新任管理職に<a href="${root}templates/first-7days-checklist/index.html">7日チェックリスト</a>と<a href="${root}check/index.html">現在地チェック</a>を案内するところから始められます。</li>
-      ${packAvailable ? `<li><strong>スターターパック(決済準備中)</strong> — 20種の実務シート一式。法人購入では1法人内の共有・複数拠点での利用を想定しています。<a href="${root}pack/index.html">内容はこちら</a>。</li>` : ''}
-      <li><strong>法人プラン(構想中)</strong> — 複数名利用・研修利用・導入ガイドを含む年間契約を構想しています(<a href="${root}pricing/index.html">料金の考え方</a>)。内容は導入のご相談をいただきながら固めていく段階です。</li>
+      ${packAvailable ? `<li><strong>スターターパック${packOnSale ? '' : '(決済準備中)'}</strong> — 20種の実務シート一式。法人購入では1法人内の共有・複数拠点での利用を想定しています。<a href="${root}pack/index.html">内容はこちら</a>。</li>` : ''}
+      <li><strong>法人プラン(構想中)</strong> — 複数名利用・研修利用・導入ガイドを含む年間契約を構想しています。内容も価格もまだ決めておらず、法人での購入のお問い合わせを参考に固めていきます。</li>
     </ul>
     <h2>お引き受けできないこと</h2>
     <ul>
@@ -1016,7 +1036,7 @@ ${breadcrumbs(root, [['法人・教育担当の方へ', null]])}
   out('corporate/index.html', page({
     path: 'corporate/index.html',
     title: '法人・教育担当の方へ',
-    description: '病院・医療法人・訪問看護/介護事業者向け。新任管理職教育の共通の型として、1on1・会議・上司報告のシートを法人内で活用いただけます。複数名利用のご相談も受付中。',
+    description: '病院・医療法人・訪問看護/介護事業者向け。新任管理職教育の共通の型として、1on1・会議・上司報告のシートを法人内で活用いただけます。複数名での購入のお問い合わせも受け付けています。',
     pageId: '',
     event: E.CORP_INQUIRY,
     body,
@@ -1041,7 +1061,7 @@ ${breadcrumbs(root, [[title, null]])}
 <div class="wrap text-wrap prose" style="padding-bottom:50px">
 <!-- 仮文面。本番公開(決済開始)前に弁護士等の専門家確認が必要(medops法務3枚と同時に) -->
 ${bodyHtml}
-<p style="font-size:12px;color:var(--ink-3)">制定日: 2026年7月18日</p>
+<p style="font-size:12px;color:var(--ink-3)">制定日: 2026年7月18日 / 改定日: 2026年12月10日</p>
 </div>`,
     ld: [breadcrumbLd([[title, `legal/${file}`]])],
   }));
@@ -1068,7 +1088,7 @@ legalPage('terms.html', '利用規約',
 <h2>第4条(セルフチェックの位置づけ)</h2>
 <p>本サービスのセルフチェックは、管理職業務の整理を目的とするものであり、医学的・心理学的な診断ではありません。回答内容は利用者の端末上で処理され、当方は取得しません。</p>
 <h2>第5条(有料コンテンツ)</h2>
-<p>有料コンテンツの価格・提供方法・返金条件は、各商品ページおよび決済時の案内に定めます。オンライン決済の開始時に、特定商取引法に基づく表記を本サービス上に掲載します。</p>
+<p>${packOnSale ? '有料コンテンツは note で販売します。価格・提供の方法・返金の条件は、各商品ページと note の販売記事に定めます。' : '有料コンテンツの価格・提供方法・返金条件は、各商品ページおよび決済時の案内に定めます。オンライン決済の開始時に、特定商取引法に基づく表記を本サービス上に掲載します。'}</p>
 <h2>第6条(免責)</h2>
 <p>当方は、コンテンツの正確性・最新性・特定目的への適合性を保証しません。コンテンツの利用により生じた損害について、当方は故意または重過失がある場合を除き責任を負いません。くわしくは<a href="disclaimer.html">免責事項</a>をご覧ください。</p>
 <h2>第7条(規約の変更)</h2>
@@ -1077,18 +1097,27 @@ legalPage('terms.html', '利用規約',
 legalPage('privacy.html', 'プライバシーポリシー',
   SITE.name + 'のプライバシーポリシー。取得する情報と利用目的について定めています。', `
 <p>${esc(SITE.parent.name)}(以下「当方」)は、「${esc(SITE.name)}」(以下「本サービス」)における利用者の情報を、次のとおり取り扱います。</p>
-<h2>1. 現在取得している情報</h2>
+<h2>1. 端末の中にだけ置くもの</h2>
 <ul>
 <li><strong>表示設定(ライト/ダークテーマ等)</strong> — お使いの端末のローカルストレージにのみ保存され、外部には送信されません。</li>
+<li><strong>このサイトを開いた日</strong> — いちばん最近に開いた日付だけを、端末のローカルストレージに残します。外部には送信されません。</li>
 <li><strong>セルフチェックの回答</strong> — 端末上でのみ処理され、保存も送信もされません。</li>
-<li><strong>お問い合わせ内容</strong> — お問い合わせは${esc(SITE.parent.name)}の窓口を通じて受け付け、回答のためにのみ利用します。</li>
 </ul>
-<p>本サービスは現時点で、アクセス解析ツール・広告配信・会員登録の仕組みを導入していません。</p>
-<h2>2. 今後導入する場合の方針</h2>
-<p>アクセス解析・会員機能・決済を導入する場合は、取得する情報・利用目的・委託先を本ポリシーに追記してから運用を開始します。</p>
-<h2>3. 利用者への注意</h2>
+<h2>2. ページを開くと外部へ届くもの</h2>
+<ul>
+<li><strong>訪問者数の計測(GoatCounter)</strong> — どのページが何回読まれたかを知り、資料の改善に使うために、アクセス解析サービス GoatCounter を利用しています。届くのは、見たページ・参照元・ブラウザと OS の種類・画面の幅・言語と、IP アドレスです。GoatCounter は IP アドレスからおおよその地域を割り出すだけで、IP アドレスそのものは保存せず、Cookie も使いません(<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter の説明 ↗</a>)。ページが読まれた回数のほかに、${packOnSale ? 'スターターパックの「note で購入する」ボタンを押した回数' : 'スターターパックの「購入を問い合わせる」「購入方法を問い合わせる」ボタンを押した回数'}も、同じ仕組みで数えています。そのときに加わるのは、その操作の名前だけです。検索した言葉、絞り込みの選択、セルフチェックの回答、テンプレートに記入した内容は送りません。</li>
+<li><strong>書体の読み込み(Google Fonts)</strong> — 書体を Google のサーバーから読み込んでいます。そのとき、IP アドレスやブラウザの種類などが Google に届きます。</li>
+<li><strong>サイトの配信(GitHub Pages)</strong> — このサイトは GitHub Pages から配信しています。GitHub は、安全のために訪問者の IP アドレスを記録します。</li>
+</ul>
+<p>当方が見られるのは、GoatCounter の画面に出る、ページごとの読まれた回数と、参照元・ブラウザ・地域などの内訳です。氏名や連絡先は含まれず、誰が読んだかは分かりません。Google・GitHub に届いたものを、当方が受け取ることはありません。</p>
+<h2>3. お問い合わせ</h2>
+<p>お問い合わせは${esc(SITE.parent.name)}の窓口を通じて受け付けます。内容の扱いは、<a href="../../legal/site-privacy.html">${esc(SITE.parent.name)}のプライバシーポリシー</a>に記載しています。</p>
+<p>本サービスは現時点で、広告配信・会員登録・決済の仕組みを導入していません。</p>
+<h2>4. 変更する場合の方針</h2>
+<p>計測の内容や送り先を変える場合、会員機能・決済を導入する場合は、取得する情報・利用目的・委託先を本ポリシーに追記してから運用を開始します。</p>
+<h2>5. 利用者への注意</h2>
 <p>テンプレートに記入する職員・患者の情報を本サービスへ送信する必要はありません。生成AIと組み合わせて利用する場合は、個人情報を入力しないでください。</p>
-<h2>4. お問い合わせ</h2>
+<h2>6. 本ポリシーに関する連絡</h2>
 <p>本ポリシーに関する連絡は、<a href="../../community/index.html">${esc(SITE.parent.name)}のお問い合わせ</a>からお願いします。</p>`);
 
 legalPage('disclaimer.html', '免責事項',
@@ -1115,7 +1144,9 @@ legalPage('disclaimer.html', '免責事項',
   const urls = written
     .filter((p) => p.endsWith('.html'))
     .map((p) => SITE.baseUrl + p.replace(/index\.html$/, ''))
-    .map((u) => `  <url><loc>${u}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`)
+    // lastmod は scripts/sitemap-lastmod.mjs が git から入れる。作り直しても消さないよう、いまの値を持ち越す
+    .map((u) => [u, (xml.match(new RegExp('<loc>' + u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</loc><lastmod>([^<]+)</lastmod>')) || [])[1]])
+    .map(([u, lm]) => `  <url><loc>${u}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}<changefreq>weekly</changefreq><priority>0.6</priority></url>`)
     .join('\n');
   const block = `${START}\n${urls}\n${END}`;
   const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

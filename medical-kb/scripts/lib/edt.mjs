@@ -1,10 +1,9 @@
 /* 医科診療行為マスター・医科電子点数表テーブルの読込。
    列マッピングの根拠は scripts/config/master-layout.json(仕様書照合済み)。
    verified: false の場合は例外を投げる(推測レイアウトでの取込を防ぐ安全装置)。 */
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { KB_ROOT, loadJson, readSjisCsv } from './util.mjs';
+import { KB_ROOT, loadJson, readSjisCsv, extractZip, sha256File } from './util.mjs';
 
 const layoutPath = join(KB_ROOT, 'scripts', 'config', 'master-layout.json');
 
@@ -20,28 +19,57 @@ function mastersDir(rev) {
   return join(KB_ROOT, 'data', 'sources', rev, 'masters');
 }
 
-/* ZIP原典を *_x ディレクトリへ展開(存在すればスキップ)。原典は変更しない */
+/* masters/ の原典 ZIP は、どれも公開リポジトリに置かない(README「出典と利用条件」、issues #13)。
+   診療報酬情報提供サービスのマスターは再配布の可否が未確認、DX審査支払機構の電子点数表は無断使用・転載の禁止。
+   手元に取得してあるかは ZIP の有無で決める(展開先 *_x だけが残っていても、古い版を読まない) */
+export const SOURCE_ZIPS = {
+  ika: 'master_ika_s.zip',
+  iyakuhin: 'master_iyakuhin_y.zip',
+  kizai: 'master_kizai_t.zip',
+  edt: 'ssk_ika_denshitensuhyo_R08.zip',
+};
+
+export function hasSourceZip(rev, file) {
+  return existsSync(join(mastersDir(rev), file));
+}
+
+/* 取得の手順(manifest の save_as から文書 id を引く) */
+export function fetchHint(rev, file) {
+  const manifestPath = join(KB_ROOT, 'data', 'manifest', `sources.${rev}.json`);
+  const doc = existsSync(manifestPath) ? loadJson(manifestPath).documents.find(d => d.save_as === `masters/${file}`) : null;
+  return `node medical-kb/scripts/fetch_sources.mjs --rev ${rev} --only ${doc ? doc.id : '<id>'}`;
+}
+
+export function missingSourceMessage(rev, file) {
+  return `原典 masters/${file} が手元に無い(公開リポジトリに置かない。medical-kb/README.md「出典と利用条件」)。取得: ${fetchHint(rev, file)}`;
+}
+
+function requireSourceZip(rev, file) {
+  if (!hasSourceZip(rev, file)) throw new Error(missingSourceMessage(rev, file));
+}
+
+/* ZIP原典を *_x ディレクトリへ展開する。原典は変更しない。
+   展開先に元の ZIP の sha256(.source.sha256)を残し、ZIP が差し替わったら展開し直す
+   (同じ名前の原典を新しい版に取り込んだ後に、古い版の CSV を読み続けないため)。
+   ファイル名の符号(UTF-8 / cp932)は extractZip(util.mjs)が ZIP の印から決める。 */
 export function ensureExtracted(rev) {
-  const dir = mastersDir(rev);
+  ensureExtractedDir(mastersDir(rev));
+}
+
+export const EXTRACT_STAMP = '.source.sha256';
+
+export function ensureExtractedDir(dir) {
+  if (!existsSync(dir)) return; // 原典の無い clone では masters/ ごと無い
   const zips = readdirSync(dir).filter(n => n.endsWith('.zip'));
   for (const z of zips) {
+    const src = join(dir, z);
     const dest = join(dir, z.replace(/\.zip$/, '_x'));
-    if (!existsSync(dest)) {
-      execFileSync('unzip', ['-o', '-q', join(dir, z), '-d', dest]);
-    }
-  }
-  // 電子点数表の中のURLエンコード名(#Uxxxx)を復元
-  const edtRoot = join(dir, 'ssk_ika_denshitensuhyo_R08_x');
-  if (existsSync(edtRoot)) {
-    for (const sub of readdirSync(edtRoot)) {
-      const subdir = join(edtRoot, sub);
-      for (const f of readdirSync(subdir)) {
-        if (f.includes('#U')) {
-          const decoded = f.replace(/#U([0-9a-f]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
-          execFileSync('mv', ['-n', join(subdir, f), join(subdir, decoded)]);
-        }
-      }
-    }
+    const stamp = join(dest, EXTRACT_STAMP);
+    const sha = sha256File(src);
+    if (existsSync(stamp) && readFileSync(stamp, 'utf8').trim() === sha) continue;
+    rmSync(dest, { recursive: true, force: true });
+    extractZip(src, dest);
+    writeFileSync(stamp, sha + '\n');
   }
 }
 
@@ -66,6 +94,7 @@ const strip = v => (v == null ? null : v.replace(/^"|"$/g, ''));
 
 /* 医科診療行為マスター → レコード配列 */
 export function loadIkaMaster(rev) {
+  requireSourceZip(rev, SOURCE_ZIPS.ika);
   const layout = loadLayout();
   const csv = findCsv(rev, 'master_ika_s_x', 's_');
   if (!csv) throw new Error('医科診療行為マスターCSVが見つからない。ensureExtracted を先に実行すること。');
@@ -89,6 +118,7 @@ export function loadIkaMaster(rev) {
 
 /* 医薬品マスター → レコード配列(薬価の突合用) */
 export function loadIyakuhinMaster(rev) {
+  requireSourceZip(rev, SOURCE_ZIPS.iyakuhin);
   const layout = loadLayout();
   const iy = layout.iyakuhin;
   if (!iy || !iy.verified) {
@@ -113,6 +143,7 @@ export function loadIyakuhinMaster(rev) {
 
 /* 特定器材マスター → レコード配列(材料価格の突合用) */
 export function loadKizaiMaster(rev) {
+  requireSourceZip(rev, SOURCE_ZIPS.kizai);
   const layout = loadLayout();
   const kz = layout.kizai;
   if (!kz || !kz.verified) {
@@ -140,6 +171,7 @@ export function loadKizaiMaster(rev) {
 
 /* 電子点数表テーブル群 → {hojo, hokatsu, haihan, nyuin, santei_kaisu} */
 export function loadEdtTables(rev) {
+  requireSourceZip(rev, SOURCE_ZIPS.edt);
   const layout = loadLayout();
   const edtDir = join(mastersDir(rev), 'ssk_ika_denshitensuhyo_R08_x', 'tensuhyo_02');
   if (!existsSync(edtDir)) throw new Error('電子点数表テーブルの展開先が見つからない。');

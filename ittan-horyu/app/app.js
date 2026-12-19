@@ -488,9 +488,9 @@
         '<div class="logo-dot">📊</div></header>' +
 
       '<div class="month-nav">' +
-        '<button data-month="-1">‹</button>' +
+        '<button data-month="-1" aria-label="前の月">‹</button>' +
         '<div class="label">' + label + '</div>' +
-        '<button data-month="1" ' + (monthOffset >= 0 ? 'disabled' : '') + '>›</button>' +
+        '<button data-month="1" aria-label="次の月" ' + (monthOffset >= 0 ? 'disabled' : '') + '>›</button>' +
       '</div>' +
 
       '<div class="card saved-hero" style="text-align:center;margin-top:6px">' +

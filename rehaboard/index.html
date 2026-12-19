@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RehaBoard — リハ運営ダッシュボード(Web版・買い切り ¥1,980)/ BRIDGE</title>
-<meta name="description" content="ブラウザで動くリハ運営ダッシュボード。ダッシュボード・担当患者・月次レビュー・院長報告 A4 自動生成。データはお手元のブラウザに保存、クラウドへ送信なし。買い切り ¥1,980。">
-<meta property="og:title" content="RehaBoard — リハ運営ダッシュボード(Web版・買い切り)">
-<meta property="og:description" content="ブラウザで動くリハ運営ダッシュボード。ダッシュボード・担当患者・月次レビュー・院長報告 A4 自動生成。データはお手元のブラウザに保存、クラウドへ送信なし。買い切り ¥1,980。">
+<title>RehaBoard — 外来リハ部門の単位数集計・院長報告・残日数管理(買い切り ¥1,980)/ BRIDGE</title>
+<meta name="description" content="整形外科クリニックなど外来リハ部門の責任者・主任向けの道具。担当者×日付で単位数を入れると、月の集計、A4 の院長報告、朝礼の文ができます。運動器リハの起算日から150日までの残日数も、確認の目安として一覧に。データは端末のブラウザに保存し、外へ送りません。デモは無料、本体は買い切り ¥1,980(税込)。">
+<link rel="canonical" href="https://bridge-med.github.io/bridge-lp/rehaboard/">
+<meta property="og:title" content="RehaBoard — 外来リハ部門の単位数集計・院長報告・残日数管理(買い切り)">
+<meta property="og:description" content="整形外科クリニックなど外来リハ部門の責任者・主任向けの道具。担当者×日付で単位数を入れると、月の集計、A4 の院長報告、朝礼の文ができます。運動器リハの起算日から150日までの残日数も、確認の目安として一覧に。データは端末のブラウザに保存し、外へ送りません。デモは無料、本体は買い切り ¥1,980(税込)。">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://bridge-med.github.io/bridge-lp/images/ogp/rehaboard.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bridge-med.github.io/bridge-lp/rehaboard/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"RehaBoard","description":"整形外科クリニックなど外来リハ部門の責任者・主任向けの道具。担当者×日付で単位数を入れると、月の集計、A4 の院長報告、朝礼の文ができます。運動器リハの起算日から150日までの残日数も、確認の目安として一覧に。データは端末のブラウザに保存し、外へ送りません。デモは無料、本体は買い切り ¥1,980(税込)。","url":"https://bridge-med.github.io/bridge-lp/rehaboard/","offers":{"@type":"Offer","price":"1980","priceCurrency":"JPY","availability":"https://schema.org/InStock","url":"https://note.com/prime_duck4944/n/n8cb6d8a2de9c"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -37,6 +39,17 @@
 .ra-alert.lv-3{background:var(--paper-2);color:var(--blue)}
 .ra-alert.lv-4{background:var(--paper);color:var(--ink-2)}
 
+/* 01 と 07 の .problems — 600px 以下は番号の列と余白を詰め、本文の幅を取り戻す。
+ * 番号の列(46px+間 22px)と左右 32px の余白で、本文が 390px で 216px・320px で 146px
+ * (約11字/行)まで細り、07 の 8 問が 390px で高さ 2,905px になっていた。
+ * 詰めた後は本文 264px・07 は 2,500px(390px)。番号を見出しの上に積む案は、
+ * 番号の行が 8 回増えて 2,713px にしか縮まず採らなかった。
+ * 番号の書体・色・罫は subpage.css のまま。新しい部品・トークンは足さない(§6)。 */
+@media(max-width:600px){
+  .problems .problem-item{gap:14px;padding:28px 20px}
+  .problems .problem-num{width:auto;min-width:30px;font-size:20px;line-height:1.2}
+}
+
 /* 患者一覧の行 — 残日数の少ない行ほど面を濃くする */
 .cmp-table tr.lv-1{background:var(--paper-3)}
 .cmp-table tr.lv-2{background:var(--paper-2)}
@@ -49,6 +62,32 @@
 .ra-report .blk-h{font-weight:800;font-size:11px;letter-spacing:0.14em;color:var(--navy);border-left:2px solid var(--navy);padding-left:8px;margin-bottom:8px}
 .ra-report .blk-b{font-size:12px}
 .ra-report .note{color:var(--ink-2);font-size:11px}
+
+/* 画面ガイド(#screen-walk。2026-12-16 V4 から移植。このページだけの部品なのでここに置く。designer §6)。
+   開いたときに初めて画像を読み、押したときだけ注目する場所を動かす。色は subpage.css のトークンだけ */
+.product-walk{scroll-margin-top:80px}
+.walk-preview{background:var(--card);border:1px solid var(--line);border-radius:6px;margin-top:8px}
+.walk-preview summary{padding:13px 16px;font-weight:700;min-height:48px;cursor:pointer;display:flex;align-items:center}
+.walk-preview summary:focus-visible,.walk-controls button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.walk-grid{display:grid;grid-template-columns:1.43fr 1fr;align-items:center;gap:20px;padding:10px 16px 19px}
+.walk-frame{margin:0;min-width:0}
+.walk-image{position:relative;background:var(--paper-2);aspect-ratio:8/5;border:1px solid var(--line);overflow:hidden;isolation:isolate}
+.walk-image img{display:block;width:100%;height:100%;object-fit:fill}
+.walk-frame figcaption{font-size:13px;color:var(--ink-3);margin-top:6px}
+.walk-ring{position:absolute;pointer-events:none;top:13.1%;left:20.8%;width:75%;height:17.2%;border:2px solid var(--blue);box-shadow:0 0 0 500px color-mix(in srgb,var(--ink-solid) 12%,transparent);transition:top .32s ease,left .32s ease,width .32s ease,height .32s ease;opacity:0}
+.walk-image.ready .walk-ring{opacity:1}
+.walk-preview[data-active="1"] .walk-ring{top:31.7%;height:36.1%}
+.walk-preview[data-active="2"] .walk-ring{top:69.1%;height:15.1%}
+.walk-controls button{background:var(--paper-2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 10px;min-height:44px;font:inherit;font-size:13px;cursor:pointer}
+.walk-step-buttons{display:flex;flex-wrap:wrap;gap:5px}
+.walk-controls button[aria-pressed="true"]{color:var(--on-fill);background:var(--blue);border-color:var(--blue)}
+.walk-controls .walk-play{margin-top:8px;background:transparent}   /* 再生は項目の選択と役割が違うので、面を塗らない(押している間は藍) */
+.walk-list h3{font-size:clamp(1.04rem,2vw,1.25rem);margin-top:12px}
+.walk-list p{margin-top:5px;color:var(--ink-2)}
+.walk-copy [hidden]{display:none!important}
+.walk-sr{position:absolute;height:1px;width:1px;clip-path:inset(50%);overflow:hidden}
+@media(max-width:760px){.walk-grid{grid-template-columns:minmax(0,1fr);gap:10px;padding-inline:11px}}
+@media(prefers-reduced-motion:reduce){.walk-ring{transition:none!important}.walk-play{display:none!important}}
 </style>
 </head>
 <body data-root="../">
@@ -72,15 +111,45 @@
       ブラウザで動く、<br>
       <span class="em">リハ運営の道具</span>
       </h1>
-      <p class="lp-for">リハ部門の責任者・主任に</p>
+      <p class="lp-for">整形外科クリニックのリハ部門の責任者・主任に</p>
       <p class="hero-sub">朝礼サマリー、担当患者の起算日アラート、月次レビュー、院長報告 A4 自動生成。毎月作り直していた資料を、HTML 1ファイルにまとめました。データはお手元のブラウザに保存、クラウドへの送信はありません。</p>
-      <ul class="lp-facts" aria-label="利用条件"><li>デモは無料</li><li>本体は買い切り ¥1,980</li><li>登録不要</li><li>端末内保存</li></ul>
-      <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/rehaboard-demo/" target="_blank" rel="noopener">デモを触る ↗</a><a class="buy-btn ghost" href="https://note.com/prime_duck4944/n/n8cb6d8a2de9c" target="_blank" rel="noopener">買い切り版を購入する ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
+      <ul class="lp-facts" aria-label="利用条件"><li>デモは無料</li><li>本体は買い切り ¥1,980(税込)</li><li>登録不要</li><li>端末内保存</li><li>動作確認はパソコンの Chromium だけ</li></ul>
+      <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/rehaboard-demo/" target="_blank" rel="noopener">デモを触る ↗</a><a class="buy-btn ghost" href="https://note.com/prime_duck4944/n/n8cb6d8a2de9c" target="_blank" rel="noopener" data-link="purchase-rehaboard" data-goatcounter-click="rehaboard-purchase" data-goatcounter-title="RehaBoard を購入する">買い切り版を購入する ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
     </div>
     <figure class="lp-shot">
       <div class="fr"><img src="../images/products/rehaboard.png" alt="RehaBoardのデモ画面。2026年4月のダッシュボードに、総単位数・実施患者数・新規患者数・計画書数・キャンセル率と、日次の単位数推移の棒グラフ。下端に「Demo Mode — データはリロードで消えます」の帯" width="1440" height="900" decoding="async"></div>
       <figcaption>実際の画面・データはサンプル(撮影 2026-09-21・無加工)</figcaption>
     </figure>
+  </div>
+</section>
+
+<!-- 画面ガイド(V4 から移植)。押したときだけ動く。数字はデモのサンプル -->
+<section class="product-walk" id="screen-walk" aria-labelledby="walk-title">
+  <div class="s-inner">
+    <div class="s-head">
+      <div class="eyebrow kicker">Guide / 画面ガイド</div>
+      <h2 id="walk-title">月次レビューで、何を見る？</h2>
+      <p>デモの画面で、チームの実績を確かめる3つの見方を示します。画面の数字はサンプルで、実在の施設の実績ではありません。</p>
+    </div>
+    <details class="walk-preview">
+    <summary>画面ガイドを開く</summary>
+    <div class="walk-grid">
+      <figure class="walk-frame"><div class="walk-image"><img data-src="../images/products/thumbs/rehaboard.webp" width="880" height="550" alt="RehaBoardのサンプル画面：上段に月の指標、中央に単位数の推移、下段に進捗ペース"><span class="walk-ring" aria-hidden="true"></span></div><figcaption>既存の製品画面に、注目する場所を表示しています。</figcaption></figure>
+      <div class="walk-copy">
+        <div class="walk-controls" aria-label="画面ガイドの操作" hidden><div class="walk-step-buttons" role="group" aria-label="見たい項目">
+          <button type="button" data-step="0" aria-pressed="true">月の数字</button>
+          <button type="button" data-step="1" aria-pressed="false">日ごとの推移</button>
+          <button type="button" data-step="2" aria-pressed="false">残りの計画</button></div>
+          <button class="walk-play" type="button" aria-pressed="false">約9秒で見る</button></div>
+        <div class="walk-list">
+          <div data-copy="0"><h3>月の数字を同じ画面で確認</h3><p>単位数、新患、キャンセル率などを、目標と並べて見ます。</p></div>
+          <div data-copy="1"><h3>実績が動いた日を探す</h3><p>日ごとの単位数を比較し、何が変わったのかチームで確かめる日を絞ります。</p></div>
+          <div data-copy="2"><h3>月内に何を見直すか決める</h3><p>残り営業日と必要なペースを見て、予約枠や体制を見直すか話し合います。</p></div>
+        </div>
+        <p class="walk-sr" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </details>
   </div>
 </section>
 
@@ -118,7 +187,7 @@
         <div class="problem-num">04</div>
         <div class="problem-content">
           <h3>SaaS は重い・データが外に出る不安</h3>
-          <p>クラウド型は院内の情報セキュリティ規程に引っかかる。かといって紙には戻れない。中間が欲しい。</p>
+          <p>クラウド型は、院内の情報セキュリティ規程に引っかかることがある。かといって紙には戻れない。中間が欲しい。</p>
         </div>
       </div>
     </div>
@@ -140,12 +209,12 @@
         <p class="feat-d">月の総単位数・実施患者数・新患・キャンセル・計画書の KPI と、日次/週次/月次/年次の単位数推移チャート。進捗ペースリングで「今月の到達」を直感的に。</p>
       </div>
       <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">2</span>PT実績一覧</h4>
+        <h4 class="feat-h"><span class="ic">2</span>セラピスト実績</h4>
         <p class="feat-d">PT別の単位数・達成率・直近3日のトレンド・前月比までを1テーブルで。展開行で日次の内訳も確認できます。</p>
       </div>
       <div class="feat-item">
         <h4 class="feat-h"><span class="ic">3</span>担当患者リスト</h4>
-        <p class="feat-d">担当 PT × 患者の名簿に、起算日・残日数を自動算出。残日数アラート(7日 / 30日 / 期限切れ)で算定切れの予兆を可視化。</p>
+        <p class="feat-d">担当 PT × 患者の名簿。起算日から150日までの残日数を出し、担当 PT ごとに少ない順に並べます。「期限切れ」「7日以内」「30日以内」の人数を一覧の上に出します(確認の目安です。03 の注を参照)。</p>
       </div>
       <div class="feat-item">
         <h4 class="feat-h"><span class="ic">4</span>データ入力</h4>
@@ -177,7 +246,7 @@
     <div class="s-head" data-reveal>
       <div class="eyebrow kicker">03 / Screen</div>
       <h2><span class="nowrap">担当患者リストは、</span><span class="em nowrap">こう見えます</span></h2>
-      <p>「期限切れ」「7日以内」「30日以内」「通院中合計」の4枚アラートと、PT別 担当者サマリー、患者一覧テーブル。残日数の少ない患者から順に並びます。</p>
+      <p>「期限切れ」「7日以内」「30日以内」「通院中合計」の4枚アラートと、PT別 担当者サマリー、患者一覧テーブル。患者は担当 PT ごとにまとまり、その中で残日数の少ない順に並びます。</p>
     </div>
 
     <div class="mock-wrap" data-reveal>
@@ -206,13 +275,13 @@
           <thead><tr><th>患者ID</th><th>主疾患</th><th>担当PT</th><th>起算日</th><th>残日数</th><th>状態</th></tr></thead>
           <tbody>
             <tr class="lv-1"><td>P-2026-018</td><td>膝OA</td><td>鈴木</td><td class="num">2025-11-30</td><td class="num mark">期限切れ</td><td>通院中</td></tr>
-            <tr class="lv-2"><td>P-2026-007</td><td>腰部脊柱管</td><td>小島</td><td class="num">2025-12-04</td><td class="num mark">3日</td><td>通院中</td></tr>
             <tr><td>P-2026-022</td><td>肩</td><td>鈴木</td><td class="num">2025-12-22</td><td class="num">21日</td><td>通院中</td></tr>
+            <tr class="lv-2"><td>P-2026-007</td><td>腰部脊柱管</td><td>小島</td><td class="num">2025-12-04</td><td class="num mark">3日</td><td>通院中</td></tr>
             <tr><td>P-2026-014</td><td>膝OA</td><td>廣瀬</td><td class="num">2026-01-08</td><td class="num">38日</td><td>通院中</td></tr>
           </tbody>
         </table>
         </div>
-        <p class="cmp-note" style="margin-top:14px">※ サンプルです。起算日 + 150日 を上限の目安として残日数を自動算出します。閾値は施設ごとに調整可能。</p>
+        <p class="cmp-note" style="margin-top:14px">※ サンプルです。残日数は、起算日から150日(運動器リハビリテーション料の算定日数の限度。医科診療報酬点数表 H002 注1。2026年6月1日施行の版で確認)までを数えます。厚生労働大臣が定める場合は150日を超えて算定できるため、残日数は算定の可否の判定ではなく、確認の目安です。ほかの疾患別リハビリテーション料(脳血管疾患等リハビリテーション料など)の日数には対応していません。</p>
       </div>
     </div>
   </div>
@@ -237,7 +306,7 @@
           <div class="blk-h">先月の数字(確定値)</div>
           <div class="blk-b">
             実施単位数: <strong>1,512 単位</strong> / 目標 1,500 単位 (達成率 100.8%)<br>
-            実施患者数: 124 人 / 新規 22 人<br>
+            実施患者数(延べ): 486 人 / 新規 22 人<br>
             キャンセル: 18 件 / 計画書: 19 件
           </div>
         </div>
@@ -270,12 +339,12 @@
     <div class="s-head" data-reveal>
       <div class="eyebrow kicker">05 / Data</div>
       <h2><span class="nowrap">データは、</span><span class="em nowrap">院内ブラウザの中だけ</span></h2>
-      <p>BRIDGE のサーバには何も送信しません。HTML 1ファイル + ブラウザの LocalStorage で完結する設計です。</p>
+      <p>入力したデータは、BRIDGE のサーバにもほかの場所にも送りません。HTML 1ファイル + ブラウザの LocalStorage で完結する設計です。画面の書体だけは、書体の配信(Google Fonts)から読み込みます。</p>
     </div>
     <div class="phil-grid" data-reveal>
-      <div class="phil-card"><h3>クラウドに上げない</h3><p>JavaScript で外部 API を一切呼びません。データはお手元のブラウザにだけ残ります。情報セキュリティ規程の壁を越えやすい設計です。</p></div>
-      <div class="phil-card"><h3>院内管理なので実名OK</h3><p>院内のブラウザで使うので、PT・患者IDは実名・カルテ番号でも構いません(各施設の個人情報保護規程に従ってご判断ください)。</p></div>
-      <div class="phil-card"><h3>移行・バックアップは JSON</h3><p>機種変更や端末追加の際は、設定画面の「JSON エクスポート」でバックアップ → 新しいブラウザで「JSON インポート」。データの所有権は施設側に常にあります。</p></div>
+      <div class="phil-card"><h3>クラウドに上げない</h3><p>入力したデータを送る処理を持ちません。データは、開いた端末のブラウザにだけ残ります。電子カルテやレセプトコンピュータとはつながらず、数字は毎日、手で入れます。院内の情報セキュリティ規程に照らすときは、この節の三つの説明を材料にお使いください。</p></div>
+      <div class="phil-card"><h3>実名を入れるかは、施設の規程で</h3><p>データは開いた端末のブラウザに残り、同じ端末・同じブラウザを使う人は誰でも開けます。PT の名前や患者 ID に実名・カルテ番号を使うかは、各施設の個人情報保護の規程に従って決めてください。匿名の ID でも、すべての機能が使えます。</p></div>
+      <div class="phil-card"><h3>1台のブラウザで使い、移すときは JSON</h3><p>使えるのは、1つの端末の1つのブラウザです。複数の端末から同時に入力して共有することはできません。端末を移すときは、設定画面の「JSON エクスポート」で書き出し → 移った先で note の記事の専用リンクを開き、購入後の版で「JSON インポート」。ブラウザの履歴やサイトのデータを消したときや、端末が壊れたときは、入力したデータも消えます。定期的に書き出しておいてください。</p></div>
     </div>
   </div>
 </section>
@@ -294,11 +363,12 @@
         <span class="ba-tag">Demo(無料)</span>
         <h3>触れる・確認できる</h3>
         <ul>
-          <li>全機能をサンプルデータで体験</li>
+          <li>7つの画面をサンプルデータで触れる</li>
           <li>データ保存なし(リロードで消える)</li>
-          <li>担当患者の登録上限あり</li>
-          <li>印刷・JSON エクスポート不可</li>
+          <li>担当 PT は5名、担当患者は30名まで</li>
+          <li>印刷・JSON エクスポート / インポート不可</li>
           <li>初回ウィザードなし</li>
+          <li>月は 2026年1〜4月のサンプルだけ</li>
         </ul>
       </div>
       <div class="ba-arrow" aria-hidden="true">
@@ -312,8 +382,64 @@
           <li>担当患者・PT 登録に上限なし</li>
           <li>印刷(朝礼サマリー / 院長報告 A4)</li>
           <li>JSON エクスポート / インポート / 全リセット</li>
-          <li>初回ウィザードで施設情報・PT・目標を一括設定</li>
+          <li>初回の設定(施設名・担当者・今月の目標)</li>
+          <li>2026年1月から今月までの月を選んで入力・集計できる</li>
         </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 買う前に -->
+<section class="alt">
+  <div class="s-inner">
+    <div class="s-head" data-reveal>
+      <div class="eyebrow kicker">07 / Before you buy</div>
+      <h2><span class="nowrap">買う前に、</span><span class="em nowrap">確かめてほしいこと</span></h2>
+      <p>データの扱いは 05、デモとの違いは 06 に書きました。ここには、そのほかに買う前に分かりにくい条件を、商品の実物に沿ってまとめました。</p>
+    </div>
+    <div class="problems">
+      <div class="problem-item" data-reveal>
+        <div class="problem-num">Q1</div>
+        <div class="problem-content">
+          <h3>どんな部門に向いていますか</h3>
+          <p>整形外科クリニックなど、運動器リハビリテーションを中心にした外来のリハ部門です。単位数・月次報告・朝礼の機能は疾患別リハビリテーション料の種類に関係なく使えます。残日数の表示が数えるのは、運動器リハビリテーション料の150日だけです。脳血管疾患等リハビリテーション料などの日数には対応していません。</p>
+        </div>
+      </div>
+      <div class="problem-item" data-reveal>
+        <div class="problem-num">Q2</div>
+        <div class="problem-content">
+          <h3>予約システムやリハビリ管理システムとは、何が違いますか</h3>
+          <p>RehaBoard は予約や電子カルテとつながらず、単位数を自動では数えません。数字は毎日、手で入れます。そのかわり、問い合わせや契約、サーバーの用意なしに、買い切りの ¥1,980 で、購入したその日から使えます。データは開いた端末のブラウザの中にだけ置きます。予約やリハビリ管理のシステムで単位数をすでに数えている部門には、向きません。</p>
+        </div>
+      </div>
+      <div class="problem-item" data-reveal>
+        <div class="problem-num">Q3</div>
+        <div class="problem-content">
+          <h3>残日数で、算定できるかどうかが分かりますか</h3>
+          <p>分かりません。残日数は、起算日から150日までを数える確認の目安です。厚生労働大臣が定める場合は、150日を超えて算定できます。算定の可否は、各施設で公式の情報に基づいて判断してください。</p>
+        </div>
+      </div>
+      <div class="problem-item" data-reveal>
+        <div class="problem-num">Q4</div>
+        <div class="problem-content">
+          <h3>複数のパソコンや、複数の人で使えますか</h3>
+          <p>1つの端末の1つのブラウザで使う道具です。複数の端末から同時に入力して共有することはできません。同じ端末・同じブラウザを使う人は、誰でも開けます。端末を移すときは、JSON で書き出し、新しい端末で専用リンクから開いた購入後の版に読み込みます。</p>
+        </div>
+      </div>
+      <div class="problem-item" data-reveal>
+        <div class="problem-num">Q5</div>
+        <div class="problem-content">
+          <h3>電子カルテやレセプトコンピュータの数字を取り込めますか</h3>
+          <p>取り込めません。数字は毎日、担当者 × 日付で手で入れます。読み込めるのは、RehaBoard で書き出した JSON だけです。</p>
+        </div>
+      </div>
+      <div class="problem-item" data-reveal>
+        <div class="problem-num">Q6</div>
+        <div class="problem-content">
+          <h3>買い方と開き方、返金と問い合わせ先を教えてください</h3>
+          <p>note の有料記事で購入します(¥1,980・税込・買い切り)。購入すると、記事の続きに購入後の版を開く専用リンクが出ます。初めて開いたときだけ、施設名・担当者・今月の目標を入れる設定があり、その日から入力できます。次からは、同じブラウザで同じアドレスを開けば続きから使えます。返金は、購入から24時間以内に note の購入履歴から申請できます。note の審査があり、会員登録をせずに購入した場合は対象になりません。動作や購入についての質問は、ページ下の Mail で受けます。ひとりで運営しているため、返信に時間がかかることがあります。</p>
+        </div>
       </div>
     </div>
   </div>
@@ -326,16 +452,17 @@
     <h2 class="cta-h"><span class="nowrap">買い切り、</span><span class="em nowrap">¥1,980</span></h2>
     <p style="font:500 13px/1.85 var(--sans-jp);color:var(--ink-2);max-width:580px;margin:0 auto 36px">
       明日から使えるかどうかが、買う理由のすべてだと思います。<br class="br-pc">
-      サブスクではなく、買い切りです。アップデートは購入者向けに無償提供します。
+      サブスクではなく、買い切りです(¥1,980・税込)。アップデートは購入者向けに無償提供します。
     </p>
     <div class="cta-actions-c" style="flex-direction:column;max-width:480px;margin:0 auto 28px">
-      <a class="buy-btn primary" href="https://note.com/prime_duck4944/n/n8cb6d8a2de9c" target="_blank" rel="noopener" data-link="purchase-rehaboard" style="width:100%">RehaBoard を購入する(¥1,980)</a>
+      <a class="buy-btn primary" href="https://note.com/prime_duck4944/n/n8cb6d8a2de9c" target="_blank" rel="noopener" data-link="purchase-rehaboard" data-goatcounter-click="rehaboard-purchase" data-goatcounter-title="RehaBoard を購入する" style="width:100%">RehaBoard を購入する(¥1,980)</a>
       <a class="buy-btn ghost" href="https://bridge-med.github.io/rehaboard-demo/" target="_blank" rel="noopener" data-link="demo" style="width:100%">先にデモを触る ↗</a>
-      <a class="buy-btn ghost" href="../community/index.html" data-link="consult-all" style="width:100%">自施設で導入を相談する</a>
     </div>
     <p class="buy-note">
       ※ 本ツールは部門運営の数字管理を支援する道具です。診療報酬算定の要件充足、監査対応、施設基準の充足については保証しません。各施設の責任のもと、公式情報に基づいてご判断ください。<br>
-      ※ デジタル商品の性質上、原則として返金は承っておりません。先にデモ版で動作と画面の感触を必ずご確認ください。
+      ※ 返金は、販売先の note の仕組みによります。販売記事は「返金可」の設定で、購入から 24 時間以内に、note の購入履歴から返金を申請できます。note の審査があり、申請が通らない場合があります。会員登録をせずに購入した場合は、返金の対象になりません。先にデモ版で、動作と画面の感触をご確認ください。<br>
+      ※ 動作を確かめたのは、パソコンの Chromium(Google Chrome と同じ系統のブラウザ)です(2026年12月)。ほかのブラウザとスマートフォンでの動作は、デモでお確かめください。開くときは、インターネットへの接続が要ります。<br>
+      ※ 2026年12月に、購入後の版で 2026年5月以降の月が選べなかった不具合を直しました。以前に保存したデータは、そのまま使えます。
     </p>
   </div>
 </section>
@@ -364,8 +491,8 @@
     <h2 class="walk-h" id="walk-next" data-reveal>次は、どこへ歩きますか</h2>
     <div class="walk-grid">
       <a class="walk-card" href="../rehaboard-starter/index.html" data-reveal>
-        <span class="en">RehaBoard Starter</span><span class="t">スプレッドシート版と見くらべる</span>
-        <p class="p">同じKPIをGoogleスプレッドシートで扱う版です。シートで回している部門なら、こちら。</p>
+        <span class="en">RehaBoard Starter</span><span class="t">スプレッドシート版の紹介を読む</span>
+        <p class="p">リハ部門のKPI管理をGoogleスプレッドシートで扱う版です。いまは販売していません。</p>
       </a>
       <a class="walk-card" href="../stories/index.html" data-reveal data-reveal-delay="1">
         <span class="en">Stories</span><span class="t">この道具が生まれた朝礼を読む</span>
@@ -394,5 +521,39 @@
 
 <script src="../shared/subpage.js"></script>
 <script src="../shared/bridge.js" defer></script>
+<script>
+/* 画面ガイド: 開いたときだけ画像を読み、押したときだけ切り替える。「約9秒で見る」は押したときだけ進み、動きを減らす設定では出さない */
+(() => {
+ const block=document.querySelector('.walk-preview');
+ if(!block)return;
+ const frame=block.querySelector('.walk-image'),img=frame.querySelector('img');
+ const controls=block.querySelector('.walk-controls');
+ const buttons=[...block.querySelectorAll('[data-step]')],copy=[...block.querySelectorAll('[data-copy]')];
+ const play=block.querySelector('.walk-play'),status=block.querySelector('.walk-sr');
+ const m=matchMedia('(prefers-reduced-motion: reduce)');
+ let timer=0;
+ function select(i,announce=true){
+  block.dataset.active=String(i);
+  buttons.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===i)));
+  copy.forEach((p,n)=>p.hidden=n!==i);
+  if(announce)status.textContent=copy[i].querySelector('h3').textContent;
+ }
+ function stop(){clearTimeout(timer);timer=0;play.textContent='約9秒で見る';play.setAttribute('aria-pressed','false');}
+ controls.hidden=false;
+ select(0,false);
+ img.addEventListener('load',()=>frame.classList.add('ready'),{once:true});
+ const activate=()=>{if(block.open&&!img.getAttribute('src'))img.src=img.dataset.src; if(!block.open)stop();};
+ block.addEventListener('toggle',activate);activate();
+ buttons.forEach((btn,i)=>btn.addEventListener('click',()=>{stop();select(i);}));
+ play.addEventListener('click',()=>{
+  if(timer){stop();return;}if(m.matches)return;
+  play.textContent='動きを止める';play.setAttribute('aria-pressed','true');select(0);
+  let i=0;function advance(){if(++i>=copy.length){stop();return;}select(i);timer=setTimeout(advance,3000);}
+  timer=setTimeout(advance,3000);
+ });
+ m.addEventListener('change',stop);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+})();
+</script>
 </body>
 </html>

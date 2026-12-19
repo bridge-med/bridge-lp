@@ -8,6 +8,10 @@ on:
     - cron: '0 22 * * 0' # 日曜22:00 UTC = 月曜7:00 JST
   workflow_dispatch:
 
+# 最小権限(2026-12-05 に見直し)。
+#   contents: write … 台帳と集計を master へコミットして push する
+#   actions: write  … push のあと deploy.yml を workflow_dispatch の API で起こす(下の「Trigger Pages deploy」。
+#                     GITHUB_TOKEN の push は push イベントの workflow を起こさないため)。この API は actions: write が要る
 permissions:
   contents: write
   actions: write

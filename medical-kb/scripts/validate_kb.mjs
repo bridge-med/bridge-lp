@@ -17,12 +17,14 @@
       itemsの点数と食い違えばエラー(告示転記ミスの検出補助)
    E8 quote先頭の注番号: quoteが注番号で始まるとき、その番号が source_page の注番号と一致するか(v58)
    E9 quoteの中略と合成: 「…」(U+2026)はエラー(billing_rules.quote・evidence.quote・evidence.note)、注番号らしき先頭トークンが2つ以上は警告(billing_rulesのみ)(v60〜v62)
+   E10 スキーマ整合: 正規データJSONのキーが data/schema/schema.sql の列に全てあるか
+      (列の無いキーは build_db を止める。2026-12-06 yakka_*・machine の列漏れの再発防止)
 
    機械化できない検査(留意事項の取りこぼし・解釈の妥当性)は
    docs/update-guide.md の人手レビュー手順に定める。
    結果: data/validation-report.json + 終了コード(0=合格)
    ================================================================ */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KB_ROOT, loadJson, saveJson, nowIso } from './lib/util.mjs';
 
@@ -42,19 +44,28 @@ const qa = loadOr(join(kbDir, 'qa_entries.json'), []);
 const evidence = loadOr(join(kbDir, 'evidence.json'), []);
 const specialties = loadOr(join(KB_ROOT, 'data', 'kb', 'common', 'specialties.json'), []);
 const manifest = loadOr(join(KB_ROOT, 'data', 'manifest', `sources.${rev}.json`), { documents: [] });
+const errors = [];
+const warns = [];
+
+/* E7 の原典(マスター ZIP)は公開リポジトリに置かない(README「出典と利用条件」)。
+   手元に無いマスターの突合だけを飛ばし、取得の手順を警告に出す(有無は ZIP で決め、古い展開先を読まない) */
 let master = null;
 let kizai = null;
 let iyakuhin = null;
 try {
-  const { ensureExtracted, loadIkaMaster, loadKizaiMaster, loadIyakuhinMaster } = await import('./lib/edt.mjs');
+  const { ensureExtracted, loadIkaMaster, loadKizaiMaster, loadIyakuhinMaster, hasSourceZip, missingSourceMessage, SOURCE_ZIPS } = await import('./lib/edt.mjs');
   ensureExtracted(rev);
-  master = loadIkaMaster(rev);
-  kizai = loadKizaiMaster(rev);
-  iyakuhin = loadIyakuhinMaster(rev);
-} catch { /* 原典未取得・レイアウト未検証時はE7をスキップ */ }
-
-const errors = [];
-const warns = [];
+  const load = (key, label, fn) => {
+    if (!hasSourceZip(rev, SOURCE_ZIPS[key])) {
+      warns.push(`E7 ${label}との突合をスキップ: ${missingSourceMessage(rev, SOURCE_ZIPS[key])}`);
+      return null;
+    }
+    return fn(rev);
+  };
+  master = load('ika', '医科診療行為マスター', loadIkaMaster);
+  kizai = load('kizai', '特定器材マスター', loadKizaiMaster);
+  iyakuhin = load('iyakuhin', '医薬品マスター', loadIyakuhinMaster);
+} catch (e) { warns.push(`E7 マスター突合をスキップ(${e.message})`); /* レイアウト未検証など */ }
 
 const CONF = new Set(['verified', 'search-located', 'draft', 'unknown']);
 const RELEVANCE = new Set(['primary', 'secondary', 'possible']);
@@ -173,6 +184,7 @@ if (master?.rows?.length) {
     // 薬剤({rev}-y{医薬品コード}[-数量接尾語]): 単価×使用量とG100/L200算式で点数を検算
     const isDrug = /^r\d\d-y\d{9}(-|$)/.test(it.id);
     if (isDrug) {
+      if (!iyakuhin) continue; // 医薬品マスターが手元に無い(上の警告)
       const dm = it.code ? byDrug.get(it.code) : null;
       if (!dm) { warns.push(`E7 ${it.id}: code=${it.code} が医薬品マスターに存在しない`); continue; }
       if (it.yakka_yen != null && it.yakka_units != null && dm.price_type === '1') {
@@ -196,6 +208,7 @@ if (master?.rows?.length) {
     }
     const isMat = /^r\d\d-t\d{9}$/.test(it.id);
     if (isMat) {
+      if (!kizai) continue; // 特定器材マスターが手元に無い(上の警告)
       const km = it.code ? byKizai.get(it.code) : null;
       if (!km) { warns.push(`E7 ${it.id}: code=${it.code} が特定器材マスターに存在しない`); continue; }
       if (km.price_type === '1' && Number.isFinite(Number(km.price_raw))) {
@@ -221,6 +234,24 @@ if (master?.rows?.length) {
       warns.push(`E7 ${it.id}: code=${it.code} が医科診療行為マスターに存在しない`);
     }
   }
+}
+
+/* E10: 正規データJSONのキー ⊆ schema.sql の列(build_db はキー名をそのまま列名にして投入する) */
+try {
+  const { DatabaseSync } = await import('node:sqlite');
+  const sdb = new DatabaseSync(':memory:');
+  sdb.exec(readFileSync(join(KB_ROOT, 'data', 'schema', 'schema.sql'), 'utf8'));
+  const tables = { items, facility_standards: fss, billing_rules: rules, item_specialty: itemSp,
+    item_facility_standard: itemFs, qa_entries: qa, evidence, specialties, revisions: [revMeta] };
+  for (const [t, rows] of Object.entries(tables)) {
+    const cols = new Set(sdb.prepare(`PRAGMA table_info(${t})`).all().map(c => c.name));
+    const missing = new Set();
+    for (const r of rows) for (const k of Object.keys(r)) if (!cols.has(k)) missing.add(k);
+    for (const k of missing) errors.push(`E10 ${t}: JSONのキー ${k} が schema.sql の列に無い(build_db が止まる)`);
+  }
+  sdb.close();
+} catch (e) {
+  warns.push(`E10 スキーマ整合の検査をスキップ(node:sqlite が使えない: ${e.message})`);
 }
 
 const report = {

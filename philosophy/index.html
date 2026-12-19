@@ -48,6 +48,9 @@
 
 /* Mission / Vision / Philosophy は3行(カードにしない。designer 2026-10-11) */
 .mvp{max-width:var(--max);margin:clamp(40px,6vh,60px) auto 0;border-top:1px solid var(--line)}
+.mvp-top{margin-top:clamp(28px,4vh,40px)}
+.mvp-back{max-width:var(--max);margin:28px auto 0;font-size:13px}
+.mvp-back a{color:var(--ink-2);text-decoration:underline;text-underline-offset:4px}
 .mvp-row{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 32px;align-items:baseline;padding:clamp(18px,3vh,28px) 0;border-bottom:1px solid var(--line)}
 .mvp-row .k{font:700 10px/1.8 var(--en);letter-spacing:0.2em;text-transform:uppercase;color:var(--ink-3)}
 .mvp-row .v{font-family:var(--mincho);font-weight:600;font-size:clamp(17px,2.2vw,22px);line-height:1.8}
@@ -96,13 +99,18 @@
 <header class="page-hero">
   <div class="page-hero-inner">
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Philosophy</span></div>
-    <h1>考え方</h1>
+    <h1>リハビリテーションの思想を、社会に実装する</h1>
     <p class="lead">
-      理学療法士として考えてきたリハビリテーションの意味と、それがどの道具になったかを書いています。
+      臨床で培った考え方を、医療経営・教育・研究・テクノロジーに応用します。BRIDGEの理念、その原点にあるリハビリテーションの考え方、それがどの道具になったか。
     </p>
     <div class="core">
       <p class="stmt">正解を与えるのではなく、<br class="br-pc"><span class="sand">選択肢を増やす</span></p>
       <p>迷ったときは、ひとつの問いに戻ります。「その人の選択肢は、増えたか。」</p>
+    </div>
+    <div class="mvp mvp-top" id="mvp" aria-label="BRIDGEの理念">
+      <div class="mvp-row"><span class="k">Mission</span><p class="v">リハビリテーションという学問を通して、人と社会の選択肢を広げる</p></div>
+      <div class="mvp-row"><span class="k">Vision</span><p class="v">誰もが、自ら選び、納得して人生をデザインできる社会</p></div>
+      <div class="mvp-row"><span class="k">Philosophy</span><p class="v">人は、自ら選び、納得して生きることで、最も幸福になれる</p></div>
     </div>
     <ol class="toc" aria-label="章の目次">
       <li><a href="#choose"><span class="n">01</span><span>人は、もっと選べる<span class="s">なぜ、この活動をしているのか</span></span></a></li>
@@ -207,11 +215,7 @@
       なぜそこまで「選ぶこと」にこだわるのか。私は、人は自ら選び、納得して生きることで、最も幸福になれると考えているからです。他人が用意した最適解の上を歩くより、多少遠回りでも自分で選んだ道のほうが、人は前を向けます。これは臨床で患者を見てきた実感であり、自分自身の転職や進学で確かめてきたことでもあります。
     </p>
   </div>
-  <div class="mvp" data-reveal>
-    <div class="mvp-row"><span class="k">Mission</span><p class="v">リハビリテーションという学問を通して、人と社会の選択肢を広げる</p></div>
-    <div class="mvp-row"><span class="k">Vision</span><p class="v">誰もが、自ら選び、納得して人生をデザインできる社会</p></div>
-    <div class="mvp-row"><span class="k">Philosophy</span><p class="v">人は、自ら選び、納得して生きることで、最も幸福になれる</p></div>
-  </div>
+  <p class="mvp-back" data-reveal><a href="#mvp">Mission / Vision / Philosophy に戻る</a></p>
 </section>
 
 <!-- ============ 7. 臨床から社会へ ============ -->
@@ -253,7 +257,7 @@
     <div class="tf-step" data-reveal data-reveal-delay="2">
       <div class="tf-num">03</div><div class="tf-t">設計</div><span class="tf-en">Design</span>
       <p class="tf-p">目標と道筋を、本人と一緒に決めます。押し付けた計画は続きません。</p>
-      <p class="tf-tools made">道具: <a href="../consult-simulator/index.html">ConsultSim</a>・<a href="../hire-board/index.html">HireBoard</a>・<a href="../manager-starter/index.html">医療管理職スターター</a></p>
+      <p class="tf-tools made">道具: <a href="../consult-simulator/index.html">ConsultSim</a>・<a href="../manager-starter/index.html">医療管理職スターター</a></p>
     </div>
     <div class="tf-step" data-reveal data-reveal-delay="3">
       <div class="tf-num">04</div><div class="tf-t">実践</div><span class="tf-en">Practice</span>

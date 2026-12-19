@@ -7,13 +7,15 @@
 
    - スキーマは data/schema/schema.sql が唯一の定義
    - DBは毎回作り直す(正規データはJSON側。DBを手で直さない)
+   - 一時ファイル(kb.tmp.sqlite)に作り、最後まで通ったときだけ <out> へ置き換える。
+     途中で失敗したら一時ファイルを消して終了し、既存の <out> はそのまま残す
    - node:sqlite (Node 22+, experimental) を使用。使えない環境では
      python3 + sqlite3 でも同じschema.sqlから構築できる(docs/update-guide.md)
    ================================================================ */
-import { readFileSync, existsSync, readdirSync, rmSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, rmSync, mkdirSync, renameSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { KB_ROOT, loadJson, nowIso } from './lib/util.mjs';
-import { ensureExtracted, loadIkaMaster, loadEdtTables } from './lib/edt.mjs';
+import { ensureExtracted, loadIkaMaster, loadEdtTables, hasSourceZip, missingSourceMessage, SOURCE_ZIPS } from './lib/edt.mjs';
 import { DatabaseSync } from 'node:sqlite';
 
 const args = process.argv.slice(2);
@@ -29,8 +31,18 @@ const kbDir = join(KB_ROOT, 'data', 'kb', rev);
 const commonDir = join(KB_ROOT, 'data', 'kb', 'common');
 
 mkdirSync(dirname(outPath), { recursive: true });
-if (existsSync(outPath)) rmSync(outPath);
-const db = new DatabaseSync(outPath);
+const tmpPath = outPath.replace(/(\.sqlite)?$/, '.tmp.sqlite'); // *.sqlite は .gitignore 済み
+const removeTmp = () => { for (const p of [tmpPath, `${tmpPath}-journal`]) if (existsSync(p)) rmSync(p); };
+removeTmp();
+const db = new DatabaseSync(tmpPath);
+let built = false;
+// 途中の例外・process.exit でも一時ファイルを片付け、既存の outPath には触れない
+process.on('exit', () => {
+  if (built) return;
+  try { db.close(); } catch { /* 既に閉じている */ }
+  removeTmp();
+  console.error(`構築失敗: ${existsSync(outPath) ? `既存の ${outPath} は変更していない` : `${outPath} は作られていない`}`);
+});
 db.exec(readFileSync(join(KB_ROOT, 'data', 'schema', 'schema.sql'), 'utf8'));
 
 const loadOr = (path, fallback) => (existsSync(path) ? loadJson(path) : fallback);
@@ -114,29 +126,36 @@ if (existsSync(scenDir)) {
   }
 }
 
-/* ---- マスター・電子点数表(原典CSVから直接投入。JSONを介さない) ---- */
-const srcMasters = join(KB_ROOT, 'data', 'sources', rev, 'masters');
-if (existsSync(srcMasters)) {
-  ensureExtracted(rev);
-  const bulk = (table, cols, rows, extra = {}) => {
-    const allCols = [...Object.keys(extra), ...cols];
-    const stmt = db.prepare(`INSERT INTO ${table} (${allCols.join(',')}) VALUES (${allCols.map(() => '?').join(',')})`);
-    db.exec('BEGIN');
-    for (const r of rows) {
-      stmt.run(...Object.values(extra), ...cols.map(c => {
-        const v = r[c];
-        return v === undefined || v === null || v === '' ? null : v;
-      }));
-      count(table);
-    }
-    db.exec('COMMIT');
-  };
+/* ---- マスター・電子点数表(原典CSVから直接投入。JSONを介さない) ----
+   原典の ZIP はどれも公開リポジトリに置かない(README「出典と利用条件」)。手元に ZIP が無い表だけを飛ばし、
+   取得の手順を出す(展開先 *_x だけが残っていても、古い版を読まないよう ZIP の有無で決める) */
+ensureExtracted(rev);
+const bulk = (table, cols, rows, extra = {}) => {
+  const allCols = [...Object.keys(extra), ...cols];
+  const stmt = db.prepare(`INSERT INTO ${table} (${allCols.join(',')}) VALUES (${allCols.map(() => '?').join(',')})`);
+  db.exec('BEGIN');
+  for (const r of rows) {
+    stmt.run(...Object.values(extra), ...cols.map(c => {
+      const v = r[c];
+      return v === undefined || v === null || v === '' ? null : v;
+    }));
+    count(table);
+  }
+  db.exec('COMMIT');
+};
 
+// 医科診療行為マスター(診療報酬情報提供サービス。再配布の可否が未確認)
+if (hasSourceZip(rev, SOURCE_ZIPS.ika)) {
   const master = loadIkaMaster(rev);
   bulk('master_items',
     ['code', 'short_name', 'name_kana', 'name_official', 'data_kikaku_code', 'points_kbn', 'points_raw', 'inout_kbn', 'kouki_kbn'],
     master.rows, { revision: rev, source_file: master.source_file });
+} else {
+  console.log('master_items はスキップ: ' + missingSourceMessage(rev, SOURCE_ZIPS.ika));
+}
 
+// 電子点数表(DX審査支払機構。無断使用・転載の禁止)
+if (hasSourceZip(rev, SOURCE_ZIPS.edt)) {
   const edt = loadEdtTables(rev);
   bulk('edt_hojo',
     ['code', 'short_name', 'hokatsu_unit1', 'hokatsu_group1', 'hokatsu_unit2', 'hokatsu_group2', 'hokatsu_unit3', 'hokatsu_group3',
@@ -147,9 +166,11 @@ if (existsSync(srcMasters)) {
   bulk('edt_nyuin_kasan', ['group_no', 'code', 'short_name', 'kasan_id', 'start_date', 'end_date'], edt.nyuin, { revision: rev });
   bulk('edt_santei_kaisu', ['code', 'short_name', 'unit_code', 'unit_name', 'max_count', 'tokurei', 'start_date', 'end_date'], edt.santei_kaisu, { revision: rev });
 } else {
-  console.log('data/sources のマスター原典が無いため master_items / edt_* はスキップ(原典取得後に再実行)');
+  console.log('edt_* はスキップ: ' + missingSourceMessage(rev, SOURCE_ZIPS.edt));
 }
 
 db.close();
+renameSync(tmpPath, outPath);
+built = true;
 console.log(`構築完了: ${outPath} (${nowIso()})`);
 for (const [t, n] of Object.entries(counts)) console.log(`  ${t}: ${n}`);

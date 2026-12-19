@@ -39,13 +39,14 @@
   "ryo_type": "tokkei",
   "notification_req": 1,
   "staffing_req": "専任常勤医師1名以上(リハ経験要件なし)。専従の常勤理学療法士又は常勤作業療法士いずれか1名以上",
-  "equipment_req": "専用の機能訓練室(内法45平米以上)",
+  "equipment_req": "専用の機能訓練室(内法45平米以上)。歩行補助具、訓練マット、治療台、砂嚢などの重錘、各種測定用器具等",
+  "system_req": "(I)の(6)〜(10)と同じ(記録一元管理・カンファレンス・文書提供体制)",
   "transitional": "平成26年3月31日時点の届出機関は増改築まで内法規定を満たすものとする",
   "form_no": "様式42・様式44の2",
   "source_notice": "r08-tsuchi8-tokkei-todokede",
-  "source_page": "第43(p.190-191)",
+  "source_page": "第43(p.191)",
   "effective_from": "2026-06-01",
-  "updated_at": "2026-08-28",
+  "updated_at": "2026-12-12",
   "confidence": "verified"
  },
  {

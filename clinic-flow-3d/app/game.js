@@ -5640,6 +5640,8 @@
   renderAch();
   updateNameBadge();
   const nb = $('nameBadge');
+  // キーボードでも開けるように(span に role=button・tabindex=0。Enter と Space で押す)
+  if (nb) nb.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nb.click(); } });
   if (nb) nb.addEventListener('click', () => {
     showModal('🏥 クリニック名を変更', `
       <p>院名は自由に決められます(タウン・院内表示に反映)。</p>

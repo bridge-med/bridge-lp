@@ -5,7 +5,7 @@ description: BRIDGEの出荷手順。コミット・公開の前に必ずこの�
 
 # 出荷手順
 
-CLAUDE.mdの流れ（pm→制作→qa＋領分照合→pm総合判定→社長）の出荷部分を固定したもの。
+CLAUDE.mdの流れ（pm→制作→qa＋領分照合→pm総合判定→権限の表の段で公開）の出荷部分を固定したもの。
 憲法第34条（公開前照合の義務）と第9条4号（意志の強さを前提にしない）の実装である。
 以下を順に実行する。段を飛ばさない。唯一の順序変更は末尾「stop-hook発火時の先行コミット」に定める。
 
@@ -23,7 +23,7 @@ node scripts/ship-tier.mjs
 | Standard | 既存のページ・プロダクトの中の変更。品質ゲート・CI の変更（`scripts/check-site.mjs`・`check-shiplog.mjs`・`ship-tier.mjs`・`shiplog-stats.mjs`・allowlist・`.github/workflows/`・`.github/scripts/`）。審査する側の規程の変更（`.claude/` のエージェント・スキル、`CLAUDE.md`） | 機械検査 + qa（ゲート・CI の変更では、違反を仕込んでゲートが落ちることを実地で確かめる）。審査する側の規程の変更は qa の代わりに pm が照合する（書いた本人の自己レビューだけで通さない）。文言の差分があれば editor、見た目の差分があれば designer。pm は、どこかの領分が要修正・条件つきを返したときと、完成の定義が変わったときだけ。それ以外は現場が pm.md 3 の第34条の項目を自分で照合し、notes に一言書く |
 | Critical | 新ページ・新プロダクト、NAV/PRODUCTS/sitemap、`shared/`、sw.js、憲法・design-system・ia・context、legal・services・starter-kits、トップ（町）、deploy.yml、配信前の変換（`scripts/prepare-pages.mjs`）、出荷ゲートの hook（`.claude/settings.json`・`scripts/pre-commit-gate.mjs`）、workflow の権限・秘密に触れる差分、認証・秘密の取り扱い（`.env` 等） | 現行どおり全段。着手前 pm → editor/designer/qa → pm 総合判定 → Artifact → 社長 |
 
-第34条の照合はどの段階でも行う。Light でも機械検査は省かない（第19条の機械化分＝ブランドの面の見出しの句点と「!」、sw.js の版名、shiplog の形を含む）。社長の公開判断は段階に関わらず最後にある。
+第34条の照合はどの段階でも行う。Light でも機械検査は省かない（第19条の機械化分＝ブランドの面の見出しの句点と「!」、sw.js の版名、shiplog の形を含む）。段階は「どこまで照合するか」で、「誰が公開を決めるか」は `CLAUDE.md` の権限の表による（低リスクの公開対象と条件が承認されるまでは、段階に関わらず社長が最後に決める）。
 
 ## 1. 機械検査
 
@@ -80,7 +80,7 @@ node scripts/update-ledger.mjs
 git add <変更ファイル> && git commit
 ```
 
-公開（masterへのマージ・デプロイ）の最終判断は常に社長にある。
+公開（masterへのマージ・デプロイ）を誰が決めるかは `CLAUDE.md` の権限の表による。
 
 ## 6. 社長に見せるものを渡す
 
@@ -103,4 +103,4 @@ hookと押し合う手順は第9条4号に反するため、これは例外で�
 1. 機械検査（1）を通過していること（hook と CI が強制する）。出荷物と作業中（wip）は別コミットに分け、wip はコミットメッセージに「wip・未結線（公開ページから読み込まれない）」と明示する
 2. shiplog に `verdict:"wip"` の行を書き、未実施の欄を `skipped` にして、notes に未実施の照合を挙げること。照合が済んだら `shipped` の行を追記する（wip 行→shipped 行で1出荷）。wip の判定が済むまで次の便の出荷に進まない。ただし社長の入力を待つ `held`（`held_for: owner`）は次便を止めない
 
-先行コミットが到達してよいのはブランチ（draft PR）まで。master へのマージ・公開の判断は従来どおり社長にある。
+先行コミットが到達してよいのはブランチ（draft PR）まで。master へのマージ・公開の判断は権限の表による。

@@ -465,7 +465,7 @@
     ]));
   }
 
-  // 文字列から最初の数値を取り出す（"平均19単位" → 19）
+  // 文字列から最初の数値を取り出す（"100分" → 100）
   function parseNum(s) {
     const m = String(s || '').replace(/[, ]/g, '').match(/-?\d+(?:\.\d+)?/);
     return m ? parseFloat(m[0]) : null;
