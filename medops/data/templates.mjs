@@ -114,6 +114,7 @@ export const TEMPLATES = [
   /* ============ 無料テンプレート(公開中) ============ */
   {
     id: 'integration-first-checklist',
+    eventKey: 'integration-first', /* 計測の名前 medops-template-<eventKey>(40 字までの固定の名。無ければ id) */
     slug: 'integration-first-checklist',
     title: 'クリニック統合の初動チェックリスト',
     shortTitle: '統合の初動チェックリスト',
