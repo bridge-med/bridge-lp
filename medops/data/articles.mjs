@@ -3,6 +3,9 @@
    追加: 1オブジェクト足して `node scripts/medops/build.mjs` を実行。
    status: published はページ生成、draft はデータのみ(第14条)。
    body は {h: 見出し, html: 本文HTML} の配列。見出しに句点は付けない。
+   管理番号(articleId)を持つ記事は、承認済みの編集原本から scripts/articles/import.mjs で作って貼る。
+   欄の定義(kind・sources・system・reviewedBy・revisions・relatedTools ほか)と公開の門は docs/articles.md。
+   未承認の下書きの本文は、ここに置かない(編集原本は非公開の bridge-hq)。
    ================================================================ */
 
 const NOTICE = 'この記事は一般的な進め方の整理であり、法的・行政的な判断を保証するものではありません。個別の要件は所管の保健所・厚生局・自治体・専門家に確認してください。';
@@ -197,6 +200,13 @@ export const ARTICLES = [
     seoDescription: '看護師長・リハビリ管理職・医療職出身の事務長向け。お金(レセプト・試算表)、人(労務)、契約、行政の4領域で「何がどこにあり、誰に聞くか」を押さえる実務入門。',
     relatedTemplateIds: ['new-director-30days', 'role-assignment-sheet', 'oneonone-sheet'],
     relatedArticleIds: ['new-jimucho-first-30days', 'nurse-clerk-role-split'],
+    /* 関連する道具(合わせて 2 行まで。event は HTML に書く固定の名前。docs/articles.md) */
+    relatedTools: [
+      { label: '医療管理職スターターの無料テンプレート', href: 'manager-starter/templates/index.html', event: 'medops-to-manager-starter', note: '初めて管理職になった医療職向け。1on1・会議・上司報告のひな形です。' },
+    ],
+    relatedProducts: [
+      { label: 'RehaBoard', href: 'rehaboard/index.html', event: 'medops-to-rehaboard', note: 'リハ部門向け。外来リハの単位数の集計と院長報告づくりに使う、有料の道具の紹介ページです。' },
+    ],
     isFeatured: true,
     status: 'published',
     lead: {

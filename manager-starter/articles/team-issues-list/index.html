@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://bridge-med.github.io/bridge-lp/images/ogp.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();(function(){try{var s=location.search;window.__bridgeQuery=s;if(s&&history.replaceState)history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}})();</script>
+<script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();(function(){var s=location.search;window.__bridgeQuery=s;if(!s)return;try{var k=s.slice(1).split('&').filter(function(p){return /^utm_(source|medium|campaign)=[A-Za-z0-9_.-]{1,64}$/.test(p)});history.replaceState(history.state,'',location.pathname+(k.length?'?'+k.join('&'):'')+location.hash)}catch(e){window.__bridgeNoCount=1;window.goatcounter={no_onload:true,no_events:true}}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
@@ -97,7 +97,7 @@
       <h2 id="sec-2">なぜ難しいのか — 医療現場の課題は「その場対応」で消えたように見える</h2>
 <p>医療現場は日々のその場対応の能力が高く、問題が起きても誰かがカバーして回ってしまいます。回ってしまうので記録されず、同じ問題が形を変えて繰り返されます。課題一覧は、この「カバーで消えたように見える問題」を残しておくための道具です。</p>
       <h2 id="sec-3">作り方 — まず10個書き出す</h2>
-<ol><li>15分取って、頭の中の「気になること」を10個書き出します。整理は後です。</li><li>それぞれを「◯◯が起きている」という事実の文に直します。「夜勤が大変」ではなく「夜勤明けの記録残業が月20時間発生している」。</li><li>6列の表に転記し、影響(患者・職員・収益・安全のどれに関わるか)を付けます。</li></ol><p>列の定義と記入例は<a href="#" data-ref="tpl">チーム課題整理シート</a>にあります。</p>
+<ol><li>15分取って、頭の中の「気になること」を10個書き出します。整理は後です。</li><li>それぞれを「◯◯が起きている」という事実の文に直します。「夜勤が大変」ではなく「夜勤明けの記録残業が月20時間発生している」。</li><li>6列の表に転記し、影響(患者・職員・収益・安全のどれに関わるか)を付けます。</li></ol><p>列の定義と記入例は<a href="../../templates/team-issue-sheet/index.html">チーム課題整理シート</a>にあります。</p>
       <h2 id="sec-4">優先順位の付け方</h2>
 <p>全部はやれません。<strong>安全に関わるもの→患者に見えるもの→職員の負担→効率</strong>の順で上に並べるのが医療現場の基本形です。そのうえで、着手は「重要度が高い順」ではなく「重要度が高く、かつ次の一手が今週打てるもの」からにします。動いた実績が、一覧を続ける燃料になります。</p>
       <h2 id="sec-5"> 続ける運用ルール</h2>
@@ -106,6 +106,7 @@
 <ul><li><strong>最初に完璧な表を作ろうとする</strong> — 列を増やすほど更新されなくなります。6列から増やさないでください。</li><li><strong>担当を「みんな」にする</strong> — 必ず1人にします。協力者は「次の一手」の中に書きます。</li><li><strong>一覧を自分だけで抱える</strong> — 会議で画面に映す・貼り出すなど、チームに見える場所へ置くと「言ったのに変わらない」という不満の受け皿にもなります。</li></ul>
       <h2 id="sec-7">今週やること</h2>
 <ol><li>15分で課題を10個書き出す</li><li>うち1つに「今週打てる次の一手」と担当・期限を付ける</li><li>次回の会議かミーティングで、この表を見せて運用開始を宣言する</li></ol>
+      <p>どこから整えるか迷うときは、<a href="../../check/index.html">現在地チェック</a>(12問・約3分・無料)で確かめられます。</p>
       <div class="notice"><div class="h">注意事項</div>この記事は一般的な進め方の整理です。労務・法律・人事制度・メンタルヘルスに関わる個別の判断は、所属法人の規程と専門部署・専門家(人事・労務・産業医など)への確認を優先してください。</div>
     </div>
   </div>
@@ -203,7 +204,7 @@
       <div>
         <div class="fh">サイトについて</div>
         <a href="../../about/index.html">運営者について</a>
-        <a href="../../corporate/index.html">法人・教育担当の方へ</a>
+        <a href="../../corporate/index.html">院内・研修で使うとき</a>
         <a href="../../../index.html">BRIDGE(運営プロジェクト)</a>
         <a href="../../../medops/index.html">医療管理実務ライブラリ(施設運営の実務)</a>
         <a href="../../../community/index.html">お問い合わせ</a>
