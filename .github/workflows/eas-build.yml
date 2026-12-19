@@ -45,9 +45,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: expo/expo-github-action@v8
+      # 第三者の action はコミットで固定する(2026-12-19 のセキュリティ再点検 N7)。c7b66a9 は v8 のタグの指す先。上げるときは版と SHA を一緒に確かめる
+      - uses: expo/expo-github-action@c7b66a9c327a43a8fa7c0158e7f30d6040d2481e # v8
         with:
-          eas-version: latest
+          eas-version: 28.5.0
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci --legacy-peer-deps
       - name: Build
