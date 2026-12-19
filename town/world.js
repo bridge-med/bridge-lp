@@ -113,7 +113,15 @@ export const U = {
 /* 空の見え方の画像。読めるまでは白(効かない)。makeSceneAsync と撮る道具は skyReady を待つ
    灰色の画像なので、1色分(R8)で GPU に載せる(RGBA のままだと 2048×1536 で約 12.6MB、R8 で約 3.1MB。qa 2026-11-28)
    立体が画像を待ちきれずに作られたとき(SKY_LATE)は、届いた時点で 0.4 秒かけて暗がりを入れる(動きを減らす設定では即時。designer 2026-11-28) */
-const SKY_K = .6;
+// 磨いた見た目(トップの html.refined と対)。質感は物体空間の計算だけで、テクスチャも描画回数も増やさない
+const REFINED = typeof document !== 'undefined' && document.documentElement.classList.contains('refined');
+/* 磨いた見た目の係数はここ一か所(design-system §1「立体の色は描画コードの一か所」。designer 2026-12-16)。
+   昼・夕・夜に同じだけ掛かる。sky=空の見え方の強さ、fill=補助光、exp=露光、env=映り込み、warm=足元の暖色の偏り(plateFinish。REFINED のときだけ入る) */
+const REFINE = REFINED
+  ? { sky: .68, fill: 1.11, exp: 1.025, env: 1.16, warm: 'vec3(.023,.008,-.008)' }
+  : { sky: .6, fill: 1, exp: 1, env: 1, warm: 'vec3(0.)' };
+const SKY_K = REFINE.sky;
+U.uSkyK.value = SKY_K;
 let SKY_LATE = false;
 U.uSky.value = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat, THREE.UnsignedByteType); U.uSky.value.needsUpdate = true;
 function skyFadeIn() {
@@ -145,7 +153,7 @@ const VCOMMON = `
 attribute vec2 aFx; attribute float aBid; attribute float aPart; attribute float aWin; attribute vec2 aLm; varying vec2 vLm;
 uniform float uOpenA; uniform float uOpenB; uniform float uRoofA; uniform float uRoofB; uniform float uLiftBid; uniform float uLift;
 uniform mat4 uPM[8];
-varying vec2 vFx; varying float vBid; varying float vWin; varying float vCut; varying float vHkY; varying vec3 vHkW;
+varying vec2 vFx; varying float vBid; varying float vWin; varying float vCut; varying float vHkY; varying vec3 vHkW; varying vec3 vPlate;
 mat4 hkPart(out float cut) {
   cut = 1.0;
   float an = floor(aPart / 10.0 + .01), pa = aPart - an * 10.0;
@@ -158,13 +166,13 @@ mat4 hkPart(out float cut) {
 }`;
 const VBEGIN = `float hkC; mat4 hkM = hkPart(hkC); vec3 transformed = (hkM * vec4(position, 1.0)).xyz;
 if (abs(aBid - uLiftBid) < .5) transformed.y += uLift;
-vFx = aFx; vBid = aBid; vWin = aWin; vLm = aLm; vCut = hkC; vHkW = (modelMatrix * vec4(transformed, 1.0)).xyz; vHkY = vHkW.y;`;
+vFx = aFx; vBid = aBid; vWin = aWin; vLm = aLm; vCut = hkC; vHkW = (modelMatrix * vec4(transformed, 1.0)).xyz; vHkY = vHkW.y; vPlate = position;`;
 const FCOMMON = `
 uniform vec4 uWave; uniform vec4 uLitA; uniform vec4 uLitB; uniform float uNight; uniform float uTime; uniform float uHi; uniform float uHiAmt; uniform vec3 uHiColor;
 uniform float uGroundCut; uniform float uArcFade; uniform float uAir; uniform mat4 uMainInv; uniform vec2 uMainB;
 uniform vec4 uMainD; uniform vec4 uMainY; uniform vec4 uMainP; uniform vec4 uMoon; uniform vec3 uMoonC;
 uniform float uFocus; uniform float uDim; uniform vec3 uGlowW; uniform vec3 uGlowI; uniform vec3 uGlowS; uniform vec3 uGlowC; uniform vec3 uGlowL; uniform vec3 uGlowK; uniform vec3 uHazeC; uniform float uHazeK; uniform float uArc; uniform float uRim; uniform vec3 uGlowR; uniform vec3 uGlowV; uniform float uDay; uniform vec3 uJoint;
-varying vec2 vFx; varying float vBid; varying float vWin; varying float vCut; varying float vHkY; varying vec3 vHkW;
+varying vec2 vFx; varying float vBid; varying float vWin; varying float vCut; varying float vHkY; varying vec3 vHkW; varying vec3 vPlate;
 varying vec2 vLm; uniform sampler2D uSky; uniform float uSkyK;
 float hkBayer(vec2 p) { vec2 q = mod(floor(p), 4.0); float i = q.x + q.y * 4.0;
   return (i < 1.0 ? 0. : i < 2.0 ? 8. : i < 3.0 ? 2. : i < 4.0 ? 10. : i < 5.0 ? 12. : i < 6.0 ? 4. : i < 7.0 ? 14. : i < 8.0 ? 6. : i < 9.0 ? 3. : i < 10.0 ? 11. : i < 11.0 ? 1. : i < 12.0 ? 9. : i < 13.0 ? 15. : i < 14.0 ? 7. : i < 15.0 ? 13. : 5.) / 16.0 + 1.0 / 32.0; }
@@ -222,6 +230,18 @@ if (uAir > .001) {
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uHazeC, hkK * uAir * hkMain);
 }`;
 const TM = {};
+const plateFinish = `
+  // Fine mineral mottling in object space, tapered with derivative footprint.
+  // The last gate excludes the window/lighting geometry and keeps the cutaway readable.
+  vec3 p = vPlate;
+  vec3 fp = fwidth(p);
+  float soft = 1.0 - smoothstep(.07,.32,max(max(fp.x,fp.y),fp.z));
+  float coarse = sin(p.x*5.6 + sin(p.z*4.3))*sin(p.y*7.7 + p.z*5.5);
+  float fine = sin(p.x*33.4 + p.z*23.8)*sin(p.y*29.1 - p.z*37.7);
+  float matK = soft * (1.0-step(.5,vFx.x))*(1.0-step(.5,vFx.y))*(1.0-.68*uAir);
+  diffuseColor.rgb *= 1.0 + (coarse*.044 + fine*.022) * matK;
+  diffuseColor.rgb += diffuseColor.rgb * ${REFINE.warm} * (1.0-smoothstep(.05,.6,p.y)) * matK;
+`;
 function townMat(cls) {
   if (TM[cls]) return TM[cls];
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: { g: .28, s: .6, r: .92, f: .95 }[cls], metalness: 0, flatShading: cls === 'f' });
@@ -233,6 +253,7 @@ function townMat(cls) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FCOMMON)
       .replace('#include <clipping_planes_fragment>', 'if (vCut < .999 && hkBayer(gl_FragCoord.xy) >= vCut) discard;\nif (vCut > 1.5 && vHkY < uGroundCut) discard;\nif (uArcFade > .001 && (abs(vFx.x - 2.0) < .5 || abs(vFx.x - 3.0) < .5 || abs(vFx.x - 10.0) < .5 || abs(vFx.x - 11.0) < .5) && hkBayer(gl_FragCoord.xy) < uArcFade) discard;\n#include <clipping_planes_fragment>')
       .replace('#include <color_fragment>', `#include <color_fragment>
+${REFINED && cls !== 'g' ? plateFinish : ''}
 if (vFx.y > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.075, .095, .15), uNight * .82);
 // 夕方の藍の弧は、逆光の影絵(真っ黒にはしない。空の照り返しで、深い藍が残る。下の emissive)
 if (vFx.x > 6.5 && vFx.x < 8.5) diffuseColor.rgb = mix(diffuseColor.rgb, uJoint, uDay * (vFx.x < 7.5 ? .6 : .45));   // 昼の床のロゴの帯は、目地に近い濃さ(真上からは読める)
@@ -1665,8 +1686,8 @@ export function applyTod(L, renderer, m, clouds) {
   L.hemi.color.copy(ac.hemiS).lerp(bc.hemiS, k); L.hemi.groundColor.copy(ac.hemiG).lerp(bc.hemiG, k); L.hemi.intensity = lerp(a.hemi, b.hemi, k);
   L.sun.color.copy(ac.sun).lerp(bc.sun, k); L.sun.intensity = lerp(a.sunI, b.sunI, k);
   L.sun.position.set(lerp(a.sunPos[0], b.sunPos[0], k), lerp(a.sunPos[1], b.sunPos[1], k), lerp(a.sunPos[2], b.sunPos[2], k)); SUNDIR.copy(L.sun.position).normalize();
-  L.fill.color.copy(ac.fill).lerp(bc.fill, k); L.fill.intensity = lerp(a.fillI, b.fillI, k);
-  renderer.toneMappingExposure = lerp(a.exp, b.exp, k);
+  L.fill.color.copy(ac.fill).lerp(bc.fill, k); L.fill.intensity = lerp(a.fillI, b.fillI, k) * REFINE.fill;
+  renderer.toneMappingExposure = lerp(a.exp, b.exp, k) * REFINE.exp;
   const glow = lerp(a.glow, b.glow, k), pt = lerp(a.pt, b.pt, k);
   U.uNight.value = glow;
   U.uGlowC.value.copy(ac.gC).lerp(bc.gC, k);
@@ -1676,7 +1697,7 @@ export function applyTod(L, renderer, m, clouds) {
   L.pI.intensity = 5.5 * arcK; L.pS.intensity = 5.5 * arcK; L.pH.intensity = L.pH.userData.base = 1.4 * pt;
   if (L.pF) L.pF.intensity = L.pF.userData.base = FACE_I * lerp(a.face, b.face, k);
   const sc = L.scene || null; if (sc && sc.fog) sc.fog.color.copy(ac.fog).lerp(bc.fog, k);
-  if (envFor(renderer)) townMat('g').envMapIntensity = lerp(a.env, b.env, k);
+  if (envFor(renderer)) townMat('g').envMapIntensity = lerp(a.env, b.env, k) * REFINE.env;
   fitShadow(L.sun);
   void clouds;
   return glow;

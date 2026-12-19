@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>クリニックタウン3Dの使い方 — Products / BRIDGE</title>
+<meta name="description" content="3Dの院内を流れる患者を見ながら、待ち時間や部門運営を考える外来経営ゲーム。最初の経営判断を、短いガイドで体験できます。">
+<link rel="canonical" href="https://bridge-med.github.io/bridge-lp/products/guide/clinic-flow-3d/">
+<meta property="og:title" content="クリニックタウン3Dの使い方 — Products / BRIDGE">
+<meta property="og:description" content="3Dの院内を流れる患者を見ながら、待ち時間や部門運営を考える外来経営ゲーム。最初の経営判断を、短いガイドで体験できます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bridge-med.github.io/bridge-lp/products/guide/clinic-flow-3d/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://bridge-med.github.io/bridge-lp/images/ogp/products.jpg">
+<script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../shared/bridge.css">
+<style>
+/* クリニックタウン3D の案内だけの部品(V4 から移植。一度しか使わないのでこのページに置く。designer §6)。色はトークンだけ */
+.cg{
+ --cg-navy:var(--ink);--cg-fill:var(--blue);--cg-muted:var(--ink-2);--cg-ivory:var(--bg);--cg-paper:var(--card);
+ --cg-soft:var(--bg-2);--cg-rule:var(--line);--cg-gold:var(--dawn);/* 砂は見出しの前の短い線(.eyebrow と同じ)だけ。文字・縁・図には使わない(第22条。designer 2026-12-16) */--cg-brass:var(--ink-3);
+ --cg-wait:var(--bg-3);--cg-exam:var(--blue-soft);--cg-space:clamp(43px,6vw,90px);
+ background:var(--cg-ivory);color:var(--cg-navy);font-size:clamp(.9375rem,1.12vw,1.12rem);line-height:1.76;letter-spacing:.018em;
+}
+.cg *, .cg *::before, .cg *::after{box-sizing:border-box}
+.cg :is(h1,h2,h3,p,figure,ol,fieldset){margin:0}
+.cg :is(h1,h2,h3){font-family:var(--mincho);font-weight:600;color:var(--ink);line-height:1.35;text-wrap:balance}
+.cg a{color:inherit}
+.cg p{color:var(--cg-muted)}
+.cg img{display:block;width:100%;height:auto}
+.cg :target{scroll-margin-top:94px}
+.cg :is(a,summary,input):focus-visible,.cg-controls label:has(:focus-visible) span{outline:2px solid var(--ink);outline-offset:4px}
+.cg [hidden]{display:none!important}
+.cg-wrap{width:min(89%,1350px);margin-inline:auto}
+.cg-hero{padding:clamp(100px,12vw,130px) 0 clamp(40px,5vw,75px)}
+.cg-breadcrumb{display:flex;align-items:center;gap:10px;font-size:.81rem;color:var(--cg-muted);margin-bottom:24px}
+.cg-breadcrumb a{text-underline-offset:3px}
+.cg-kicker{color:var(--cg-brass)!important;font:700 .72rem/1.5 var(--en);letter-spacing:.17em;display:flex;align-items:center;gap:11px}
+.cg-kicker::before{content:"";width:22px;height:1px;background:var(--cg-gold)}
+.cg-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:5%;align-items:center}
+.cg-copy h1{font-size:clamp(2.18rem,4vw,4.15rem);margin:18px 0;font-weight:700}
+.cg .cg-lead{font-size:clamp(1rem,1.28vw,1.23rem);line-height:1.9;max-width:36ch}
+.cg-actions{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0 13px}
+.cg .cg-btn{display:inline-flex;align-items:center;gap:13px;justify-content:center;padding:10px 15px;font-size:.89rem;min-height:46px;border:1px solid var(--cg-navy);border-radius:3px;font-weight:700;text-decoration:none;white-space:normal;line-height:1.5}
+.cg .cg-btn span{color:var(--cg-brass)}
+.cg .cg-btn:hover{background:var(--bg-2)}
+.cg .cg-fill,.cg .cg-fill:hover{background:var(--cg-fill);border-color:var(--cg-fill);color:var(--on-fill)}
+.cg .cg-fill:hover{box-shadow:var(--shadow)}
+.cg .cg-fill span{color:var(--on-fill)}
+.cg .cg-sub{font-size:.79rem;font-weight:700}
+.cg-cover{background:var(--dark-sec);padding:14px 17px 17px}
+.cg-cover-caption{display:flex;justify-content:space-between;color:var(--dark-sec-text);gap:9px;font-size:.75rem;margin-bottom:10px}
+.cg-cover-caption span:last-child{color:var(--dark-sec-dim)}
+.cg-cover img{border-radius:2px}
+.cg-practice{padding:var(--cg-space) 0}
+.cg-practice-head,.cg-work h2{margin-bottom:21px}
+.cg h2{font-size:clamp(1.6rem,2.85vw,2.78rem);margin-block:9px 15px}
+.cg-practice-head p:not(.cg-kicker){max-width:50em}
+.cg-board{border:1px solid var(--cg-rule);background:var(--cg-paper);padding:clamp(18px,3.6vw,51px)}
+.cg-boardtop{display:grid;grid-template-columns:40% minmax(0,1fr);gap:4%;align-items:end}
+.cg-tag{display:inline-flex;background:var(--bg-3);color:var(--ink-2);padding:4px 8px;font-size:.77rem;font-weight:bold}
+.cg-boardtop div p{font-weight:bold;font-size:.91rem;margin:.5em 0}
+.cg-boardtop .cg-find{display:flex;align-items:center;min-height:50px;border-left:3px solid var(--ink-4);padding:6px 0 6px 14px;color:var(--cg-navy);line-height:1.7;font-size:.93rem;font-weight:700}
+.cg-controls{display:inline-grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:6px;padding:0;border:0}
+.cg-controls label{position:relative;cursor:pointer}
+.cg-controls span{display:inline-flex;align-items:center;justify-content:center;min-width:84px;min-height:44px;white-space:nowrap;border:1px solid var(--cg-rule);border-radius:3px;font-weight:bold;font-size:.91rem;padding:5px 12px}
+.cg-controls label:hover span{background:var(--cg-soft);border-color:var(--cg-navy)}
+.cg-controls :checked + span{background:var(--cg-fill)!important;color:var(--on-fill);border-color:var(--cg-fill)}
+.cg-visually,.cg-controls input{position:absolute;width:1px;height:1px;margin:0;padding:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.cg-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--cg-soft);padding:12px;margin:22px 0 25px}
+.cg-metrics div{min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:8px 17px;flex-wrap:wrap;padding:8px clamp(10px,1.75vw,25px);border-inline-end:1px solid var(--line)}
+.cg-metrics div:last-child{border:0}
+.cg-metrics div>span{font-size:.83rem;font-weight:700;line-height:1.45}
+.cg-metrics small{font-size:.7em;color:var(--cg-muted);white-space:nowrap}
+.cg-metrics strong{font-size:clamp(1.31rem,2.36vw,2.35rem);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0;line-height:1.15;white-space:nowrap}
+.cg-metrics strong span{font-size:.44em;margin-left:3px}
+.cg-timeline{--cg-label:34px;--cg-small:67px;--cg-gap:9px}
+.cg-axis{font:600 .7rem/1.2 var(--en);letter-spacing:0;color:var(--cg-muted);position:relative;height:15px;margin:0 calc(var(--cg-small) + var(--cg-gap)) 7px calc(var(--cg-label) + var(--cg-gap))}
+.cg-axis span{position:absolute;top:0;transform:translateX(-50%)}
+.cg-axis span:first-child{transform:none;left:0}
+.cg-axis span:nth-child(2){left:25%}
+.cg-axis span:nth-child(3){left:50%}
+.cg-axis span:nth-child(4){left:75%}
+.cg-axis span:last-child{transform:none;right:0}
+.cg-row{display:grid;grid-template-columns:var(--cg-label) minmax(0,1fr) var(--cg-small);align-items:center;gap:var(--cg-gap);margin-bottom:9px;line-height:1.3}
+.cg-row>span{display:grid;width:28px;height:28px;border-radius:50%;place-items:center;background:var(--cg-soft);font-weight:700;font-size:.81rem}
+.cg-row b{font-size:.76rem;text-align:right}
+.cg-track{height:24px;position:relative;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 25%),var(--bg-2);box-shadow:inset -1px 0 var(--line)}
+.cg-track i{position:absolute;top:3px;bottom:3px;left:var(--offset);width:var(--span);overflow:hidden;transition:left .32s ease,width .32s ease}
+.cg-wait,.cg-legend .cw::before{background:repeating-linear-gradient(135deg,var(--ink-4) 0 1px,transparent 1px 5px),var(--cg-wait)}
+.cg-exam,.cg-legend .ce::before{background:var(--cg-exam)}
+.cg-legend{font-size:.78rem;margin:8px 0 16px!important;display:flex;justify-content:flex-end;gap:17px}
+.cg-legend span::before{content:"";display:inline-block;width:15px;height:10px;margin-inline-end:5px;border:1px solid var(--ink-4)}
+.cg-conditions{border-top:1px solid var(--cg-rule)}
+.cg-conditions summary{cursor:pointer;font-size:.85rem;font-weight:700;padding:12px 0 5px}
+.cg-conditions p{font-size:.86rem;margin:6px 0 0}
+.cg-takeaway{padding:14px 0 0!important;font-size:.94rem;max-width:70ch}
+.cg-takeaway b{color:var(--cg-navy)}
+.cg-work{background:var(--cg-soft);padding:var(--cg-space) 0}
+.cg-workgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:5.25%;align-items:center}
+.cg-workgrid figure img{border:1px solid var(--line)}
+.cg-workgrid figcaption{font-size:.8rem;margin-top:7px;color:var(--cg-muted)}
+.cg-workgrid ol{list-style:none;padding:0}
+.cg-workgrid li{display:grid;grid-template-columns:34px auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cg-workgrid li:last-child{border:0}
+.cg-workgrid small{font:600 1rem/1.55 var(--en);color:var(--cg-brass)}
+.cg-workgrid h3{font-size:clamp(1.05rem,1.49vw,1.43rem);margin-bottom:3px}
+.cg-workgrid p{font-size:.89rem;max-width:33em}
+.cg-next{border-top:1px solid var(--cg-rule);display:flex;justify-content:space-between;align-items:center;gap:24px;padding:25px 0 var(--cg-space)}
+.cg-next h3{font-size:1.46rem;margin:7px 0 4px}
+.cg-next .cg-btn{flex:none}
+.cg-next p:not(.cg-kicker){font-size:.88rem}
+@media (max-width:870px){
+ .cg-wrap{width:min(91%,680px)}
+ .cg-hero-grid,.cg-workgrid{grid-template-columns:1fr;gap:24px}
+ .cg-practice,.cg-work{padding-block:30px}
+ .cg-hero{padding:96px 0 30px}
+ .cg-copy h1{font-size:clamp(2rem,7vw,3.25rem);margin:10px 0 14px}
+ .cg-cover{padding:11px 12px 12px}
+ .cg-workgrid li:last-child{padding-bottom:0}
+}
+@media (max-width:540px){
+ .cg-copy h1{font-size:clamp(1.82rem,8vw,2.7rem)}
+ .cg-cover-caption{font-size:.67rem}
+ .cg-boardtop{grid-template-columns:1fr;gap:11px}
+ .cg-boardtop .cg-find{padding:3px 0 3px 10px;min-height:0;font-size:.88rem}
+ .cg-metrics{padding:6px;margin:18px 0 21px}
+ .cg-metrics div{padding:6px 7px;gap:6px;display:grid}
+ .cg-metrics div>span{font-size:.72rem;min-height:2.22em}
+ .cg-metrics div small{display:none}
+ .cg-metrics strong{font-size:clamp(1.11rem,6vw,1.65rem)}
+ .cg-timeline{--cg-label:24px;--cg-small:46px;--cg-gap:5px}
+ .cg-row>span{width:20px;height:20px;font-size:.68rem}
+ .cg-row b,.cg-axis{font-size:.66rem}
+ .cg-track{height:21px}
+ .cg-next{align-items:flex-start;flex-direction:column;gap:17px}
+}
+@media(prefers-reduced-motion:reduce){.cg *{transition:none!important}}
+</style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Cpath d='M8 40 C 22 18, 36 22, 50 42' stroke='%2316233E' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 47 C 34 36, 44 22, 58 17' stroke='%23A98F63' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body data-root="../../../" data-page="products">
+
+<nav class="site-nav" aria-label="グローバルナビゲーション"></nav>
+
+<main class="cg" id="main">
+<section class="cg-hero">
+ <div class="cg-wrap">
+ <nav class="cg-breadcrumb" aria-label="パンくず"><a href="../../index.html">プロダクト</a><span aria-hidden="true">/</span><span aria-current="page">クリニックタウン3D</span></nav>
+ <div class="cg-hero-grid">
+ <div class="cg-copy">
+  <p class="cg-kicker" lang="en">PLAY · CLINIC TOWN 3D</p>
+  <h1>クリニックの１日を、 動かして学ぶ</h1>
+  <p class="cg-lead">クリニックタウン3Dは、外来を１日ずつ運営するゲームです。患者の流れを見て、待ち時間・来院・売上の結果から、次の手を選びます。</p>
+  <div class="cg-actions"><a class="cg-btn cg-fill" href="../../../clinic-flow-3d/index.html">ゲームを始める <span aria-hidden="true">↗</span></a><a class="cg-btn" href="#practice">経営判断を試す <span aria-hidden="true">↓</span></a></div>
+  <p class="cg-sub">無料 ・ 登録不要 ・ 本編の進行は端末内に保存</p>
+ </div>
+ <figure class="cg-cover"><div class="cg-cover-caption"><span>院内　/　クリニックタウン3D</span><span>本編画面</span></div><img src="../../../images/products/shots/clinic-flow-3d-home.webp" alt="クリニックタウン3Dの公開版。3Dの院内と、日々の経営を確認できる操作画面が並ぶ。" width="1440" height="900" fetchpriority="high" decoding="async"></figure>
+ </div>
+ </div>
+</section>
+<section class="cg-work">
+ <div class="cg-wrap">
+ <p class="cg-kicker" lang="en">IN THE GAME / 01</p><h2>１日の結果から、次の手を選ぶ</h2>
+ <div class="cg-workgrid">
+ <figure><img src="../../../images/products/shots/clinic-flow-3d-decision.webp" width="1440" height="900" alt="クリニックタウン3Dの公開版にある、経営の選択肢を比べる画面。" loading="lazy" decoding="async"><figcaption>本編画面　/　経営の分岐点</figcaption></figure>
+ <ol><li><small>01</small><div><h3>１日を動かす</h3><p>受付、待合、診察、会計。患者が院内をどう進むか、３Dの画面で観察します。</p></div></li>
+ <li><small>02</small><div><h3>前日の結果を読む</h3><p>患者がどこで滞ったか。待ち時間だけでなく、来院や売上も見比べます。</p></div></li>
+ <li><small>03</small><div><h3>次の経営判断をする</h3><p>たとえば紹介を増やすか、受け入れ体制を先に整えるか。現場の流れを見ながら、打ち手を選びます。</p></div></li></ol></div>
+ </div>
+</section>
+<section class="cg-wrap cg-practice" id="practice" aria-labelledby="cg-lesson">
+ <div class="cg-practice-head"><p class="cg-kicker" lang="en">TRY A DECISION / 02</p><h2 id="cg-lesson">診察に１人10分かけると、何が変わる？</h2>
+ <p>９時台に４人が来院しました。診察室は１つ。来院時刻は同じまま、<b>１人あたりの診察時間</b>だけ変えてみましょう。</p></div>
+ <div class="cg-board" id="cg-demo">
+  <div class="cg-boardtop">
+   <div><span class="cg-tag">学習用の簡略例</span><p>１人あたりの診察時間</p>
+     <fieldset class="cg-controls" hidden><legend class="cg-visually">１人あたりの診察時間を選ぶ</legend>
+       <label><input type="radio" name="cg-choice" value="6" checked><span>6分</span></label>
+       <label><input type="radio" name="cg-choice" value="10"><span>10分</span></label>
+     </fieldset>
+     <p class="cg-noscript">表示中：６分の場合（JavaScriptで切替）</p>
+   </div>
+   <p class="cg-find" id="cg-result" role="status" aria-live="polite">10分に変えると、先に来た人と後から来た人の待ち時間はどう変わるでしょう？</p>
+  </div>
+  <div class="cg-metrics">
+    <div><span>平均待ち時間 <small>４人全員</small></span><strong id="cg-mean">4.8<span>分</span></strong></div>
+    <div><span>最後に来た人の待ち時間</span><strong id="cg-last">9<span>分</span></strong></div>
+    <div><span>４人目の診察終了</span><strong id="cg-end">9:24</strong></div>
+  </div>
+  <div class="cg-timeline" role="group" aria-label="来院から診察終了までの時間">
+   <div class="cg-axis" aria-hidden="true"><span>9:00</span><span>9:10</span><span>9:20</span><span>9:30</span><span>9:40</span></div>
+   <div class="cg-row" data-patient="0" role="group" aria-label="Aさん、9時00分来院、待ち0分、9時06分診察終了"><span>A</span><div class="cg-track" aria-hidden="true"><i class="cg-wait" style="--offset:0%;--span:0%"></i><i class="cg-exam" style="--offset:0%;--span:15%"></i></div><b aria-hidden="true">0分待ち</b></div>
+   <div class="cg-row" data-patient="1" role="group" aria-label="Bさん、9時02分来院、待ち4分、9時12分診察終了"><span>B</span><div class="cg-track" aria-hidden="true"><i class="cg-wait" style="--offset:5%;--span:10%"></i><i class="cg-exam" style="--offset:15%;--span:15%"></i></div><b aria-hidden="true">4分待ち</b></div>
+   <div class="cg-row" data-patient="2" role="group" aria-label="Cさん、9時06分来院、待ち6分、9時18分診察終了"><span>C</span><div class="cg-track" aria-hidden="true"><i class="cg-wait" style="--offset:15%;--span:15%"></i><i class="cg-exam" style="--offset:30%;--span:15%"></i></div><b aria-hidden="true">6分待ち</b></div>
+   <div class="cg-row" data-patient="3" role="group" aria-label="Dさん、9時09分来院、待ち9分、9時24分診察終了"><span>D</span><div class="cg-track" aria-hidden="true"><i class="cg-wait" style="--offset:22.5%;--span:22.5%"></i><i class="cg-exam" style="--offset:45%;--span:15%"></i></div><b aria-hidden="true">9分待ち</b></div>
+   <p class="cg-legend"><span class="cw">待ち時間</span><span class="ce">診察中</span></p>
+  </div>
+  <details class="cg-conditions"><summary>計算の前提を見る</summary><p>架空の患者４人が9:00、9:02、9:06、9:09に来院。１診・来院順で、空き次第診察を開始します。受付・会計・急患・診察のばらつきは含みません。平均待ち時間は各人の待ち時間を足して４で割り、小数第１位に丸めています。本編の計算や実際の施設の予測ではありません。</p></details>
+ </div>
+ <p class="cg-takeaway"><b>この例で見るのは、後ろの人に待ちが積み上がること。</b>必要な診察時間を短くすることが答えではありません。本編では院内の流れも見ながら、時間や仕組みを変えた１日を比べられます。</p>
+</section>
+<section class="cg-wrap"> <div class="cg-next"><div><p class="cg-kicker" lang="en">OPEN THE GAME</p><h3>最初の１日へ</h3><p>これ以降は、本編を開きます。このページでの選択は本編の保存データに影響しません。</p></div><a class="cg-btn cg-fill" href="../../../clinic-flow-3d/index.html">クリニックタウン3Dを開く <span aria-hidden="true">↗</span></a></div>
+</section>
+</main>
+
+<footer class="site-footer"></footer>
+<script src="../../../shared/bridge.js" defer></script>
+<script defer>
+/** In-page teaching example. Has no network calls, app integration, or persistent storage. */
+(function () {
+ 'use strict';
+ const arrivals = [0,2,6,9];
+ function example(duration) {
+   if (duration !== 6 && duration !== 10) throw new RangeError('unsupported duration');
+   let freeAt = 0;
+   const patients = arrivals.map((arrival) => {
+     const start = Math.max(arrival, freeAt);
+     freeAt = start + duration;
+     return { arrival, start, end: freeAt, wait: start-arrival };
+   });
+   const mean = patients.reduce((sum, p)=>sum+p.wait,0)/patients.length;
+   return {patients, mean, last:patients.at(-1)};
+ }
+ if (typeof module === 'object' && module.exports) module.exports = {example};
+ if (typeof document === 'undefined') return;
+ const board=document.querySelector('#cg-demo');
+ if(!board) return;
+ const controls=board.querySelector('.cg-controls');
+ const rows=[...board.querySelectorAll('.cg-row')];
+ const result=board.querySelector('#cg-result');
+ const A='ABCD';
+ const clock = m => '9:'+String(m).padStart(2,'0');
+ const spoken = m => '9時'+String(m).padStart(2,'0')+'分';   // 読み上げは初期値の HTML と同じ「9時00分」の形
+ const update = (v, announce=false) => {
+   const {patients, mean,last}=example(v);
+   board.querySelector('#cg-mean').firstChild.nodeValue=mean.toFixed(1);
+   board.querySelector('#cg-last').firstChild.nodeValue=last.wait;
+   board.querySelector('#cg-end').textContent=clock(last.end);
+   patients.forEach((p,i)=>{
+    const row=rows[i], wait=row.querySelector('.cg-wait'), exam=row.querySelector('.cg-exam');
+    wait.style.setProperty('--offset',p.arrival/40*100+'%');
+    wait.style.setProperty('--span',p.wait/40*100+'%');
+    exam.style.setProperty('--offset',p.start/40*100+'%');
+    exam.style.setProperty('--span',v/40*100+'%');
+    row.querySelector('b').textContent=p.wait+'分待ち';
+    row.setAttribute('aria-label',A[i]+'さん、'+spoken(p.arrival)+'来院、待ち'+p.wait+'分、'+spoken(p.end)+'診察終了');
+   });
+   if(announce) result.textContent=v===10
+       ? '平均は10.8分、６分の場合より6.0分増。最後に来た人は21分待ちます。'
+       : '平均は4.8分。来院順は同じでも、後ろの人ほど待ち時間が長くなります。';
+ };
+ controls.addEventListener('change', event => {
+  if (event.target.name==='cg-choice' && event.target.checked) update(Number(event.target.value), true);
+ });
+ const checked=controls.querySelector('input:checked');
+ update(checked?Number(checked.value):6);
+ controls.hidden=false;
+ board.querySelector('.cg-noscript').hidden=true;
+})();
+</script>
+</body>
+</html>
