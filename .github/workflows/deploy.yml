@@ -14,12 +14,13 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# 組み立て(検査・URL の準備・成果物のアップロード)と配信を別のジョブに分ける(2026-12-16)。
+# 同じジョブの中では、アップロードの直後に deploy-pages がこの実行の成果物を一覧して 0 件と返し、配信が止まった
+# (12-15 に 3 回。アップロード自体は成功、再実行では前の回の成果物と合わせて 2 件と返した = 一覧への反映の遅れ)。
+# ジョブを分けると、配信はアップロードの完了後に始まり、配信だけを再実行しても成果物が二重にならない。
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v4
@@ -38,5 +39,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/bridge-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

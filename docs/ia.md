@@ -1,4 +1,4 @@
-# BRIDGE Webサイト 情報設計書(IA v3.6)
+# BRIDGE Webサイト 情報設計書(IA v3.8)
 
 > 「読むサイト」から「歩くサイト」へ。
 > UI・UX・情報設計そのものが「人は自ら選び、納得して進むことで最も幸福になれる」という思想を表現する。
@@ -12,8 +12,10 @@
 ├── philosophy/         Philosophy     … 思想の全文(Why / MVV / リハとは / Thinking / Principles / Manifesto)
 ├── projects/           Projects       … 活動一覧(PMI / AI / 教育 / 研究 / アプリ開発 / 発信)+ Roadmap
 ├── products/           Products       … プロダクトカタログ(用途別・全28点)
+│   ├── guide/<id>/     使い方の案内   … 28点の案内(対象者・実際の画面・最初の3ステップ・使う前に知っておくこと・既存の起動リンク。9点は押したときだけ動く例。RehaBoard と ConsultSim は LP の中の #screen-walk・#queue-guide、クリニックタウン3D は guide/clinic-flow-3d/)
 │   ├── rehaboard/ 等   個別プロダクト … 紹介 LP(冒頭は「誰向け・何に使う・実際の画面・CTA」の型。ナビに「← 一覧へ」。v3.3)
 ├── stories/            Stories        … 選択肢が増える瞬間(患者/医療者/組織/キャリア/AI)
+├── insights/           Insights       … 知見の入口(おすすめ1本・キーワードと分類で絞る記事とStories・Journal/Storiesへ・実験のアーカイブ)
 ├── journal/            Journal        … BRIDGE Journal(note記事+タグ探索+実験室)
 ├── research/           Research       … 研究の姿勢 / 関心領域 / 業績
 ├── about/              About          … 名前の由来 / 歩み / Founder / 概要
@@ -130,6 +132,7 @@
 ---
 
 ### 変更履歴
+- v3.8 (2026-12-16 起草。発効はこの改定を含む PR のマージ): 社長指示「BRIDGE公式サイト改修の引き継ぎ」(なぎの改修案 V4 の選択的移植)。Home はスクロールの導入(灯りの区間・病院の中の舞台)を作らず、最初の画面から建物をひらける(html.town-direct)。最初の画面の Compass の入口は残し、「BRIDGEを探索する」で島の下の建物一覧(6か所)へ。×/Esc で、ひらく前の位置とフォーカスへ戻る。ヘッダーは Products · Philosophy · Projects · Insights · About(+Contact)。Insights を新設(Journal・Stories の入口)、Journal はドロワーとフッターへ。products/guide/ を新設。§1 の木・§3 のヘッダーの記述は本改定の内容に読み替える(本文の全面改稿は別便)
 - v3.7 (2026-12-09): 仕事の依頼の受付を止めた(勤務先の規定の照会で、医療機関の業務改善の受託・相談が不可。bridge-hq D-2026-057。社長「services も止める」)。Services を NAV・フッター・sitemap から外し、ページは「いまは受けていない」の短い案内(noindex)にして残す。紹介 LP 3 件(RehaBoard・MedBoard・ConsultSim)の「自施設で導入を相談する」、Community の 04 Build、Starter Kits・Nidodema・医療管理職スターター・医療管理実務ライブラリから Services への導線を外した
 - v3.6 (2026-11-01 起草・2026-11-01 発効=PR #177 のマージ): 町の先(社長 方向 B)。町から移った先(Products・アトリエと広場の行き先4ページのパンくず、紹介 LP の戻り道、Compass)に、来た建物へ戻る道を1回だけ出す(「← 町の{建物}へ戻る」。建物をひらいていなければ「← 町へ戻る」。押すと履歴を1つ戻り、履歴がなければ `index.html#town/<建物>/<道具>` へ)。町のパネルの「質問に答える」から Compass へ来た人は、導入を飛ばして職種の画面から。ブラウザの戻るは従来どおり、建物と道具がひらいた町へ。プロダクトの画面19件は変えない(第30条の2。ブラウザの戻るが受ける)
 - v3.5 (2026-10-30): フッターの Privacy の行き先を、キャリアログの文書(`legal/privacy.html`。ストア審査の URL なので動かさない)から、公式サイトのポリシー `legal/site-privacy.html` に移した(社長「A」)。NAV には足さない(フッターの下の行だけ)

@@ -1,0 +1,48 @@
+/* 製品の使い方の案内(products/guide/<id>/、28点のうち25点+クリニックタウン3D)。
+   2026-12-16 なぎの改修案 V4 の構成を、shared/bridge.css のトークンだけで組み直したもの(designer §6 可。このページ群だけが読む)。
+   色はトークンだけ。ライト/ダークは bridge.css のトークンの差し替えで成り立つ */
+.g-wrap{width:min(100% - 2*var(--pad-x),var(--max));margin-inline:auto}
+.profile-hero{padding:clamp(108px,14vw,150px) 0 clamp(36px,6vw,80px);border-bottom:1px solid var(--line);background:var(--bg)}
+.g-detail{display:grid;grid-template-columns:1.07fr 1fr;gap:clamp(20px,5vw,66px);align-items:center}
+.g-detail>div{min-width:0}
+.g-crumb{font-size:13px;color:var(--ink-3);margin:0 0 18px}
+.g-crumb a{color:var(--ink-2);text-decoration:underline;text-underline-offset:4px}
+.profile-kicker{font:700 13px/1.5 var(--sans);letter-spacing:.12em;color:var(--ink-3)}   /* 砂は選択の瞬間だけ(第22条)。名札は文字の色 */
+.profile-hero h1{font-family:var(--mincho);font-weight:600;font-size:clamp(1.85rem,4.2vw,3.6rem);line-height:1.3;letter-spacing:.02em;margin:.25em 0 .5em;color:var(--ink);text-wrap:balance;line-break:strict}
+.profile-hero p{line-height:1.85;color:var(--ink-2);max-width:42em}
+.g-note{font-size:14px;color:var(--ink-3);margin-top:10px}
+.profile-facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:12px 0;padding:0;list-style:none}
+.profile-facts li{border:1px solid var(--line);padding:3px 11px;border-radius:100px;font-size:13px;color:var(--ink-2)}   /* 事実のラベルは Pill(design-system §1 Radius。.facts li と同じ段) */
+.g-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 6px}
+.g-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:100px;background:var(--blue);color:var(--on-fill);font:700 14px/1.3 var(--sans);letter-spacing:.04em;text-decoration:none;border:1px solid var(--blue)}
+.g-btn:hover{box-shadow:var(--shadow)}
+.g-btn.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+.profile-screen{margin:0;background:var(--bg-2);padding:12px;border:1px solid var(--line);min-width:0}
+.profile-screen img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;background:var(--card)}
+.profile-screen figcaption{font-size:13px;color:var(--ink-3);margin:8px 0 0}
+.g-section{padding:clamp(30px,6vw,72px) 0}
+.g-section h2{font-family:var(--mincho);font-weight:600;font-size:clamp(1.3rem,2.6vw,1.9rem);line-height:1.4;margin:0 0 14px;color:var(--ink)}
+.profile-quick{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(18px,5vw,65px);align-items:start}
+.profile-steps{counter-reset:steps;list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.profile-steps li{counter-increment:steps;display:grid;grid-template-columns:2.4rem 1fr;gap:8px;padding:13px 0;border-bottom:1px solid var(--line);color:var(--ink-2);line-height:1.8}
+.profile-steps li::before{content:counter(steps,decimal-leading-zero);font:700 12px/1.9 var(--en);letter-spacing:.09em;color:var(--dawn-deep)}
+.profile-limit{padding:16px 18px;background:var(--bg-2);border-left:3px solid var(--ink-4);color:var(--ink-2)}   /* 縁は記号の色(砂を装飾に使わない) */
+.profile-limit h2{font-size:1.05rem!important;margin-bottom:6px!important}
+.profile-limit p{margin:0;line-height:1.8}
+.profile-demo{padding-top:18px;margin-top:26px;border-top:1px solid var(--line)}
+.profile-demo details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.profile-demo summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ink)}
+.profile-choices{display:none;gap:6px;flex-wrap:wrap;margin-top:8px}
+.guide-enhanced .profile-choices{display:flex}
+.guide-enhanced .profile-reference{display:none}
+.profile-choices button{background:var(--bg-2);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:7px 12px;min-height:44px;cursor:pointer;font:inherit}
+.profile-choices button[aria-pressed="true"]{color:var(--on-fill);background:var(--blue);border-color:var(--blue)}
+.profile-output{margin:.6em 0 0;min-height:2.5em;color:var(--ink)}
+.profile-reference{margin:.5em 0 0;padding-left:1.2em;color:var(--ink-2)}
+.guide-turn{animation:guide-turn .2s ease-out}
+@keyframes guide-turn{from{opacity:.2}to{opacity:1}}
+.profile-next{padding:0 0 56px;font-size:14px}
+.profile-next a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-2);text-decoration:underline;text-underline-offset:4px}
+.profile-demo :focus-visible,.g-btn:focus-visible,.profile-next a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media(max-width:740px){.g-detail,.profile-quick{grid-template-columns:1fr}.profile-screen{padding:6px}}
+@media(prefers-reduced-motion:reduce){.guide-turn{animation:none}}
