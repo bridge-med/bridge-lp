@@ -34,8 +34,9 @@ const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 const THEME_SCRIPT = "(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();"
   /* 検索語・絞り込み(?q= ?cat= ?free=)は GoatCounter に送らない(プライバシーポリシー)。
      count.js は location.search を送るため、読み込みの前に退避して URL から消す。
-     ms.js / medops.js は window.__bridgeQuery を読む。 */
-  + "(function(){try{var s=location.search;window.__bridgeQuery=s;if(s&&history.replaceState)history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}})();";
+     残すのは、どこから来たかの印(utm_source / utm_medium / utm_campaign。値は英数字と _ . - の64字まで)だけ。
+     ms.js は window.__bridgeQuery を読む。 */
+  + "(function(){var s=location.search;window.__bridgeQuery=s;if(!s)return;try{var k=s.slice(1).split('&').filter(function(p){return /^utm_(source|medium|campaign)=[A-Za-z0-9_.-]{1,64}$/.test(p)});history.replaceState(history.state,'',location.pathname+(k.length?'?'+k.join('&'):'')+location.hash)}catch(e){window.__bridgeNoCount=1;window.goatcounter={no_onload:true,no_events:true}}})();";
 
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">';
 
@@ -127,7 +128,7 @@ const OG_IMAGE = new URL('../images/ogp.png', SITE.baseUrl).href;
 const jsonld = (objs) => objs.filter(Boolean).map((o) =>
   `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
 
-export function page({ path, title, description, pageId, event, body, ld = [], hasSticky = false, isHome = false }) {
+export function page({ path, title, description, pageId, event, body, ld = [], hasSticky = false, isHome = false, ogType = 'website' }) {
   const depth = path.split('/').length - 1;
   const root = '../'.repeat(depth);
   const url = SITE.baseUrl + path.replace(/index\.html$/, '');
@@ -144,7 +145,7 @@ export function page({ path, title, description, pageId, event, body, ld = [], h
 <link rel="canonical" href="${url}">
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:type" content="${isHome ? 'website' : 'article'}">
+<meta property="og:type" content="${ogType}">
 <meta property="og:url" content="${url}">
 <meta property="og:site_name" content="${esc(SITE.name)}">
 <meta name="twitter:card" content="summary_large_image">

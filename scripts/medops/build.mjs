@@ -7,7 +7,7 @@
    公開物は純粋な静的ファイル(実行時のビルドはない)。
    コンテンツ追加の手順は medops/README.md を参照。
    ================================================================ */
-import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,8 +17,9 @@ import { TEMPLATES, publishedTemplates } from '../../medops/data/templates.mjs';
 import { ARTICLES, publishedArticles } from '../../medops/data/articles.mjs';
 import {
   esc, page, breadcrumbs, breadcrumbLd, tplCard, artCard, catCard,
-  contentHtml, priceHtml, formatLabel, typeFormats, filterFormats, hasCopy, catName, dateJp,
+  contentHtml, priceHtml, formatLabel, typeFormats, filterFormats, hasCopy, catName, dateJp, gcClick, tplGcAttr, tplEvent,
 } from './html.mjs';
+import { validateArticles, validateToolLinks, publishedDate, updatedDate, KINDS, isEventName } from '../articles/validate.mjs';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const out = (path, html) => {
@@ -28,14 +29,45 @@ const out = (path, html) => {
   written.push(path);
 };
 const written = [];
+/* sitemap の lastmod を記事の updatedOn で決める URL(欄のある記事だけ。ほかは既存の決め方=git の日付の持ち越し) */
+const lastmodOf = new Map();
 
 const tpls = publishedTemplates();
-const arts = publishedArticles();
+/* 日付は、管理台帳の名(publishedOn / updatedOn)があればそれを、なければ既存の名(publishedAt / updatedAt)を読む */
+const arts = publishedArticles().map((a) => ({ ...a, publishedAt: publishedDate(a), updatedAt: updatedDate(a) }));
 const paidTpls = tpls.filter((t) => !t.isFree);
 const catCount = (id) => tpls.filter((t) => t.categoryId === id).length + arts.filter((a) => a.categoryId === id).length;
 const tplById = (id) => tpls.find((t) => t.id === id);
 const artById = (id) => arts.find((a) => a.id === id);
 const E = SITE.events;
+
+/* ---- 公開の門(docs/articles.md)。満たさなければ、何も書き出さずに失敗する ---- */
+{
+  const linkOpts = { sellable: SITE.sellableProducts || [], exists: (p) => existsSync(join(repo, p)) };
+  const errs = validateArticles(ARTICLES, { section: SITE.slug, ...linkOpts });
+  for (const c of CATEGORIES) errs.push(...validateToolLinks(`カテゴリー ${c.id}`, c.relatedTools, c.relatedProducts, { prefix: `${SITE.slug}-to-`, ...linkOpts }));
+  for (const t of tpls) if (t.isFree && !isEventName(tplEvent(t))) errs.push(`テンプレート ${t.id}: 計測の名前「${tplEvent(t)}」が 40 字を超えるか、形が違う。eventKey に短い固定の名を書く`);
+  if (errs.length) {
+    console.error('medops: 公開の門を通らないので、生成しません\n  - ' + errs.join('\n  - '));
+    process.exit(1);
+  }
+}
+
+/* 「関連する道具」— 本文の後の控えめな案内(道具と商品を合わせて 2 行まで。売り込みの文にしない)。
+   href はサイトの根からの道。event は HTML に書く固定の名前で、押した数だけを数える(docs/analytics.md) */
+const toolsNote = (root, x) => {
+  const rows = [...(x.relatedTools || []), ...(x.relatedProducts || [])];
+  if (!rows.length) return '';
+  return `
+<aside class="wrap tools-note" aria-labelledby="tools-note-h">
+  <div class="text-wrap">
+    <div class="h" id="tools-note-h">関連する道具</div>
+    <ul>
+      ${rows.map((r) => `<li><a href="${root}../${esc(r.href)}"${gcClick(r.event, `${r.label} へ進む`)}>${esc(r.label)}</a>${r.note ? ` — ${esc(r.note)}` : ''}</li>`).join('\n      ')}
+    </ul>
+  </div>
+</aside>`;
+};
 
 /* 関連コンテンツ(公開中のものだけを描画。draftへのリンクは作らない) */
 const relatedSection = (root, tplIds = [], artIds = []) => {
@@ -341,7 +373,7 @@ for (const t of tpls) {
     main = `
     <div class="prose">
       <p>${esc(t.description)}</p>
-      ${t.content && t.content.groups ? `<p class="tpl-act"><button class="btn ghost small" data-copy-target="tpl-body-${t.id}">この内容をテキストでコピー</button><span>Wordやメモに貼り付けて編集できます</span></p>` : ''}
+      ${t.content && t.content.groups ? `<p class="tpl-act"><button class="btn ghost small" data-copy-target="tpl-body-${t.id}"${tplGcAttr(t)}>この内容をテキストでコピー</button><span>Wordやメモに貼り付けて編集できます</span></p>` : ''}
       ${contentHtml(t)}
       ${t.reviewNote ? `<div class="notice"><div class="h">確認のお願い</div>${esc(t.reviewNote)}</div>` : ''}
     </div>`;
@@ -511,18 +543,40 @@ ${breadcrumbs(root, [['記事', null]])}
 for (const a of arts) {
   const root = '../../';
   const path = `articles/${a.slug}/index.html`;
-  const toc = a.body.map((s, i) => `<li><a href="#sec-${i + 1}">${esc(s.h)}</a></li>`).join('');
+  /* 管理台帳の欄(docs/articles.md)。欄のない記事では、どれも空の文字になる */
+  const sources = a.sources || [];
+  const revisions = a.revisions || [];
+  const tocItems = a.body.map((s, i) => [`sec-${i + 1}`, s.h])
+    .concat(sources.length ? [['sources', '出典']] : [], revisions.length ? [['revisions', '更新の記録']] : []);
+  const toc = tocItems.map(([id, h]) => `<li><a href="#${id}">${esc(h)}</a></li>`).join('');
+  const sys = a.system;
+  const sysNote = sys ? `
+  <p class="sys-note">この記事は、${esc(sys.name)}(${esc(sys.revision)}、${dateJp(sys.asOf)} 時点)の内容です。${sys.effectiveFrom ? `適用開始は ${dateJp(sys.effectiveFrom)} です。` : ''}改定で内容が変わることがあります。</p>` : '';
+  const reviewed = (a.reviewedBy || []).map((r) => `
+    <span>${esc(r.role)} <b>${dateJp(r.on)}</b></span>`).join('');
+  const sourcesHtml = sources.length ? `
+      <h2 id="sources">出典</h2>
+      <ol class="sources">
+        ${sources.map((s) => `<li>${esc(s.issuer)}「${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>` : esc(s.title)}」${s.issued ? `(${esc(s.issued)})` : ''}${s.locator ? ` ${esc(s.locator)}` : ''}${s.checkedOn ? `<span class="chk">確認日 ${dateJp(s.checkedOn)}</span>` : ''}</li>`).join('\n        ')}
+      </ol>` : '';
+  const revisionsHtml = revisions.length ? `
+      <h2 id="revisions">更新の記録</h2>
+      <ul class="revisions">
+        ${revisions.map((r) => `<li><b>${dateJp(r.date)} ${r.type === 'correction' ? '訂正' : '改訂'}</b> — ${esc(r.summary)}</li>`).join('\n        ')}
+      </ul>` : '';
+  const seidoNote = a.kind === 'seido'
+    ? `<p>個別の算定・届出の判断は、原文と所管の地方厚生局で確かめてください。くわしくは<a href="${root}legal/disclaimer.html" style="text-decoration:underline">免責事項</a>をご覧ください。</p>` : '';
   const body = `
 ${breadcrumbs(root, [['記事', 'articles/index.html'], [a.title, null]])}
 <div class="wrap page-head" style="border-bottom:none;padding-bottom:0">
-  <p><span class="badge cat">${esc(catName(a.categoryId))}</span> ${(a.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join(' ')}</p>
+  <p><span class="badge cat">${esc(catName(a.categoryId))}</span> ${a.kind ? `<span class="chip">${esc(KINDS[a.kind])}</span> ` : ''}${(a.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join(' ')}</p>
   <h1>${esc(a.title)}</h1>
   <div class="meta-bar">
     <span>公開 <b>${dateJp(a.publishedAt)}</b></span>
     <span>更新 <b>${dateJp(a.updatedAt)}</b></span>
     ${a.effectiveDate ? `<span>制度基準日 <b>${dateJp(a.effectiveDate)}</b></span>` : ''}
-    <span>執筆 <b>${esc(a.author)}</b></span>
-  </div>
+    <span>執筆 <b>${esc(a.author)}</b></span>${reviewed}
+  </div>${sysNote}
 </div>
 <div class="wrap" style="padding-bottom:50px">
   <div class="text-wrap">
@@ -537,11 +591,11 @@ ${breadcrumbs(root, [['記事', 'articles/index.html'], [a.title, null]])}
       <ol>${toc}</ol>
     </nav>
     <div class="prose">
-      ${a.body.map((s, i) => `<h2 id="sec-${i + 1}">${esc(s.h)}</h2>\n${s.html}`).join('\n      ')}
-      <div class="notice"><div class="h">注意事項</div>${esc(a.legalNotice)}</div>
+      ${a.introHtml ? a.introHtml + '\n      ' : ''}${a.body.map((s, i) => `<h2 id="sec-${i + 1}">${esc(s.h)}</h2>\n${s.html}`).join('\n      ')}${sourcesHtml}${revisionsHtml}
+      <div class="notice"><div class="h">注意事項</div>${esc(a.legalNotice)}${seidoNote}</div>
     </div>
   </div>
-</div>
+</div>${toolsNote(root, a)}
 ${relatedSection(root, a.relatedTemplateIds, articleRelatedIds(a))}`;
   out(path, page({
     path,
@@ -549,16 +603,19 @@ ${relatedSection(root, a.relatedTemplateIds, articleRelatedIds(a))}`;
     description: a.seoDescription || a.description,
     pageId: 'articles',
     event: E.VIEW_ARTICLE,
+    ogType: 'article',
     body,
     ld: [{
       '@context': 'https://schema.org', '@type': 'Article',
       headline: a.title, description: a.description, inLanguage: 'ja',
       datePublished: a.publishedAt, dateModified: a.updatedAt,
-      author: { '@type': 'Person', name: '橋本渉' },
+      /* 見た目の「執筆」と同じ人。表示名の末尾の(BRIDGE)は外す */
+      author: { '@type': 'Person', name: String(a.author || '橋本渉').replace(/\s*[((][^))]*[))]\s*$/, '') },
       publisher: { '@type': 'Organization', name: SITE.parent.name },
       mainEntityOfPage: SITE.baseUrl + path.replace(/index\.html$/, ''),
     }, breadcrumbLd([['記事', 'articles/index.html'], [a.title, path]])],
   }));
+  if (a.updatedOn) lastmodOf.set(SITE.baseUrl + path.replace(/index\.html$/, ''), a.updatedOn);
 }
 
 /* ================================================================
@@ -607,7 +664,7 @@ ${breadcrumbs(root, [['実務テーマ', 'index.html#themes'], [c.name, null]])}
     <h2 class="sec-h" style="font-size:17px">ほかの実務テーマ</h2>
     <p style="margin-top:10px;font-size:13px">${others.map((o) => `<a class="fchip" style="display:inline-flex;margin:3px 4px 3px 0" href="${root}categories/${o.slug}/index.html">${esc(o.short)}</a>`).join('')}</p>
   </section>
-</div>`;
+</div>${toolsNote(root, c)}`;
   out(path, page({
     path,
     title: c.name,
@@ -616,7 +673,7 @@ ${breadcrumbs(root, [['実務テーマ', 'index.html#themes'], [c.name, null]])}
     event: E.VIEW_CATEGORY,
     body,
     ld: [
-      breadcrumbLd([[c.name, path]]),
+      breadcrumbLd([['実務テーマ', 'index.html#themes'], [c.name, path]]),
       c.faq && c.faq.length ? {
         '@context': 'https://schema.org', '@type': 'FAQPage',
         mainEntity: c.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
@@ -821,7 +878,7 @@ ${breadcrumbs(root, [['よくある質問', null]])}
    法務ページ(利用規約 / プライバシー / 免責)
    特定商取引法に基づく表記は決済開始時に必須(台帳のnote参照)。
    ================================================================ */
-const legalPage = (file, title, description, bodyHtml) => {
+const legalPage = (file, title, description, bodyHtml, revised = '2026年12月10日') => {
   const root = '../';
   out(`legal/${file}`, page({
     path: `legal/${file}`,
@@ -834,7 +891,7 @@ ${breadcrumbs(root, [[title, null]])}
 <div class="wrap text-wrap prose" style="padding-bottom:50px">
 <!-- 仮文面。本番公開(決済開始)前に弁護士等の専門家確認が必要 -->
 ${bodyHtml}
-<p style="font-size:12px;color:var(--ink-3)">制定日: 2026年7月18日 / 改定日: 2026年12月10日</p>
+<p style="font-size:12px;color:var(--ink-3)">制定日: 2026年7月18日 / 改定日: ${revised}</p>
 </div>`,
     ld: [breadcrumbLd([[title, `legal/${file}`]])],
   }));
@@ -875,11 +932,17 @@ legalPage('privacy.html', 'プライバシーポリシー',
 </ul>
 <h2>2. ページを開くと外部へ届くもの</h2>
 <ul>
-<li><strong>訪問者数の計測(GoatCounter)</strong> — どのページが何回読まれたかを知り、資料の改善に使うために、アクセス解析サービス GoatCounter を利用しています。届くのは、見たページ・参照元・ブラウザと OS の種類・画面の幅・言語と、IP アドレスです。GoatCounter は IP アドレスからおおよその地域を割り出すだけで、IP アドレスそのものは保存せず、Cookie も使いません(<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter の説明 ↗</a>)。数えているのはページが読まれた回数だけです。検索した言葉、絞り込みの選択、テンプレートに記入した内容は送りません。</li>
+<li><strong>訪問者数の計測(GoatCounter)</strong> — どのページが何回読まれたかを知り、資料の改善に使うために、アクセス解析サービス GoatCounter を利用しています。届くのは、見たページ・参照元・ブラウザと OS の種類・画面の幅・言語と、IP アドレスです。GoatCounter は IP アドレスからおおよその地域を割り出すだけで、IP アドレスそのものは保存せず、Cookie も使いません(<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter の説明 ↗</a>)。数えているのは、ページが読まれた回数と、下の「数えている操作」の回数だけです。検索した言葉、絞り込みの選択、テンプレートに記入した内容は送りません。</li>
+<li><strong>数えている操作</strong> — 次の2つの操作は、行われた回数を数えています。送るのは、あらかじめ決めてある操作の名前(例: <code>medops-template-inquiry-letters</code>、<code>medops-to-rehaboard</code>)と、その題だけです。コピーした中身、入力した内容、リンク先のアドレスは送りません。ブラウザの種類や画面の幅など、ページの計測と同じ情報は同じように届きます。
+<ul>
+<li>無料テンプレートの「コピー」のボタンを押したこと(どのテンプレートかが分かる名前)</li>
+<li>記事やページの「関連する道具」の案内から、${esc(SITE.parent.name)}のほかの道具や商品の紹介ページへ進むリンクを押したこと(どの行き先へ進んだかが分かる名前。管理番号のある記事では、どの記事からかも分かります)</li>
+</ul></li>
+<li><strong>どこから来たかの印(utm)</strong> — 当方が note や X などに貼るリンクには、どこから来たかの印(<code>utm_source</code>・<code>utm_medium</code>・<code>utm_campaign</code>)を付けることがあります。印の付いたリンクでこのサイトを開くと、その印も参照元として記録されます。印が表すのは、リンクを置いた場所と投稿の番号で、開いた人を見分けるものではありません。これ以外の、アドレスの「?」より後ろの部分は送りません。</li>
 <li><strong>書体の読み込み(Google Fonts)</strong> — 書体を Google のサーバーから読み込んでいます。そのとき、IP アドレスやブラウザの種類などが Google に届きます。</li>
 <li><strong>サイトの配信(GitHub Pages)</strong> — このサイトは GitHub Pages から配信しています。GitHub は、安全のために訪問者の IP アドレスを記録します。</li>
 </ul>
-<p>当方が見られるのは、GoatCounter の画面に出る、ページごとの読まれた回数と、参照元・ブラウザ・地域などの内訳です。氏名や連絡先は含まれず、誰が読んだかは分かりません。Google・GitHub に届いたものを、当方が受け取ることはありません。</p>
+<p>当方が見られるのは、GoatCounter の画面に出る、ページごとの読まれた回数、上の操作の回数と、参照元・ブラウザ・地域などの内訳です。氏名や連絡先は含まれず、誰が読んだかは分かりません。Google・GitHub に届いたものを、当方が受け取ることはありません。</p>
 <h2>3. お問い合わせ</h2>
 <p>お問い合わせは${esc(SITE.parent.name)}の窓口を通じて受け付けます。内容の扱いは、<a href="../../legal/site-privacy.html">${esc(SITE.parent.name)}のプライバシーポリシー</a>に記載しています。</p>
 <p>本サービスは現時点で、広告配信・会員登録・決済の仕組みを導入していません。</p>
@@ -888,7 +951,7 @@ legalPage('privacy.html', 'プライバシーポリシー',
 <h2>5. 利用者への注意</h2>
 <p>テンプレートを編集して利用する際、患者情報・職員の個人情報を含む資料を本サービスに送信する必要はありません。生成AIと組み合わせて利用する場合は、個人情報を入力しないでください。</p>
 <h2>6. 本ポリシーに関する連絡</h2>
-<p>本ポリシーに関する連絡は、<a href="../../community/index.html">${esc(SITE.parent.name)}のお問い合わせ</a>からお願いします。</p>`);
+<p>本ポリシーに関する連絡は、<a href="../../community/index.html">${esc(SITE.parent.name)}のお問い合わせ</a>からお願いします。</p>`, '2026年12月15日');
 
 legalPage('disclaimer.html', '免責事項',
   SITE.name + 'の免責事項。情報の性質と、利用にあたって確認が必要な事項をまとめています。', `
@@ -916,6 +979,7 @@ legalPage('disclaimer.html', '免責事項',
     .map((p) => SITE.baseUrl + p.replace(/index\.html$/, ''))
     // lastmod は scripts/sitemap-lastmod.mjs が git から入れる。作り直しても消さないよう、いまの値を持ち越す
     .map((u) => [u, (xml.match(new RegExp('<loc>' + u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</loc><lastmod>([^<]+)</lastmod>')) || [])[1]])
+    .map(([u, lm]) => [u, lastmodOf.get(u) || lm])
     .map(([u, lm]) => `  <url><loc>${u}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}<changefreq>weekly</changefreq><priority>0.6</priority></url>`)
     .join('\n');
   const block = `${START}\n${urls}\n${END}`;

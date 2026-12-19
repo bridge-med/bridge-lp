@@ -65,8 +65,14 @@ export const SITE = {
     ],
   },
 
+  /* 「関連する道具」に商品として載せてよい紹介ページ(サイトの根からの道)。販売中の商品だけを書く。
+     ここにない行き先を relatedProducts に書くと build が失敗する(未完成の商品を販売中として載せない)。
+     2026-12-15: 販売中は RehaBoard の Web 版のみ。増やすのは販売開始の承認の後 */
+  sellableProducts: ['rehaboard/index.html'],
+
   /* 端末内の記録名(window._moEvents に積むだけで、外へは送らない)。
-     外へ送っているのはページの閲覧(GoatCounter)だけ(docs/analytics.md) */
+     外へ送っているのは、ページの閲覧と、HTML に data-goatcounter-click で書いた操作の名前
+     (無料テンプレートの取得 medops-template-<id>、関連する道具 medops-to-<行き先>)だけ(docs/analytics.md) */
   events: {
     VIEW_HOME: 'view_home',
     VIEW_CATEGORY: 'view_category',

@@ -97,6 +97,10 @@ export const CATEGORIES = [
     slug: 'management',
     name: 'マネジメント・業務分担',
     short: 'マネジメント',
+    /* 関連する道具(ページの末尾の 1 行。形と決まりは記事と同じ。docs/articles.md) */
+    relatedProducts: [
+      { label: 'RehaBoard', href: 'rehaboard/index.html', event: 'medops-to-rehaboard', note: 'リハ部門向け。外来リハの単位数の集計と院長報告づくりに使う、有料の道具の紹介ページです。' },
+    ],
     description: '新任の事務長・管理職が、業務の全体像をつかみ、業務分担・引き継ぎ・タスク管理を整えるためのテーマです。医療職出身で管理業務を体系的に学んでいない方を想定しています。',
     pains: [
       '管理職になったが、何から手を付けるべきか分からない',
