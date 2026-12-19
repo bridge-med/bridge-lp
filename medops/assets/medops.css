@@ -351,3 +351,17 @@ h1,h2,h3{word-break:auto-phrase}
 .tpl-act .btn{min-height:44px}
 .mo-footer .fb .parent{margin-top:12px}
 .mo-footer .fb .parent a{display:inline;padding:0;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px} /* 文中のリンク(design-system §7 C-3) */
+
+/* 記事: 制度の時点の表示・出典・更新の記録・関連する道具(2026-12-15。docs/articles.md) */
+.sys-note{font-size:12.5px;color:var(--ink-2);line-height:1.9;margin:10px 0 0;padding:8px 14px;border-left:3px solid var(--sand);background:var(--sand-bg);border-radius:0 6px 6px 0;max-width:var(--text-max)}
+.prose blockquote{margin:14px 0;padding:4px 16px;border-left:3px solid var(--line);color:var(--ink-2)}
+.prose .sources,.prose .revisions{font-size:13px;line-height:1.9}
+.prose .sources a{text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.prose .sources .chk{display:block;font-size:11.5px;color:var(--ink-3)}
+.prose code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--bg-2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tools-note{padding-top:22px;padding-bottom:6px;border-top:1px solid var(--line-soft);font-size:13px;color:var(--ink-2);line-height:1.9}
+.tools-note .h{font-weight:700;font-size:12.5px;color:var(--ink);margin-bottom:4px}
+.tools-note ul{list-style:none}
+.tools-note li{margin:2px 0}
+.tools-note a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+

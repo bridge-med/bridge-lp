@@ -12,14 +12,47 @@
      ページの閲覧は shared/usage.js が GoatCounter へ送る(2026-12-10 から)。
      track() は端末の中の window._msEvents に積むだけで、外へは送らない。
      外へ送るのは SEND に挙げた「次の行動」に当たる操作だけ(docs/analytics.md の規則)。
-     送るのは操作の名前(path)と題(title)だけで、検索語・絞り込み・セルフチェックの回答は送らない。
+     送るのは操作の名前(path)と題(title)だけで、検索語・絞り込み・セルフチェックの回答・点数・結果の種類は送らない。
      SEND を変えるときは、同じコミットで docs/analytics.md と manager-starter/legal/privacy.html
      (scripts/manager-starter/build.mjs)、legal/site-privacy.html、legal/privacy.html を直す(第32条)。 ---- */
-  const SEND = { product_purchase_click: { path: 'pack-inquiry', title: '管理職パックの購入を問い合わせる' } };
+  const SEND = {
+    product_purchase_click: { path: 'pack-inquiry', title: '管理職パックの購入を問い合わせる' },
+    diagnosis_start: { path: 'manager-check-start', title: '現在地チェックを始めた', once: true },
+    diagnosis_complete: { path: 'manager-check-complete', title: '現在地チェックの結果に着いた', once: true },
+    to_pack_click: { path: 'manager-to-pack', title: 'スターターパックの紹介ページへ' },
+  };
+  /* 無料テンプレートの取得(「この内容をテキストでコピー」)。名前は固定の一覧から引くだけで、組み立てない。
+     公開中のテンプレートがここに無いと、build.mjs が止まる */
+  const SEND_TEMPLATE = {
+    'first-7days': 'manager-template-first-7days',
+    'first-oneonone-questions': 'manager-template-first-oneonone-questions',
+    'team-issue-sheet': 'manager-template-team-issue-sheet',
+    'boss-report-format': 'manager-template-boss-report-format',
+    'manager-selfcheck': 'manager-template-manager-selfcheck',
+    'meeting-improvement': 'manager-template-meeting-improvement',
+    'member-info-sheet': 'manager-template-member-info-sheet',
+    'task-writeout': 'manager-template-task-writeout',
+    'ai-rules': 'manager-template-ai-rules',
+    'pre-promotion-10': 'manager-template-pre-promotion-10',
+  };
+  /* once の操作は、1 回の訪問(タブ)で 1 度だけ送る。印は sessionStorage に操作の名前だけを置く */
+  const SENT_KEY = 'ms-ev';
+  const sentNow = {};
+  const firstTime = (path) => {
+    if (sentNow[path]) return false;
+    sentNow[path] = true;
+    try {
+      const sent = JSON.parse(sessionStorage.getItem(SENT_KEY) || '[]');
+      if (sent.indexOf(path) !== -1) return false;
+      sent.push(path);
+      sessionStorage.setItem(SENT_KEY, JSON.stringify(sent));
+    } catch (e) {}
+    return true;
+  };
   const sendEvent = (ev) => {
     let tries = 0;
     const go = () => {
-      if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+      if (!window.__bridgeNoCount && window.goatcounter && typeof window.goatcounter.count === 'function') {
         try { window.goatcounter.count({ path: ev.path, title: ev.title, event: true }); } catch (e) {}
         return;
       }
@@ -31,8 +64,18 @@
   window._msEvents = window._msEvents || [];
   const track = (name, params) => {
     window._msEvents.push({ name, params: params || {}, t: Date.now() });
-    if (SEND[name]) sendEvent(SEND[name]);
+    let ev = SEND[name];
+    if (name === 'free_template_download_click') {
+      const path = SEND_TEMPLATE[String((params || {}).id || '').replace(/^tpl-body-/, '')];
+      ev = path ? { path, title: '無料テンプレートをコピーした', once: true } : null;
+    }
+    if (ev && (!ev.once || firstTime(ev.path))) sendEvent(ev);
   };
+  /* 次の段へのリンク(build.mjs が data-track を付けたものだけ)。値は SEND の名前で、無い名前は外へ出ない */
+  document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[data-track]') : null;
+    if (a) track(a.dataset.track, {});
+  });
 
   /* ---- テーマ(BRIDGE本体と同じキーで永続化) ---- */
   const themeBtn = document.getElementById('moTheme');
@@ -289,7 +332,7 @@
           '<p style="font-size:12px;color:var(--ink-3);line-height:1.9">結果は目安です。どの段階でも、他の領域の道具を先に使って構いません。' + esc(DIAG.notice) + '</p>' +
           '<div style="margin:18px 0"><button class="diag-restart" id="diagRestart">最初からやり直す</button></div>' +
           '<div class="related" style="border-top:1px solid var(--line-soft)"><div class="h">この結果におすすめの資料</div><div class="grid c2">' + recTpl + recArt + '</div></div>' +
-          '<p style="margin-top:18px"><a class="btn ghost small" href="' + root + 'pack/index.html">管理の型をまとめて整えるなら: スターターパック</a></p>' +
+          (diagRoot.dataset.packLabel ? '<p style="margin-top:18px"><a class="btn ghost" data-track="to_pack_click" href="' + root + 'pack/index.html">' + esc(diagRoot.dataset.packLabel) + '</a></p>' : '') +
           '</div>';
         const restart = document.getElementById('diagRestart');
         if (restart) restart.addEventListener('click', () => { answers.fill(null); idx = 0; renderQuestion(); });

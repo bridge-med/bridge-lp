@@ -1,0 +1,16 @@
+{
+  "articleId": "A901",
+  "kind": "seido",
+  "categoryId": "admin",
+  "tags": ["テスト用"],
+  "author": "テスト用の筆者",
+  "reviewedBy": [{ "role": "一次資料の照合", "on": "2026-12-14" }, { "role": "独立レビュー", "on": "2026-12-15" }],
+  "publishedOn": "2026-12-15",
+  "updatedOn": "2026-12-16",
+  "system": { "name": "テスト用の制度", "revision": "テスト改定", "effectiveFrom": "2026-06-01", "asOf": "2026-12-15" },
+  "sources": [{ "title": "架空の資料(テスト用)", "issuer": "架空の発出元", "issued": "テスト第1号", "locator": "第1章", "url": "https://example.com/doc", "checkedOn": "2026-12-15" }],
+  "revisions": [{ "date": "2026-12-16", "summary": "テスト用の訂正", "type": "correction" }],
+  "relatedProducts": [{ "label": "RehaBoard", "href": "rehaboard/index.html", "event": "a901-to-rehaboard", "note": "リハ部門向け。" }],
+  "approvalRef": "D-TEST-000",
+  "ledgerWeek": 1
+}
