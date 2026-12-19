@@ -15,6 +15,8 @@
    統合するかどうかの将来判断は台帳の未決事項として社長へ。
    ================================================================ */
 
+import { DECISIONS } from './product.mjs';
+
 export const SITE = {
   /* ブランド */
   name: '医療管理職スターター',
@@ -68,17 +70,16 @@ export const SITE = {
         name: 'スターターパック(準備中)',
         price: 2980,
         unit: '買い切り',
-        features: ['20の実務テンプレート', '使い方ガイド', 'AI活用プロンプト集', '更新版の利用(1年間)'],
+        features: ['20の実務テンプレート(AI活用プロンプト集を含む)', '使い方ガイド(00 はじめにお読みください)', '更新版の利用(1年間)'],
         note: '決済は準備中です。開始時に告知します。',
         status: 'planned',
       },
-      /* 個人会員・法人プランの料金表は外した(2026-12-10 社長決定。決済のない価格を置かない)。
-         需要を確かめてから戻す */
+      /* 会員向け・法人向けの料金表は外した(2026-12-10 社長決定。決済のない価格を置かない) */
     ],
   },
 
-  /* 端末内の記録名(window._msEvents に積むだけ)。外へ送るのは ms.js の SEND にある操作だけで、
-     いまは PRODUCT_CTA を GoatCounter のイベント pack-inquiry として送る(docs/analytics.md) */
+  /* 端末内の記録名(window._msEvents に積むだけ)。外へ送るのは ms.js の SEND・SEND_TEMPLATE にある操作だけ
+     (pack-inquiry、manager-check-start / -complete、manager-to-pack、manager-template-<id>。docs/analytics.md) */
   events: {
     PAGE_VIEW: 'page_view',
     HERO_CTA: 'hero_primary_cta_click',
@@ -98,7 +99,6 @@ export const SITE = {
     SEARCH: 'search',
     SEARCH_ZERO: 'search_zero_results',
     FILTER: 'filter_use',
-    CORP_INQUIRY: 'corporate_inquiry_click',
   },
 };
 
@@ -121,7 +121,7 @@ export const FOOTER_LINKS = {
   ],
   about: [
     { label: '運営者について', href: 'about/index.html' },
-    { label: '法人・教育担当の方へ', href: 'corporate/index.html' },
+    { label: '院内・研修で使うとき', href: 'corporate/index.html' },
     { label: 'BRIDGE(運営プロジェクト)', href: '../index.html' },
     { label: '医療管理実務ライブラリ(施設運営の実務)', href: '../medops/index.html' },
     { label: 'お問い合わせ', href: '../community/index.html' },
@@ -130,6 +130,8 @@ export const FOOTER_LINKS = {
     { label: '利用規約', href: 'legal/terms.html' },
     { label: 'プライバシーポリシー', href: 'legal/privacy.html' },
     { label: '免責事項', href: 'legal/disclaimer.html' },
+    /* 特定商取引法に基づく表記は、product.mjs の DECISIONS.tokushoho が 'site' のときだけ足す(頁も、そのときだけ作る) */
+    ...(DECISIONS.tokushoho === 'site' ? [{ label: '特定商取引法に基づく表記', href: 'legal/tokushoho.html' }] : []),
   ],
 };
 

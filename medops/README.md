@@ -31,6 +31,11 @@ medops/
 scripts/medops/
   build.mjs        全HTMLを静的生成し、ルート sitemap.xml のマーカー区間を更新
   html.mjs         共通レイアウト・カード部品・JSON-LD
+
+scripts/articles/
+  validate.mjs     公開の門(build が呼ぶ。満たさなければ生成しない)
+  import.mjs       編集原本(Markdown)+ メタ(JSON)→ 記事オブジェクト
+  list.mjs         記事の一覧(制度の改定・種類・出典の有無で絞る)
 ```
 
 ## コンテンツの追加・変更
@@ -40,6 +45,8 @@ scripts/medops/
 3. `node scripts/check-site.mjs` で機械検査
 4. `ship` スキルに従って出荷
 
+- 専門記事(管理番号 `articleId` を持つ記事)は、承認済みの編集原本から `node scripts/articles/import.mjs` で作って `articles.mjs` に貼る。記事の一生・欄の定義・公開の門・制度改定のときの手順は `docs/articles.md`。未承認の下書きをこのリポジトリに置かない。
+- 「関連する道具」(記事・カテゴリーの `relatedTools` / `relatedProducts`)は合わせて 2 行まで。商品として載せてよい行き先は `site.mjs` の `sellableProducts` だけ(未完成の商品を載せると build が失敗する)。
 - `status: 'draft'` のテンプレート・記事はページ生成も一覧表示もされない(憲法第14条)。
 - 公開コンテンツが1件もないカテゴリのページは生成されない。
 - slugを変更した場合、旧slugのディレクトリは自動削除されない。`git status` で確認して手で消すこと。
@@ -64,7 +71,7 @@ scripts/medops/
 1. 統合・閉院実務パックの実ファイル20点の作成 → 公開再開(社長判断)
 2. 決済(Stripe Payment Links が最小)+ **特定商取引法に基づく表記**(決済開始の必須条件)+ 利用規約の専門家確認
 3. 無料テンプレートのExcel/Word実ファイル配布、残りdraft(有料9・記事12)の順次公開
-4. 操作の計測(訪問者数は 2026-12-10 から GoatCounter で計測中。`medops.js` の `window._moEvents` は端末内の記録で、外へ送る操作を足すときは `docs/analytics.md` の規則とプライバシーポリシーの改定が先)
+4. 操作の計測の読み(訪問者数は 2026-12-10 から、無料テンプレートの取得 `medops-template-<id>` と関連する道具 `medops-to-<行き先>` は 2026-12-15 から GoatCounter で計測中。名前は HTML の `data-goatcounter-click` に書く固定の文字列だけ。`medops.js` の `window._moEvents` は端末内の記録で、外へ送らない。操作を足すときは `docs/analytics.md` の規則とプライバシーポリシーの改定が先)
 5. メール登録(発売告知)→ 会員プラン(Supabase/Clerk等) → AI実務アシスタント
 6. BRIDGE本体の products 配列・サムネイル掲載(社長判断)
 
