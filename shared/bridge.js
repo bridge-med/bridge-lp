@@ -21,13 +21,13 @@ document.documentElement.classList.add('js');
   const NAV = [
     { id: 'products',   en: 'Products',   jp: 'プロダクト',   d: '仕事に使える道具と、経営を体験するゲーム。',            href: 'products/index.html', primary: true },
     { id: 'philosophy', en: 'Philosophy', jp: '考え方',      d: 'BRIDGEが何を大切にし、なぜこの活動をしているのか。', href: 'philosophy/index.html', primary: true },
-    { id: 'journal',    en: 'Journal',    jp: '手記',        d: '完成していない考えも、そのまま公開しています。',       href: 'journal/index.html', primary: true },
+    { id: 'projects',   en: 'Projects',   jp: '活動',        d: 'PMI、AI、教育、研究。いま動いていること。',           href: 'projects/index.html', primary: true },
+    { id: 'insights',   en: 'Insights',   jp: '知見',        d: '研究・現場・開発の知見を、テーマから探して読む。',       href: 'insights/index.html', primary: true },
     { id: 'about',      en: 'About',      jp: 'BRIDGEについて', d: '名前の由来と、運営者のこれまでの歩み。',              href: 'about/index.html', primary: true },
-    { id: 'projects',   en: 'Projects',   jp: '活動',        d: 'PMI、AI、教育、研究。いま動いていること。',           href: 'projects/index.html' },
+    { id: 'journal',    en: 'Journal',    jp: '手記',        d: '完成していない考えも、そのまま公開しています。',       href: 'journal/index.html' },
     { id: 'stories',    en: 'Stories',    jp: '物語',        d: '現場で実際にあったことを、一人称で。',                 href: 'stories/index.html' },
-    { id: 'services',   en: 'Services',   jp: '仕事のご依頼',  d: '医療機関向けの経営支援・PMI伴走、ツール開発、講演。', href: 'services/index.html' },
   ];
-  const CTA = { id: 'community', en: 'Contact', jp: '話をする', d: '共感も、異論も、相談も。', href: 'community/index.html' };
+  const CTA = { id: 'community', en: 'Contact', jp: '話をする', d: '共感も、異論も、感想も。', href: 'community/index.html' };
 
   /* ---- 外へ出す項目の形(フッターの列と window.BRIDGE の NAV・CTA・FOOTER・PRIVACY が使う)
      { id, en: 英語(画面に出す語), label: 日本語, d: 一言の説明, href: ROOT 解決済み(外部はそのまま), ext: 外部なら true }
@@ -37,9 +37,9 @@ document.documentElement.classList.add('js');
   /* フッターの列(最後にもう一度、地図を渡す)。h は列の見出し、links は上の形 */
   const FOOTER = [
     { h: '思想', links: [navLink('philosophy'), link({ en: 'Manifesto', jp: '宣言', href: 'philosophy/index.html#manifesto' }), navLink('stories')] },
-    { h: '活動', links: [navLink('projects'), navLink('journal'), navLink('about')] },
+    { h: '活動', links: [navLink('projects'), navLink('insights'), navLink('journal'), navLink('about')] },
     { h: 'つくったもの', links: [navLink('products'), link({ id: 'compass', en: 'BRIDGE Compass', href: 'compass/index.html' }), link({ id: 'starter-kits', en: 'Starter Kits', href: 'starter-kits/index.html' })] },
-    { h: 'つながる', links: [navLink('services'), navLink('community'), link({ en: 'note', href: 'https://note.com/prime_duck4944', ext: true }), link({ en: 'X', href: 'https://x.com/WataruPT1013', ext: true })] },
+    { h: 'つながる', links: [navLink('community'), link({ en: 'note', href: 'https://note.com/prime_duck4944', ext: true }), link({ en: 'X', href: 'https://x.com/WataruPT1013', ext: true }), link({ en: 'YouTube', href: 'https://www.youtube.com/@tarutaru-x2w', ext: true }), link({ en: 'TikTok', href: 'https://www.tiktok.com/@netatatatarou', ext: true })] },
   ];
   const PRIVACY = link({ en: 'Privacy', jp: 'プライバシーポリシー', href: 'legal/site-privacy.html' }); // サイト全体のポリシー(2026-10-30)。legal/privacy.html はキャリアログのストア審査に結線した URL なので動かさない
 

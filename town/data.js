@@ -7,11 +7,11 @@
    ================================================================ */
 const P = '';   // 行き先はページ(ルートの index.html)からの相対
 export const TOOLS = {
-  /* 明日の業務を楽にする */
+  /* 院内掲示・転記・連絡の手間を減らす */
   keiji: { name: '掲示じたく', t: '院内掲示を、選んで埋めるだけ', href: P + 'keiji/index.html', thumb: 'keiji', land: 'town/shots/keiji.webp', for: '受付・事務の方に', facts: ['無料', '登録不要', '端末内保存'], cta: '掲示をつくる', kind: 'app' },
   nidodema: { name: '二度手間さがし', t: '部署の手作業を、減らせるものと守るものに分ける', href: P + 'nidodema/index.html', thumb: 'nidodema', land: false, for: '転記やFAXの手間が多い部署に', facts: ['無料', '登録不要', '端末内保存'], cta: 'チェックを始める', kind: 'app' },
   yawagaeshi: { name: 'やわ返', t: '角の立たない返信案を、3つつくる', href: P + 'yawagaeshi/index.html', th: 'os', thumb: 'yawagaeshi', shot: 'town/shots/yawagaeshi.webp', for: '返信の言い方に迷う人に', facts: ['無料', '登録不要', '端末内保存', 'ホーム画面に追加できる'], cta: '返信案をつくる', kind: 'app' },
-  /* 経営・管理の実務に使う */
+  /* リハ部門の運営・人員配置・会議の判断に使う */
   rehaboard: { name: 'RehaBoard', t: 'リハ部門の運営を、1画面に', href: P + 'rehaboard/index.html', thumb: 'rehaboard', note: '紹介とデモ', for: 'リハ部門の責任者・主任に', facts: ['デモは無料', '本体は買い切り ¥1,980', '登録不要', '端末内保存'], cta: '紹介とデモを見る', kind: 'intro' },
   medboard: { name: 'MedBoard', t: '外来の患者フローを、2施設で見比べる', href: P + 'medboard/index.html', thumb: 'medboard', note: '紹介とデモ', for: '外来クリニックの院長・事務長に', facts: ['デモは無料', '登録不要', '端末内保存'], cta: '紹介とデモを見る', kind: 'intro' },
   'interview-kit': { name: '面接官の手帖', t: '面接の質問を用意し、事実と印象を分けて記録する', href: P + 'interview-kit/index.html', thumb: 'interview-kit', for: '医療機関の面接官に', facts: ['無料', '登録不要', '端末内保存'], cta: '紹介を見る', kind: 'intro' },
@@ -24,7 +24,7 @@ export const TOOLS = {
   'clinic-flow-3d': { name: 'クリニックタウン3D', t: 'クリニック経営を、1日ずつ動かして学ぶ', href: P + 'clinic-flow-3d/index.html', th: 'light', thumb: 'clinic-flow-3d', for: '経営を体験してみたい医療職に', facts: ['無料', '登録不要', '端末内保存', 'ホーム画面に追加できる'], cta: 'ゲームを始める', kind: 'app' },
   turnaround12: { name: 'ターンアラウンド12', t: '赤字クリニックを、12週で立て直す', href: P + 'turnaround12/index.html', thumb: 'turnaround12', for: '立て直しの判断を体験してみたい人に', facts: ['無料', '登録不要', '端末内保存', '1プレイ約5分'], cta: 'ゲームを始める', kind: 'app' },
   'pmi-quest': { name: 'クリニックPMIクエスト', t: '承継直後の30日を、10問で診断する', href: P + 'pmi-quest/index.html', th: 'light', thumb: 'pmi-quest', for: '承継・統合に関わる人に', facts: ['無料', '登録不要', '端末内保存', '10問・約3分'], cta: '診断ゲームを始める', kind: 'app' },
-  /* キャリア・経験を整理する */
+  /* 臨床経験を言葉にし、次の働き方を考える */
   compass: { name: 'BRIDGE Compass', t: '10の質問で、これまでの経験を別の言葉に翻訳する', href: P + 'compass/index.html', thumb: 'compass', note: '10の質問・約3分・登録不要', for: '看護師・リハビリ職などの医療専門職に', facts: ['無料', '登録不要', '回答は送信しない', '10問・約3分'], cta: '質問に答える', kind: 'app' },
   tanaoroshi: { name: '経験の棚卸し', t: '18の質問で、職務経歴書のたねをつくる', href: P + 'tanaoroshi/index.html', thumb: 'tanaoroshi', for: '職務経歴書や面接を控えた医療職に', facts: ['無料', '登録不要', '端末内保存', '約15分'], cta: '質問に答える', kind: 'app' },
   iikae: { name: '現場のことば 言いかえ帳', t: '現場のことばを、履歴書で通じる言葉に', href: P + 'iikae/index.html', thumb: 'iikae', for: '現場の言葉を履歴書に書けずにいる医療職に', facts: ['無料', '登録不要', '端末内保存'], cta: '言いかえ帳を開く', kind: 'app' },
@@ -32,19 +32,19 @@ export const TOOLS = {
   karte: { name: '現場のカルテ', t: '職場のしんどさを、カルテの形で読む', href: P + 'karte/index.html', th: 'os', thumb: 'karte', for: '職場のしんどさを、読み物として眺めたい人に', facts: ['登録不要', '入力の保存なし', '読みもの'], cta: '読んでみる', kind: 'app' },
   'daily-app': { name: 'キャリアログ', t: '日々の仕事と学びを記録して、キャリアの言葉に', href: P + 'daily-app/', th: 'light', thumb: 'careerlog', status: '更新休止', for: '日々の仕事を記録して、面接や1on1に使いたい人に', facts: ['登録不要', 'Web版(スマホ向けアプリのプレビュー)', '記録は端末内', '文章の整形だけ外部サーバー'], cta: 'Web版を開く', kind: 'app' },
   'growth-76a805': { name: 'Growth OS', t: '仕事の記録を、企画や発信のたねに', href: P + 'growth-76a805/index.html', thumb: 'growth', for: '仕事の記録を企画や発信につなげたい人に', facts: ['無料', '登録不要', '端末内保存'], cta: '記録を始める', kind: 'app' },
-  /* 学習を続ける */
-  'him-quiz': { name: 'HIM Quiz', t: '診療情報管理士の模擬試験、全12章・360問', href: P + 'him-quiz/index.html', thumb: 'him-quiz', for: '診療情報管理士の独学者に', facts: ['無料', 'ログイン不要', '端末内保存', 'スマホ対応'], cta: '紹介を見る', kind: 'intro' },
+  /* 問題演習と学習管理を、仕事の合間に */
+  'him-quiz': { name: 'HIM Quiz', t: '通信教育 専門課程12科目の問題集と模擬試験', href: P + 'him-quiz/index.html', thumb: 'him-quiz', for: '診療情報管理士の通信教育で学ぶ人に', facts: ['無料', 'ログイン不要', '端末内保存', 'スマホ対応'], cta: '紹介を見る', kind: 'intro' },
   'study-board': { name: 'StudyBoard', t: '複数科目の学習を、1枚のボードで続ける', href: P + 'study-board/index.html', thumb: 'studyboard', for: '複数科目を並行して学ぶ社会人に', facts: ['無料', 'ログイン不要', '端末内保存'], cta: '紹介を見る', kind: 'intro' },
   'english-trainer': { name: 'Daily English', t: '瞬間英作文を、通勤の合間に', href: P + 'english-trainer/index.html', thumb: 'english-trainer', for: '医療経営の英語まで学びたい人に', facts: ['無料', 'ログイン不要', '端末内保存', 'スマホ最適化'], cta: '紹介を見る', kind: 'intro' },
-  /* 気軽に試す・作品を楽しむ */
+  /* 小さな実験や体験型コンテンツを試す */
   'gokigen-gacha': { name: 'ごきげん回復ガチャ', t: '疲れた日の回復行動を、ひとつだけ', href: P + 'gokigen-gacha/index.html', th: 'os', thumb: 'gokigen-gacha', shot: 'town/shots/gacha.webp', for: '疲れた日、やる気が出ない日の自分に', facts: ['無料', '登録不要', '端末内保存'], cta: 'ガチャを回す', kind: 'app' },
   'ittan-horyu': { name: 'いったん保留', t: '買う前に、少しだけ寝かせる', href: P + 'ittan-horyu/index.html', th: 'os', thumb: 'ittan-horyu', for: '衝動買いを減らしたい人に', facts: ['無料', '登録不要', '端末内保存', 'ホーム画面に追加できる'], cta: '保留してみる', kind: 'app' },
   madoakari: { name: '窓あかり', t: '小さな病院の一日を、ただ眺める', href: P + 'madoakari/index.html', th: 'os', thumb: 'madoakari', for: '夜中も続く病院の仕事を、眺めてみたい人に', facts: ['無料', '登録不要', 'ホーム画面に追加できる'], cta: '眺める', kind: 'app' },
   futatsume: { name: 'ふたつめの波', t: '二つの波が重なる、水面のパズル', href: P + 'futatsume/index.html', th: 'os', thumb: 'futatsume', for: '点数も時間制限もないパズルで、一息つきたい人に', facts: ['無料', '登録不要', '端末内保存', 'ホーム画面に追加できる'], cta: '遊ぶ', kind: 'app' },
   /* アトリエ(運営者)と広場(考え方)。道具ではない。アトリエの3つめは、物の id は note のまま、行き先を手記(journal)に(情報設計の提案。一行は NAV の journal の一言) */
   about: { name: '運営者について', t: '名前の由来と、これまでの歩み', href: P + 'about/index.html#founder' },
-  community: { name: '話をする', t: '共感も、異論も、相談も', href: P + 'community/index.html' },
-  note: { name: '手記', t: '完成していない考えも、そのまま公開しています', href: P + 'journal/index.html' },
+  community: { name: '話をする', t: '共感も、異論も、感想も', href: P + 'community/index.html' },
+  note: { name: 'Insights', t: '研究、現場、開発の知見を読む', href: P + 'insights/index.html' },
   philosophy: { name: '考え方', t: 'BRIDGE が何を大切にしているか', href: P + 'philosophy/index.html' }
 };
 

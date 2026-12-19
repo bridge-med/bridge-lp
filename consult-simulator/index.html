@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ConsultSim — 診察オペレーション設計シミュレーター / BRIDGE</title>
 <meta name="description" content="1診/2診体制 × 曜日カスタム × グループ同期。診察オペレーションを数字で設計するシミュレーター。デモ公開中。">
+<link rel="canonical" href="https://bridge-med.github.io/bridge-lp/consult-simulator/">
 <meta property="og:title" content="ConsultSim — 診察オペレーション設計シミュレーター">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://bridge-med.github.io/bridge-lp/images/products/consult-simulator.png">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="900">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bridge-med.github.io/bridge-lp/consult-simulator/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +18,41 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="stylesheet" href="../shared/subpage.css">
+<style>
+/* 1診と2診の見比べ(#queue-guide。2026-12-16 V4 から移植。このページだけの部品。designer §6)。開いたときだけ組み立てる。色は subpage.css のトークンだけ */
+.queue-section{scroll-margin-top:80px}
+.queue-section details{background:var(--card);border:1px solid var(--line);border-radius:6px;margin-top:18px}
+.queue-section summary{padding:12px 16px;min-height:48px;cursor:pointer;font-weight:700}
+.queue-content{padding:3px 16px 19px}
+.queue-content fieldset{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:12px 0;padding:0}
+.queue-content legend{font-size:14px;font-weight:700;margin-bottom:6px}
+.queue-content label{display:inline-flex;align-items:center;gap:6px;min-height:44px;background:var(--paper-2);padding:7px 11px;border-radius:4px;cursor:pointer;user-select:none;}
+.queue-content label:has(:checked){background:var(--blue);color:var(--on-fill)}
+.queue-content label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.queue-content input{accent-color:var(--blue)}
+.queue-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.queue-card{border:1px solid var(--line);padding:12px 14px;min-width:0}
+.queue-card h3{font-size:22px;margin:0}
+.queue-metric{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin:.22em 0 .5em}
+.queue-metric strong{font-size:clamp(24px,4vw,43px);line-height:1.1;color:var(--ink)}
+.queue-metric span{font-size:13px;color:var(--ink-2)}
+.queue-row{display:grid;grid-template-columns:3em minmax(0,1fr) 3em;gap:6px;align-items:center;font-size:13px}
+.queue-time{text-align:right}
+.queue-track{height:13px;position:relative;background:var(--paper-2);overflow:hidden}
+.queue-track span{position:absolute;inset-block:0;left:var(--start);width:var(--span)}
+.queue-wait{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink-3)}   /* 待ちは枠だけ(砂は選択の瞬間に限る。第22条)。診察中は藍の塗り */
+.queue-visit{background:var(--blue)}
+.queue-motion .queue-track span{transform-origin:left;animation:queue-in .5s ease both}
+@keyframes queue-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.queue-key{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:var(--ink-2)}
+.queue-key i{display:inline-block;margin-right:4px;width:12px;height:9px}
+.queue-end{font-size:13px;color:var(--ink-2);margin:8px 0 0}
+.queue-note{font-size:13px;color:var(--ink-3);margin-top:12px;max-width:65ch}
+.queue-reading{margin:.65em 0 0;font-size:15px}
+.queue-live{position:absolute;clip-path:inset(50%)}
+@media(max-width:620px){.queue-content,.queue-card{padding-inline:10px}.queue-results{gap:7px}.queue-row{grid-template-columns:2.6em minmax(0,1fr) 2.2em;gap:3px;font-size:11px}.queue-end{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.queue-motion .queue-track span{animation:none}}
+</style>
 </head>
 <body data-root="../">
 
@@ -43,6 +83,20 @@
       <div class="fr"><img src="../images/products/consult-simulator.png" alt="ConsultSimの実際の画面。1診/2診の体制と曜日を選び、左の需要のスライダー(診察・注射・新患・MRI結果 など)と、右の時間帯ごとの枠構成の表" width="1440" height="900" decoding="async"></div>
       <figcaption>実際の画面・データはサンプル(撮影 2026-09-21・無加工)</figcaption>
     </figure>
+  </div>
+</section>
+
+<!-- 1診と2診の見比べ(V4 から移植)。押したときだけ動く。架空の来院例 -->
+<section class="queue-section" id="queue-guide" aria-labelledby="queue-title">
+  <div class="s-inner">
+    <div class="s-head">
+      <div class="eyebrow kicker">Guide / 診察の流れ</div>
+      <h2 id="queue-title">同じ6人でも、来る時刻で待ちは変わる</h2>
+      <p>来院が集中する日と分散する日を、1診・2診で比べます。診察は1人8分・先着順とした説明用の例です。</p>
+    </div>
+    <details id="queue-preview"><summary>1診と2診を見比べる</summary><div class="queue-content"><div class="queue-fallback"><p>集中して来院すると平均待ち時間は1診15分、2診4分。8分ずつ間隔を空けるとこの例ではどちらも0分です。</p></div>
+<div class="queue-app" hidden><fieldset><legend>6人の来院時刻</legend><label><input name="arrivals" type="radio" value="peak" checked> 2分おき</label><label><input name="arrivals" type="radio" value="spread"> 8分おき</label></fieldset><div class="queue-results"></div><p class="queue-key"><span><i class="queue-wait"></i>待つ</span><span><i class="queue-visit"></i>診察中</span><span>各行の右端はその人の待ち時間</span></p><p class="queue-reading"></p><p class="queue-live" role="status"></p></div></div></details>
+    <p class="queue-note">架空の来院例です。ConsultSim本体の計算や実際の待ち時間の予測ではありません。製品では曜日別の診察時間、診察・注射などの枠の構成と需要を設定して比べられます。</p>
   </div>
 </section>
 
@@ -206,7 +260,6 @@
     <p style="font:500 13px/1.85 var(--sans-jp);color:var(--ink-2);max-width:560px;margin:0 auto 36px">ConsultSim はデモ版を無料公開中。<br class="br-pc">サンプル施設で、1診/2診切替・曜日カスタムを実体験してください。</p>
     <div class="cta-actions-c">
       <a class="buy-btn primary" href="https://bridge-med.github.io/consult-simulator/" target="_blank" data-link="demo">デモを開く ↗</a>
-      <a class="buy-btn ghost" href="../community/index.html" data-link="consult-all">自施設で導入を相談する</a>
     </div>
     <p class="buy-note">※ 本ツールはオペレーション設計の補助です。診療報酬算定・施設基準の充足については保証しません。<br>運用変更は各施設の責任のもと、現場・経営側と合意のうえで実施してください。</p>
   </div>
@@ -266,5 +319,65 @@
 <script src="../shared/subpage.js"></script>
 
 <script src="../shared/bridge.js" defer></script>
+<script>
+/* 1診と2診の見比べ: 開いたときだけ組み立てる。先着順の決まった例で、ConsultSim 本体の計算とは別。JS がなければ要約の一文が読める */
+(()=>{
+/** Deterministic FCFS example, unrelated to the production ConsultSim engine. */
+function simulate(arrivals, lanes, duration){
+ if(![1,2].includes(lanes)||!Number.isFinite(duration)||duration<=0||!arrivals.length||
+    arrivals.some((x,i)=>!Number.isFinite(x)||x<0||(i>0&&x<arrivals[i-1]))) throw new Error('Invalid scheduling example');
+ const available=Array(lanes).fill(0);
+ const visits=arrivals.map((arrive,i)=>{
+  const lane=available.indexOf(Math.min(...available));
+  const start=Math.max(arrive,available[lane]);
+  const end=start+duration;available[lane]=end;
+  return {id:i+1,arrive,start,end,lane,wait:start-arrive};
+ });
+ return {visits, avg:visits.reduce((s,v)=>s+v.wait,0)/visits.length,
+  max:Math.max(...visits.map(v=>v.wait)), end:Math.max(...available)};
+}
+const details=document.querySelector('#queue-preview');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let loading=false,active=false;
+if(details) details.addEventListener('toggle',()=>{
+ if(!details.open||loading||active)return;
+ loading=true;
+ const ui=details.querySelector('.queue-app');
+ const fallback=details.querySelector('.queue-fallback');
+ try{
+  const options=ui.querySelector('fieldset'), panels=ui.querySelector('.queue-results');
+  const presets={peak:[0,2,4,6,8,10],spread:[0,8,16,24,32,40]};
+  const el=(tag,cls,t)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(t)e.textContent=t;return e;};
+  function draw(name,run){
+   const box=el('article','queue-card');box.append(el('h3','',name));
+   const caption=el('p','queue-metric');caption.append(el('span','','平均待ち'),el('strong','',run.avg.toFixed(0)+'分'),el('span','','最長 '+run.max+'分'));
+   const timeline=el('div','queue-bars');
+   for(const v of run.visits){
+    const row=el('div','queue-row');row.append(el('span','queue-no',v.id+'人目'));
+    const plot=el('span','queue-track');
+    for(const type of ['wait','visit']){
+     const segment=el('span','queue-'+type);segment.style.setProperty('--start',((type==='wait'?v.arrive:v.start)/48*100)+'%');
+     segment.style.setProperty('--span',((type==='wait'?v.wait:v.end-v.start)/48*100)+'%');plot.append(segment);
+    }
+    row.append(plot,el('span','queue-time',v.wait+'分'));
+    timeline.append(row);
+   }
+   const footer=el('p','queue-end','最後の診察終了：開始 '+run.end+'分後');
+   box.append(caption,timeline,footer);return box;
+  }
+  function update(animate=false){
+   const arrivals=presets[options.querySelector('input:checked')?.value]||presets.peak;
+   const a=simulate(arrivals,1,8),b=simulate(arrivals,2,8);
+   panels.replaceChildren(draw('1診',a),draw('2診',b));
+   panels.classList.toggle('queue-motion',animate&&!reduced.matches);
+   ui.querySelector('.queue-reading').textContent=a.avg===b.avg?'この条件では両方とも待ち時間0分。人員を増やす前に、混雑が何時に偏るかを確かめます。':'来院が集中すると、2診のほうが待ち時間は短くなります。実際の判断では配置コストや診察以外の工程も確認します。';
+   ui.querySelector('.queue-live').textContent='1診 平均'+a.avg.toFixed(0)+'分、2診 平均'+b.avg.toFixed(0)+'分';
+  }
+  options.addEventListener('change',()=>update(true));update();
+  fallback.hidden=true;ui.hidden=false;active=true;
+ }catch(error){console.warn('ConsultSim walkthrough unavailable',error);}finally{loading=false;}
+});
+})();
+</script>
 </body>
 </html>

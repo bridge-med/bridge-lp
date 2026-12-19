@@ -15,7 +15,7 @@
 import { readFileSync, existsSync, readdirSync, rmSync, mkdirSync, renameSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { KB_ROOT, loadJson, nowIso } from './lib/util.mjs';
-import { ensureExtracted, loadIkaMaster, loadEdtTables } from './lib/edt.mjs';
+import { ensureExtracted, loadIkaMaster, loadEdtTables, hasSourceZip, missingSourceMessage, SOURCE_ZIPS } from './lib/edt.mjs';
 import { DatabaseSync } from 'node:sqlite';
 
 const args = process.argv.slice(2);
@@ -126,48 +126,47 @@ if (existsSync(scenDir)) {
   }
 }
 
-/* ---- マスター・電子点数表(原典CSVから直接投入。JSONを介さない) ---- */
-const srcMasters = join(KB_ROOT, 'data', 'sources', rev, 'masters');
-if (existsSync(srcMasters)) {
-  ensureExtracted(rev);
-  const bulk = (table, cols, rows, extra = {}) => {
-    const allCols = [...Object.keys(extra), ...cols];
-    const stmt = db.prepare(`INSERT INTO ${table} (${allCols.join(',')}) VALUES (${allCols.map(() => '?').join(',')})`);
-    db.exec('BEGIN');
-    for (const r of rows) {
-      stmt.run(...Object.values(extra), ...cols.map(c => {
-        const v = r[c];
-        return v === undefined || v === null || v === '' ? null : v;
-      }));
-      count(table);
-    }
-    db.exec('COMMIT');
-  };
+/* ---- マスター・電子点数表(原典CSVから直接投入。JSONを介さない) ----
+   原典の ZIP はどれも公開リポジトリに置かない(README「出典と利用条件」)。手元に ZIP が無い表だけを飛ばし、
+   取得の手順を出す(展開先 *_x だけが残っていても、古い版を読まないよう ZIP の有無で決める) */
+ensureExtracted(rev);
+const bulk = (table, cols, rows, extra = {}) => {
+  const allCols = [...Object.keys(extra), ...cols];
+  const stmt = db.prepare(`INSERT INTO ${table} (${allCols.join(',')}) VALUES (${allCols.map(() => '?').join(',')})`);
+  db.exec('BEGIN');
+  for (const r of rows) {
+    stmt.run(...Object.values(extra), ...cols.map(c => {
+      const v = r[c];
+      return v === undefined || v === null || v === '' ? null : v;
+    }));
+    count(table);
+  }
+  db.exec('COMMIT');
+};
 
+// 医科診療行為マスター(診療報酬情報提供サービス。再配布の可否が未確認)
+if (hasSourceZip(rev, SOURCE_ZIPS.ika)) {
   const master = loadIkaMaster(rev);
   bulk('master_items',
     ['code', 'short_name', 'name_kana', 'name_official', 'data_kikaku_code', 'points_kbn', 'points_raw', 'inout_kbn', 'kouki_kbn'],
     master.rows, { revision: rev, source_file: master.source_file });
-
-  // 電子点数表(DX審査支払機構)の原典は再配布できないためリポジトリに無い(README「出典と利用条件」)。
-  // 手元に ZIP が無ければ edt_* だけを飛ばす(展開先 *_x だけが残っていても、古い版を読まないよう ZIP の有無で決める)
-  const edtZip = join(srcMasters, 'ssk_ika_denshitensuhyo_R08.zip');
-  if (existsSync(edtZip)) {
-    const edt = loadEdtTables(rev);
-    bulk('edt_hojo',
-      ['code', 'short_name', 'hokatsu_unit1', 'hokatsu_group1', 'hokatsu_unit2', 'hokatsu_group2', 'hokatsu_unit3', 'hokatsu_group3',
-       'haihan_day', 'haihan_month', 'haihan_simul', 'haihan_week', 'nyuin_group', 'santei_kaisu_rel', 'start_date', 'end_date'],
-      edt.hojo, { revision: rev });
-    bulk('edt_hokatsu', ['group_no', 'code', 'short_name', 'tokurei', 'start_date', 'end_date'], edt.hokatsu, { revision: rev });
-    bulk('edt_haihan', ['haihan_type', 'code1', 'name1', 'code2', 'name2', 'haihan_kbn', 'tokurei', 'start_date', 'end_date'], edt.haihan, { revision: rev });
-    bulk('edt_nyuin_kasan', ['group_no', 'code', 'short_name', 'kasan_id', 'start_date', 'end_date'], edt.nyuin, { revision: rev });
-    bulk('edt_santei_kaisu', ['code', 'short_name', 'unit_code', 'unit_name', 'max_count', 'tokurei', 'start_date', 'end_date'], edt.santei_kaisu, { revision: rev });
-  } else {
-    console.log('電子点数表の原典(masters/ssk_ika_denshitensuhyo_R08.zip)が手元に無いため edt_* はスキップ。'
-      + '再配布できないためリポジトリに置かない。取得: node medical-kb/scripts/fetch_sources.mjs --rev ' + rev + ' --only r08-ssk-edt-ika');
-  }
 } else {
-  console.log('data/sources のマスター原典が無いため master_items / edt_* はスキップ(原典取得後に再実行)');
+  console.log('master_items はスキップ: ' + missingSourceMessage(rev, SOURCE_ZIPS.ika));
+}
+
+// 電子点数表(DX審査支払機構。無断使用・転載の禁止)
+if (hasSourceZip(rev, SOURCE_ZIPS.edt)) {
+  const edt = loadEdtTables(rev);
+  bulk('edt_hojo',
+    ['code', 'short_name', 'hokatsu_unit1', 'hokatsu_group1', 'hokatsu_unit2', 'hokatsu_group2', 'hokatsu_unit3', 'hokatsu_group3',
+     'haihan_day', 'haihan_month', 'haihan_simul', 'haihan_week', 'nyuin_group', 'santei_kaisu_rel', 'start_date', 'end_date'],
+    edt.hojo, { revision: rev });
+  bulk('edt_hokatsu', ['group_no', 'code', 'short_name', 'tokurei', 'start_date', 'end_date'], edt.hokatsu, { revision: rev });
+  bulk('edt_haihan', ['haihan_type', 'code1', 'name1', 'code2', 'name2', 'haihan_kbn', 'tokurei', 'start_date', 'end_date'], edt.haihan, { revision: rev });
+  bulk('edt_nyuin_kasan', ['group_no', 'code', 'short_name', 'kasan_id', 'start_date', 'end_date'], edt.nyuin, { revision: rev });
+  bulk('edt_santei_kaisu', ['code', 'short_name', 'unit_code', 'unit_name', 'max_count', 'tokurei', 'start_date', 'end_date'], edt.santei_kaisu, { revision: rev });
+} else {
+  console.log('edt_* はスキップ: ' + missingSourceMessage(rev, SOURCE_ZIPS.edt));
 }
 
 db.close();

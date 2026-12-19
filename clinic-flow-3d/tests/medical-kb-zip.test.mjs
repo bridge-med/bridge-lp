@@ -8,6 +8,8 @@
  * 原典の ZIP は発行元のサイトポリシーが「無断使用・転載を禁止」とするため、公開リポジトリに置かない
  * (2026-12-08、medical-kb/README.md の「出典と利用条件」)。CI では同じ名前・同じ符号・同じ列数の
  * 小さな ZIP を組んで確かめ、原典そのものでの確かめは、手元に取得してあるときだけ走る。
+ * 診療報酬情報提供サービスのマスター等 13 件も、再配布の可否が未確認のため置かない(2026-12-08、issues #13)。
+ * 原典が無い clone では読込が取得の手順を添えて止まること(古い展開先を読まない)と、手元にある原典の sha256 を確かめる。
  * このディレクトリに置くのは、clinic-flow-3d が medical-kb の最初の利用者で、CI がここを回すため。 */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +19,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { extractZip, readSjisCsv, sha256File } from '../../medical-kb/scripts/lib/util.mjs';
-import { ensureExtractedDir, EXTRACT_STAMP } from '../../medical-kb/scripts/lib/edt.mjs';
+import { ensureExtractedDir, EXTRACT_STAMP, SOURCE_ZIPS, hasSourceZip, fetchHint, loadIkaMaster, loadIyakuhinMaster, loadKizaiMaster, loadEdtTables } from '../../medical-kb/scripts/lib/edt.mjs';
+import { execFileSync } from 'node:child_process';
 
 const KB = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'medical-kb');
 const MASTERS = join(KB, 'data', 'sources', 'r08', 'masters');
@@ -130,6 +133,60 @@ for (const ed of EDITIONS) {
         assert.ok(rows.length > 0 && rows.every(r => r.length === COLS[f.split(' ')[0]]), f);
       }
     } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+}
+
+/* ---- 原典を置かない clone での振る舞い(2026-12-08、medical-kb/README.md「出典と利用条件」) ---- */
+// 診療報酬情報提供サービス(shinryohoshu.mhlw.go.jp)由来の 13 件。再配布の可否が未確認のため置かない
+const SHINRYOHOSHU = [
+  'master_ika_s.zip', 'master_iyakuhin_y.zip', 'master_kizai_t.zip', 'master_comment_c.zip',
+  'table_kihon_r.zip', 'table_kihon_kasan_r2.zip', 'table_santei_gendo_r3.zip', 'table_heisantei_haihan_r4.zip', 'table_shisetsu_kijun_r5.zip',
+  'spec_R08rec1.pdf', 'spec_R08rec2.pdf', 'spec_R08rec3.pdf', 'shinryohoshu_top.html',
+];
+
+let tracked = null;
+try { tracked = execFileSync('git', ['ls-files', '--', 'data/sources/r08/masters'], { cwd: KB, encoding: 'utf8' }); } catch { /* git の無い環境 */ }
+test('masters/ の原典はリポジトリで追跡しない', { skip: tracked === null ? 'git が使えない' : false }, () => {
+  assert.equal(tracked.trim(), '', '追跡されている原典がある(.gitignore と README「出典と利用条件」)');
+});
+
+test('原典の取得の手順は manifest の文書 id を指す', () => {
+  for (const file of Object.values(SOURCE_ZIPS)) {
+    assert.match(fetchHint('r08', file), /--rev r08 --only r08-[\w-]+$/, file);
+  }
+});
+
+const LOADERS = [['ika', loadIkaMaster], ['iyakuhin', loadIyakuhinMaster], ['kizai', loadKizaiMaster], ['edt', loadEdtTables]];
+for (const [key, load] of LOADERS) {
+  const file = SOURCE_ZIPS[key];
+  test(`原典 ${file} が手元に無ければ、読込は取得の手順を添えて止まる(展開先だけが残っていても読まない)`, { skip: hasSourceZip('r08', file) ? `原典 ${file} が手元にある` : false }, () => {
+    // 古い展開先だけが残っている形を作る(ZIP が無いので .gitignore の *_x。作ったものだけを消す)
+    const dir = join(MASTERS, file.replace(/\.zip$/, '_x'));
+    const madeMasters = !existsSync(MASTERS);
+    const madeDir = !existsSync(dir);
+    try {
+      if (madeDir) {
+        mkdirSync(join(dir, 'tensuhyo_02'), { recursive: true });
+        writeFileSync(join(dir, 's_old.csv'), '');
+      }
+      assert.throws(() => load('r08'), /手元に無い.*fetch_sources\.mjs --rev r08 --only r08-/);
+    } finally {
+      if (madeMasters) rmSync(MASTERS, { recursive: true, force: true });
+      else if (madeDir) rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
+
+for (const file of SHINRYOHOSHU) {
+  const path = join(MASTERS, file);
+  const have = existsSync(path); // 手元にあるのに sha256 が違えば、skip ではなく失敗にする
+  test(`原典 ${file}: 手元にあれば sha256 が retrieval-log と合う`, { skip: have ? false : `原典 ${file} が手元にない。再配布の可否が未確認のためリポジトリに置かない(medical-kb/README.md「出典と利用条件」)` }, () => {
+    // fetch_sources は取得のたびに retrieval-log に行を足す。同じ dest のどの行とも合うこと(発行元で差し替わった版を取り直すと、
+    // 前の行と食い違って落ちる。新しい版を取り込むときは update-guide の手順で旧版の行の dest を退避先に直す)
+    const entries = LOG.filter(e => e.dest === `data/sources/r08/masters/${file}`);
+    assert.ok(entries.length > 0, 'retrieval-log に取得の記録がある');
+    const sha = sha256File(path);
+    for (const e of entries) assert.equal(sha, e.sha256, `原典の sha256(retrieval-log ${e.retrieved_at} の行)`);
   });
 }
 

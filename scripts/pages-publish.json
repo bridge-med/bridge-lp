@@ -37,6 +37,7 @@
     "index.html": "publish",
     "interview-kit": "publish",
     "ittan-horyu": "publish",
+    "insights": "publish",
     "journal": "publish",
     "karte": "publish",
     "keiji": "publish",
@@ -117,6 +118,62 @@
     {
       "pattern": "**/*.test.*",
       "note": "テスト"
+    },
+    {
+      "pattern": "film/**/README.md",
+      "note": "映像の制作メモ"
+    },
+    {
+      "pattern": "proto/**/README.md",
+      "note": "試作の制作メモ"
+    },
+    {
+      "pattern": "**/NOTES*.md",
+      "note": "映像・試作の制作メモ(絵コンテや書き出しの手順。ページからは読まない)"
+    },
+    {
+      "pattern": "proto/top-ad/BRIEF.md",
+      "note": "トップの再検討の制作指示書(内部の議論。ページからは読まない)"
+    },
+    {
+      "pattern": "clinic-flow-3d/ROADMAP.md",
+      "note": "開発の計画メモ"
+    },
+    {
+      "pattern": "clinic-flow-3d/scripts/**",
+      "note": "シミュレーションの検証スクリプト(制作用)"
+    },
+    {
+      "pattern": "film/choice/*.sh",
+      "note": "映像の書き出しスクリプト(制作用)"
+    },
+    {
+      "pattern": "film/choice/*.mjs",
+      "note": "映像の書き出しスクリプト(制作用)"
+    },
+    {
+      "pattern": "showreel/**/*.mjs",
+      "note": "映像の書き出しスクリプト(制作用。render.mjs と同じ)"
+    },
+    {
+      "pattern": "showreel/**/*.sh",
+      "note": "映像の書き出しスクリプト(制作用)"
+    },
+    {
+      "pattern": "showreel/**/*.py",
+      "note": "映像の書き出しスクリプト(制作用)"
+    },
+    {
+      "pattern": "proto/**/tools/**",
+      "note": "試作の制作用ツール(キャプチャ・確認用の画面)"
+    },
+    {
+      "pattern": "proto/top-next/media/capture/**",
+      "note": "試作の映像のキャプチャスクリプト(制作用)"
+    },
+    {
+      "pattern": "town/tools/**",
+      "note": "町の制作用ツール(キャプチャ・検証・空の書き出し)"
     },
     {
       "pattern": "cockpit-76a805/drafts/**",

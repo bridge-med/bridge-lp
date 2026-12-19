@@ -52,7 +52,7 @@ export const SITE = {
   /* 価格(すべて税込・仮設定。変更はここだけ) */
   pricing: {
     currency: 'JPY',
-    pack: { list: 4980, launch: 4980 },  // 通常価格4,980円(社長決定 2026-07-18。値引き表示なし)
+    pack: { list: 2980, launch: 2980 },  // 通常価格2,980円(社長決定 2026-12-10。2026-07-18 の4,980円から改定。値引き表示なし)
     plans: [
       {
         id: 'free',
@@ -66,34 +66,19 @@ export const SITE = {
       {
         id: 'pack',
         name: 'スターターパック(準備中)',
-        price: 4980,
+        price: 2980,
         unit: '買い切り',
         features: ['20の実務テンプレート', '使い方ガイド', 'AI活用プロンプト集', '更新版の利用(1年間)'],
         note: '決済は準備中です。開始時に告知します。',
         status: 'planned',
       },
-      {
-        id: 'member',
-        name: '個人会員(構想中)',
-        price: 2980,
-        unit: '月',
-        features: ['全テンプレートの利用', '会員限定記事', '月次振り返りの型', '新着資料の利用'],
-        note: '内容・価格は構想段階です。',
-        status: 'concept',
-      },
-      {
-        id: 'corporate',
-        name: '法人プラン(構想中)',
-        price: 98000,
-        unit: '年〜',
-        features: ['複数名・複数拠点での利用', '法人内共有', '管理職研修での利用', '導入ガイド'],
-        note: '人数・拠点数に応じて個別にご案内します。',
-        status: 'concept',
-      },
+      /* 個人会員・法人プランの料金表は外した(2026-12-10 社長決定。決済のない価格を置かない)。
+         需要を確かめてから戻す */
     ],
   },
 
-  /* 計測イベント名(計測ツール接続時にこの名前で送る) */
+  /* 端末内の記録名(window._msEvents に積むだけ)。外へ送るのは ms.js の SEND にある操作だけで、
+     いまは PRODUCT_CTA を GoatCounter のイベント pack-inquiry として送る(docs/analytics.md) */
   events: {
     PAGE_VIEW: 'page_view',
     HERO_CTA: 'hero_primary_cta_click',

@@ -25,7 +25,11 @@ export const dateNum = (iso) => iso ? Number(iso.replace(/-/g, '')) : 0;
 
 const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Crect x='16' y='12' width='32' height='40' rx='5' fill='none' stroke='%2316233E' stroke-width='3.4'/%3E%3Cpath d='M23 26h12M23 34h18M23 42h9' stroke='%2316233E' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M38 24l4 4 7-8' stroke='%23A98F63' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
 
-const THEME_SCRIPT = "(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();";
+const THEME_SCRIPT = "(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();"
+  /* 検索語・絞り込み(?q= ?cat= ?free=)は GoatCounter に送らない(プライバシーポリシー)。
+     count.js は location.search を送るため、読み込みの前に退避して URL から消す。
+     ms.js / medops.js は window.__bridgeQuery を読む。 */
+  + "(function(){try{var s=location.search;window.__bridgeQuery=s;if(s&&history.replaceState)history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}})();";
 
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">';
 
@@ -110,6 +114,9 @@ export const breadcrumbLd = (items) => ({
   })),
 });
 
+/* og:image はサイト共通の画像(images/ogp.png、1200×630)。baseUrl の一つ上がサイトの根 */
+const OG_IMAGE = new URL('../images/ogp.png', SITE.baseUrl).href;
+
 const jsonld = (objs) => objs.filter(Boolean).map((o) =>
   `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
 
@@ -135,7 +142,10 @@ export function page({ path, title, description, pageId, event, body, ld = [], h
 <meta property="og:type" content="${isHome ? 'website' : 'article'}">
 <meta property="og:url" content="${url}">
 <meta property="og:site_name" content="${esc(SITE.name)}">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <script>${THEME_SCRIPT}</script>
 ${FONTS}
 <link rel="stylesheet" href="${root}assets/medops.css">
@@ -148,6 +158,7 @@ ${header(root, pageId)}
 ${body}
 </main>
 ${footer(root)}
+<script src="${root}../shared/usage.js" defer></script>
 <script src="${root}assets/medops.js" defer></script>
 </body>
 </html>

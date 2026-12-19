@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insights — 知見 / BRIDGE</title>
+<meta name="description" content="研究、現場の経験、プロダクトの背景から得た知見を、テーマから探して読めます。Journal・Stories への入口です。">
+<link rel="canonical" href="https://bridge-med.github.io/bridge-lp/insights/">
+<meta property="og:title" content="Insights — 知見 / BRIDGE">
+<meta property="og:description" content="研究、現場の経験、プロダクトの背景から得た知見を、テーマから探して読めます。Journal・Stories への入口です。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bridge-med.github.io/bridge-lp/insights/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://bridge-med.github.io/bridge-lp/images/ogp/journal.jpg">
+<script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/bridge.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Cpath d='M8 40 C 22 18, 36 22, 50 42' stroke='%2316233E' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 47 C 34 36, 44 22, 58 17' stroke='%23A98F63' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* Insights(2026-12-16 V4 から移植。このページだけの部品。designer §6)。色は bridge.css のトークンだけ */
+.bridge-editorial{color:var(--ink);margin:0 auto;padding:clamp(120px,14vw,170px) var(--pad-x) 4rem;max-width:calc(var(--max) + 2*var(--pad-x))}
+.bridge-editorial :is(h1,h2,h3,p){margin:0}
+.bridge-editorial a{color:inherit;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:.06em}
+.bridge-editorial :focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.bridge-editorial [hidden]{display:none!important}
+.be-hero{max-width:66rem;padding-bottom:clamp(2.25rem,6vw,5rem)}
+.be-hero h1{font-family:var(--mincho);font-weight:600;font-size:clamp(2rem,5.4vw,4.2rem);line-height:1.25;letter-spacing:.02em;margin:.5em 0 .4em;text-wrap:balance}
+.be-deck{font-size:clamp(1rem,2vw,1.2rem);line-height:1.9;max-width:38em;color:var(--ink-2)}
+.be-kicker{font:700 .76rem/1.5 var(--sans);letter-spacing:.12em;color:var(--ink-3)}
+.be-feature,.be-archive,.be-more{background:var(--bg-2);padding:clamp(1.35rem,4vw,3rem)}
+.be-feature h2,.be-archive h2,.be-more h2{font-family:var(--mincho);font-weight:600;margin:.3em 0;font-size:clamp(1.3rem,2.8vw,1.9rem);line-height:1.45}
+.be-feature p:last-child,.be-archive>p{color:var(--ink-2)}
+.be-heading{margin-top:3.5rem;padding-bottom:1rem;display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:.8rem;border-bottom:1px solid var(--ink-3)}
+.be-heading h2{font-family:var(--mincho);font-weight:600;font-size:clamp(1.3rem,2.8vw,1.9rem)}
+.be-heading a{display:inline-flex;align-items:center;min-height:44px}
+.be-filter{display:flex;flex-wrap:wrap;align-items:end;gap:1rem;margin:1.3rem 0 .6rem}
+.be-filter label{display:grid;gap:.3rem;font-size:.9rem;font-weight:700;color:var(--ink-2)}
+.be-filter input,.be-filter select,.be-filter button{min-height:44px;max-width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--ink-3);padding:.45rem .65rem;border-radius:.25rem}
+.be-filter label:first-child{width:min(100%,23rem);min-width:0}
+.be-filter input{width:100%;min-width:0;box-sizing:border-box}
+.be-filter button{cursor:pointer}
+.be-count{min-height:1.5rem;font-size:.9rem;color:var(--ink-3)}
+.be-index{list-style:none;margin:0 0 3rem;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(1rem,5vw,4rem)}
+.be-article{border-bottom:1px solid var(--line);padding:1.25rem 0}
+.be-article h3{font-size:1.1rem;line-height:1.6;margin:.3rem 0!important}
+.be-article h3 a{display:inline-block;padding:.2rem 0}
+.be-article time{margin-inline-start:.55rem}
+.be-article p:last-child{line-height:1.8;color:var(--ink-2)}
+.be-more,.be-archive{margin-top:2rem}
+.be-more ul,.be-archive ul{display:flex;flex-wrap:wrap;list-style:none;padding:0;margin:.8rem 0 0;gap:.6rem 1.6rem}
+.be-more li{display:grid;gap:.15rem;max-width:26rem}
+.be-more li span{font-size:.9rem;color:var(--ink-2)}
+.be-more a,.be-archive a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+@media(max-width:680px){.be-index{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-root="../" data-page="insights">
+
+<nav class="site-nav" aria-label="グローバルナビゲーション"></nav>
+
+<main class="bridge-editorial" id="main"><header class="be-hero"><p class="be-kicker">Insights / BRIDGEの知見</p><h1>医療・経営・テクノロジーの知見</h1><p class="be-deck">臨床で生まれた問い、経営と研究の視点、プロダクトの背景を読む。</p></header>
+<section class="be-feature" data-category="経営" aria-labelledby="featured"><p class="be-kicker">入口におすすめ / 経営</p><h2 id="featured"><a href="../medops/articles/ai-for-medical-admin/index.html">AIで医療管理業務を効率化するときの注意点</a></h2><p>効率化を考える前に、扱う情報と人が確認すべき範囲を整理する。</p></section>
+<section aria-labelledby="reading"><div class="be-heading"><h2 id="reading">記事・ストーリーを読む</h2><a href="https://note.com/prime_duck4944" target="_blank" rel="noopener noreferrer">noteの記事一覧 <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></div>
+<form class="be-filter" role="search" hidden><label>キーワード<input type="search" id="be-q" placeholder="例：臨床、RehaBoard"></label><label>カテゴリ<select id="be-cat"><option value="">すべて</option><option>臨床</option><option>制度</option><option>経営</option><option>研究</option><option>キャリア</option><option>連載(創作)</option></select></label><button type="reset">クリア</button></form><p class="be-count" aria-live="polite" id="be-count"></p>
+<ul class="be-index"><li class="be-article" data-category="臨床"><p class="be-kicker">臨床</p><h3><a href="../stories/index.html#s1">三人の顔</a></h3><p>正しいことを、届く順番で。</p></li><li class="be-article" data-category="制度"><p class="be-kicker">制度</p><h3><a href="../stories/index.html#s2">門の長さ</a></h3><p>必要な人に、必要なだけ。</p></li><li class="be-article" data-category="キャリア"><p class="be-kicker">キャリア</p><h3><a href="../stories/index.html#s3">科長の背中が消えた日</a></h3><p>臨床を連れて、外へ。</p></li><li class="be-article" data-category="経営"><p class="be-kicker">経営</p><h3><a href="../stories/index.html#s4">朝礼の沈黙</a></h3><p>RehaBoardが生まれた場所。</p></li><li class="be-article" data-category="研究"><p class="be-kicker">研究</p><h3><a href="../stories/index.html#s5">数字は冷たいから、使える</a></h3><p>臨床での問いを、研究で確かめる。</p></li><li class="be-article" data-category="キャリア"><p class="be-kicker">キャリア</p><h3><a href="../stories/index.html#s6">記録がキャリアの言葉になる</a></h3><p>現場経験を、次の選択に生かす。</p></li><li class="be-article" data-category="連載(創作)"><p class="be-kicker">連載(創作) <time datetime="2026-11-04">2026-11-04</time></p><h3><a href="https://note.com/prime_duck4944/n/nc809f7c097a7" target="_blank" rel="noopener noreferrer">名前のない日｜最終話「名前のない日」 <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p>十一月三日は、よく晴れていた。駅前の花屋に、白いガーベラがあった。</p></li><li class="be-article" data-category="連載(創作)"><p class="be-kicker">連載(創作) <time datetime="2026-11-02">2026-11-02</time></p><h3><a href="https://note.com/prime_duck4944/n/n1687224d5158" target="_blank" rel="noopener noreferrer">名前のない日｜第六話「白紙」 <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p>恋人と、土曜日にもう一度話すことになった。電話を切る前、彼が言った。</p></li><li class="be-article" data-category="連載(創作)"><p class="be-kicker">連載(創作) <time datetime="2026-11-01">2026-11-01</time></p><h3><a href="https://note.com/prime_duck4944/n/nf97c68a29c50" target="_blank" rel="noopener noreferrer">名前のない日｜第五話「残された人」 <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p>母は父の日記を捨てるつもりだった。「三十七冊も置けないもの」</p></li><li class="be-article" data-category="キャリア"><p class="be-kicker">キャリア <time datetime="2026-11-01">2026-11-01</time></p><h3><a href="https://note.com/prime_duck4944/n/n768ea26d00e7" target="_blank" rel="noopener noreferrer">仕事で失敗した経験を、次の仕事に残す方法 <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p>仕事がうまくいかなかったとき、頭の中で何度も振り返ってしまうことがあります。もっと早く確認しておけばよかった。</p></li><li class="be-article" data-category="連載(創作)"><p class="be-kicker">連載(創作) <time datetime="2026-10-31">2026-10-31</time></p><h3><a href="https://note.com/prime_duck4944/n/nff7d85851877" target="_blank" rel="noopener noreferrer">名前のない日｜第四話「覚えていない私」 <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p>父の日記を一冊、東京へ持ち帰っていた。二〇二六年のものだった。</p></li><li class="be-article" data-category="経営"><p class="be-kicker">経営 <time datetime="2026-10-31">2026-10-31</time></p><h3><a href="https://note.com/prime_duck4944/n/n4d20dd57c20b" target="_blank" rel="noopener noreferrer">スタッフ同士の対立に、管理職はどこまで介入するべきか <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p>「AさんとBさんが、また揉めています」管理職として働いていると、こうした相談を受けることがあります。</p></li></ul></section>
+<section class="be-more" aria-labelledby="more"><h2 id="more">続けて読む</h2><ul><li><a href="../journal/index.html">Journal(手記)</a><span>noteの新着を、完成していない考えも含めて並べています。</span></li><li><a href="../stories/index.html">Stories</a><span>現場の場面から書いた短い話。</span></li></ul></section>
+<section class="be-archive" aria-labelledby="archive"><p class="be-kicker">Archive</p><h2 id="archive">実験のアーカイブ</h2><p>更新を停止した実験。現在のプロダクトとは分けて掲載しています。</p><ul><li><a href="../morning/index.html">Morning</a></li><li><a href="../worklog/index.html">Worklog</a></li></ul></section></main>
+
+<aside class="walk" aria-labelledby="walk-next">
+  <div class="walk-inner">
+    <div class="eyebrow" data-reveal>Where to next</div>
+    <h2 class="walk-h" id="walk-next" data-reveal>次は、どこへ歩きますか</h2>
+    <div class="walk-grid">
+      <a class="walk-card" href="../stories/index.html" data-reveal>
+        <span class="en">Stories</span><span class="t">現場の話を読む</span>
+        <p class="p">場面から書いた短い話。</p>
+      </a>
+      <a class="walk-card" href="../products/index.html" data-reveal data-reveal-delay="1">
+        <span class="en">Products</span><span class="t">道具を使ってみる</span>
+        <p class="p">仕事に使える道具と、経営を体験するゲーム。</p>
+      </a>
+      <a class="walk-card" href="../community/index.html" data-reveal data-reveal-delay="2">
+        <span class="en">Contact</span><span class="t">話をする</span>
+        <p class="p">共感も、異論も、感想も。</p>
+      </a>
+    </div>
+  </div>
+</aside>
+<footer class="site-footer"></footer>
+<script src="../shared/bridge.js" defer></script>
+<script>
+/* キーワードと分類で絞る(JS がなければ一覧がそのまま読める) */
+(() => {
+ const form = document.querySelector('.be-filter');
+ if (!form) return;
+ const query = document.getElementById('be-q'), category = document.getElementById('be-cat'), count = document.getElementById('be-count');
+ const items = [...document.querySelectorAll('.be-article,.be-feature[data-category]')];
+ const normalize = (v) => v.normalize('NFKC').toLocaleLowerCase('ja').trim();
+ const update = () => {
+   const words = normalize(query.value).split(/\s+/).filter(Boolean);
+   let found = 0;
+   for (const item of items) {
+     const match = (!category.value || category.value === item.dataset.category) &&
+       words.every((word) => normalize(item.textContent).includes(word));
+     item.hidden = !match;
+     if (match) found++;
+   }
+   count.textContent = found ? found + '件' : '該当する記事はありません。検索条件を変えてください。';
+ };
+ form.hidden = false;
+ form.addEventListener('input', update);
+ form.addEventListener('reset', () => setTimeout(update, 0));
+ form.addEventListener('submit', (event) => { event.preventDefault(); update(); });
+ update();
+})();
+</script>
+</body>
+</html>

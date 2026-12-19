@@ -1,4 +1,4 @@
-# BRIDGE Webサイト 情報設計書(IA v3.6)
+# BRIDGE Webサイト 情報設計書(IA v3.8)
 
 > 「読むサイト」から「歩くサイト」へ。
 > UI・UX・情報設計そのものが「人は自ら選び、納得して進むことで最も幸福になれる」という思想を表現する。
@@ -12,8 +12,10 @@
 ├── philosophy/         Philosophy     … 思想の全文(Why / MVV / リハとは / Thinking / Principles / Manifesto)
 ├── projects/           Projects       … 活動一覧(PMI / AI / 教育 / 研究 / アプリ開発 / 発信)+ Roadmap
 ├── products/           Products       … プロダクトカタログ(用途別・全28点)
+│   ├── guide/<id>/     使い方の案内   … 28点の案内(対象者・実際の画面・最初の3ステップ・使う前に知っておくこと・既存の起動リンク。9点は押したときだけ動く例。RehaBoard と ConsultSim は LP の中の #screen-walk・#queue-guide、クリニックタウン3D は guide/clinic-flow-3d/)
 │   ├── rehaboard/ 等   個別プロダクト … 紹介 LP(冒頭は「誰向け・何に使う・実際の画面・CTA」の型。ナビに「← 一覧へ」。v3.3)
 ├── stories/            Stories        … 選択肢が増える瞬間(患者/医療者/組織/キャリア/AI)
+├── insights/           Insights       … 知見の入口(おすすめ1本・キーワードと分類で絞る記事とStories・Journal/Storiesへ・実験のアーカイブ)
 ├── journal/            Journal        … BRIDGE Journal(note記事+タグ探索+実験室)
 ├── research/           Research       … 研究の姿勢 / 関心領域 / 業績
 ├── about/              About          … 名前の由来 / 歩み / Founder / 概要
@@ -33,7 +35,7 @@
 
 ### デスクトップ(>920px)
 - 固定ヘッダー(スクロールで背景ブラー+ボーダー)
-- 左:ロゴ(→Home) / 右:Products · Philosophy · Journal · About(テキストリンク、現在地はアンダーライン)+ Contact(ボタン)+ テーマ切替。Projects · Stories · Services はドロワーとフッターから(v2.1: 個人がプロダクトを試す導線を法人向け相談より前に置く)
+- 左:ロゴ(→Home) / 右:Products · Philosophy · Journal · About(テキストリンク、現在地はアンダーライン)+ Contact(ボタン)+ テーマ切替。Projects · Stories はドロワーとフッターから(v2.1: 個人がプロダクトを試す導線を法人向け相談より前に置く。v3.7 で Services を NAV から外した)
 - Home(町。v3.4): `.site-nav` を置かず、同じ語(NAV.en)・同じ順・同じ行き先を町の CSS で描く(`bridge.js` の `window.BRIDGE`)。町が画面にある間は時刻と止めるボタン。舞台を抜けたら小さな帯に固定(地はフッターと同じ)。ロゴはしまわない。スマホの最初の画面に一覧への文字リンクは置かない(メニューの Products とパネルの「一覧で比べる」で足りる)
 - Mega Menuは現段階では不採用(ページ数8ではフラットの方が認知負荷が低い)。ページが15を超えたら「思想/活動/道具/つながる」の4グループでMega Menu化する。
 
@@ -48,7 +50,7 @@
 
 | ページ | 役割 | 想定滞在 | 主な次の一歩 |
 |---|---|---|---|
-| Home | 町で出会う(v3.4)。最初の画面は一行・見出し「病院の外にも町がある」・島・Compass の入口(「経験を別の言葉にしてみる」と条件の一行)。建物にふれると中がひらき、道具の入口から実物へ(`#town/建物/道具` で戻ると同じ状態)。スクロールすると病院の中(3F→2F→1F の道具の札)を見て、病院を出た交差の広場の見晴らしで閉じる: 本人の言葉と名乗り → 明朝の一文 → 道の先3つ(使う=Compass / 読む=Philosophy / 話す=Community)→ 文字リンク(About#founder・Products)→ 第29条の一文。JS なしは止めた絵・`<noscript>` の28件(建物ごと)・閉じ(建物の見えないリンクと島の上の札は JS なしでは出さない)。建物にしないページ(Projects・Stories・Research・Services・Starter Kits)は共通のヘッダー・メニュー・フッターから | 30秒〜1分 | Compass / 個別プロダクト / Products / Philosophy / About / Community |
+| Home | 町で出会う(v3.4)。最初の画面は一行・見出し「病院の外にも町がある」・島・Compass の入口(「経験を別の言葉にしてみる」と条件の一行)。建物にふれると中がひらき、道具の入口から実物へ(`#town/建物/道具` で戻ると同じ状態)。スクロールすると病院の中(3F→2F→1F の道具の札)を見て、病院を出た交差の広場の見晴らしで閉じる: 本人の言葉と名乗り → 明朝の一文 → 道の先3つ(使う=Compass / 読む=Philosophy / 話す=Community)→ 文字リンク(About#founder・Products)→ 第29条の一文。JS なしは止めた絵・`<noscript>` の28件(建物ごと)・閉じ(建物の見えないリンクと島の上の札は JS なしでは出さない)。建物にしないページ(Projects・Stories・Research・Starter Kits)は共通のヘッダー・メニュー・フッターから | 30秒〜1分 | Compass / 個別プロダクト / Products / Philosophy / About / Community |
 | Philosophy | 思想の全文。共感の醸成 | 5〜10分 | Projects / Stories / Community |
 | Projects | 思想が動いている証拠 | 2〜3分 | Products / Research / Journal |
 | Products | 主役(まず試すなら3点: Compass 大・クリニックタウン3D と掲示じたく 中。理由を一文ずつ)と、全28点を探す密な一覧(用途6節の行型)を分ける。検索窓と用途のチップで絞る(`#work` などのハッシュで来たらそのチップを選んだ状態)。各行に名前・一文・誰向け・利用条件(無料/登録/保存先)・行き先に合わせたボタン文言(本体=動詞 / 紹介=「紹介とデモを見る」/ 外部=「配布ページへ」)。状態は例外(更新休止)だけ `.chip` で | 2〜5分 | 個別プロダクト / note |
@@ -130,6 +132,8 @@
 ---
 
 ### 変更履歴
+- v3.8 (2026-12-16 起草。発効はこの改定を含む PR のマージ): 社長指示「BRIDGE公式サイト改修の引き継ぎ」(なぎの改修案 V4 の選択的移植)。Home はスクロールの導入(灯りの区間・病院の中の舞台)を作らず、最初の画面から建物をひらける(html.town-direct)。最初の画面の Compass の入口は残し、「BRIDGEを探索する」で島の下の建物一覧(6か所)へ。×/Esc で、ひらく前の位置とフォーカスへ戻る。ヘッダーは Products · Philosophy · Projects · Insights · About(+Contact)。Insights を新設(Journal・Stories の入口)、Journal はドロワーとフッターへ。products/guide/ を新設。§1 の木・§3 のヘッダーの記述は本改定の内容に読み替える(本文の全面改稿は別便)
+- v3.7 (2026-12-09): 仕事の依頼の受付を止めた(勤務先の規定の照会で、医療機関の業務改善の受託・相談が不可。bridge-hq D-2026-057。社長「services も止める」)。Services を NAV・フッター・sitemap から外し、ページは「いまは受けていない」の短い案内(noindex)にして残す。紹介 LP 3 件(RehaBoard・MedBoard・ConsultSim)の「自施設で導入を相談する」、Community の 04 Build、Starter Kits・Nidodema・医療管理職スターター・医療管理実務ライブラリから Services への導線を外した
 - v3.6 (2026-11-01 起草・2026-11-01 発効=PR #177 のマージ): 町の先(社長 方向 B)。町から移った先(Products・アトリエと広場の行き先4ページのパンくず、紹介 LP の戻り道、Compass)に、来た建物へ戻る道を1回だけ出す(「← 町の{建物}へ戻る」。建物をひらいていなければ「← 町へ戻る」。押すと履歴を1つ戻り、履歴がなければ `index.html#town/<建物>/<道具>` へ)。町のパネルの「質問に答える」から Compass へ来た人は、導入を飛ばして職種の画面から。ブラウザの戻るは従来どおり、建物と道具がひらいた町へ。プロダクトの画面19件は変えない(第30条の2。ブラウザの戻るが受ける)
 - v3.5 (2026-10-30): フッターの Privacy の行き先を、キャリアログの文書(`legal/privacy.html`。ストア審査の URL なので動かさない)から、公式サイトのポリシー `legal/site-privacy.html` に移した(社長「A」)。NAV には足さない(フッターの下の行だけ)
 - v3.4 (2026-10-28): トップを町(ひらく町 v7)に(社長「本番環境いこう、全部推奨で」)。§1・§2(Home の問い「どこから歩く?」・Home = 町で出会う)・§3(町のヘッダーは NAV から)・§4・§5・§10 を町に。提案は `proto/top-ad/hiraku3/ia/README.md` の g。§11 は改定不要(写しの「1ページ1枚」は第22条 v1.4 でトップに適用しない。町の中の実画面も加工せず、色を枠の外へ持ち出さない)
