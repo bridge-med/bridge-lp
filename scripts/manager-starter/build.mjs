@@ -14,7 +14,7 @@ import { SITE, PROFESSIONS, EXPERIENCE, FORMATS, fmtPrice } from '../../manager-
 import { CATEGORIES } from '../../manager-starter/data/categories.mjs';
 import { publishedTemplates, packTemplates, getTemplate } from '../../manager-starter/data/templates.mjs';
 import { publishedArticles } from '../../manager-starter/data/articles.mjs';
-import { PRODUCT } from '../../manager-starter/data/product.mjs';
+import { PRODUCT, DECISIONS, TOKUSHOHO, COMPAT } from '../../manager-starter/data/product.mjs';
 import { DIAG } from '../../manager-starter/data/diagnosis.mjs';
 import { publishedProfessions } from '../../manager-starter/data/professions.mjs';
 import {
@@ -63,12 +63,50 @@ const articleRelatedIds = (a, n = 2) => {
 };
 
 const packAvailable = PRODUCT.status === 'published';
-/* 販売中の切り替え。data/product.mjs の availability を 'available' にし、purchaseUrl に note の販売記事の URL を入れたときだけ true。
-   空の間は「決済準備中」の表示のまま(生成物は変わらない)。文面は bridge-hq ops/phase8/manager-pack/lp-patch.md による */
-const packOnSale = packAvailable && PRODUCT.availability === 'available' && /^https:\/\/note\.com\//.test(PRODUCT.purchaseUrl || '');
+/* 販売中の切り替え。data/product.mjs の purchaseUrl に note の販売記事の URL を入れたときだけ true(1か所)。
+   空の間は「決済準備中」の表示のまま。文面は bridge-hq ops/phase8/manager-pack/lp-patch.md と
+   audits/2026-12-13-duet-pack-launch/05-lp-change-spec.md による */
+if (PRODUCT.purchaseUrl && !/^https:\/\/note\.com\//.test(PRODUCT.purchaseUrl)) throw new Error('product.mjs: purchaseUrl は https://note.com/ で始まる販売記事の URL にする(空なら販売前の表示)');
+const packOnSale = packAvailable && /^https:\/\/note\.com\//.test(PRODUCT.purchaseUrl || '');
+/* 経営者の判断待ちの事項(product.mjs の DECISIONS)。既定の値では、公開の文はこれまでと変わらない */
+for (const [k, ok] of [['scope', ['split', 'corp', 'facility']], ['delivery', ['link', 'attach']], ['tokushoho', [null, 'note', 'site']]]) {
+  if (!ok.includes(DECISIONS[k])) throw new Error(`product.mjs: DECISIONS.${k} は ${ok.map(String).join(' / ')} のどれか`);
+}
+/* 規約 第5条で「決済の開始時に特定商取引法に基づく表記を掲載する」と約束している。置き場所が決まるまで販売に切り替えない */
+if (packOnSale && !DECISIONS.tokushoho) throw new Error('product.mjs: 販売に切り替える前に DECISIONS.tokushoho を決める(note / site)');
+const tokushohoPage = packAvailable && DECISIONS.tokushoho === 'site';
+if (tokushohoPage && (!TOKUSHOHO.seller || (!TOKUSHOHO.onRequest && (!TOKUSHOHO.address || !TOKUSHOHO.phone)))) throw new Error('product.mjs: TOKUSHOHO の販売者(と、開示の請求によらない場合は住所・電話)が空欄');
+const byAttach = DECISIONS.delivery === 'attach';
+const UPDATE_A = byAttach
+  ? '購入から1年間、新しい版を追加の費用なしで受け取れます。note の販売記事のファイルを差し替え、記事の冒頭と X で知らせます。'
+  : '購入から1年間、新しい版を追加の費用なしで受け取れます。同じ受け取りのリンクの先を差し替え、note の記事と X で知らせます。';
+/* 使える範囲(DECISIONS.scope)で変わる文。split はこれまでの公開の文のまま */
+const SCOPE_SITE = {
+  split: {
+    faqTop: '有料パックは1法人内での共有・複数拠点での利用を想定しています。',
+    faqPage: '有料パックは1法人内での共有・複数拠点での利用を想定しています(法人外への配布・転売は不可)。',
+    corpContract: '法人プランを構想中です。新任管理職教育での利用を先行して検討したい場合は、購入のお問い合わせとしてご連絡ください。',
+    corpPage: '法人購入では1法人内の共有・複数拠点での利用を想定しています。',
+    terms: '購入時に示す利用条件(個人購入=購入者の所属施設内、法人購入=1法人内)',
+  },
+  corp: {
+    faqTop: '有料パックは、1回の購入で、所属する法人の中で使えます。',
+    faqPage: '有料パックは、1回の購入で、所属する法人の中で使えます(法人の外への配布・転売は不可)。',
+    corpContract: '1回の購入で、所属する法人の中で使えます。請求書での支払いなど、法人向けの購入の方法はまだ用意していません。',
+    corpPage: '1回の購入で、所属する法人の中で使えます(拠点数の制限なし)。',
+    terms: '購入時に示す利用条件(1回の購入で、購入者が所属する法人の中)',
+  },
+  facility: {
+    faqTop: '有料パックは、1回の購入で、所属する施設の中で使えます。',
+    faqPage: '有料パックは、1回の購入で、所属する施設の中で使えます。別の施設で使うときは、施設ごとに購入してください(施設の外への配布・転売は不可)。',
+    corpContract: '有料パックを1回の購入で使えるのは、購入者が所属する施設の中です。請求書での支払いなど、法人向けの購入の方法はまだ用意していません。',
+    corpPage: '1回の購入で使えるのは、購入者が所属する施設の中です。別の施設で使うときは、施設ごとに購入してください。',
+    terms: '購入時に示す利用条件(1回の購入で、購入者が所属する施設の中)',
+  },
+}[DECISIONS.scope];
 const buyLink = (cls, label) => `<a class="${cls}" href="${PRODUCT.purchaseUrl}" target="_blank" rel="noopener noreferrer" data-goatcounter-click="manager-pack-purchase" data-goatcounter-title="スターターパックを購入する">${label} ↗</a>`;
 const REFUND_A = PRODUCT.refundable === false
-  ? 'ファイルを受け取った後の返金は受けていません。購入の前に、サンプルと「含まれないもの」を確認してください。'
+  ? 'ファイルを受け取った後の返金には応じていません。購入の前に、サンプルと「含まれないもの」を確認してください。'
   : '返金は、販売先の note の返金の仕組みによります。条件は note の販売記事とヘルプをご確認ください。';
 
 /* ================================================================
@@ -318,7 +356,7 @@ ${packAvailable ? `
     <div class="faq" style="margin-top:12px">
       <details><summary>Excelやパソコンが苦手でも使えますか</summary><div class="a">使えます。無料テンプレートはページ上でそのまま読め、コピーして使えます。関数の知識は不要で、印刷して手書きでも機能します。</div></details>
       <details><summary>どの職種でも使えますか</summary><div class="a">看護師・リハビリ職・医療事務・訪問看護など医療専門職に共通の構造で作っています。職種で変わる部分(数字・教育項目など)は記入式です。</div></details>
-      <details><summary>法人内で共有できますか</summary><div class="a">無料テンプレートは院内・法人内で自由に共有できます。有料パックは1法人内での共有・複数拠点での利用を想定しています。</div></details>
+      <details><summary>法人内で共有できますか</summary><div class="a">無料テンプレートは院内・法人内で自由に共有できます。${SCOPE_SITE.faqTop}</div></details>
       <details><summary>返金はできますか</summary><div class="a">${(packOnSale || PRODUCT.refundable === false) ? REFUND_A : 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルを購入前に確認できるようにし、正式な条件を利用規約に明記します。'}</div></details>
     </div>
     <p class="sec-more"><a class="btn ghost small" href="faq/index.html">すべての質問を見る</a></p>
@@ -580,7 +618,7 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
     <div class="pack-group">
       <div class="h">${esc(g)}</div>
       <ul class="files">
-        ${packItems.filter((i) => i.packCategory === g).map((i, n) => `<li><span class="n">${String(n + 1).padStart(2, '0')}</span><span class="fn">${esc(i.title)}</span><span class="fp">${esc(i.purpose)} / 使うタイミング: ${esc(i.timing)}</span><span class="chip">${(i.formats || []).map(formatLabel).map(esc).join('・')}</span></li>`).join('\n        ')}
+        ${packItems.filter((i) => i.packCategory === g).map((i) => `<li><span class="n">${esc(i.no)}</span><span class="fn">${esc(i.title)}</span><span class="fp">${esc(i.purpose)} / 使うタイミング: ${esc(i.timing)}</span><span class="chip">${(i.formats || []).map(formatLabel).map(esc).join('・')}</span></li>`).join('\n        ')}
       </ul>
     </div>`).join('')}
     <h2 id="sample">サンプル</h2>
@@ -597,7 +635,7 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
     <ul>${PRODUCT.notIncluded.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <h2 id="faq">よくある質問</h2>
     <div class="faq">
-      ${PRODUCT.faq.map((f) => (!packOnSale ? f : f.q === '更新版は利用できますか' ? { q: f.q, a: '購入から1年間、新しい版を追加の費用なしで受け取れます。同じ受け取りのリンクの先を差し替え、note の記事と X で知らせます。' } : f.q === '返金はできますか' ? { q: f.q, a: REFUND_A } : f)).map((f) => `<details><summary>${esc(f.q)}</summary><div class="a">${esc(f.a)}</div></details>`).join('\n      ')}
+      ${PRODUCT.faq.map((f) => (!packOnSale ? f : f.q === '更新版は利用できますか' ? { q: f.q, a: UPDATE_A } : f.q === '返金はできますか' ? { q: f.q, a: REFUND_A } : f)).concat(packOnSale ? [{ q: 'どこで買えますか', a: 'note の販売記事で買えます。支払いの方法は note が用意するものです。' }] : []).map((f) => `<details><summary>${esc(f.q)}</summary><div class="a">${esc(f.a)}</div></details>`).join('\n      ')}
     </div>
     <h2 id="license">利用条件</h2>
     <ul>
@@ -615,7 +653,8 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
       </div>
       ${packOnSale ? buyLink('btn primary', 'note で購入する') : `<button class="btn primary" data-buy="${PRODUCT.id}">購入方法を問い合わせる</button>`}
       <a class="btn ghost" href="#sample">サンプルを確認する</a>
-      <p class="note">${packOnSale ? 'note の有料記事で購入します。購入すると、記事の続きに、ファイルを受け取るリンクと使い始めの手順が出ます。' : 'オンライン決済は準備中です。先行して利用したい場合は、お問い合わせから連絡してください。個別に案内します。'}</p>
+      <p class="note">${packOnSale ? (byAttach ? 'note の有料記事で購入します。購入すると、記事の続きに、ファイルと使い始めの手順が出ます。' : 'note の有料記事で購入します。購入すると、記事の続きに、ファイルを受け取るリンクと使い始めの手順が出ます。') : 'オンライン決済は準備中です。先行して利用したい場合は、お問い合わせから連絡してください。個別に案内します。'}</p>
+      <p class="note">購入の前に: <a href="${root}templates/index.html" style="text-decoration:underline">無料テンプレート</a>${tpls.length}点で、職場に合うかを先に確かめられます。受け取った後の返金には応じていません。${esc(COMPAT)}${tokushohoPage ? `<br><a href="${root}legal/tokushoho.html" style="text-decoration:underline">特定商取引法に基づく表記</a>` : ''}</p>
     </div>
     <div class="side-box">
       <div class="h">この商品について</div>
@@ -860,14 +899,14 @@ ${breadcrumbs(root, [['運営者について', null]])}
     ['Excelが苦手でも使えますか', '使えます。無料テンプレートはページ上でそのまま読め、コピーして使えます。関数の知識は不要で、印刷して手書きでも機能します。'],
     ['スマートフォンだけで利用できますか', 'できます。全ページをスマートフォン前提で作っています。シートに記入する段階では、印刷またはPCでの編集が現実的です。'],
     ['テンプレートは編集できますか', 'できます。むしろ職場の規程・実態に合わせて編集して使う前提です。項目を削ることも編集です。'],
-    ['法人内で共有できますか', '無料テンプレートは院内・法人内で自由に共有できます。有料パックは1法人内での共有・複数拠点での利用を想定しています(法人外への配布・転売は不可)。'],
+    ['法人内で共有できますか', '無料テンプレートは院内・法人内で自由に共有できます。' + SCOPE_SITE.faqPage],
     ['人事評価へそのまま使えますか', 'そのままは使えません。評価制度は法人ごとに定められているためです。面談記録や業務分担表は、評価の際の事実確認の材料として使えます。'],
     ['1on1記録へ個人情報を書いてもよいですか', '業務に必要な最小限に留めてください。健康・家庭の情報は、本人が業務調整のために共有した事実のみを必要最小限で記録し、保管場所の閲覧範囲を確認する運用をおすすめします。'],
     ['AIへ部下の情報を入力してよいですか', '入力しないでください。職員の実名・評価・健康情報・面談記録は入力禁止が原則です。固有名詞を置き換えた抽象的な形での利用方法をAI利用ルール(1枚版)にまとめています。'],
     ['管理職の悩みを個別相談できますか', '受けていません。このサイトが届けるのは資料までです。職場の規程と実態に合わせて編集して使ってください。'],
-    ['更新版は利用できますか', packOnSale ? '有料パックは購入から1年間、新しい版を追加の費用なしで受け取れます。同じ受け取りのリンクの先を差し替え、note の記事と X で知らせます。' : '有料パックは購入から1年間、更新版を追加費用なしで利用できる方針です。提供方法は販売開始時に案内します。'],
+    ['更新版は利用できますか', packOnSale ? '有料パックは、' + UPDATE_A : '有料パックは購入から1年間、更新版を追加費用なしで利用できる方針です。提供方法は販売開始時に案内します。'],
     ['返金はできますか', (packOnSale || PRODUCT.refundable === false) ? REFUND_A : 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルと「含まれないもの」を購入前に確認できるようにし、正式な条件を利用規約に明記します。'],
-    ['法人契約はできますか', '法人プランを構想中です。新任管理職教育での利用を先行して検討したい場合は、購入のお問い合わせとしてご連絡ください。'],
+    ['法人契約はできますか', SCOPE_SITE.corpContract],
   ];
   const body = `
 ${breadcrumbs(root, [['よくある質問', null]])}
@@ -1020,7 +1059,7 @@ ${breadcrumbs(root, [['法人・教育担当の方へ', null]])}
     <h2>利用の形</h2>
     <ul>
       <li><strong>いますぐ(無料)</strong> — 無料テンプレートと記事は法人内で自由に共有できます。新任管理職に<a href="${root}templates/first-7days-checklist/index.html">7日チェックリスト</a>と<a href="${root}check/index.html">現在地チェック</a>を案内するところから始められます。</li>
-      ${packAvailable ? `<li><strong>スターターパック${packOnSale ? '' : '(決済準備中)'}</strong> — 20種の実務シート一式。法人購入では1法人内の共有・複数拠点での利用を想定しています。<a href="${root}pack/index.html">内容はこちら</a>。</li>` : ''}
+      ${packAvailable ? `<li><strong>スターターパック${packOnSale ? '' : '(決済準備中)'}</strong> — 20種の実務シート一式。${SCOPE_SITE.corpPage}<a href="${root}pack/index.html">内容はこちら</a>。</li>` : ''}
       <li><strong>法人プラン(構想中)</strong> — 複数名利用・研修利用・導入ガイドを含む年間契約を構想しています。内容も価格もまだ決めておらず、法人での購入のお問い合わせを参考に固めていきます。</li>
     </ul>
     <h2>お引き受けできないこと</h2>
@@ -1048,7 +1087,9 @@ ${breadcrumbs(root, [['法人・教育担当の方へ', null]])}
    法務3枚(medopsと同一水準の仮文面。専門家確認は両サイト分を
    1回で行う——台帳の申し送り参照)
    ================================================================ */
-const legalPage = (file, title, description, bodyHtml) => {
+/* 規約の文(第2条の利用範囲、第5条)が DECISIONS や販売の切り替えで変わるときは、この日付も合わせて変える */
+const LEGAL_REVISED = '2026年12月10日';
+const legalPage = (file, title, description, bodyHtml, dates = '') => {
   const root = '../';
   out(`legal/${file}`, page({
     path: `legal/${file}`,
@@ -1061,7 +1102,7 @@ ${breadcrumbs(root, [[title, null]])}
 <div class="wrap text-wrap prose" style="padding-bottom:50px">
 <!-- 仮文面。本番公開(決済開始)前に弁護士等の専門家確認が必要(medops法務3枚と同時に) -->
 ${bodyHtml}
-<p style="font-size:12px;color:var(--ink-3)">制定日: 2026年7月18日 / 改定日: 2026年12月10日</p>
+<p style="font-size:12px;color:var(--ink-3)">${dates || '制定日: 2026年7月18日 / 改定日: ' + LEGAL_REVISED}</p>
 </div>`,
     ld: [breadcrumbLd([[title, `legal/${file}`]])],
   }));
@@ -1076,7 +1117,7 @@ legalPage('terms.html', '利用規約',
 <ul>
 <li>本サービスのコンテンツの著作権は当方に帰属します。</li>
 <li>無料テンプレートは、利用者の所属する施設・法人内での業務利用の範囲で、複製・編集して利用できます。</li>
-<li>有料コンテンツは、購入時に示す利用条件(個人購入=購入者の所属施設内、法人購入=1法人内)の範囲で利用できます。</li>
+<li>有料コンテンツは、${SCOPE_SITE.terms}の範囲で利用できます。</li>
 <li>形式を問わず、第三者への再配布・転売・公衆送信(SNS・ブログ等への転載を含む)はできません。</li>
 </ul>
 <h2>第3条(禁止事項)</h2>
@@ -1088,7 +1129,9 @@ legalPage('terms.html', '利用規約',
 <h2>第4条(セルフチェックの位置づけ)</h2>
 <p>本サービスのセルフチェックは、管理職業務の整理を目的とするものであり、医学的・心理学的な診断ではありません。回答内容は利用者の端末上で処理され、当方は取得しません。</p>
 <h2>第5条(有料コンテンツ)</h2>
-<p>${packOnSale ? '有料コンテンツは note で販売します。価格・提供の方法・返金の条件は、各商品ページと note の販売記事に定めます。' : '有料コンテンツの価格・提供方法・返金条件は、各商品ページおよび決済時の案内に定めます。オンライン決済の開始時に、特定商取引法に基づく表記を本サービス上に掲載します。'}</p>
+<p>${packOnSale
+    ? '有料コンテンツは note で販売します。価格・提供の方法・返金の条件は、各商品ページと note の販売記事に定めます。' + (tokushohoPage ? '特定商取引法に基づく表記は<a href="tokushoho.html">こちら</a>に掲載しています。' : '特定商取引法に基づく表記は、note の販売記事に掲載しています。')
+    : '有料コンテンツの価格・提供方法・返金条件は、各商品ページおよび決済時の案内に定めます。' + (tokushohoPage ? '特定商取引法に基づく表記は<a href="tokushoho.html">こちら</a>に掲載しています。' : 'オンライン決済の開始時に、特定商取引法に基づく表記を本サービス上に掲載します。')}</p>
 <h2>第6条(免責)</h2>
 <p>当方は、コンテンツの正確性・最新性・特定目的への適合性を保証しません。コンテンツの利用により生じた損害について、当方は故意または重過失がある場合を除き責任を負いません。くわしくは<a href="disclaimer.html">免責事項</a>をご覧ください。</p>
 <h2>第7条(規約の変更)</h2>
@@ -1132,6 +1175,30 @@ legalPage('disclaimer.html', '免責事項',
 <p>本サービスのセルフチェックは管理職業務の整理を目的としたもので、医学的・心理学的な診断ではありません。結果は目安であり、人事上の判断・評価の根拠として利用しないでください。</p>
 <h2>5. 生成AIの利用について</h2>
 <p>本サービスの資料を生成AIと組み合わせて利用する場合、職員の実名・評価・健康情報、患者情報、公表前の経営情報を入力しないでください。AIの出力をそのまま人事判断に利用しないでください。</p>`);
+
+/* 特定商取引法に基づく表記(DECISIONS.tokushoho が 'site' のときだけ生成。既定では作らない)。
+   項目は note の販売記事の表と同じ(bridge-hq ops/phase11/manager-pack-v1.2/tokushoho-draft.md)。法的な十分さは専門家の確認が要る */
+if (tokushohoPage) {
+  const rows = [
+    ['販売者', esc(TOKUSHOHO.seller)],
+    ...(TOKUSHOHO.onRequest
+      ? [['所在地・電話', '請求があれば、遅滞なく開示します。請求は<a href="../../community/index.html">お問い合わせ</a>、または note の窓口で受け付けています。']]
+      : [['所在地', esc(TOKUSHOHO.address)], ['電話番号', esc(TOKUSHOHO.phone)]]),
+    ['商品', esc(PRODUCT.title) + '(Excel・Word のファイル' + packItems.length + '点と、使い始めの案内)'],
+    ['販売価格', fmtPrice(P.launch) + '(税込)'],
+    ['ほかの費用', 'インターネットの通信料'],
+    ['支払い', '購入の手続きのときに、note が用意する方法で支払います。'],
+    ['引き渡し', byAttach ? '支払いの手続きが終わると、すぐに note の記事の続きでファイルを受け取れます。' : '支払いの手続きが終わると、すぐに note の記事の続きに、ファイルを受け取るリンクが出ます。'],
+    ['返品・返金', 'デジタルのファイルのため、受け取った後の返品・返金には応じていません。'],
+    ['動作環境', 'Excel の形式(.xlsx)と Word の形式(.docx)のファイルです。マクロは使っていません。' + esc(COMPAT)],
+    ['販売の場所', packOnSale ? `<a href="${PRODUCT.purchaseUrl}" target="_blank" rel="noopener noreferrer">note の販売記事 ↗</a>` : 'note の有料記事(販売の開始前です)'],
+    ['問い合わせ', '<a href="../../community/index.html">お問い合わせ</a>'],
+  ];
+  legalPage('tokushoho.html', '特定商取引法に基づく表記',
+    SITE.name + 'の有料コンテンツについての、特定商取引法に基づく表記です。', `
+<div class="sample-kv"><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>`,
+    '掲載日: ' + dateJp(PRODUCT.releaseDate || PRODUCT.updatedAt));
+}
 
 /* ================================================================
    sitemap.xml のマーカー区間を更新

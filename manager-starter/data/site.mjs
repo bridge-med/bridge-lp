@@ -15,6 +15,8 @@
    統合するかどうかの将来判断は台帳の未決事項として社長へ。
    ================================================================ */
 
+import { DECISIONS } from './product.mjs';
+
 export const SITE = {
   /* ブランド */
   name: '医療管理職スターター',
@@ -68,7 +70,7 @@ export const SITE = {
         name: 'スターターパック(準備中)',
         price: 2980,
         unit: '買い切り',
-        features: ['20の実務テンプレート', '使い方ガイド', 'AI活用プロンプト集', '更新版の利用(1年間)'],
+        features: ['20の実務テンプレート(AI活用プロンプト集を含む)', '使い方ガイド(00 はじめにお読みください)', '更新版の利用(1年間)'],
         note: '決済は準備中です。開始時に告知します。',
         status: 'planned',
       },
@@ -130,6 +132,8 @@ export const FOOTER_LINKS = {
     { label: '利用規約', href: 'legal/terms.html' },
     { label: 'プライバシーポリシー', href: 'legal/privacy.html' },
     { label: '免責事項', href: 'legal/disclaimer.html' },
+    /* 特定商取引法に基づく表記は、product.mjs の DECISIONS.tokushoho が 'site' のときだけ足す(頁も、そのときだけ作る) */
+    ...(DECISIONS.tokushoho === 'site' ? [{ label: '特定商取引法に基づく表記', href: 'legal/tokushoho.html' }] : []),
   ],
 };
 
