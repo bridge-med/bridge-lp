@@ -26,7 +26,7 @@ export const PRODUCTS = [
       why: '更新を休止中。公開版はビルド済みで、作り直しの可否は経営者の判断待ち',
       items: [
         { suite: 'weight', has: /./ }, { suite: 'a11y', has: /^color-contrast/ },
-        { suite: 'load', has: /React error #418/ }, { suite: 'fault', has: /React error #418|エラー: quota/ },
+        { suite: 'load', has: /React error #418/ }, { suite: 'fault', has: /React error #418|エラー: (QuotaExceededError: )?quota/ },
       ],
     },
   }),
