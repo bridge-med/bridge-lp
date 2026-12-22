@@ -73,6 +73,26 @@ export function merge(was, mine, theirs) {
   };
 }
 
+/* 端末へ書く。last は、画面の内容に取り込み済みの保存の原文。ほかのタブが書いていたら先に合わせ、
+   合わせた相手の版を次の基準にする(書き込みに失敗しても、二度は合わせない)。keepBad(raw) は読めない原文を退避できたら true */
+export function writeState(store, last, state, keepBad) {
+  const out = { ok: false, state, last };
+  try {
+    const now = store.getItem(KEY);
+    if (now !== out.last) {
+      const theirs = load(now);
+      if (!theirs.unreadable) out.state = merge(load(out.last).state, out.state, theirs.state);
+      else if (!keepBad(now)) return out;
+      out.last = now;
+    }
+    const next = JSON.stringify(out.state);
+    store.setItem(KEY, next);
+    out.last = next;
+    out.ok = true;
+  } catch (e) { /* 呼ぶ側が「保存できていない」と伝える */ }
+  return out;
+}
+
 /* 控え(別の端末へ移す・手元に残す)。unread は、読み取れなかった前の記録の原文 */
 export const BACKUP_APP = 'bridge-manager-starter';
 export const toBackup = (state, unread) => JSON.stringify({ app: BACKUP_APP, kind: '90days', exported: new Date().toISOString(), state, ...(unread ? { unread } : {}) }, null, 1);

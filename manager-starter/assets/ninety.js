@@ -1,6 +1,6 @@
 /* 最初の90日 — 画面の操作。項目の HTML は build.mjs が作ってある。
    記録は端末の localStorage だけ。この頁から外へ送る操作はない */
-import { KEY, BACKUP_KEY, emptyState, load, merge, isEmpty, toBackup, readBackup, toISO, dayNumber, phaseOf, statusText, nextThree, leftBefore, summary, summaryText } from './ninety-core.mjs';
+import { KEY, BACKUP_KEY, emptyState, load, writeState, isEmpty, toBackup, readBackup, toISO, dayNumber, phaseOf, statusText, nextThree, leftBefore, summary, summaryText } from './ninety-core.mjs';
 import { ITEMS, PHASES } from '../data/ninety.mjs';
 
 const $ = (s) => document.querySelector(s);
@@ -18,26 +18,24 @@ let dirty = false;  /* 画面の記録が、端末にまだ保存できていな
 const setDirty = (v) => { dirty = v; $('#dSave').hidden = !v; $('#dSaveText').textContent = v ? FAILED : ''; };
 const keep = (raw) => { try { localStorage.setItem(BACKUP_KEY, raw); unkept = null; } catch (e) { unkept = raw; } return unkept === null; };
 
+/* 読み込みを戻せるのは、次に何かが変わるまで(記入、消去、別のタブの更新) */
+let beforeImport = null;
+const dropUndo = () => { beforeImport = null; $('#dUndo').hidden = true; };
+
 /* 保存できたら true。失敗しても次の操作でまた試す */
 const save = () => {
-  $('#dUndo').hidden = true;
+  dropUndo();
+  let ok = false;
   try {
-    if (unkept !== null && !keep(unkept)) throw new Error('full');
-    const now = localStorage.getItem(KEY);
-    if (now !== last) {
-      const theirs = load(now);
-      if (theirs.unreadable) { if (!keep(now)) throw new Error('full'); }
-      else { state = merge(load(last).state, state, theirs.state); fill(); paint(); }
+    if (unkept === null || keep(unkept)) {
+      const r = writeState(localStorage, last, state, keep);
+      const moved = r.state !== state;
+      state = r.state; last = r.last; ok = r.ok;
+      if (moved) { fill(); paint(); }
     }
-    const next = JSON.stringify(state);
-    localStorage.setItem(KEY, next);
-    last = next;
-    setDirty(false);
-    return true;
-  } catch (e) {
-    setDirty(true);
-    return false;
-  }
+  } catch (e) { /* localStorage に触れない端末 */ }
+  setDirty(!ok);
+  return ok;
 };
 
 const today = () => toISO(new Date());
@@ -209,11 +207,9 @@ $('#dRetry').addEventListener('click', () => {
   if (save()) say('この端末に保存しました。');
   else $('#dSaveText').textContent = `もう一度試しましたが、保存できませんでした。${FAILED}`;
 });
-/* 読み込みは1回だけ戻せる。次に何か記入すると、戻すボタンは消える */
-let beforeImport = null;
 $('#dUndo').addEventListener('click', () => {
   if (!beforeImport) return;
-  state = beforeImport; beforeImport = null;
+  state = beforeImport;
   fill(); paint(); select(phaseOf(dayNumber(state.start, today())));
   say(save() ? '読み込む前の記録に戻しました。' : '読み込む前の内容に戻しましたが、この端末には保存できていません。');
 });
@@ -225,11 +221,12 @@ $('#dImport').addEventListener('change', async (e) => {
   try { r = file.size > 2e6 ? { ok: false, why: '「最初の90日」の控えではありません' } : readBackup(await file.text()); } catch (err) { r = { ok: false, why: 'ファイルを読めませんでした' }; }
   if (!r.ok) { say(`${r.why}。いまの記録は変えていません。`); return; }
   if (!isEmpty(state) && !confirm('いまの記録を、控えの内容に置き換えますか。すぐ後なら「元に戻す」で戻せます。')) return;
-  beforeImport = state;
+  const before = state;
   state = r.state;
   try { last = localStorage.getItem(KEY); } catch (err) { /* 下の save が伝える */ }
   fill(); paint(); select(phaseOf(dayNumber(state.start, today())));
   say(save() ? '控えを読み込みました。' : '控えを読み込みましたが、この端末には保存できていません。');
+  beforeImport = before;
   $('#dUndo').hidden = false;
 });
 $('#dClear').addEventListener('click', () => {
@@ -238,16 +235,17 @@ $('#dClear').addEventListener('click', () => {
     say('この端末の記録を消せませんでした。画面の内容もそのままです。');
     return;
   }
-  state = emptyState(); last = null; unkept = null; setDirty(false);
+  state = emptyState(); last = null; unkept = null; setDirty(false); dropUndo();
   fill(); paint(); select('p30');
   say('記録を消しました。');
 });
 window.addEventListener('beforeunload', (e) => { if (dirty && !isEmpty(state)) { e.preventDefault(); e.returnValue = ''; } });
 /* 同じ頁を2つのタブで開いたとき、古いほうで上書きしない。保存できていない自分の記入は残す */
 window.addEventListener('storage', (e) => {
-  if (e.key !== KEY) return;
+  if (e.key !== KEY && e.key !== null) return;
+  dropUndo();
   if (dirty) { save(); return; }
-  const r = load(e.newValue);
+  const r = load(e.key === null ? null : e.newValue);
   if (r.unreadable) return;
   state = r.state; last = e.newValue;
   fill(); paint();

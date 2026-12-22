@@ -123,6 +123,35 @@ const tests = {
     await page.click('#dRetry');
     assert.match(await page.textContent('#dSaveText'), /もう一度試しましたが/);
   },
+  '保存の失敗中に相手が続けて打っても、回復後は相手の最後の字になる': async (ctx) => {
+    const a = await open(ctx); const b = await open(ctx);
+    await breakSet(b);
+    await check(b, 'expect');
+    for (const v of ['ab', 'abc', 'abcd']) { await a.fill('#dAsk', v); await b.waitForFunction((x) => document.querySelector('#dAsk').value === x, v, { timeout: 2000 }).catch(() => {}); }
+    await fixSet(b); await b.click('#dRetry');
+    assert.equal((await stored(b)).ask, 'abcd');
+    assert.ok((await stored(b)).done.expect);
+  },
+  '読み込みの後に消す・別のタブが直すと、「元に戻す」は出ない': async (ctx) => {
+    const page = await open(ctx);
+    await page.fill('#dAsk', '前の人の記録');
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click('#dExport')]);
+    const text = fs.readFileSync(await d.path(), 'utf8');
+    const load = async () => { await page.setInputFiles('#dImport', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(text) }); await page.locator('#dUndo').waitFor(); };
+    await load();
+    await page.click('#dClear');
+    assert.equal(await page.isVisible('#dUndo'), false);
+    assert.equal(await stored(page), null);
+    await load();
+    const other = await open(ctx);
+    await check(other, 'time');
+    await page.waitForFunction(() => document.querySelector('#i-time input').checked);
+    assert.equal(await page.isVisible('#dUndo'), false);
+    await load();
+    await other.click('#dClear');
+    await page.waitForFunction(() => !document.querySelector('#dAsk').value);
+    assert.equal(await page.isVisible('#dUndo'), false);
+  },
 };
 
 (async () => {
