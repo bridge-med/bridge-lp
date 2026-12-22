@@ -92,7 +92,7 @@ a { color: inherit; text-decoration: none; }
   font: 600 9px/1 var(--en);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--ink-4);
+  color: var(--ink-3);
 }
 .bar-right { display: flex; align-items: center; gap: 10px; }
 .theme-btn {
@@ -313,7 +313,7 @@ a { color: inherit; text-decoration: none; }
   resize: vertical;
   transition: border-color .25s;
 }
-.field textarea::placeholder { color: var(--ink-4); font-size: 13px; }
+.field textarea::placeholder { color: var(--ink-3); font-size: 13px; }
 .field textarea:focus { outline: none; border-color: var(--blue-soft); }
 
 .quest-nav {
