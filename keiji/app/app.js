@@ -29,15 +29,10 @@
     changed.set(path, apply);
     apply(state);
   }
-  // 欄を離れただけ(値は同じ)なら、変えたことにしない。別のタブで直した欄を古い値で戻さないため
   function setField(typeId, key, value) {
-    if ((state.data[typeId] || {})[key] === value) return;
     touch(typeId + '.' + key, (s) => { (s.data[typeId] || (s.data[typeId] = {}))[key] = value; });
   }
-  function setCommon(key, value) {
-    if (state.common[key] === value) return;
-    touch('common.' + key, (s) => { s.common[key] = value; });
-  }
+  function setCommon(key, value) { touch('common.' + key, (s) => { s.common[key] = value; }); }
 
   function save() {
     let ok = true;
@@ -193,7 +188,11 @@
     });
   }
 
+  const taken = new WeakMap(); // 欄 → 最後に受け取った値
   function onFieldInput(t, el) {
+    // 打った後に欄を離れただけなら、変えたことにしない。別のタブで直した欄を古い値で戻さないため
+    if (taken.get(el) === el.value) { save(); return; }
+    taken.set(el, el.value);
     if (el.dataset.customFor) {
       setField(t.id, el.dataset.customFor, el.value.trim());
       document.getElementById('form-clear').hidden = false;
