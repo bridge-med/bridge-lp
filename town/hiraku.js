@@ -408,16 +408,14 @@ function boot() {
   }
   pName.addEventListener('click', () => listOpen(pList.hidden));
   $('#pClose').addEventListener('click', () => closeB());
-  if (refined) for (const a of $$('.field-guide a[href^="#town/"],.town-quick a[href^="#town/"]')) {
+  if (refined) for (const a of $$('.field-guide a[data-town]')) {
     a.addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const id = a.hash.split('/')[1];
+      const id = a.dataset.town;   // href は、JS が動かないときと新しいタブで開くときの行き先(一覧の同じ用途)
       if (!BY_ID[id]) return;
-      const directory = !!a.closest('.field-guide');
-      if (!directory && busy() && !direct) return;
       e.preventDefault();
       firstTouch();
-      openB(id, a, { directory, now: directory });
+      openB(id, a, { directory: true, now: true });
     });
   }
 
