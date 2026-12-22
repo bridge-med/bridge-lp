@@ -1,15 +1,25 @@
 /**
  * 公開している daily-app/ の回帰テスト。外への通信はすべて止め、接続先の値は出力しない。
- * `node tests/public-build.e2e.cjs`。DAILY_APP=<フォルダ> で別の版を指定できる。
+ * `node tests/public-build.e2e.cjs`。
  */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
+const { execFileSync } = require('node:child_process');
 
-const DIST = process.env.DAILY_APP || path.join(__dirname, '..', '..', 'daily-app');
-const BASE = '/bridge-lp/daily-app/';
+const REPO = path.join(__dirname, '..', '..');
+
+// 公開と同じ形(scripts/prepare-pages.mjs の出力を根に置き、/daily-app/ で開く)で確かめる。SITE=<出力フォルダ> で別の版を指定できる
+const SITE = process.env.SITE || (() => {
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'daily-app-')), 'site');
+  execFileSync(process.execPath, [path.join(REPO, 'scripts', 'prepare-pages.mjs'), 'https://bridge-med.jp', out], { stdio: 'ignore' });
+  return out;
+})();
+const DIST = path.join(SITE, 'daily-app');
+const BASE = '/daily-app/';
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.ttf': 'font/ttf', '.ico': 'image/x-icon' };
 const server = http.createServer((req, res) => {
   let rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(BASE, '');
@@ -23,9 +33,10 @@ const server = http.createServer((req, res) => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
+  const limit = 8000;
   const failures = [];
 
-  async function open(route = '', viewport = { width: 390, height: 844 }, days = 0) {
+  async function open(route = '', viewport = { width: 390, height: 844 }, days = 0, missing = null) {
     const ctx = await browser.newContext({ viewport });
     if (days) await ctx.clock.setFixedTime(new Date(Date.now() + days * 86400000));
     ctx.sent = [];
@@ -42,6 +53,8 @@ const server = http.createServer((req, res) => {
     await ctx.addInitScript(() => {
       if (!localStorage.getItem('bridge-daily:prefs')) localStorage.setItem('bridge-daily:prefs', '{"onboardingDone":true}');
     });
+    if (missing) await ctx.route(missing, (r) => r.fulfill({ status: 404, body: '' }));
+    ctx.setDefaultTimeout(limit);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => failures.push(`pageerror ${route}: ${e.message.slice(0, 80)}`));
     await page.goto(origin + BASE + route);
@@ -49,10 +62,26 @@ const server = http.createServer((req, res) => {
     return page;
   }
   const run = async (name, fn) => {
-    try { await fn(); console.log(`ok   ${name}`); } catch (e) { failures.push(name); console.log(`FAIL ${name}\n     ${String(e.message).split('\n')[0]}`); }
+    try { await fn(); console.log(`ok   ${name}`); } catch (e) { failures.push(name); console.log(`FAIL ${name}\n     ${String(e.message).split('\n').slice(0, process.env.VERBOSE ? 30 : 1).join('\n     ')}`); }
   };
-  async function memo(viewport) {
-    const page = await open('', viewport);
+  const coins = (page) => page.evaluate(() => localStorage.getItem('bridge-daily:coins'));
+  const stored = (page, name) => page.evaluate((n) => JSON.parse(localStorage.getItem(`bridge-daily:${n}`) || '[]'), name);
+  const dialog = (page) => page.getByRole('dialog').filter({ hasText: '外部の AI に送りますか' }).last();
+
+  async function saveLog(page) {
+    await page.getByPlaceholder('今日の仕事を、ひとことで').fill('架空の会議で手順を説明した記録');
+    await page.locator('textarea').nth(1).fill('架空の説明資料を作り、手順の抜けを整理して共有した');
+    await page.getByText('保存する', { exact: true }).last().click();
+    await page.waitForTimeout(2500);
+    const reward = page.getByText('やったね！', { exact: true });
+    while (await reward.count()) {
+      await reward.last().click();
+      await page.waitForTimeout(700);
+    }
+  }
+
+  async function memo(viewport, missing) {
+    const page = await open('', viewport, 0, missing);
     await page.getByText('さっとメモ', { exact: true }).click();
     const field = page.locator('textarea').last();
     await field.fill('架空のメモ一行');
@@ -101,7 +130,123 @@ const server = http.createServer((req, res) => {
     assert.equal(await field.inputValue(), 'AIで整えた文');
   });
 
+  await run('ログの保存直後は、確認も出さず何も送らず、簡易分析になる。分析のボタンは聞く', async () => {
+    const page = await open('log-edit');
+    await saveLog(page);
+    assert.equal(page.context().outside, 0);
+    assert.equal(await dialog(page).count(), 0);
+    await page.getByText('簡易分析', { exact: true }).waitFor({ timeout: 4000 });
+    const before = await stored(page, 'log_insights');
+    assert.equal(before.length, 1);
+    await page.getByText('再分析する', { exact: true }).click();
+    await page.waitForTimeout(500);
+    const text = await dialog(page).innerText();
+    assert.ok(text.includes('目的:この記録から、実績') && text.includes('【仕事ログ】') && text.includes('架空の会議'), '中身が出ていない');
+    assert.equal(page.context().outside, 0);
+    await dialog(page).getByRole('button', { name: '送らない' }).click();
+    await page.waitForTimeout(800);
+    assert.equal(page.context().outside, 0);
+    assert.deepEqual(await stored(page, 'log_insights'), before, '断ったのに前の分析が書き換わった');
+    await page.locator('[tabindex="0"]').filter({ hasText: /^再分析する$/ }).last().press('Enter');
+    await page.waitForTimeout(500);
+    await dialog(page).getByRole('button', { name: 'この内容を送る' }).click();
+    await page.waitForTimeout(900);
+    assert.equal(page.context().sent.length, 1);
+    assert.equal(page.context().sent[0].kind, 'assetize');
+  });
+
+  await run('週間レビューの提案: 目的と記録を日本語で見せ、「送らない」で通信もコインも減らない', async () => {
+    const page = await open('log-edit');
+    await saveLog(page);
+    await page.goto(`${origin}${BASE}log-edit`);
+    await page.waitForTimeout(900);
+    await saveLog(page);
+    await page.goto(`${origin}${BASE}weekly`);
+    await page.waitForTimeout(1200);
+    const before = await coins(page);
+    await page.getByText(/^提案を生成/).last().click();
+    await page.waitForTimeout(600);
+    const text = await dialog(page).innerText();
+    assert.ok(text.includes('目的:1週間の記録から') && text.includes('【1週間の記録】'), '中身が出ていない');
+    await dialog(page).getByRole('button', { name: '送らない' }).click();
+    await page.waitForTimeout(700);
+    assert.equal(page.context().outside, 0);
+    assert.equal(await coins(page), before);
+  });
+
+  await run('学習カード: 「送らない」でコインが減らず、訳も保存されない', async () => {
+    const page = await open('log-edit');
+    await saveLog(page);
+    await page.goto(`${origin}${BASE}lang`);
+    await page.waitForTimeout(1000);
+    const before = await coins(page);
+    await page.getByText('ログを選んで変換する', { exact: true }).click();
+    await page.waitForTimeout(500);
+    await page.getByText('架空の会議で手順を説明した記録').last().click();
+    await page.waitForTimeout(600);
+    const text = await dialog(page).innerText();
+    assert.ok(text.includes('【訳す言語】\n英語'), '言語が日本語で出ていない');
+    await dialog(page).getByRole('button', { name: '送らない' }).click();
+    await page.waitForTimeout(800);
+    assert.equal(page.context().outside, 0);
+    assert.equal(await coins(page), before);
+    assert.equal((await stored(page, 'lang_cards')).length, 0);
+  });
+
+  await run('確認中に戻ると閉じ、コインは戻り、次も聞かれる。再読み込みでも減らない', async () => {
+    const page = await open('settings');
+    await page.goto(origin + BASE);
+    await page.waitForTimeout(900);
+    const start = async () => {
+      await page.getByText('さっとメモ', { exact: true }).click();
+      await page.locator('textarea').last().fill('架空のメモ一行');
+      await page.getByText('整える', { exact: true }).click();
+      await page.waitForTimeout(600);
+    };
+    await start();
+    await page.goBack();
+    await page.waitForTimeout(900);
+    assert.equal(await page.locator('dialog').count(), 0, '前の画面の確認が残った');
+    assert.equal(await coins(page), '3');
+    await page.goto(origin + BASE);
+    await page.waitForTimeout(900);
+    await start();
+    assert.equal(await dialog(page).count(), 1, '次の確認が出ない');
+    await page.reload();
+    await page.waitForTimeout(1200);
+    assert.equal(await coins(page), '3');
+    assert.equal(page.context().outside, 0);
+  });
+
+  await run('注意はスクロールしなくても見える(320x568、844x390)', async () => {
+    for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
+      const { box } = await memo(viewport);
+      const w = await box.locator('.warn').boundingBox();
+      assert.ok(w && w.y >= 0 && w.y + w.height <= viewport.height);
+      assert.equal(await box.locator('.body .warn').count(), 0);
+    }
+  });
+
+  await run('確認の仕組みが読めないときは、何も送らず、入力とコインが残る', async () => {
+    const { page, field } = await memo(undefined, /send-consent\.js/);
+    await page.waitForTimeout(600);
+    assert.equal(page.context().outside, 0);
+    assert.equal(await field.inputValue(), '架空のメモ一行');
+    assert.equal(await coins(page), '3');
+  });
+
+  await run('オフラインで送ると失敗し、入力とコインが残る', async () => {
+    const { page, field, box } = await memo();
+    await page.context().unroute('**/*');
+    await page.context().setOffline(true);
+    await box.getByRole('button', { name: 'この内容を送る' }).click();
+    await page.waitForTimeout(900);
+    assert.equal(await field.inputValue(), '架空のメモ一行');
+    assert.equal(await coins(page), '3');
+  });
+
   await browser.close();
   server.close();
+  if (!process.env.SITE) fs.rmSync(path.dirname(SITE), { recursive: true, force: true });
   if (failures.length) { console.log(`\n失敗 ${failures.length}`); process.exit(1); }
 })();

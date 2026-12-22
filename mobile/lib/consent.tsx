@@ -2,7 +2,7 @@
 // 同意は保存しない(毎回聞く)。設定で止めると、聞かずに端末の中だけで作る。
 
 import { router } from 'expo-router';
-import { useCallback, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Button } from '../components/ui';
 import { Alert } from './alert';
@@ -56,6 +56,12 @@ export function useAiSend(cost: number): { approve: Approve; dialog: ReactElemen
     done(c);
   }, []);
 
+  /* 確認中に画面を離れたら「やめる」にする。返事を待ったままだと、次から AI が黙って動かない */
+  useEffect(() => () => {
+    resolve.current?.('cancel');
+    resolve.current = null;
+  }, []);
+
   const approve: Approve = {
     async ask(next) {
       spent.current = false;
@@ -88,6 +94,9 @@ export function useAiSend(cost: number): { approve: Approve; dialog: ReactElemen
       <View style={styles.backdrop}>
         <View style={styles.box} accessibilityViewIsModal>
           <Text style={type.h2}>外部の AI に送りますか</Text>
+          <Text style={[type.body, styles.warn]}>
+            患者さんや同僚の氏名、ID、生年月日など、人を特定できる内容が入っている場合は送らないでください。
+          </Text>
           {/* 説明と中身だけが動く。ボタンは低い画面でも隠れない */}
           <ScrollView style={styles.scroll} contentContainerStyle={{ gap: spacing.sm }}>
             <Text style={type.body}>
@@ -98,9 +107,6 @@ export function useAiSend(cost: number): { approve: Approve; dialog: ReactElemen
             <View style={styles.preview}>
               <Text style={type.body} selectable>{describe(req.input)}</Text>
             </View>
-            <Text style={[type.body, styles.warn]}>
-              患者さんや同僚の氏名、ID、生年月日など、人を特定できる内容が入っている場合は送らないでください。
-            </Text>
             <Text style={type.muted}>送り先での保存の期間と学習への利用は、このアプリからは確かめられません。</Text>
           </ScrollView>
           <View style={[styles.actions, low && styles.row]}>

@@ -156,6 +156,24 @@ const SEED = { 'bridge-daily:prefs': JSON.stringify({ onboardingDone: true, prof
     assert.equal(JSON.parse(await item(s, 'prefs')).aiOff, true);
   });
 
+  await run('確認中に戻っても、次の操作でまた聞かれる', async () => {
+    const page = await open('hub');
+    const start = async () => {
+      await page.getByText('書いた仕事ログを、英語・韓国語のカードにする →', { exact: true }).click();
+      await page.waitForTimeout(700);
+      await tap(page, 'ログを選んで変換する');
+      await page.waitForTimeout(400);
+      await tap(page, '架空の記録');
+      await consent(page).waitFor({ timeout: 3000 });
+    };
+    await start();
+    await page.goBack();
+    await page.waitForTimeout(700);
+    assert.equal(await consent(page).count(), 0);
+    await start();
+    assert.equal(page.context().sent.length, 0);
+  });
+
   const others = [
     ['ふり返り', 'reflection', 'reflection', async (p) => tap(p, '今週')],
     ['キャリア変換', 'career', 'career', async (p) => { await tap(p, '架空の記録'); await tap(p, '生成する'); }],
