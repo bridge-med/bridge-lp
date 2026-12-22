@@ -41,8 +41,8 @@
     <section class="view" id="view-intro" aria-label="はじめに">
       <div class="intro-hero">
         <h1>その二度手間は、<br>月に何時間<br class="sp">かかっていますか</h1>
-        <p class="intro-lead">電子カルテに入れた数字を、もう一度Excelへ打ち直す。FAXを送って、届いたか電話で確かめる。どの職場にもある手作業ですが、それが月に何時間になっているかは、意外と誰も知りません。</p>
-        <p class="intro-lead">部署を選んで、よくある手作業にチェックを付けていくと、「今すぐ仕組み化できる」「道具があれば減らせる」「人がやるべき仕事」の三つに分かれて、最初の一歩と一緒に一覧になります。所要は数分。会議や上申の材料に、そのままコピーできます。</p>
+        <p class="intro-lead">部署を選んで、思い当たる手作業にチェックを付けます。「今すぐ仕組み化できる」「道具があれば減らせる」「人がやるべき仕事」に分かれ、理由と最初の一歩が付いた一覧になります。</p>
+        <p class="intro-lead">A4の紙に印刷して、上司や他部署へ渡せます。所要は数分です。</p>
         <div class="intro-actions">
           <button type="button" class="btn primary" id="intro-start">はじめる</button>
           <button type="button" class="btn primary" id="intro-continue" hidden>つづきから</button>
@@ -120,8 +120,17 @@
       <p class="result-stmt" id="result-stmt"></p>
       <div id="result-groups"></div>
 
+      <div class="memo">
+        <p class="memo-head">渡すときに添える(空欄なら載りません)</p>
+        <label for="memo-author">記入者</label>
+        <input type="text" id="memo-author" maxlength="40">
+        <label for="memo-ask">相談したいこと</label>
+        <input type="text" id="memo-ask" maxlength="200" placeholder="例: 事務の再入力を減らす方法を、一緒に決めたい">
+      </div>
+
       <div class="result-actions">
-        <button type="button" class="btn primary" id="result-copy">コピーする</button>
+        <button type="button" class="btn primary" id="result-print">印刷する(A4)</button>
+        <button type="button" class="btn ghost" id="result-copy">コピーする</button>
         <button type="button" class="btn ghost" id="result-back">チェックにもどる</button>
       </div>
 
@@ -141,6 +150,8 @@
   </main>
 
 </div>
+
+<div id="sheet" class="sheet"></div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

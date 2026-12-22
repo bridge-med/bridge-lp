@@ -17,7 +17,8 @@
   const toastEl = document.getElementById('toast');
 
   // sel: 項目idキーの { f: FREQ id, m: MINS id } / custom: { label, cls, f, m } の配列
-  let state = { dept: null, sel: {}, custom: [] };
+  // memo: 渡すときに添える記入者と、相談したいこと
+  let state = { dept: null, sel: {}, custom: [], memo: { author: '', ask: '' } };
 
   /* ---------- 保存と復元 ---------- */
 
@@ -44,7 +45,9 @@
             FREQ.some((f) => f.id === c.f) && MINS.some((m) => m.id === c.m))
             .map((c) => ({ label: c.label.trim().slice(0, 80), cls: c.cls, f: c.f, m: c.m }))
         : [];
-      state = { dept, sel, custom };
+      const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+      const memo = { author: text(d.memo && d.memo.author, 40), ask: text(d.memo && d.memo.ask, 200) };
+      state = { dept, sel, custom, memo };
     } catch (e) { /* 壊れた保存データは無視して最初から */ }
   }
 
@@ -54,10 +57,18 @@
 
   /* ---------- 共通 ---------- */
 
-  function show(name) {
+  /* 端末の「戻る」で、ひとつ前の画面に戻れるように履歴を積む */
+  function show(name, fromHistory) {
+    const current = Object.keys(views).find((k) => views[k].classList.contains('on'));
     Object.keys(views).forEach((k) => views[k].classList.remove('on'));
     void views[name].offsetWidth;
     views[name].classList.add('on');
+    if (!fromHistory && current && current !== name) history.pushState({ nidodemaView: name }, '');
+    if (current) {
+      const heading = views[name].querySelector('h1, h2');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
     window.scrollTo(0, 0);
   }
 
@@ -104,7 +115,7 @@
   });
   document.getElementById('intro-restart').addEventListener('click', () => {
     if (!confirm('チェックをすべて消して、最初からやり直します。よろしいですか。')) return;
-    state = { dept: null, sel: {}, custom: [] };
+    state = { dept: null, sel: {}, custom: [], memo: { author: '', ask: '' } };
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     show('dept');
   });
@@ -141,7 +152,7 @@
     return '<div class="chips" role="group" aria-label="' + (kind === 'f' ? '頻度' : '1回あたりの時間') + '">' +
       '<span class="chips-k">' + (kind === 'f' ? '頻度' : '1回') + '</span>' +
       list.map((o) =>
-        '<button type="button" class="chip' + (o.id === chosen ? ' on' : '') + '" data-task="' + taskId + '" data-' + kind + '="' + o.id + '">' + o.label + '</button>'
+        '<button type="button" aria-pressed="' + (o.id === chosen) + '" class="chip' + (o.id === chosen ? ' on' : '') + '" data-task="' + taskId + '" data-' + kind + '="' + o.id + '">' + o.label + '</button>'
       ).join('') +
       '</div>';
   }
@@ -164,7 +175,16 @@
       '</div>';
   }
 
+  /* 描き直しても、キーボードの現在地を保つ */
+  function focusKey(el) {
+    if (!el || !el.dataset) return null;
+    if (el.dataset.toggle) return '[data-toggle="' + el.dataset.toggle + '"]';
+    if (el.dataset.task) return '[data-task="' + el.dataset.task + '"]' + (el.dataset.f ? '[data-f="' + el.dataset.f + '"]' : '[data-m="' + el.dataset.m + '"]');
+    return null;
+  }
+
   function renderCheck() {
+    const key = focusKey(document.activeElement);
     document.getElementById('check-dept').textContent = DEPTS.find((d) => d.id === state.dept).name;
 
     const listEl = document.getElementById('task-list');
@@ -203,6 +223,8 @@
       });
     });
 
+    if (key) { const again = listEl.querySelector(key); if (again) again.focus({ preventScroll: true }); }
+
     const count = Object.keys(state.sel).length + state.custom.length;
     const next = document.getElementById('check-result');
     next.disabled = !count;
@@ -220,6 +242,7 @@
   function renderCustomCls() {
     document.querySelectorAll('#custom-cls .chip').forEach((c) => {
       c.classList.toggle('on', c.dataset.cls === customCls);
+      c.setAttribute('aria-pressed', c.dataset.cls === customCls);
     });
   }
 
@@ -256,10 +279,10 @@
     const groups = { a: [], b: [], c: [] };
     TASKS[state.dept].forEach((t) => {
       const s = state.sel[t.id];
-      if (s) groups[t.cls].push({ label: t.label, step: t.step, mins: monthlyMins(s), f: s.f, m: s.m });
+      if (s) groups[t.cls].push({ label: t.label, step: t.step, why: WHY[t.id], mins: monthlyMins(s), f: s.f, m: s.m });
     });
     state.custom.forEach((c) => {
-      groups[c.cls].push({ label: c.label, step: CUSTOM_STEP[c.cls], mins: monthlyMins(c), f: c.f, m: c.m, custom: true });
+      groups[c.cls].push({ label: c.label, step: CUSTOM_STEP[c.cls], why: CUSTOM_WHY[c.cls], mins: monthlyMins(c), f: c.f, m: c.m, custom: true });
     });
     groups.a.sort((x, y) => y.mins - x.mins);
     groups.b.sort((x, y) => y.mins - x.mins);
@@ -290,17 +313,48 @@
               (e.custom ? '<span class="res-mine">自分で足した項目</span>' : '') + '</div>' +
             '<div class="res-est">' + esc(freqOf(e.f).label) + ' × ' + esc(minsOf(e.m).label) + ' → ' + fmtMonthly(e.mins) +
               (k === 'c' ? '。ここは削らずに残します' : '') + '</div>' +
+            '<div class="res-step"><span class="k">理由</span>' + esc(e.why) + '</div>' +
             '<div class="res-step"><span class="k">' + (k === 'c' ? '守りかた' : '最初の一歩') + '</span>' + esc(e.step) + '</div>' +
           '</div>'
         ).join('') +
       '</section>';
     }).join('');
+
+    document.getElementById('memo-author').value = state.memo.author;
+    document.getElementById('memo-ask').value = state.memo.ask;
+    renderSheet(g);
+  }
+
+  function today() {
+    const n = new Date();
+    return n.getFullYear() + '年' + (n.getMonth() + 1) + '月' + n.getDate() + '日';
+  }
+
+  /* 上司や他部署へ渡す紙。画面の結果を、表1枚に詰め直す */
+  function renderSheet(g) {
+    const dept = DEPTS.find((d) => d.id === state.dept).name;
+    const reducible = [...g.a, ...g.b].reduce((s, e) => s + e.mins, 0);
+    const table = (k, stepHead) => !g[k].length ? '' :
+      '<h2>' + esc(CLASSES[k].name) + (k === 'c' ? '(削らずに残す)' : '') + '</h2>' +
+      '<table><thead><tr><th>手作業と理由</th><th>月の目安</th><th>' + stepHead + '</th></tr></thead><tbody>' +
+      g[k].map((e) => '<tr><td>' + esc(e.label) + '<span class="why">' + esc(e.why) + '</span></td><td class="num">' +
+        fmtMonthly(e.mins).replace('月およそ', '') + '</td><td>' + esc(e.step) + '</td></tr>').join('') +
+      '</tbody></table>';
+    document.getElementById('sheet').innerHTML =
+      '<header><h1>' + esc(dept) + 'の手作業の棚卸し</h1><p>' + today() +
+      (state.memo.author ? ' 記入: ' + esc(state.memo.author) : '') + '</p></header>' +
+      (reducible ? '<p class="sum">見直せそうな手作業: ' + fmtMonthly(reducible) + '(入力にもとづく目安)</p>' : '') +
+      (state.memo.ask ? '<p class="ask"><b>相談したいこと</b> ' + esc(state.memo.ask) + '</p>' : '') +
+      table('a', '最初の一歩') + table('b', '最初の一歩') + table('c', '守りかた') +
+      '<p class="note">時間は、選んだ頻度と1回あたりの時間から計算した目安で、測定値ではありません(毎日22回、週に数回12回、週に1回4回、月に数回2回)。</p>';
   }
 
   function buildCopyText() {
     const g = entriesByCls();
     const dept = DEPTS.find((d) => d.id === state.dept).name;
     const parts = [dept + 'の手作業の棚卸し(二度手間さがし)', ''];
+    if (state.memo.author) parts.push('記入: ' + state.memo.author);
+    if (state.memo.ask) parts.push('相談したいこと: ' + state.memo.ask, '');
     [['a', ''], ['b', ''], ['c', '(削らずに残す)']].forEach(([k, suffix]) => {
       const items = g[k];
       if (!items.length) return;
@@ -309,6 +363,7 @@
       if (k === 'c') parts.push('  ' + CLASSES.c.desc);
       items.forEach((e) => {
         parts.push('・' + e.label + '(' + freqOf(e.f).label + ' × ' + minsOf(e.m).label + ' → ' + fmtMonthly(e.mins) + ')');
+        parts.push('  理由:' + e.why);
         parts.push('  ' + (k === 'c' ? '守りかた' : '最初の一歩') + ':' + e.step);
       });
       parts.push('');
@@ -338,6 +393,24 @@
     try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
     document.body.removeChild(ta);
   }
+
+  ['author', 'ask'].forEach((k) => {
+    document.getElementById('memo-' + k).addEventListener('input', (ev) => {
+      state.memo[k] = ev.target.value.trim();
+      save();
+      renderSheet(entriesByCls());
+    });
+  });
+  document.getElementById('result-print').addEventListener('click', () => window.print());
+
+  window.addEventListener('popstate', (e) => {
+    let name = (e.state && e.state.nidodemaView) || 'intro';
+    if ((name === 'check' || name === 'result') && !state.dept) name = 'intro';
+    if (name === 'check') renderCheck();
+    if (name === 'result') renderResult();
+    if (name === 'intro') renderIntro();
+    show(name, true);
+  });
 
   document.getElementById('result-back').addEventListener('click', () => enterCheck());
   document.getElementById('result-top').addEventListener('click', () => renderIntro());
