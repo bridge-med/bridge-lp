@@ -89,13 +89,13 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .nav-r a:hover{color:var(--stamp)}
 
 /* ===== COVER(表紙)===== */
-.cover{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:110px var(--pad) 70px;position:relative}
+.cover{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:110px var(--pad) 70px;position:relative;overflow:hidden}
 .cover-eyebrow{font:600 10px/1 var(--mono);letter-spacing:0.3em;text-transform:uppercase;color:var(--ink-2);margin-bottom:34px;display:inline-flex;align-items:center;gap:12px}
 .cover-eyebrow::before,.cover-eyebrow::after{content:'';width:28px;height:1px;background:var(--ink-3)}
 .cover-h{font:900 clamp(64px,15vw,150px)/1.1 var(--serif);letter-spacing:0.14em;margin-bottom:8px;color:var(--ink)}
 .cover-en{font:500 clamp(9px,1.6vw,12px)/1 var(--mono);letter-spacing:0.42em;text-transform:uppercase;color:var(--ink-2);margin-bottom:44px}
 .cover-sub{font:600 clamp(15px,2.6vw,20px)/2 var(--hand);color:var(--pen);max-width:520px;margin-bottom:14px}
-.cover-note{font:500 11.5px/2 var(--sans);color:var(--ink-2);max-width:460px}
+.cover-note{font:500 12.5px/2 var(--sans);color:var(--ink-2);max-width:460px}
 .cover-note em{font-style:normal;color:var(--stamp);font-weight:700}
 /* 受付印 */
 .stamp-uke{position:absolute;top:clamp(84px,14vh,130px);right:clamp(18px,9vw,120px);width:104px;height:104px;border:2.5px solid var(--stamp);border-radius:50%;color:var(--stamp);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;transform:rotate(7deg);opacity:0;font-family:var(--serif)}
@@ -104,7 +104,7 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .stamp-uke .b{font-size:9px;font-weight:600;letter-spacing:0.22em;border-top:1.5px solid var(--stamp);padding:3px 6px 0;margin-top:3px}
 .stamp-uke.on{animation:stampin .45s cubic-bezier(0.34,1.4,0.64,1) forwards}
 @keyframes stampin{0%{opacity:0;transform:rotate(7deg) scale(1.7)}55%{opacity:1;transform:rotate(7deg) scale(0.94)}100%{opacity:0.88;transform:rotate(7deg) scale(1)}}
-.scroll-cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font:600 9px/1 var(--mono);letter-spacing:0.32em;color:var(--ink-2);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:9px}
+.scroll-cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 12px/1 var(--mono);letter-spacing:0.32em;color:var(--ink-2);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 20px 0}
 .scroll-cue::after{content:'';width:1px;height:32px;background:linear-gradient(var(--ink-3),transparent);animation:cue 2s ease-in-out infinite}
 @keyframes cue{0%,100%{transform:scaleY(0.4);opacity:.4}50%{transform:scaleY(1);opacity:1}}
 
@@ -113,6 +113,8 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .paper::before{content:'';position:absolute;top:0;bottom:0;left:clamp(30px,6vw,52px);width:1px;background:var(--rule-strong);pointer-events:none}
 .paper .holes{position:absolute;left:9px;top:0;bottom:0;width:14px;display:flex;flex-direction:column;justify-content:center;gap:110px;pointer-events:none}
 .paper .holes i{width:13px;height:13px;border-radius:50%;background:var(--desk);border:1px solid rgba(34,38,46,0.14);box-shadow:inset 0 1px 2px rgba(34,38,46,0.18)}
+/* 幅の狭い画面では、縦の罫が文字に重ならない位置へ寄せる */
+@media(max-width:640px){.paper::before{left:8px}.paper .holes{display:none}}
 .sec{padding:0 var(--pad)}
 
 /* ===== 問診票(立場選択)===== */
@@ -132,7 +134,7 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .role-btn.on .box{border-color:var(--sand)}
 .role-btn.on .box::after{opacity:1;transform:scale(1) rotate(-4deg)}
 .role-btn .r-name{font:700 14px/1.5 var(--sans);color:var(--ink);display:block;margin-bottom:3px}
-.role-btn .r-desc{font:600 11.5px/1.7 var(--hand);color:var(--pen);display:block;opacity:.85}
+.role-btn .r-desc{font:600 12px/1.7 var(--hand);color:var(--pen);display:block;opacity:.85}
 
 /* ===== カルテ本体 ===== */
 .chart{padding:26px var(--pad) 10px}
@@ -143,7 +145,7 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .ch-cell:not(:first-child){padding-left:16px}
 .ch-cell:last-child{border-right:0}
 @media(max-width:640px){.ch-cell{border-bottom:1px solid var(--rule)}.ch-cell.wide{grid-column:1/-1}}
-.ch-k{font:600 8.5px/1 var(--mono);letter-spacing:0.2em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.ch-k{font:600 11px/1.3 var(--mono);letter-spacing:0.2em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
 .ch-v{font:600 13.5px/1.5 var(--hand);color:var(--pen)}
 .ch-v.print{font:700 14px/1.4 var(--serif);color:var(--ink)}
 .chart-title{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:20px clamp(24px,7vw,64px) 4px;flex-wrap:wrap}
@@ -168,10 +170,10 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .o-k{font:600 12px/1.6 var(--sans);color:var(--ink-2);flex-shrink:0}
 .o-dots{flex:1;border-bottom:2px dotted var(--hair);transform:translateY(-4px);min-width:24px}
 .o-v{font:600 clamp(13px,2vw,15px)/1.6 var(--hand);color:var(--pen);text-align:right}
-.o-v small{font:500 10.5px/1 var(--sans);color:var(--ink-3)}
+.o-v small{font:500 12px/1 var(--sans);color:var(--ink-3)}
 /* 評価 */
 .dx{margin:4px 0 16px;position:relative;padding:18px 20px 16px;border:1px solid var(--rule-strong);background:var(--sheet-2);border-radius:2px}
-.dx-label{font:600 8.5px/1 var(--mono);letter-spacing:0.22em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.dx-label{font:600 11px/1.3 var(--mono);letter-spacing:0.22em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
 .dx-name{font:600 clamp(19px,3.4vw,26px)/1.5 var(--hand);color:var(--pen);text-decoration:underline wavy var(--blue-soft) 1.5px;text-underline-offset:7px}
 .dx-en{font:italic 400 10.5px/1 var(--mono);color:var(--ink-3);margin-top:10px;letter-spacing:0.06em}
 .dx-stamp{position:absolute;top:-13px;right:14px;padding:7px 10px;border:2px solid var(--stamp);color:var(--stamp);font:700 12px/1 var(--serif);letter-spacing:0.24em;transform:rotate(-5deg);background:var(--sheet);border-radius:2px;opacity:0.9}
@@ -192,11 +194,11 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .rp-item .r1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:5px}
 .rp-item .num{font:600 11px/1 var(--mono);color:var(--stamp);letter-spacing:0.04em}
 .rp-item .name{font:700 15.5px/1.4 var(--serif);color:var(--ink)}
-.rp-item .jp{font:500 11px/1.4 var(--sans);color:var(--ink-2)}
+.rp-item .jp{font:500 12px/1.4 var(--sans);color:var(--ink-2)}
 .rp-item .dose{font:600 12.5px/1.8 var(--hand);color:var(--pen);display:block}
 .rp-item .go{position:absolute;right:16px;top:50%;transform:translateY(-50%);font:600 13px/1 var(--mono);color:var(--ink-3);transition:transform .2s,color .2s}
 .rp-item:hover .go{color:var(--stamp);transform:translateY(-50%) translateX(3px)}
-.rp-foot{padding:10px 18px;font:500 10.5px/1.8 var(--sans);color:var(--ink-3);border-top:1.5px solid var(--rule-strong);background:var(--sheet-2)}
+.rp-foot{padding:10px 18px;font:500 12px/1.8 var(--sans);color:var(--ink-3);border-top:1.5px solid var(--rule-strong);background:var(--sheet-2)}
 
 /* 署名 */
 .sign{display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:26px clamp(24px,7vw,64px) 0}
@@ -209,7 +211,7 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .keika{padding:34px var(--pad) 10px}
 .keika .paper{padding:clamp(28px,5vw,46px) clamp(24px,7vw,64px)}
 .keika-h{font:900 clamp(19px,3.2vw,25px)/1.5 var(--serif);letter-spacing:0.08em;margin-bottom:4px}
-.keika-sub{font:500 11.5px/1.9 var(--sans);color:var(--ink-2);margin-bottom:22px}
+.keika-sub{font:500 12px/1.9 var(--sans);color:var(--ink-2);margin-bottom:22px}
 .k-row{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:13px 0 14px;border-bottom:1px solid var(--rule)}
 @media(max-width:560px){.k-row{grid-template-columns:1fr;gap:4px;padding:12px 0}}
 .k-date{font:600 10.5px/2 var(--mono);color:var(--ink-3);letter-spacing:0.06em;text-transform:uppercase}
@@ -226,7 +228,7 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .outro-h .em{color:var(--stamp)}
 .outro-support{font:500 12px/2 var(--sans);color:var(--ink-2);max-width:520px;margin:-10px auto 30px}
 .outro-support a{display:inline-block;min-height:44px;line-height:44px;margin:0 10px;text-decoration:underline;text-underline-offset:3px}
-.outro-support span{font-size:11px;color:var(--ink-3)}
+.outro-support span{font-size:12px;color:var(--ink-3)}
 .outro-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .o-btn{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border:1px solid var(--ink);border-radius:2px;font:700 12.5px/1 var(--sans);color:var(--ink);transition:all .2s;background:transparent;cursor:pointer;font-family:var(--sans)}
 .o-btn:hover{background:var(--ink);color:var(--sheet)}
@@ -240,7 +242,7 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .foot-brand .dot{color:var(--sand)}
 .foot-links{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font:600 10px/1 var(--mono);letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-2)}
 .foot-links a:hover{color:var(--stamp)}
-.foot-tag{font:500 10px/1.8 var(--sans);color:var(--ink-3)}
+.foot-tag{font:500 11px/1.8 var(--sans);color:var(--ink-3)}
 
 /* ===== リビール(書き込まれる感じ)=====
    注意: 観察対象([data-w]/[data-r])自体には clip-path を使わない。
@@ -278,7 +280,9 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
   body{background:#fff}
   body::before,.nav,.cover,.intake,.outro,.foot,.scroll-cue{display:none!important}
   .paper{box-shadow:none;border-color:#bbb;max-width:100%}
-  [data-w],[data-r]{opacity:1!important;clip-path:none!important;transform:none!important}
+  [data-w],[data-r]{opacity:1!important;clip-path:none!important;transform:none!important;transition:none!important}
+  [data-w] .w{clip-path:none!important;transition:none!important}
+  .soap-body{opacity:1!important;transition:none!important}
   .chart,.keika{padding:8mm 0}
 }
 </style>
@@ -309,7 +313,7 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
     医療現場の道具屋 BRIDGE による、実験的コンテンツ。<br>
     本カルテはフィクションです。ただし、<em>処方箋は実在します</em>。
   </p>
-  <div class="scroll-cue">問診へ</div>
+  <a class="scroll-cue" href="#intake">問診へ</a>
 </header>
 
 <!-- ============ 問診票 ============ -->
