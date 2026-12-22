@@ -35,6 +35,16 @@ const say = (page) => page.textContent('[data-say]');
 const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
 const wait = (page) => page.waitForTimeout(550);
 const owner = (page, n) => page.locator('[data-f="o"]').nth(n);
+/* 拠点統合の表を二つのタブで開く */
+const twoMergers = async (ctx) => {
+  const go = async () => { const p = await open(ctx); await p.goto(base + '/medops/templates/merger-schedule/'); await p.waitForSelector('#sheet.is-ready'); return p; };
+  const a = await go(); const b = await go();
+  const ways = (p) => p.locator('[data-table]').first().locator('.st-row').evaluateAll((rows) => rows.map((r) => r.querySelector('textarea').value));
+  const store = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('medops-sheet:merger-schedule')).tables.ways);
+  /* 一度保存して、表が端末にある状態から始める */
+  await a.locator('[data-table] .st-row').last().locator('textarea').last().fill('先の記入'); await wait(a); await wait(b);
+  return { a, b, ways, store };
+};
 const OK = /保存しました|消しました$|戻しました$|読み込みました$/;
 
 const tests = {
@@ -126,17 +136,29 @@ const tests = {
     assert.equal(await li.locator('[data-f="d"]').inputValue(), '2027-03-31');
     assert.match(await li.locator('[data-dow]').textContent(), /水/);
   },
-  '二つのタブで表の行数が違っても、どちらの行も消えず、知らせる': async (ctx) => {
-    const go = async () => { const p = await open(ctx); await p.goto(base + '/medops/templates/merger-schedule/'); await p.waitForSelector('#sheet.is-ready'); return p; };
-    const a = await go(); const b = await go();
-    const box = '[data-table]';
+  '保存の失敗中に相手が何度も書いても、回復後に行が重ならない': async (ctx) => {
+    const { a, b, ways, store } = await twoMergers(ctx);
     await breakSet(b);
-    await b.locator(`${box} textarea`).first().fill('Bの記入'); await wait(b);
-    await a.locator(`${box} [data-add]`).first().click();
-    await a.locator(`${box}`).first().locator('.st-row').last().locator('textarea').first().fill('Aの新しい行'); await wait(a); await wait(b);
+    await b.locator('[data-table] textarea').first().fill('Bの記入'); await wait(b);
+    await a.locator('[data-table] [data-add]').first().click();
+    const cell = a.locator('[data-table]').first().locator('.st-row').last().locator('textarea').first();
+    for (const v of ['新', '新しい', '新しい行', '新しい行です']) { await cell.fill(v); await wait(a); await wait(b); }
     await fixSet(b); await b.click('[data-retry]');
-    const text = await b.evaluate(() => localStorage.getItem('medops-sheet:merger-schedule'));
-    assert.match(text, /Aの新しい行/); assert.match(text, /Bの記入/);
+    for (const rows of [await store(b), await ways(a), await ways(b)]) {
+      const jobs = rows.map((r) => (typeof r === 'string' ? r : r.job));
+      assert.deepEqual(jobs.filter((x) => /^新/.test(x)), ['新しい行です']);
+      assert.equal(jobs[0], 'Bの記入');
+    }
+  },
+  '保存の失敗中に消した行へ相手が書いても、別の行には付かず、知らせる': async (ctx) => {
+    const { a, b, store } = await twoMergers(ctx);
+    await breakSet(b);
+    await b.locator('[data-table] .st-del').nth(2).click();
+    await a.locator('[data-table] .st-row').nth(2).locator('textarea').first().fill('Aの直し'); await wait(a); await wait(b);
+    await fixSet(b); await b.click('[data-retry]');
+    const jobs = (await store(b)).map((r) => r.job);
+    assert.equal(jobs.filter((x) => x === 'Aの直し').length, 1);
+    assert.equal(jobs.filter((x) => x === '検査・物品の発注').length, 1);
     assert.match(await say(b), /確かめてください/);
   },
   '開設日 2027-04-01 の「6か月前まで」は 9/30 になり、窓口への確認を添える': async (ctx) => {

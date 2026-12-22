@@ -4,7 +4,7 @@
    記入した内容は端末のブラウザの中だけに置き、どこへも送らない。
    ================================================================ */
 import {
-  STORE_PREFIX, emptyState, parseState, isEmptyState, rowFilled, orphans, progress, dueIn, endOf, endOdd, mergeState, dateLabel, dowLabel, defaultRows, tableRows, toCsv, toText, toBackup, readBackup,
+  STORE_PREFIX, emptyState, parseState, isEmptyState, rowFilled, orphans, progress, dueIn, endOf, endOdd, writeSheet, newRowId, dateLabel, dowLabel, defaultRows, tableRows, toCsv, toText, toBackup, readBackup,
 } from './sheet-core.mjs';
 
 const root = document.getElementById('sheet');
@@ -46,31 +46,19 @@ function start(el, model) {
     else { setDirty(true); tell('前の記録を読み取れず、控えを作る空きもありません。元の記録は変えていません。' + NOT_SAVED); }
   };
   const save = () => {
-    const clash = [];
+    let ok = false;
     try {
-      if (unkept !== null && !keep(unkept)) throw new Error('full');
-      /* 知らせが届く前に別のタブが書いていたら、その内容に自分が直した欄を重ねる */
-      const now = localStorage.getItem(key);
-      if (now !== last) {
-        if (parseState(now).ok) { state = mergeState(parseState(last).state, state, parseState(now).state, tables, clash); paint();
-          if (clash.length) merged = '別のタブの行を表の末尾に足して保存しました。重なりがないか確かめてください'; }
-        else if (!keep(now)) throw new Error('full');
+      if (unkept === null || keep(unkept)) {
+        const r = writeSheet(localStorage, key, last, state, tables, keep);
+        const moved = r.state !== state;
+        state = r.state; last = r.last; ok = r.ok;
+        if (moved) paint();
+        if (r.notes.length) merged = '別のタブの内容と合わせました。表に行の重なりや、消したはずの行がないか確かめてください';
       }
-      if (isEmptyState(state)) { localStorage.removeItem(key); last = null; }
-      else {
-        state.updated = new Date().toISOString();
-        const next = JSON.stringify(state);
-        localStorage.setItem(key, next);
-        last = next;
-      }
-      setDirty(false);
-      tell(merged || 'この端末に保存しました');
-      return true;
-    } catch {
-      setDirty(true);
-      tell(NOT_SAVED);
-      return false;
-    }
+    } catch { /* localStorage に触れない端末 */ }
+    setDirty(!ok);
+    tell(ok ? merged || 'この端末に保存しました' : NOT_SAVED);
+    return ok;
   };
   let timer = 0;
   const saveSoon = () => { clearTimeout(timer); timer = setTimeout(() => { timer = 0; save(); }, 400); };
@@ -219,7 +207,7 @@ function start(el, model) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.add) {
       const t = tables.find((x) => x.id === b.dataset.add);
-      state.tables[t.id] = [...tableRows(t, state), Object.fromEntries(t.cols.map((c) => [c.k, '']))];
+      state.tables[t.id] = [...tableRows(t, state), { _id: newRowId(), ...Object.fromEntries(t.cols.map((c) => [c.k, ''])) }];
       paintTable(t); save();
       const rows = $$('.st-row', tableEl(t.id)); $('textarea', rows[rows.length - 1]).focus();
     } else if (b.dataset.del) {

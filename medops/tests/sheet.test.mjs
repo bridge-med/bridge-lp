@@ -63,12 +63,12 @@ test('保存: 読めない記録・新しい版の記録は ok:false にして�
   assert.ok(r.ok);
   assert.deepEqual(r.state.rows, { a: { c: 1, d: '', o: '', m: 'メモ' } });
   assert.deepEqual(r.state.fields, { g: '書いた' });
-  assert.deepEqual(r.state.tables, { t: [{ x: '1' }] });
+  assert.deepEqual(r.state.tables, { t: [{ x: '1', _id: 's0' }] });
 });
 
 test('保存: 書き出して読み直しても同じ。項目がなくなった記入は返ってくる', () => {
   const m = modelOf('closing-schedule');
-  const s = { ...emptyState(), base: '2027-03-31', rows: { hokenjo: { c: 1, d: '', o: '本部', m: 'a\n"b"' }, gone: { c: 0, d: '', o: '', m: '消えた項目' } }, fields: { oldf: '前の欄' }, tables: { oldt: [{ a: '前の表' }] } };
+  const s = { ...emptyState(), base: '2027-03-31', rows: { hokenjo: { c: 1, d: '', o: '本部', m: 'a\n"b"' }, gone: { c: 0, d: '', o: '', m: '消えた項目' } }, fields: { oldf: '前の欄' }, tables: { oldt: [{ a: '前の表', _id: 's0' }] } };
   assert.deepEqual(parseState(JSON.stringify(s)).state, s);
   assert.deepEqual(orphans(m, s).map((x) => x[1]), ['消えた項目', '前の欄', '前の表']);
   assert.match(toCsv(m, s), /前の版で記入した項目[\s\S]*消えた項目/);
@@ -165,7 +165,7 @@ test('二つのタブ: 自分が直した欄だけを重ね、相手の記入を
   const theirs = st({ base: '2027-05-01', rows: { a: row({ c: 1, o: '事務長' }), b: row({ c: 1 }) }, fields: { f: '相手', g: '新' }, tables: { t: [{ x: '相手', y: '2' }] } });
   const r = mergeState(was, mine, theirs);
   assert.equal(r.base, '2027-05-01'); assert.deepEqual(r.rows, { a: row({ c: 1, o: '事務長', m: '私のメモ' }), b: row({ c: 1 }) });
-  assert.deepEqual(r.fields, { f: '相手', g: '新' }); assert.deepEqual(r.tables, { t: [{ x: '相手', y: '私' }] });
+  assert.deepEqual(r.fields, { f: '相手', g: '新' }); assert.deepEqual(r.tables, { t: [{ x: '相手', y: '私', _id: 's0' }] });
   assert.ok(isEmptyState(mergeState(was, was, emptyState())), '相手が消したら消える');
 });
 
@@ -225,8 +225,8 @@ test('表を合わせても行を失わない', () => {
   const notes = [];
   const v = mergeState(was, t([{ a: '自分' }, { a: '2' }]), t([{ a: '1' }, { a: '2' }, { a: '相手' }]), [], notes).tables.x;
   assert.deepEqual(v.map((r) => r.a), ['自分', '2', '相手']);
-  assert.deepEqual(notes, ['x']);
+  assert.deepEqual(notes, [], '別の行の直しと追加は、そのまま合う');
   const w = mergeState(was, t([{ a: '自分' }, { a: '2' }]), t([{ a: '相手' }, { a: '2' }])).tables.x;
-  assert.deepEqual(w.map((r) => r.a), ['自分', '2', '相手']);
+  assert.deepEqual(w.map((r) => r.a), ['自分', '相手', '2'], '相手の字は直した行の下に写す');
   assert.deepEqual(mergeState(was, t([{ a: '自分' }, { a: '2' }]), t([{ a: '1' }, { a: '相手' }])).tables.x.map((r) => r.a), ['自分', '相手']);
 });
