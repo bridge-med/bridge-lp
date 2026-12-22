@@ -71,9 +71,11 @@
   var style = add(document.head, 'style', CSS);
 
   function note(text) {
+    var old = document.querySelector('.sc-note');
+    if (old) old.remove();
     var el = add(document.body, 'div', text || '送っていません。文章はこの端末に残っています', 'sc-note');
     el.setAttribute('role', 'status');
-    setTimeout(function () { el.remove(); }, 3500);
+    setTimeout(function () { el.remove(); }, 6000);
   }
 
   function ask(body) {
