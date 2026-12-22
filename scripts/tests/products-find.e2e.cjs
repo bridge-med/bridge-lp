@@ -24,7 +24,7 @@ const server = http.createServer((q, r) => {
     await p.tap('#findQ');
     for (const t of ['k', 'き', 'きゅ', 'きゅうsh', 'きゅうし', 'きゅうしん', '休診']) {
       if (c) await c.send('Input.imeSetComposition', { text: t, selectionStart: t.length, selectionEnd: t.length });
-      else { await p.dispatchEvent('#findQ', 'compositionstart'); await p.fill('#findQ', t); }
+      else await p.$eval('#findQ', (e, v) => { e.dispatchEvent(new Event('compositionstart')); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, t);   // fill は Firefox では変換の確定になる
       assert.equal(await zero(), false, `変換の途中「${t}」で0件と言わない`);
       if (/しん|休診|きゅうし$/.test(t)) assert.deepEqual(await names(), ['掲示じたく'], t);
     }
@@ -33,8 +33,8 @@ const server = http.createServer((q, r) => {
     assert.match(p.url(), /#find\?q=/);
     const y = s => p.$eval(s, e => e.getBoundingClientRect().top);
     assert.ok(await y('#findN') < await y('#findWho'), 'スマートフォンでは、件数が窓のすぐ下');
-    await p.keyboard.press('Enter'); await p.waitForTimeout(700);
-    assert.ok(await y('#results .item') < 300, 'Enter で結果が見える');
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(() => document.querySelector('#results .item').getBoundingClientRect().top < 300, null, { timeout: 5000 }).catch(() => assert.fail('Enter で結果が見える'));   // なめらかに動くので、着くまで待つ
     await p.reload(); await p.waitForSelector('#results .item');
     assert.deepEqual(await names(), ['掲示じたく'], '再読み込みのあとも同じ');
 
