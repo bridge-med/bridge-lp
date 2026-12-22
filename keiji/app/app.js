@@ -21,8 +21,13 @@
 
   /* ---------- 保存と復元 ---------- */
 
+  /* 保存できないときは成功と言わず、画面の上に出し続ける。入力は画面に残り、掲示は作れる */
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* プライベートモード等では保存しない */ }
+    let ok = true;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { ok = false; }
+    document.getElementById('save-warn').hidden = ok;
+    document.querySelector('.form-note').hidden = !ok;
+    return ok;
   }
 
   function load() {
@@ -344,10 +349,12 @@
     document.getElementById('form-back').addEventListener('click', () => show('select'));
     document.getElementById('form-clear').addEventListener('click', () => {
       state.data[state.typeId] = {};
-      save();
+      const ok = save();
       renderForm();
-      toast('この種類の入力を消しました');
+      toast(ok ? 'この種類の入力を消しました' : '画面の入力は消しましたが、端末の保存は消せていません');
     });
+    /* 別のタブで書いた内容を、古い内容で上書きしない */
+    window.addEventListener('storage', (e) => { if (e.key === STORAGE_KEY) load(); });
     window.addEventListener('popstate', (e) => {
       const name = (e.state && e.state.keijiView) || 'select';
       if (name === 'form') renderForm();
