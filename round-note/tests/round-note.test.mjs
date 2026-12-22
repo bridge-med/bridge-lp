@@ -63,7 +63,7 @@ test('一部だけ読めないときも元の内容を退避する', () => {
 test('保存できないときは注意を出す', () => {
   const s = createStore(memory({}, { full: true }), NOW);
   s.addFacility({ name: 'A' });
-  assert.match(s.problem, /保存できません/);
+  assert.match(s.problem, /保存できていません/);
 });
 
 test('メモ1行で記録できる。宿題は担当・期限・優先を持つ', () => {
@@ -120,7 +120,7 @@ test('報告は期間と拠点で絞り、展開状況を載せる', () => {
   const text = RN.reportText(all, { note: '人員の相談', sample: true });
   assert.match(text, /^※架空の見本データで作成/);
   assert.match(text, /■ 所見・相談\n人員の相談/);
-  assert.match(text, /展開: 北町整形クリニック 実施中、南口訪問看護ステーション 検討中/);
+  assert.match(text, /展開: 見本クリニックA 実施中、見本訪問看護C 検討中/);
   const one = RN.report(data, { from: '2026-12-20', to: TODAY, today: TODAY, facilityIds: ['s_f3'], notes: false });
   assert.equal(one.facilities.length, 1);
   assert.equal(one.sections[0].decisions.length, 0);
@@ -202,4 +202,75 @@ test('好事例の展開状況', () => {
   assert.equal(RN.goodPractices(s.data)[0].spread[0].status, 'doing');
   s.setSpread(n.id, b.id, 'none');
   assert.equal(RN.goodPractices(s.data)[0].spread[0].status, 'none');
+});
+
+test('削除の取り消しは消した行だけを戻し、あとの記録を消さない', () => {
+  const s = createStore(memory(), NOW);
+  const f = s.addFacility({ name: 'A' });
+  const a = s.addItem({ facilityId: f.id, text: '記録1' });
+  s.removeItem(a.id);
+  s.addItem({ facilityId: f.id, text: 'あとで書いた' });
+  assert.equal(s.undoRemove(), true);
+  assert.deepEqual(s.data.items.map((i) => i.text).sort(), ['あとで書いた', '記録1']);
+  s.removeFacility(f.id);
+  s.addFacility({ name: 'B' });
+  assert.equal(s.undoRemove(), true);
+  assert.deepEqual(s.data.facilities.map((x) => x.name), ['A', 'B']);
+  assert.equal(s.data.items.length, 2);
+});
+
+test('控えに戻す前に、日時と消える件数が分かる', () => {
+  const s = createStore(memory({ 'round-note:v1': V1 }), NOW);
+  s.clearAll();
+  const f = s.addFacility({ name: 'B' });
+  s.addItem({ facilityId: f.id, text: '新しい' });
+  const b = s.beforeInfo();
+  assert.deepEqual([b.facilities, b.items, b.lost, b.at], [1, 3, 1, NOW().toISOString()]);
+});
+
+test('完全に削除すると控えも退避も残らない', () => {
+  const mem = memory({ 'round-note:v1': V1, 'round-note:v1:broken-1': 'x' });
+  const s = createStore(mem, NOW);
+  s.addItem({ facilityId: 'f_abc', text: 'a' });
+  s.removeItem(s.data.items[0].id);
+  s.clearAll();
+  assert.equal(s.hasCopies(), true);
+  assert.equal(s.purgeAll(), true);
+  assert.equal(mem.map.size, 0);
+});
+
+test('保存できない端末は起動時に分かり、失敗が saveFailed になる', () => {
+  const s = createStore(memory({}, { full: true }), NOW);
+  assert.match(s.problem, /保存できません/);
+  s.addFacility({ name: 'A' });
+  assert.equal(s.saveFailed, true);
+  assert.equal(createStore(memory(), NOW).saveFailed, false);
+});
+
+test('期間後に完了した宿題は、期間末に未完了として残る', () => {
+  const data = RN.sampleData(TODAY);
+  Object.assign(data.items[0], { done: true, doneAt: '2026-12-05T10:00:00', date: '2026-11-10', createdAt: '2026-11-10T10:00:00' });
+  const r = RN.report(data, { from: '2026-11-01', to: '2026-11-30', today: TODAY, facilityIds: ['s_f1'], notes: false });
+  assert.equal(r.totals.doneLater, 1);
+  assert.equal(r.totals.done, 0);
+  const text = RN.reportText(r, {});
+  assert.match(text, /期間末に未完了の宿題 1件\(その後完了 1件/);
+  assert.match(text, /12\/5\(土\) 完了/);
+});
+
+test('所見は月ごと。以前の形の所見は今月分に引き継ぐ', () => {
+  const raw = JSON.stringify({ v: 2, facilities: [{ id: 'a', name: 'A' }], items: [], reportNote: '以前の所見' });
+  const mem = memory({ 'round-note:v1': raw });
+  const s = createStore(mem, NOW);
+  assert.equal(s.reportNote('2026-12'), '以前の所見');
+  assert.equal(s.reportNote('2027-01'), '');
+  s.setReportNote('2027-01', '翌月');
+  const again = createStore(mem, NOW);
+  assert.equal(again.reportNote('2026-12'), '以前の所見');
+  assert.equal(again.reportNote('2027-01'), '翌月');
+  assert.equal(again.inspect(again.exportJSON()).data.reportNotes['2027-01'], '翌月');
+});
+
+test('見本に実在の人を思わせる姓を使わない', () => {
+  assert.doesNotMatch(JSON.stringify(RN.sampleData(TODAY)), /橋本|田中|佐藤|鈴木|山本/);
 });

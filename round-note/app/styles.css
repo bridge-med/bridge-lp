@@ -179,7 +179,12 @@ details[open] > summary::before { transform: rotate(135deg); }
   .view-facility .col-past { padding-bottom: 32px; }
   body[data-view="facility"] .toast { top: 12px; bottom: auto; }
 }
-@media (max-width: 899px) and (max-height: 500px) { .col-side { position: static; max-height: none; } }
+/* 低い画面では固定すると本文が読めないので、流れの中に置き、上の「今日の記録を書く」から移る */
+.write-jump { display: none; margin-top: 4px; }
+@media (max-width: 899px) and (max-height: 700px) {
+  .col-side { position: static; max-height: none; overflow: visible; }
+  .write-jump { display: block; }
+}
 @media (min-width: 900px) {
   .view-facility, .view-home { max-width: 1040px; }
   .view-home { max-width: 720px; }

@@ -134,7 +134,7 @@
     var from = opt.from, to = opt.to, today = opt.today, ids = opt.facilityIds;
     function inRange(d) { return !!d && d >= from && d <= to; }
     var facs = data.facilities.filter(function (f) { return !ids || ids.indexOf(f.id) >= 0; });
-    var totals = { visited: 0, visits: 0, done: 0, open: 0, overdue: 0, soon: 0, decisions: 0 };
+    var totals = { visited: 0, visits: 0, done: 0, open: 0, doneLater: 0, overdue: 0, soon: 0, decisions: 0 };
     var sections = facs.map(function (f) {
       var mine = data.items.filter(function (it) { return it.facilityId === f.id; });
       var s = {
@@ -142,7 +142,10 @@
         visits: visitDates(data, f.id).filter(inRange).reverse(),
         decisions: mine.filter(function (it) { return it.type === 'decision' && inRange(itemDate(it)); }),
         done: mine.filter(function (it) { return it.type === 'task' && inRange(doneDate(it)); }),
-        open: sortTasks(mine.filter(function (it) { return isOpen(it) && itemDate(it) <= to; }), today),
+        // 期間の終わりに未完了だった宿題。あとで完了したものも落とさない
+        open: sortTasks(mine.filter(function (it) {
+          return it.type === 'task' && itemDate(it) <= to && (!it.done || doneDate(it) > to);
+        }), today),
         notes: opt.notes ? mine.filter(function (it) { return it.type === 'note' && inRange(itemDate(it)); }) : []
       };
       if (s.visits.length) totals.visited++;
@@ -150,6 +153,7 @@
       totals.done += s.done.length;
       totals.open += s.open.length;
       totals.decisions += s.decisions.length;
+      totals.doneLater += s.open.filter(function (it) { return it.done; }).length;
       totals.overdue += s.open.filter(function (it) { return isOverdue(it, today); }).length;
       totals.soon += s.open.filter(function (it) { return isDueSoon(it, today); }).length;
       return s;
@@ -183,6 +187,7 @@
     var parts = [(OWNERS[it.owner] || OWNERS.site) + (it.who ? ' ' + it.who : '')];
     if (it.due) parts.push('期限 ' + label(it.due, today) + (isOverdue(it, today) ? '・期限切れ' : ''));
     else parts.push('期限なし');
+    if (it.done && doneDate(it)) parts.push(label(doneDate(it), today) + ' 完了');
     var last = logs(it).slice(-1)[0];
     return (it.priority === 'high' ? '【優先】' : '') + (facName ? facName + ': ' : '') + it.text +
       '(' + parts.join('・') + ')' + (last && !it.done ? ' 経過: ' + last.text : '');
@@ -196,14 +201,15 @@
     L.push('');
     L.push('■ 要点');
     L.push('記録のある拠点 ' + t.visited + '/' + r.facilities.length + '(のべ' + t.visits + '日)、決定 ' + t.decisions + '件、完了した宿題 ' + t.done + '件');
-    L.push('未完了の宿題 ' + t.open + '件(期限切れ ' + t.overdue + '件、7日以内に期限 ' + t.soon + '件) ※' + label(r.today, r.today) + '時点');
+    L.push((r.to < r.today ? '期間末に未完了の宿題 ' : '未完了の宿題 ') + t.open + '件(' + (t.doneLater ? 'その後完了 ' + t.doneLater + '件、' : '') +
+      '期限切れ ' + t.overdue + '件、7日以内に期限 ' + t.soon + '件) ※' + label(r.today, r.today) + '時点');
     if (opt.note && opt.note.trim()) { L.push(''); L.push('■ 所見・相談'); L.push(opt.note.trim()); }
     r.sections.forEach(function (s) {
       L.push('');
       L.push('■ ' + s.facility.name + (s.visits.length ? '(記録日 ' + s.visits.map(function (d) { return label(d, r.today); }).join('、') + ')' : '(期間内の記録なし)'));
       if (s.decisions.length) { L.push('決めたこと'); s.decisions.forEach(function (it) { L.push('・' + it.text); }); }
       if (s.done.length) { L.push('完了'); s.done.forEach(function (it) { L.push('・' + it.text); }); }
-      if (s.open.length) { L.push('未完了'); s.open.forEach(function (it) { L.push('・' + taskLine(it, r.today)); }); }
+      if (s.open.length) { L.push(r.to < r.today ? '期間末に未完了' : '未完了'); s.open.forEach(function (it) { L.push('・' + taskLine(it, r.today)); }); }
       if (s.notes.length) { L.push('気づき'); s.notes.forEach(function (it) { L.push('・' + it.text); }); }
     });
     if (r.good.length) {
@@ -289,7 +295,11 @@
       if (o.who != null) o.who = str(o.who);
       items.push(o);
     });
-    var data = { facilities: facilities, items: items, reportNote: str(raw.reportNote) };
+    var notes = {};
+    if (isObj(raw.reportNotes)) Object.keys(raw.reportNotes).forEach(function (k) {
+      if (/^\d{4}-\d{2}$/.test(k) && typeof raw.reportNotes[k] === 'string') notes[k] = raw.reportNotes[k];
+    });
+    var data = { facilities: facilities, items: items, reportNote: str(raw.reportNote), reportNotes: notes };
     return { data: data, skipped: skipped };
   }
 
@@ -298,9 +308,9 @@
     function at(n) { return addDays(today, n); }
     function iso(d) { return d + 'T10:00:00'; }
     var facilities = [
-      { id: 's_f1', name: '北町整形クリニック', leader: '田中', kind: 'クリニック', createdAt: iso(at(-90)) },
-      { id: 's_f2', name: '川辺デイサービス', leader: '佐藤', kind: 'デイサービス', createdAt: iso(at(-89)) },
-      { id: 's_f3', name: '南口訪問看護ステーション', leader: '山本', kind: '訪問看護', createdAt: iso(at(-88)) }
+      { id: 's_f1', name: '見本クリニックA', leader: 'A', kind: 'クリニック', createdAt: iso(at(-90)) },
+      { id: 's_f2', name: '見本デイサービスB', leader: 'B', kind: 'デイサービス', createdAt: iso(at(-89)) },
+      { id: 's_f3', name: '見本訪問看護C', leader: 'C', kind: '訪問看護', createdAt: iso(at(-88)) }
     ];
     var n = 0;
     function item(fid, ago, type, text, more) {
@@ -309,21 +319,21 @@
       return Object.assign(it, more || {});
     }
     var items = [
-      item('s_f1', 21, 'task', 'リハ室の予約枠の見直し案を作る', { who: '田中', due: at(-3), priority: 'high', log: [{ date: at(-7), text: '現状の枠と待ち時間を集計中' }] }),
+      item('s_f1', 21, 'task', 'リハ室の予約枠の見直し案を作る', { who: 'Aさん', due: at(-3), priority: 'high', log: [{ date: at(-7), text: '現状の枠と待ち時間を集計中' }] }),
       item('s_f1', 21, 'decision', '朝礼では単位数ではなく実施率を共有する'),
-      item('s_f1', 7, 'task', '新人PTの面談日程を調整する', { owner: 'hq', who: '橋本', due: at(2) }),
+      item('s_f1', 7, 'task', '新人PTの面談日程を調整する', { owner: 'hq', who: 'Dさん', due: at(2) }),
       item('s_f1', 7, 'note', '受付の掲示物が古い。更新の担当が決まっていない'),
-      item('s_f2', 28, 'task', '送迎ルート再編の試算を出す', { owner: 'hq', who: '事務 鈴木' }),
+      item('s_f2', 28, 'task', '送迎ルート再編の試算を出す', { owner: 'hq', who: '事務 Eさん' }),
       item('s_f2', 14, 'decision', '月次の打ち合わせは第2火曜16時に固定する'),
-      item('s_f2', 14, 'task', '稼働率の報告様式をそろえる', { who: '佐藤', due: at(10) }),
+      item('s_f2', 14, 'task', '稼働率の報告様式をそろえる', { who: 'Bさん', due: at(10) }),
       item('s_f2', 14, 'note', '申し送りを始業前5分の立ち話にしてから、連絡漏れが話題にならない', {
         good: true, spread: { s_f1: { status: 'doing', date: at(-7) }, s_f3: { status: 'planned', date: at(-5) } }
       }),
-      item('s_f3', 10, 'task', 'オンコール手当の規程を確認して回答する', { owner: 'hq', who: '橋本', due: at(3), priority: 'high' }),
+      item('s_f3', 10, 'task', 'オンコール手当の規程を確認して回答する', { owner: 'hq', who: 'Dさん', due: at(3), priority: 'high' }),
       item('s_f3', 10, 'note', '記録の入力に時間がかかる、と現場から'),
-      item('s_f3', 24, 'task', '緊急時の連絡先の一覧を更新する', { who: '山本', due: at(-12), done: true, doneAt: iso(at(-5)) })
+      item('s_f3', 24, 'task', '緊急時の連絡先の一覧を更新する', { who: 'Cさん', due: at(-12), done: true, doneAt: iso(at(-5)) })
     ];
-    return { facilities: facilities, items: items, reportNote: '' };
+    return { facilities: facilities, items: items, reportNote: '', reportNotes: {} };
   }
 
   return {

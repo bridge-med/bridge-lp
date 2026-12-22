@@ -26,7 +26,8 @@
     editingFacility: false,
     owner: '',        // 期限画面の絞り込み
     report: null,     // { preset, from, to, ids: null|[], notes }
-    pending: null     // 読み込み待ちのファイル
+    pending: null,    // 読み込み待ちのファイル
+    stale: false      // 別のタブの変更を、入力が終わるまで画面に出していない
   };
 
   // ---- ユーティリティ ------------------------------------------------------
@@ -62,6 +63,12 @@
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
+  }
+
+  /** 保存できたときだけ「〜しました」と言う */
+  function done(msg) {
+    renderNotice();
+    toast(store.saveFailed ? '保存できていません。画面上の注意を確認してください' : msg);
   }
 
   function copyText(text, doneMsg) {
@@ -255,7 +262,8 @@
     var o = { tools: true, log: true };
     var h = '<div class="site-head"><a class="back" href="#/">拠点の一覧</a><h1>' + esc(f.name) + '</h1>';
     h += '<p class="meta">' + esc(f.kind) + (f.leader ? '・責任者 ' + esc(f.leader) + 'さん' : '') + '</p>';
-    h += '<p class="actions"><a class="link" href="#/f/' + esc(f.id) + '/agenda">訪問前の議題</a>' + btn('facility-edit', '拠点の情報を直す') + '</p></div>';
+    h += '<p class="actions"><a class="link" href="#/f/' + esc(f.id) + '/agenda">訪問前の議題</a><a class="link" href="#/follow">期限一覧</a><a class="link" href="#/report">報告</a>' + btn('facility-edit', '拠点の情報を直す') + '</p>';
+    h += '<p class="write-jump">' + btn('write', '今日の記録を書く', 'btn small ghost') + '</p></div>';
     if (ui.editingFacility) h += facilityForm(f);
 
     h += '<div class="cols"><div class="col-main">';
@@ -397,7 +405,7 @@
     var s = reportState();
     if (s.from > s.to) return '<p class="empty">期間の始まりが終わりより後になっています。</p>';
     if (s.ids && !s.ids.length) return '<p class="empty">拠点を1つ以上選んでください。</p>';
-    var r = buildReport(), t = r.totals, note = D().reportNote.trim();
+    var r = buildReport(), t = r.totals, note = store.reportNote(noteMonth()).trim(), past = r.to < r.today;
     function list(title, arr, fn) {
       return arr.length ? '<h3>' + title + '</h3><ul>' + arr.map(function (i) { return '<li>' + fn(i) + '</li>'; }).join('') + '</ul>' : '';
     }
@@ -406,15 +414,16 @@
       '<h2 class="doc-title">巡回報告</h2><p class="doc-period">' + esc(lab(r.from)) + '〜' + esc(lab(r.to)) + '　' + r.facilities.length + '拠点</p>';
     h += '<dl class="figures"><div><dt>記録のある拠点</dt><dd>' + t.visited + '<small>/' + r.facilities.length + '</small></dd></div>' +
       '<div><dt>決定</dt><dd>' + t.decisions + '</dd></div><div><dt>完了した宿題</dt><dd>' + t.done + '</dd></div>' +
-      '<div><dt>未完了</dt><dd>' + t.open + '</dd></div><div class="' + (t.overdue ? 'over' : '') + '"><dt>うち期限切れ</dt><dd>' + t.overdue + '</dd></div></dl>';
-    h += '<p class="doc-note">未完了と期限切れは ' + esc(lab(r.today)) + ' 時点。</p>';
+      '<div><dt>' + (past ? '期間末に未完了' : '未完了') + '</dt><dd>' + t.open + '</dd></div>' +
+      (t.doneLater ? '<div><dt>その後完了</dt><dd>' + t.doneLater + '</dd></div>' : '') + '<div class="' + (t.overdue ? 'over' : '') + '"><dt>うち期限切れ</dt><dd>' + t.overdue + '</dd></div></dl>';
+    h += '<p class="doc-note">' + (past ? '期限切れと完了は ' : '未完了と期限切れは ') + esc(lab(r.today)) + ' 時点。</p>';
     if (note) h += '<section><h3>所見・相談</h3><p class="doc-free">' + esc(note) + '</p></section>';
     r.sections.forEach(function (sec) {
       h += '<section class="doc-site"><h2>' + esc(sec.facility.name) + '</h2>';
       h += '<p class="doc-note">' + (sec.visits.length ? '記録日 ' + sec.visits.map(function (d) { return esc(lab(d)); }).join('、') : '期間内の記録なし') + '</p>';
       h += list('決めたこと', sec.decisions, plain);
       h += list('完了', sec.done, plain);
-      h += list('未完了', sec.open, function (i) { return esc(RN.taskLine(i, r.today)); });
+      h += list(past ? '期間末に未完了' : '未完了', sec.open, function (i) { return esc(RN.taskLine(i, r.today)); });
       h += list('気づき', sec.notes, plain);
       h += '</section>';
     });
@@ -427,6 +436,8 @@
     }
     return h;
   }
+  function noteMonth() { return reportState().to.slice(0, 7); }
+  function noteLabel() { return '所見・相談(' + (+noteMonth().slice(5)) + '月分・任意)'; }
   function viewReport() {
     var h = tabs('report') + '<h1 class="sr">経営者への報告</h1>';
     if (!D().facilities.length) return h + '<p class="empty">拠点を追加すると報告を作れます。</p>';
@@ -439,7 +450,7 @@
       return '<label class="tick"><input type="checkbox" data-report="site" value="' + esc(f.id) + '"' + (!s.ids || s.ids.indexOf(f.id) >= 0 ? ' checked' : '') + '> ' + esc(f.name) + '</label>';
     }).join('') + '</fieldset>';
     h += '<label class="tick"><input type="checkbox" data-report="notes"' + (s.notes ? ' checked' : '') + '> 気づきのメモも載せる</label>';
-    h += '<label class="field"><span>所見・相談(任意)</span><textarea class="input" rows="3" maxlength="2000" data-report="comment" placeholder="経営者に判断してほしいこと">' + esc(D().reportNote) + '</textarea></label>';
+    h += '<label class="field"><span id="note-label">' + noteLabel() + '</span><textarea class="input" rows="3" maxlength="2000" data-report="comment" placeholder="経営者に判断してほしいこと">' + esc(store.reportNote(noteMonth())) + '</textarea></label>';
     h += '<div class="actions">' + btn('copy-report', '文章をコピー', 'btn small') + btn('print', '印刷・PDF(A4)', 'btn small ghost') + '</div>';
     h += '</div>';
     h += '<div class="paper doc" id="doc">' + reportDoc() + '</div>';
@@ -448,9 +459,13 @@
   function refreshDoc() { var d = $('#doc'); if (d) d.innerHTML = reportDoc(); }
 
   // ---- データ ----------------------------------------------------------------
+  function when(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? '以前' : lab(RN.dateStr(d)) + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
   function viewData() {
     var h = '<div class="site-head"><a class="back" href="#/">拠点の一覧</a><h1>データ</h1>' +
-      '<p class="sub">記録はこの端末のブラウザにだけ保存され、送信されません。ブラウザのデータを消すと失われるので、ときどき書き出してください。</p></div>';
+      '<p class="sub">記録はこの端末のブラウザにだけ保存され、送信されません。ブラウザのデータを消すと失われます。Safari などは、しばらく開かないサイトの保存内容を消すことがあるので、ときどき書き出してください。</p></div>';
     h += '<section><h2>書き出し</h2><p class="sub">拠点 ' + D().facilities.length + '件、記録 ' + D().items.length + '件</p>' +
       '<div class="actions">' + btn('export-json', 'バックアップ(JSON)', 'btn small') + btn('export-csv', '一覧(CSV・Excel用)', 'btn small ghost') + '</div></section>';
     if (store.sample) {
@@ -466,14 +481,24 @@
         '<div class="actions">' + btn('import-ok', '置き換える', 'btn small') + btn('import-cancel', 'やめる') + '</div></div>';
     }
     h += '</section>';
-    if (store.hasBefore()) {
-      h += '<section><h2>直前の状態に戻す</h2><p class="sub">最後に読み込みや削除をする前の内容と、いまの内容を入れ替えます。</p><p>' + btn('restore', '戻す', 'btn small ghost') + '</p></section>';
+    var gone = store.lastRemoved();
+    if (gone) {
+      var what = gone.facility ? '拠点「' + gone.facility.name + '」と記録 ' + gone.items.length + '件' : '記録「' + String((gone.items[0] || {}).text).slice(0, 30) + '」';
+      h += '<section><h2>削除を取り消す</h2><p class="sub">' + esc(when(gone.at)) + ' に削除した' + esc(what) + 'だけを戻します。あとから書いた記録はそのままです。</p><p>' + btn('undo', '削除した分を戻す', 'btn small ghost') + '</p></section>';
+    }
+    var before = store.beforeInfo();
+    if (before) {
+      h += '<section><h2>全体を以前の控えに戻す</h2><p class="sub">' + esc(when(before.at)) + ' の控え(拠点 ' + before.facilities + '件、記録 ' + before.items + '件)。最後の読み込みや全削除の直前の内容です。</p><p>' + btn('restore', '控えに戻す', 'btn small ghost') + '</p></section>';
     }
     if (store.brokenCopies().length) {
       h += '<section><h2>読み取れなかった内容</h2><p class="sub">退避した元の内容をそのまま書き出します。</p><p>' + btn('export-broken', '書き出す', 'btn small ghost') + '</p></section>';
     }
     h += '<section><h2>架空の見本</h2><p class="sub">自分の記録とは別の場所で開きます。</p><p>' + btn('sample', '見本を開く', 'btn small ghost') + '</p></section>';
-    if (D().facilities.length) h += '<section><h2>すべて削除</h2><p>' + btn('clear', '全データを削除', 'link') + '</p></section>';
+    var has = D().facilities.length, copies = store.hasCopies();
+    if (has || copies) {
+      h += '<section><h2>すべて削除</h2><p class="sub">「全データを削除」は、戻せるように全文の控えを端末に残します。端末を引き渡すときなど、何も残したくない場合は控えも消してください。</p><p class="actions">' +
+        (has ? btn('clear', '全データを削除', 'link') : '') + btn('purge', '控えも含めて完全に削除', 'link') + '</p></section>';
+    }
     return h;
   }
 
@@ -487,12 +512,21 @@
   function renderNotice() {
     var h = '';
     if (store.problem) h += '<div class="banner warn" role="alert">' + esc(store.problem) + ' <a href="#/data">データを開く</a></div>';
+    if (ui.stale) h += '<div class="banner"><span>別のタブで記録が変わりました。入力中の文は残しています</span>' + btn('refresh', '最新を表示', 'link') + '</div>';
     if (store.sample) h += '<div class="banner"><span>架空の見本を表示中(自分の記録とは別)</span>' + btn('sample-end', '終了して消す', 'link') + '</div>';
     noticeEl.innerHTML = h;
   }
 
+  /** 入力の途中かどうか(描き直すと失われる) */
+  function typing() {
+    var el = document.activeElement;
+    return !!(ui.editing || ui.logging || ui.editingFacility || ui.addingFacility) ||
+      !!(el && app.contains(el) && /^(TEXTAREA|SELECT|INPUT)$/.test(el.tagName) && !/^(checkbox|radio|file)$/.test(el.type));
+  }
+
   /** focus: 描き直した後にフォーカスを戻す先(CSS セレクタ) */
   function render(focus) {
+    ui.stale = false;
     var r = ui.route = parse();
     var f = r.id ? fac(r.id) : null;
     if (r.id && !f) { r.name = 'home'; }
@@ -519,8 +553,11 @@
   // 別のタブで書き換えられたら読み直す(古い内容で上書きしないように)
   window.addEventListener('storage', function (e) {
     if (e.key && e.key.indexOf('round-note:') !== 0) return;
+    // 読み直しはすぐに行う。画面の描き直しは、入力中なら待つ
     store.reload();
-    render();
+    if (!typing()) return render();
+    ui.stale = true;
+    renderNotice();
   });
 
   function readForm(form) {
@@ -533,7 +570,7 @@
     'toggle': function (id) {
       var it = store.toggleTask(id);
       render('[data-action="toggle"][data-id="' + id + '"]');
-      if (it) toast(it.done ? '完了にしました' : '未完了に戻しました');
+      if (it) done(it.done ? '完了にしました' : '未完了に戻しました');
     },
     'log': function (id) { ui.logging = id; render('.log-form input'); },
     'log-cancel': function () { ui.logging = null; render(); },
@@ -544,13 +581,13 @@
       if (!store.removeItem(id)) return toast('控えを作れないため、削除しませんでした');
       ui.editing = null;
       render();
-      toast('削除しました。「データ」から直前の状態に戻せます');
+      done('削除しました。「データ」から戻せます');
     },
     'good': function (id) {
       ui.historyOpen = !!(app.querySelector('.history') || {}).open;
       var it = store.toggleGood(id);
       render('[data-action="good"][data-id="' + id + '"]');
-      if (it) toast(it.good ? '好事例に加えました' : '好事例から外しました');
+      if (it) done(it.good ? '好事例に加えました' : '好事例から外しました');
     },
     'due': function (id, el) {
       var form = el.closest('form');
@@ -566,13 +603,13 @@
       if (!f || !window.confirm('「' + f.name + '」と、その記録をすべて削除しますか')) return;
       if (!store.removeFacility(f.id)) return toast('控えを作れないため、削除しませんでした');
       location.hash = '#/';
-      toast('削除しました。「データ」から直前の状態に戻せます');
+      done('削除しました。「データ」から戻せます');
     },
     'copy-agenda': function () { copyText(agendaText(fac(ui.route.id)), '議題をコピーしました'); },
     'copy-report': function () {
       var s = reportState();
       if (s.from > s.to || (s.ids && !s.ids.length)) return toast('期間と拠点を確認してください');
-      copyText(RN.reportText(buildReport(), { note: D().reportNote, sample: store.sample }), '報告の文章をコピーしました');
+      copyText(RN.reportText(buildReport(), { note: store.reportNote(noteMonth()), sample: store.sample }), '報告の文章をコピーしました');
     },
     'print': function () { window.print(); },
     'sample': function () {
@@ -597,15 +634,27 @@
       var ok = store.replaceAll(ui.pending.data);
       ui.pending = null; ui.report = null;
       render();
-      toast(ok ? '読み込みました' : '保存できなかったため、読み込めませんでした');
+      done(ok ? '読み込みました' : '保存できなかったため、読み込めませんでした');
     },
     'import-cancel': function () { ui.pending = null; render(); },
-    'restore': function () { var ok = store.restoreBefore(); ui.report = null; render(); toast(ok ? '戻しました' : '戻せませんでした'); },
+    'undo': function () { var ok = store.undoRemove(); render(); done(ok ? '削除した分を戻しました' : '戻せませんでした'); },
+    'restore': function () {
+      var b = store.beforeInfo();
+      if (!b || !window.confirm(when(b.at) + ' の控え(拠点 ' + b.facilities + '件、記録 ' + b.items + '件)に戻します。\n' +
+        'いまは拠点 ' + D().facilities.length + '件、記録 ' + D().items.length + '件です。控えにない記録 ' + b.lost + '件は画面から消えます(いまの内容は控えに残ります)。')) return;
+      var ok = store.restoreBefore(); ui.report = null; render(); done(ok ? '戻しました' : '戻せませんでした');
+    },
+    'purge': function () {
+      if (!window.confirm('記録と、端末に残っている控えをすべて削除します。戻せません。書き出したファイルは消えません。')) return;
+      var ok = store.purgeAll(); ui.report = null; ui.draft = {}; render(); toast(ok ? '控えも含めて削除しました' : '削除できないものが残りました');
+    },
+    'refresh': function () { ui.editing = ui.logging = null; ui.editingFacility = ui.addingFacility = false; render(); },
+    'write': function () { var t = $('.composer textarea'); t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); },
     'clear': function () {
       if (!window.confirm('すべての拠点と記録を削除しますか')) return;
       var ok = store.clearAll();
       render();
-      toast(ok ? '削除しました。「データ」から直前の状態に戻せます' : '控えを作れないため、削除しませんでした');
+      done(ok ? '削除しました。「データ」から戻せます' : '控えを作れないため、削除しませんでした');
     }
   };
 
@@ -624,32 +673,32 @@
       if (!f) return;
       ui.addingFacility = false;
       location.hash = '#/f/' + f.id;
-      toast('拠点を追加しました');
+      done('拠点を追加しました');
     } else if (kind === 'edit-facility') {
       store.updateFacility(ui.route.id, v);
       ui.editingFacility = false;
       render();
-      toast('保存しました');
+      done('保存しました');
     } else if (kind === 'add') {
       var id = ui.route.id;
       var it = store.addItem(Object.assign({ facilityId: id }, v));
-      if (!it) return;
+      if (!it) return toast('記録できませんでした。別のタブで拠点や表示が変わっています。文章は残しています');
       var keep = draftFor(id);
       // 区分と日付は続けて使えるように残す
       ui.draft[id] = { type: keep.type, text: '', owner: 'site', who: '', due: '', priority: false, date: v.date || '' };
       render('.composer textarea');
-      if (!store.problem) toast(RN.TYPES[it.type] + 'を記録しました');
+      done(RN.TYPES[it.type] + 'を記録しました');
     } else if (kind === 'edit') {
-      store.updateItem(form.dataset.id, v);
+      if (!store.updateItem(form.dataset.id, v)) return toast('この記録は別のタブで削除されています。文章を控えてから「最新を表示」を押してください');
       ui.editing = null;
       render();
-      toast('保存しました');
+      done('保存しました');
     } else if (kind === 'log') {
       if (store.addLog(form.dataset.id, v.text)) {
         ui.logging = null;
         render();
-        toast('経過を追加しました');
-      }
+        done('経過を追加しました');
+      } else toast('経過を追加できませんでした。別のタブで削除されていないか確認してください');
     }
   });
 
@@ -660,6 +709,14 @@
     }
   });
 
+  // 下に固定した入力欄の裏へ、キーボードの移動先が隠れないようにする
+  app.addEventListener('focusin', function (e) {
+    var side = $('.col-side');
+    if (!side || side.contains(e.target) || getComputedStyle(side).position !== 'sticky' || window.innerWidth >= 900) return;
+    var r = e.target.getBoundingClientRect(), s = side.getBoundingClientRect();
+    if (r.bottom > s.top && r.top < s.bottom) window.scrollBy(0, r.bottom - s.top + 8);
+  });
+
   app.addEventListener('input', function (e) {
     var t = e.target, form = t.form;
     if (form && form.dataset.form === 'add') {
@@ -667,7 +724,8 @@
       if (t.name === 'priority') d.priority = t.checked;
       else if (t.name) d[t.name] = t.value;
     } else if (t.dataset.report === 'comment') {
-      store.setReportNote(t.value);
+      store.setReportNote(noteMonth(), t.value);
+      renderNotice();
       refreshDoc();
     }
   });
@@ -689,7 +747,11 @@
       if (!RN.isDate(t.value)) return;
       s[t.dataset.report] = t.value;
       s.preset = 'custom';
-      render('[data-report="' + t.dataset.report + '"]');
+      // 入力中の日付欄は作り直さない(打っている桁が失われる)
+      $('input[name="preset"][value="custom"]').checked = true;
+      $('#note-label').textContent = noteLabel();
+      $('[data-report="comment"]').value = store.reportNote(noteMonth());
+      refreshDoc();
     } else if (t.dataset.report === 'site') {
       var all = app.querySelectorAll('[data-report="site"]');
       var on = Array.prototype.filter.call(all, function (c) { return c.checked; }).map(function (c) { return c.value; });
@@ -701,11 +763,11 @@
     } else if (t.dataset.spread) {
       store.setSpread(t.dataset.spread, t.dataset.facility, t.value);
       render('[data-spread="' + t.dataset.spread + '"][data-facility="' + t.dataset.facility + '"]');
-      toast('展開の状況を保存しました');
+      done('展開の状況を保存しました');
     } else if (t.id === 'file') {
       var file = t.files && t.files[0];
       if (!file) return;
-      if (file.size > 5e6) return toast('ファイルが大きすぎます');
+      if (file.size > 3e7) return toast('ファイルが大きすぎます');
       var reader = new FileReader();
       reader.onload = function () {
         var res = store.inspect(reader.result);
