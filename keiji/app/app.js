@@ -22,9 +22,11 @@
   /* ---------- 保存と復元 ---------- */
 
   /* 保存できないときは成功と言わず、画面の上に出し続ける。入力は画面に残り、掲示は作れる */
+  let unsaved = false;
   function save() {
     let ok = true;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { ok = false; }
+    unsaved = !ok;
     document.getElementById('save-warn').hidden = ok;
     document.querySelector('.form-note').hidden = !ok;
     return ok;
@@ -354,7 +356,14 @@
       toast(ok ? 'この種類の入力を消しました' : '画面の入力は消しましたが、端末の保存は消せていません');
     });
     /* 別のタブで書いた内容を、古い内容で上書きしない */
-    window.addEventListener('storage', (e) => { if (e.key === STORAGE_KEY) load(); });
+    /* 開いている種類は、このタブのものを保つ。保存できていない入力がある間は読み直さない
+       (読み直すと、次の保存が通ったときに注意だけが消えて、入力が失われる) */
+    window.addEventListener('storage', (e) => {
+      if (e.key !== STORAGE_KEY || unsaved) return;
+      const typeId = state.typeId;
+      load();
+      state.typeId = typeId;
+    });
     window.addEventListener('popstate', (e) => {
       const name = (e.state && e.state.keijiView) || 'select';
       if (name === 'form') renderForm();

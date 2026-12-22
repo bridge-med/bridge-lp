@@ -48,6 +48,26 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
     await full(false);
     await page.fill('#f-_signer', '事務長');
     assert.equal(await warn.isVisible(), false);
+    // 別のタブの保存で、保存できていない入力と開いている種類を置き換えない
+    const other = await context.newPage();
+    await other.goto(url);
+    await full(true);
+    await page.fill('#f-_signer', '残す肩書');
+    await other.click('.type-card >> nth=1');
+    await page.waitForFunction(() => document.querySelector('#form-title'));
+    await full(false);
+    await page.fill('#f-_facility', 'てすと医院2');
+    const s = await page.evaluate(() => JSON.parse(localStorage.getItem('keiji_v1')));
+    assert.equal(s.common.signer, '残す肩書');
+    // 別のタブが別の種類を開いても、このタブは開いている種類の掲示を作る
+    await other.click('#form-back');
+    await other.click('.type-card >> nth=1');
+    await page.fill('#f-_facility', 'てすと医院3');
+    await other.fill('#f-_signer', '別のタブ');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('keiji_v1')).common.signer === '別のタブ');
+    await page.fill('#f-_facility', 'てすと医院4');
+    const mine = await page.textContent('#form-title');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('keiji_v1')).typeId), await page.evaluate((n) => KEIJI_TYPES.find((t) => t.name === n).id, mine));
     assert.deepEqual(errors, []);
     console.log('ok: keiji');
   } finally {
