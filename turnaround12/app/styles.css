@@ -634,3 +634,6 @@ h1:focus, h2:focus { outline: none; }
   .check-list li { break-inside: avoid; font-size: 10.5pt; }
 }
 .quest-eyebrow { padding-left: 40px; padding-right: 40px; text-wrap: balance; }
+
+.save-warn { margin: 0 0 10px; padding: 8px 52px 8px 10px; border: 2px solid currentColor; border-radius: 8px; font-size: 14px; font-weight: 700; }
+@media print { .save-warn { display: none; } }

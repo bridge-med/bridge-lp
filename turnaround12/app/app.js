@@ -43,7 +43,16 @@
       if (state.screen === 'play' || state.screen === 'gameover' || state.screen === 'clear') {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       }
-    } catch (e) { /* プライベートモード等では保存しない */ }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* 壊れた記録から再開して、画面が止まらないようにする */
+  function playable(s) {
+    return !!s && !!s.stats && ['cash', 'trust', 'morale', 'repu'].every((k) => Number.isFinite(s.stats[k])) &&
+      Array.isArray(s.deck) && s.deck.length === TA_TOTAL_WEEKS - 2 && Array.isArray(s.log) &&
+      s.deck.every((id) => TA_EVENTS.some((e) => e.id === id)) &&
+      Number.isInteger(s.week) && s.week >= 1 && s.week <= TA_TOTAL_WEEKS;
   }
 
   function loadSaved() {
@@ -51,9 +60,8 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       const s = JSON.parse(raw);
-      if (s.screen !== 'play' || !s.stats || !Array.isArray(s.deck)) return null;
-      if (!s.deck.every((id) => TA_EVENTS.some((e) => e.id === id))) return null;
-      if (!(s.week >= 1 && s.week <= TA_TOTAL_WEEKS)) return null;
+      if (s.screen !== 'play' || !playable(s)) return null;
+      if (s.phase === 'result' && !(s.last && s.last.effects)) return null;
       return s;
     } catch (e) {
       return null;
@@ -63,7 +71,7 @@
   function loadFinished() {
     try {
       const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (!s || !s.stats || !s.last || !Array.isArray(s.log) || !(s.week >= 1 && s.week <= TA_TOTAL_WEEKS)) return null;
+      if (!playable(s) || !s.last) return null;
       if (s.screen === 'clear' || (s.screen === 'gameover' && TA_GAMEOVER[s.cause])) return s;
     } catch (e) { /* 読めなければトップから */ }
     return null;
@@ -260,9 +268,10 @@
 
   function render() {
     setProgress();
-    saveState();
+    const saved = saveState();
     const screens = { top: renderTop, story: renderStory, play: renderPlay, gameover: renderGameover, clear: renderClear };
     appEl.innerHTML = screens[state.screen]();
+    if (!saved) appEl.insertAdjacentHTML('afterbegin', '<p class="save-warn" role="alert">この端末に進み具合を保存できていません。閉じると、ここまでの内容は残りません。</p>');
     appEl.classList.remove('enter');
     void appEl.offsetWidth; // アニメーション再生のためのreflow
     appEl.classList.add('enter');
