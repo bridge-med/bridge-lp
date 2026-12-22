@@ -62,8 +62,9 @@ test('一部だけ読めないときも元の内容を退避する', () => {
 
 test('保存できないときは注意を出す', () => {
   const s = createStore(memory({}, { full: true }), NOW);
-  s.addFacility({ name: 'A' });
-  assert.match(s.problem, /保存できていません/);
+  assert.equal(s.addFacility({ name: 'A' }), null, '保存できないときは成功を返さない');
+  assert.match(s.problem, /保存できなかった/);
+  assert.equal(s.data.facilities.length, 0, '保存できていないものを画面に残さない');
 });
 
 test('メモ1行で記録できる。宿題は担当・期限・優先を持つ', () => {
@@ -273,4 +274,65 @@ test('所見は月ごと。以前の形の所見は今月分に引き継ぐ', ()
 
 test('見本に実在の人を思わせる姓を使わない', () => {
   assert.doesNotMatch(JSON.stringify(RN.sampleData(TODAY)), /橋本|田中|佐藤|鈴木|山本/);
+});
+
+// 途中から保存できなくなる端末
+function filling() {
+  const mem = memory();
+  const set = mem.setItem;
+  mem.full = false;
+  mem.setItem = (k, v) => { if (mem.full) throw new Error('quota'); set(k, v); };
+  return mem;
+}
+function seeded() {
+  const mem = filling();
+  const s = createStore(mem, NOW);
+  const f = s.addFacility({ name: '一つ目' });
+  const g = s.addFacility({ name: '二つ目' });
+  const t = s.addItem({ facilityId: f.id, type: 'task', text: '宿題' });
+  return { mem, s, f, g, t };
+}
+
+test('途中から保存に失敗したら、どの操作も成功を返さず、画面と端末の内容が食い違わない', () => {
+  const { mem, s, f, g, t } = seeded();
+  const stored = mem.getItem('round-note:v1');
+  const shown = JSON.stringify(s.data);
+  mem.full = true;
+  const results = [
+    s.addFacility({ name: 'x' }), s.updateFacility(f.id, { name: 'x' }), s.removeFacility(f.id),
+    s.addItem({ facilityId: f.id, type: 'note', text: 'x' }), s.updateItem(t.id, { text: 'x', type: 'task' }),
+    s.removeItem(t.id), s.toggleTask(t.id), s.addLog(t.id, 'x'), s.toggleGood(t.id),
+    s.setSpread(t.id, g.id, 'doing'), s.clearAll(), s.restoreBefore(),
+    s.replaceAll({ facilities: [], items: [], reportNote: '', reportNotes: {} }),
+  ];
+  assert.deepEqual(results.filter(Boolean), []);
+  assert.equal(JSON.stringify(s.data), shown);
+  assert.equal(mem.getItem('round-note:v1'), stored);
+  assert.equal(s.saveFailed, true);
+  mem.full = false;
+  assert.ok(s.addItem({ facilityId: f.id, type: 'note', text: 'やり直し' }));
+  assert.equal(s.saveFailed, false);
+  assert.equal(JSON.parse(mem.getItem('round-note:v1')).items.length, 2);
+});
+
+test('削除の控えだけ書けて本体を保存できないとき、戻せる削除が増えない', () => {
+  const { mem, s, t } = seeded();
+  const set = mem.setItem;
+  mem.setItem = (k, v) => { if (k === 'round-note:v1') throw new Error('quota'); set(k, v); };
+  assert.equal(s.removeItem(t.id), false);
+  assert.equal(s.lastRemoved(), null);
+  assert.equal(s.data.items.length, 1);
+});
+
+test('保存できなかった所見は、打った文を報告に残す', () => {
+  const { mem, s } = seeded();
+  mem.full = true;
+  assert.equal(s.setReportNote('2026-12', '相談がある'), false);
+  assert.equal(s.reportNote('2026-12'), '相談がある');
+});
+
+test('報告の文章に拠点の比較が入る', () => {
+  const { s } = seeded();
+  const r = RN.report(s.data, { from: '2026-12-01', to: TODAY, today: TODAY });
+  assert.match(RN.reportText(r, {}), /■ 拠点の比較\n・一つ目: 記録1日、完了 0、未完了 1、うち期限切れ 0/);
 });
