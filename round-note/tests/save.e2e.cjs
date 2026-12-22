@@ -54,6 +54,23 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
     assert.equal(await stored(), 1);
     assert.equal(await page.locator('.composer textarea').inputValue(), '');
     assert.equal(await page.locator('.row').count(), 1);
+    // 失敗の表示から、書いた文をコピーできる。所見は次に保存が通るときに残る
+    await text.fill('写しておきたい文');
+    await page.evaluate(() => { window.__full = true; });
+    await page.click('.composer button.btn');
+    assert.equal(await page.locator('.composer [data-action="copy-input"]').count(), 1);
+    await page.evaluate(() => { window.__full = false; location.hash = '#/report'; });
+    await page.waitForSelector('[data-report="comment"]');
+    await page.evaluate(() => { window.__full = true; });
+    await page.fill('[data-report="comment"]', '相談がある');
+    assert.equal(await page.locator('.panel [data-action="copy-input"]').count(), 1);
+    await page.evaluate(() => { window.__full = false; location.hash = '#/'; });
+    await page.click('.sites a');
+    await page.locator('.composer textarea').fill('別の記録');
+    await page.click('.composer button.btn');
+    await page.reload();
+    await page.goto(page.url().split('#')[0] + '#/report');
+    assert.equal(await page.inputValue('[data-report="comment"]'), '相談がある');
     assert.deepEqual(errors, []);
     console.log('ok: save failure keeps input and shows no success');
   } finally {

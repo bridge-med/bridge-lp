@@ -334,5 +334,33 @@ test('保存できなかった所見は、打った文を報告に残す', () =>
 test('報告の文章に拠点の比較が入る', () => {
   const { s } = seeded();
   const r = RN.report(s.data, { from: '2026-12-01', to: TODAY, today: TODAY });
-  assert.match(RN.reportText(r, {}), /■ 拠点の比較\n・一つ目: 記録1日、完了 0、未完了 1、うち期限切れ 0/);
+  assert.match(RN.reportText(r, {}), /■ 拠点の比較\n・一つ目: 記録を書いた日 1、完了 0、未完了 1、うち期限切れ 0/);
+});
+
+test('保存できなかった所見は、ほかの保存が通るときに一緒に残る', () => {
+  const { mem, s, f } = seeded();
+  mem.full = true;
+  s.setReportNote('2026-12', '相談がある');
+  mem.full = false;
+  assert.ok(s.addItem({ facilityId: f.id, type: 'note', text: '別の記録' }));
+  assert.equal(createStore(mem, NOW).reportNote('2026-12'), '相談がある');
+});
+
+test('旧版が本体を書き直しても、所見は消えない', () => {
+  const { mem, s } = seeded();
+  s.setReportNote('2026-12', '相談がある');
+  const cur = JSON.parse(mem.getItem('round-note:v1'));
+  mem.setItem('round-note:v1', JSON.stringify({ v: 1, facilities: cur.facilities, items: cur.items }));
+  assert.equal(createStore(mem, NOW).reportNote('2026-12'), '相談がある');
+  assert.match(s.exportJSON(), /相談がある/);
+  assert.equal(s.purgeAll(), true);
+  assert.equal(mem.getItem('round-note:v1:notes'), null);
+});
+
+test('過去の期間の比較は、期間末の未完了とその後の完了を分けて書く', () => {
+  const { s, t } = seeded();
+  s.updateItem(t.id, { type: 'task', text: '宿題', date: '2026-11-10' });
+  s.toggleTask(t.id);
+  const r = RN.report(s.data, { from: '2026-11-01', to: '2026-11-30', today: TODAY });
+  assert.match(RN.reportText(r, {}), /期間末に未完了 1\(その後完了 1\)/);
 });

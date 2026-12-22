@@ -3,6 +3,7 @@
  * 端末内の保存と、書き換えの操作。UI(app.js)はここを通してデータを扱う。
  * キー:
  *   round-note:v1          自分の記録(v1 から変えない)
+ *   round-note:v1:notes    所見(月ごと)。旧版は知らないキーを消さないので、旧版へ戻しても残る
  *   round-note:v1:v1copy   v1 の形のまま残した控え(最初に書き換える前に一度だけ)
  *   round-note:v1:before   読み込み・全削除の直前の控え(全体を戻すため)
  *   round-note:v1:removed  1件ずつ・拠点ごとに削除した行(削除した分だけを戻すため。直近20回)
@@ -21,6 +22,7 @@
   var BEFORE = KEY + ':before';
   var REMOVED = KEY + ':removed';
   var SAMPLE = 'round-note:sample';
+  var NOTES = ':notes';
   var MODE = 'round-note:mode';
 
   return function createStore(storage, now) {
@@ -31,7 +33,7 @@
     var problem = '';   // 画面に出し続ける注意(保存内容が読めない)
     var locked = false; // 読めない内容を退避できないときは、上書きしない
     var good = '';      // 最後に保存できた(読み込んだ)内容。保存に失敗したら、ここへ戻す
-    var unsavedNotes = {}; // 保存できなかった所見。打った文を報告から落とさない
+    var unsavedNotes = {}; // 保存できなかった所見。次の保存に含め、保存できるまで残す
 
     function today() { return RN.dateStr(now()); }
     function uid(p) { return p + '_' + now().getTime().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -42,6 +44,17 @@
     function serialize() {
       return JSON.stringify({ v: 2, facilities: data.facilities, items: data.items, reportNote: data.reportNote, reportNotes: data.reportNotes });
     }
+    function pending() { var k = key(); return unsavedNotes[k] || (unsavedNotes[k] = {}); }
+    /** 端末に書く。所見は別のキーに置く。本体が書けなければ所見も元に戻す */
+    function write() {
+      var main = JSON.stringify({ v: 2, facilities: data.facilities, items: data.items, reportNote: data.reportNote });
+      var nk = key() + NOTES, before = get(nk), notes = JSON.stringify(data.reportNotes);
+      var changed = notes !== (before || '{}');
+      if (changed && !set(nk, notes)) return false;
+      if (set(key(), main)) return true;
+      if (changed) { if (before === null) del(nk); else set(nk, before); }
+      return false;
+    }
 
     function load() {
       data = { facilities: [], items: [], reportNote: '', reportNotes: {} };
@@ -49,7 +62,12 @@
       locked = false;
       sample = get(MODE) === 'sample';
       var raw = get(key());
-      if (!raw) { good = serialize(); return; }
+      var notes = null, noteRaw = get(key() + NOTES);
+      if (noteRaw) {
+        try { notes = RN.normalize({ facilities: [], items: [], reportNotes: JSON.parse(noteRaw) }).data.reportNotes; }
+        catch (e) { set(KEY + ':broken-' + now().getTime() + '-notes', noteRaw); }
+      }
+      if (!raw) { if (notes) data.reportNotes = notes; good = serialize(); return; }
       var res = null;
       try { res = RN.normalize(JSON.parse(raw)); } catch (e) {}
       if (!res || res.skipped) {
@@ -61,6 +79,7 @@
           (kept ? '元の内容は端末に退避してあります。「データ」から書き出せます。' : '退避する空きがないため、上書きを止めています。');
       }
       if (res) data = res.data;
+      if (notes) data.reportNotes = Object.assign({}, data.reportNotes, notes);
       // 期間を持たない所見(以前の形)は、今月分として引き継ぐ
       if (data.reportNote && !Object.keys(data.reportNotes).length) {
         data.reportNotes[today().slice(0, 7)] = data.reportNote;
@@ -73,11 +92,24 @@
     function save() {
       var cur = get(key());
       if (!locked && !sample && cur && !get(V1COPY) && !/^\{"v":2,/.test(cur)) set(V1COPY, cur);
-      var next = serialize();
-      if (!locked && set(key(), next)) { good = next; saveError = ''; return true; }
+      var waiting = pending();
+      Object.keys(waiting).forEach(function (m) {
+        if (waiting[m]) data.reportNotes[m] = waiting[m]; else delete data.reportNotes[m];
+      });
+      if (!locked && write()) { good = serialize(); unsavedNotes[key()] = {}; saveError = ''; return true; }
       data = JSON.parse(good);
       delete data.v;
-      saveError = 'この端末に保存できなかったため、直前の操作は反映していません。空き容量を確かめて、もう一度押してください。';
+      saveError = 'この端末に保存できなかったため、直前の操作は反映していません。書いた文は閉じる前にコピーし、空き容量を確かめて、もう一度押してください。';
+      return false;
+    }
+
+    /** 中身を丸ごと置き換える(読み込み・全削除・控え) */
+    function swap(next) {
+      var waiting = unsavedNotes[key()];
+      unsavedNotes[key()] = {};
+      data = next;
+      if (save()) return true;
+      unsavedNotes[key()] = waiting || {};
       return false;
     }
 
@@ -229,25 +261,26 @@
       },
       /** 所見・相談は月ごと("YYYY-MM"。報告の終了日の月) */
       reportNote: function (month) {
-        return Object.prototype.hasOwnProperty.call(unsavedNotes, month) ? unsavedNotes[month] : data.reportNotes[month] || '';
+        var w = pending();
+        return Object.prototype.hasOwnProperty.call(w, month) ? w[month] : data.reportNotes[month] || '';
       },
       setReportNote: function (month, t) {
         t = String(t || '').slice(0, 2000);
-        if (t) data.reportNotes[month] = t; else delete data.reportNotes[month];
-        if (save()) { delete unsavedNotes[month]; return true; }
-        unsavedNotes[month] = t;
-        return false;
+        pending()[month] = t;
+        return save();
       },
 
       /* ---------- 見本 ---------- */
       startSample: function () {
         var seed = RN.sampleData(today());
+        del(SAMPLE + NOTES);
+        delete unsavedNotes[SAMPLE];
         if (!set(SAMPLE, JSON.stringify({ v: 2, facilities: seed.facilities, items: seed.items, reportNote: '' }))) return false;
         if (!set(MODE, 'sample')) { del(SAMPLE); return false; }
         load();
         return true;
       },
-      endSample: function () { del(MODE); del(SAMPLE); load(); },
+      endSample: function () { del(MODE); del(SAMPLE); del(SAMPLE + NOTES); delete unsavedNotes[SAMPLE]; load(); },
 
       /* ---------- 入出力 ---------- */
       exportJSON: function () {
@@ -269,20 +302,19 @@
       replaceAll: function (next) {
         if (sample) return false;
         if (!snapshot()) return false;
-        data = next;
-        return save();
+        return swap(next);
       },
       clearAll: function () {
         if (!snapshot()) return false;
-        data = { facilities: [], items: [], reportNote: '', reportNotes: {} };
-        return save();
+        return swap({ facilities: [], items: [], reportNote: '', reportNotes: {} });
       },
       /** 控え・退避も含めて、この道具の保存内容をすべて消す。戻せない */
       purgeAll: function () {
         if (sample) return false;
-        [KEY, V1COPY, BEFORE, REMOVED].concat(store.brokenCopies().map(function (b) { return b.key; })).forEach(del);
+        unsavedNotes = {};
+        [KEY, KEY + NOTES, V1COPY, BEFORE, REMOVED].concat(store.brokenCopies().map(function (b) { return b.key; })).forEach(del);
         load();
-        return ![KEY, V1COPY, BEFORE, REMOVED].some(function (k) { return get(k) !== null; });
+        return ![KEY, KEY + NOTES, V1COPY, BEFORE, REMOVED].some(function (k) { return get(k) !== null; });
       },
       hasCopies: function () {
         return !sample && (!!get(V1COPY) || !!get(BEFORE) || !!get(REMOVED) || store.brokenCopies().length > 0);
@@ -317,8 +349,7 @@
         var b = sample ? null : readBefore();
         if (!b) return false;
         var cur = JSON.stringify({ at: now().toISOString(), data: JSON.parse(serialize()) });
-        data = b.data;
-        if (!save()) return false;
+        if (!swap(b.data)) return false;
         set(BEFORE, cur);
         return true;
       },
@@ -337,7 +368,7 @@
     load();
     // 保存できない端末は、書き始める前に知らせる
     if (set('round-note:probe', '1')) del('round-note:probe');
-    else saveError = 'このブラウザには、いま保存できません。記録を残すには、空き容量を確かめるか、プライベートブラウズを解除して開き直してください。';
+    else saveError = 'このブラウザには、いま保存できません。記録を残すには、空き容量、Cookie とサイトデータの許可、プライベートブラウズを確かめて開き直してください。';
     return store;
   };
 });

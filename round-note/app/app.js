@@ -77,7 +77,11 @@
     renderNotice();
     toast('保存できませんでした。画面上の注意を確認してください');
     if (form && !form.querySelector('.form-error')) {
-      form.insertAdjacentHTML('beforeend', '<p class="form-error" role="alert">保存できませんでした。入力した内容は残っています。空き容量を確かめて、もう一度押してください。</p>');
+      var ta = form.querySelector('textarea');
+      form.insertAdjacentHTML('beforeend', '<p class="form-error" role="alert">保存できませんでした。閉じる前にコピーしてください。空き容量を確かめて、もう一度押すと保存します。' +
+        (ta || form.querySelector('[name="name"], [name="text"]') ? btn('copy-input', 'この文をコピー') : '') + '</p>');
+      // 写す前に全文が見えるように欄を広げる
+      if (ta) ta.style.height = Math.min(ta.scrollHeight + 2, 240) + 'px';
     }
   }
 
@@ -428,22 +432,24 @@
     function plain(i) { return esc(i.text); }
     var h = (store.sample ? '<p class="doc-sample">架空の見本データで作成</p>' : '') +
       '<h2 class="doc-title">巡回報告</h2><p class="doc-period">' + esc(lab(r.from)) + '〜' + esc(lab(r.to)) + '　' + r.facilities.length + '拠点</p>';
-    h += '<dl class="figures"><div><dt>記録のある拠点</dt><dd>' + t.visited + '<small>/' + r.facilities.length + '</small></dd></div>' +
+    h += '<dl class="figures"><div><dt>記録を書いた拠点</dt><dd>' + t.visited + '<small>/' + r.facilities.length + '</small></dd></div>' +
       '<div><dt>決定</dt><dd>' + t.decisions + '</dd></div><div><dt>完了した宿題</dt><dd>' + t.done + '</dd></div>' +
       '<div><dt>' + (past ? '期間末に未完了' : '未完了') + '</dt><dd>' + t.open + '</dd></div>' +
       (t.doneLater ? '<div><dt>その後完了</dt><dd>' + t.doneLater + '</dd></div>' : '') + '<div class="' + (t.overdue ? 'over' : '') + '"><dt>うち期限切れ</dt><dd>' + t.overdue + '</dd></div></dl>';
     h += '<p class="doc-note">' + (past ? '期限切れと完了は ' : '未完了と期限切れは ') + esc(lab(r.today)) + ' 時点。</p>';
     if (r.sections.length > 1) {
-      h += '<table class="compare"><caption>拠点の比較</caption><thead><tr><th scope="col">拠点</th><th scope="col">記録<br>日数</th><th scope="col">完了</th><th scope="col">未完了</th><th scope="col">期限<br>切れ</th></tr></thead><tbody>' +
+      h += '<table class="compare"><caption>拠点の比較</caption><thead><tr><th scope="col">拠点</th><th scope="col">書いた<br>日数</th><th scope="col">完了</th><th scope="col">' + (past ? '期間末に<br>未完了' : '未完了') + '</th><th scope="col">期限<br>切れ</th></tr></thead><tbody>' +
         r.sections.map(function (s) {
           return '<tr><th scope="row">' + esc(s.facility.name) + '</th><td>' + s.visits.length + '</td><td>' + s.done.length + '</td><td>' + s.open.length + '</td>' +
             (s.overdue ? '<td class="over">' : '<td>') + s.overdue + '</td></tr>';
-        }).join('') + '</tbody></table>';
+        }).join('') + '</tbody></table>' +
+        '<p class="doc-note">書いた日数は、記録を書いた日の数です。完了や経過だけの日は含みません。' +
+        (past ? '期限切れは ' + esc(lab(r.today)) + ' 時点' + (t.doneLater ? '。期間末に未完了のうち ' + t.doneLater + '件は、その後完了しました' : '') + '。' : '') + '</p>';
     }
     if (note) h += '<section><h3>所見・相談</h3><p class="doc-free">' + esc(note) + '</p></section>';
     r.sections.forEach(function (sec) {
       h += '<section class="doc-site"><h2>' + esc(sec.facility.name) + '</h2>';
-      h += '<p class="doc-note">' + (sec.visits.length ? '記録日 ' + sec.visits.map(function (d) { return esc(lab(d)); }).join('、') : '期間内の記録なし') + '</p>';
+      h += '<p class="doc-note">' + (sec.visits.length ? '記録日 ' + sec.visits.map(function (d) { return esc(lab(d)); }).join('、') : 'この期間に書いた記録はなし') + '</p>';
       h += list('決めたこと', sec.decisions, plain);
       h += list('完了', sec.done, plain);
       h += list(past ? '期間末に未完了' : '未完了', sec.open, function (i) { return esc(RN.taskLine(i, r.today)); });
@@ -569,6 +575,9 @@
   window.addEventListener('hashchange', function () {
     ui.editing = ui.logging = ui.pending = null;
     ui.editingFacility = ui.addingFacility = ui.historyOpen = false;
+    // 過去の日付は、画面を移ったら今日に戻す。気づかず次の記録に使わないように
+    Object.keys(ui.draft).forEach(function (k) { ui.draft[k].date = ''; });
+    keepDraft();
     render();
     window.scrollTo(0, 0);
     app.focus({ preventScroll: true });
@@ -644,6 +653,10 @@
       if (!store.removeFacility(f.id)) { render(); return toast('保存できないため、削除しませんでした'); }
       location.hash = '#/';
       done('削除しました。「データ」から戻せます');
+    },
+    'copy-input': function (id, el) {
+      var field = el.closest('.form-error').parentNode.querySelector('textarea, [name="name"], [name="text"]');
+      copyText(field.value, 'コピーしました');
     },
     'copy-agenda': function () { copyText(agendaText(fac(ui.route.id)), '議題をコピーしました'); },
     'copy-report': function () {
@@ -773,7 +786,9 @@
       else if (t.name) d[t.name] = t.value;
       keepDraft();
     } else if (t.dataset.report === 'comment') {
-      if (!store.setReportNote(noteMonth(), t.value)) toast('所見を保存できていません。コピーか印刷で残してください');
+      var box = t.closest('.panel'), err = box.querySelector('.form-error');
+      if (!store.setReportNote(noteMonth(), t.value)) failed(box);
+      else if (err) err.remove();
       renderNotice();
       refreshDoc();
     }
