@@ -80,3 +80,76 @@ test('2回目の退避で前の退避を上書きしない', () => {
   const kept = [...data].filter(([k]) => k.startsWith(KEY + '.broken')).map(([, v]) => v).sort();
   assert.equal(kept.join(), ['{first', '{second'].sort().join());
 });
+
+function fake(initial) {
+  const data = new Map(Object.entries(initial || {}));
+  const ctl = { full: false, data };
+  ctl.storage = {
+    getItem: (k) => (data.has(k) ? data.get(k) : null),
+    setItem: (k, v) => { if (ctl.full) throw new Error('QuotaExceededError'); data.set(k, String(v)); },
+    removeItem: (k) => data.delete(k),
+    key: (i) => [...data.keys()][i],
+    get length() { return data.size; },
+  };
+  ctl.open = () => {
+    const window = { localStorage: ctl.storage };
+    vm.runInNewContext(src, { window, console });
+    window.GrowthStore.init();
+    return window.GrowthStore;
+  };
+  return ctl;
+}
+
+test('保存できないときは成否を返し、画面の側のデータも元に戻す', () => {
+  const f = fake({ [KEY]: old });
+  const S = f.open();
+  f.full = true;
+  assert.equal(S.add('worklogs', { title: '書けない' }), null);
+  assert.equal(S.update('worklogs', 'a', { title: '変えた' }), null);
+  assert.equal(S.remove('worklogs', 'a'), false);
+  assert.equal(S.clearAll(), false);
+  assert.equal(S.resetAll(), false);
+  assert.equal(S.importJson('{"worklogs":[]}'), false);
+  assert.equal(S.setSettings({ monthlyGoal: 1 }), false);
+  assert.equal(S.addMany('tasks', [{ title: '1' }, { title: '2' }]), null);
+  assert.equal(S.error(), 'save');
+  assert.equal(S.worklogs().map((w) => w.title).join(), '架空の例');
+  assert.equal(S.settings().monthlyGoal, 5000);
+  assert.equal(S.tasks().length, 0);
+  assert.equal(f.data.get(KEY), old);
+  f.full = false;
+  assert.ok(S.add('worklogs', { title: 'やり直し' }));
+  assert.equal(S.worklogs().length, 2);
+});
+
+test('2つのタブで記録しても、片方が消えない', () => {
+  const f = fake({ [KEY]: old });
+  const A = f.open();
+  const B = f.open();
+  A.add('worklogs', { title: 'A' });
+  B.add('worklogs', { title: 'B' });
+  A.setSettings({ todayFocus: 'x' });
+  assert.equal(JSON.parse(f.data.get(KEY)).worklogs.map((w) => w.title).sort().join(), ['A', 'B', '架空の例'].sort().join());
+});
+
+test('退避できないときと新しい版のデータは書き換えない', () => {
+  for (const raw of ['{broken', '{"v":2,"worklogs":[],"extra":1}']) {
+    const f = fake({ [KEY]: raw });
+    f.full = raw === '{broken';
+    const S = f.open();
+    f.full = false;
+    assert.equal(S.add('worklogs', { title: 'x' }), null);
+    assert.equal(S.clearAll(), false);
+    assert.equal(f.data.get(KEY), raw);
+    assert.equal(S.brokenData(), raw);
+  }
+});
+
+test('型の崩れた項目があっても止まらず、元のデータを控える', () => {
+  const raw = '{"v":1,"worklogs":[{"id":"a","title":"t","date":20261001,"tags":"x"}],"tasks":"oops"}';
+  const f = fake({ [KEY]: raw });
+  const S = f.open();
+  assert.equal(f.data.get(KEY + '.broken'), raw);
+  assert.equal(S.worklogs()[0].tags.join(), 'x');
+  assert.equal(S.monthRevenue().total, 0);
+});

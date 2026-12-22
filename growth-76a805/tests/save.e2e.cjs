@@ -1,0 +1,90 @@
+// node tests/save.e2e.cjs (Playwright の Chromium。サーバー不要)
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '../..');
+const URL_ = 'http://app.test/growth-76a805/';
+const KEY = 'bridge-growth-v1';
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+
+async function serve(ctx) {
+  await ctx.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname !== 'app.test') return route.abort();
+    const file = path.join(ROOT, u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname);
+    if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
+    route.fulfill({ body: fs.readFileSync(file), contentType: (TYPES[path.extname(file)] || 'text/plain') + '; charset=utf-8' });
+  });
+}
+const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+const breakSave = (page) => page.evaluate(() => {
+  window.__set = Storage.prototype.setItem;
+  Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+});
+const fixSave = (page) => page.evaluate(() => { Storage.prototype.setItem = window.__set; });
+const toast = (page) => page.textContent('#toast');
+
+async function writeLog(page, title) {
+  await page.goto(URL_ + '#worklog');
+  if (!(await page.locator('#l-title').isVisible())) await page.click('#fold-log summary');
+  await page.fill('#l-title', title);
+  await page.click('#log-submit');
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext();
+  await serve(ctx);
+  const errors = [];
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('dialog', (d) => d.accept());
+  await page.goto(URL_);
+  const before = (await stored(page)).worklogs.length;
+
+  await breakSave(page);
+  await writeLog(page, '保存できない記録');
+  assert.match(await toast(page), /保存できませんでした/);
+  assert.equal(await page.inputValue('#l-title'), '保存できない記録');
+  assert.ok(await page.isVisible('#save-note'));
+  assert.equal((await stored(page)).worklogs.length, before);
+  assert.ok(!(await page.textContent('#log-list')).includes('保存できない記録'));
+  await fixSave(page);
+  await page.click('#log-submit');
+  assert.match(await toast(page), /記録しました/);
+  assert.equal((await stored(page)).worklogs.length, before + 1);
+  assert.ok(await page.isHidden('#save-note'));
+
+  // タスクのチェックは保存できなければ戻る
+  await page.goto(URL_ + '#projects');
+  const box = page.locator('[data-task-toggle]').first();
+  const was = await box.isChecked();
+  await breakSave(page);
+  await box.click();
+  assert.equal(await box.isChecked(), was);
+  await fixSave(page);
+
+  // 金額が空の売上は記録しない
+  await page.goto(URL_ + '#revenue');
+  const rev = (await stored(page)).revenue.length;
+  await page.click('#fold-revenue summary');
+  await page.fill('#r-product', '例');
+  await page.click('#form-revenue [type=submit]');
+  assert.equal((await stored(page)).revenue.length, rev);
+  await page.fill('#r-product', '');
+
+  // 2つのタブ
+  const other = await ctx.newPage();
+  other.on('pageerror', (e) => errors.push(e.message));
+  await writeLog(other, '別のタブの記録');
+  await writeLog(page, 'こちらの記録');
+  const titles = (await stored(page)).worklogs.map((w) => w.title);
+  assert.ok(titles.includes('別のタブの記録') && titles.includes('こちらの記録'), titles.join());
+  await other.waitForFunction(() => document.querySelector('#log-list').textContent.includes('こちらの記録'));
+
+  assert.deepEqual(errors, []);
+  await browser.close();
+  console.log('ok: growth save');
+})().catch((e) => { console.error(e); process.exit(1); });
