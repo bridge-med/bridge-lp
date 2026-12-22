@@ -341,6 +341,7 @@
         const action = el.dataset.action;
         if (action === 'tweet') return; // aタグはそのまま遷移
         e.preventDefault();
+        if (action === 'choose' && e.detail > 1) return; // 二度押しで次の問いまで答えてしまわない
         handle(action, el);
         if (['start', 'begin', 'home', 'choose', 'back', 'retry', 'resume'].includes(action)) focusHeading();
       });
@@ -360,6 +361,7 @@
         break;
       }
       case 'begin':
+        if (loadSaved() && !window.confirm('途中まで答えた内容を消して、最初から始めます。よろしいですか。')) break;
         state = { screen: 'quiz', answers: [] };
         render();
         break;
@@ -396,6 +398,7 @@
         break;
       }
       case 'retry':
+        if (!window.confirm('この結果を消して、もう一度答えます。よろしいですか。')) break;
         state = { screen: 'quiz', answers: [] };
         render();
         break;
