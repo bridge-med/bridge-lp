@@ -18,6 +18,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="stylesheet" href="../shared/subpage.css">
+<style>
+/* HIM Quiz 詳細ページ専用。色は subpage.css のトークンだけ */
+.hq-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start;max-width:820px}
+.hq-pair figure{margin:0}
+.hq-pair img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.hq-pair figcaption{margin-top:12px;font:500 14px/1.8 var(--sans-jp);color:var(--ink-2)}
+.hq-notes{margin:0;border-top:1px solid var(--line)}
+.hq-notes>div{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;padding:18px 0;border-bottom:1px solid var(--line)}
+.hq-notes dt{font:700 14px/1.8 var(--sans-jp);color:var(--ink)}
+.hq-notes dd{margin:0;font:500 14px/1.8 var(--sans-jp);color:var(--ink-2)}
+@media(max-width:640px){.hq-pair{grid-template-columns:minmax(0,1fr);gap:32px}.hq-notes>div{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
 </head>
 <body data-root="../">
 
@@ -44,8 +56,8 @@
       <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/him-quiz/" target="_blank" rel="noopener" data-goatcounter-click="him-quiz-open" data-goatcounter-title="HIM Quiz を開く">問題を解く ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
     </div>
     <figure class="lp-shot">
-      <div class="fr"><img src="../images/products/him-quiz.webp" alt="HIM Quizの実際の画面。学習の集計と試験日の入力欄、今日の学習・スキマ時間・弱点集中・模擬試験・誤答の復習・ブックマークの入口" width="1440" height="900" decoding="async"></div>
-      <figcaption>実際の画面(撮影 2026-12-12・無加工)</figcaption>
+      <div class="fr"><img src="../images/products/him-quiz.webp" alt="HIM Quizの実際の画面。今日やることとして、復習の日が来た問題と弱い単元、今日の学習を始めるボタンが並ぶ。下に模擬試験、誤答の復習、弱点集中、科目別の一覧" width="1440" height="900" decoding="async"></div>
+      <figcaption>実際の画面・学習の記録は見本(撮影 2026-12-22)</figcaption>
     </figure>
   </div>
 </section>
@@ -53,39 +65,12 @@
 <section class="alt">
   <div class="s-inner">
     <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">01 / Why I made this</div>
-      <h2><span class="nowrap">復習の手間を、</span><span class="em nowrap">自分のために減らした</span></h2>
-      <p>紙の問題集では、「間違えた問題だけ復習」が手作業になりがちです。まず自分の学習のために、復習を仕組みにしたものを作りました。</p>
+      <div class="eyebrow kicker">01 / Study flow</div>
+      <h2><span class="nowrap">解いて、理由を読み、</span><span class="em nowrap">落とした単元に戻る</span></h2>
     </div>
-    <div class="problems">
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">01</div>
-        <div class="problem-content">
-          <h3>紙の問題集は、復習設計が手作業</h3>
-          <p>間違えた問題に付箋。1ヶ月後、付箋が大量に貼られた状態で、どこから手をつけるか判断できない。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">02</div>
-        <div class="problem-content">
-          <h3>科目ごとの正答率が分からない</h3>
-          <p>「自分はどの科目が弱いか」を、自分で集計しないと見えない。学習計画が感覚値になる。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">03</div>
-        <div class="problem-content">
-          <h3>隙間時間に開けない</h3>
-          <p>分厚い問題集は、通勤やランチの合間に開きにくい。せめて1問単位で進めたい。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">04</div>
-        <div class="problem-content">
-          <h3>解説の「なぜ」が薄い</h3>
-          <p>正解の答えだけ書かれていて、「なぜ他は違うのか」が説明されていないことが多い。</p>
-        </div>
-      </div>
+    <div class="hq-pair" data-reveal>
+      <figure><img src="../images/products/him-quiz-answer.webp" alt="解答した後の画面。正解の解説、ほかの選択肢が正しい理由、次の復習の日が並ぶ" width="740" height="1540" loading="lazy" decoding="async"><figcaption>1問ごとに、正解の理由と、ほかの選択肢の説明。根拠にした資料へのリンクも付きます。</figcaption></figure>
+      <figure><img src="../images/products/him-quiz-units.webp" alt="模擬試験の結果の一部。落とした単元の一覧と、その単元を解くリンク" width="740" height="840" loading="lazy" decoding="async"><figcaption>模擬試験で落とした単元は、結果からそのまま解き直せます。</figcaption></figure>
     </div>
   </div>
 </section>
@@ -99,7 +84,7 @@
     <div class="feat-grid" data-reveal>
       <div class="feat-item">
         <h4 class="feat-h"><span class="ic">A</span>科目別 / 全科目ランダム</h4>
-        <p class="feat-d">専門課程の12科目と、その中のサブトピックごとに出題。全科目ランダムや、スキマ時間の<span class="nowrap">5・10・20問</span>も選べる。</p>
+        <p class="feat-d">専門課程の12科目と、その中の単元ごとに出題。全科目ランダムや、短く解く<span class="nowrap">5・10・20問</span>も選べる。</p>
       </div>
       <div class="feat-item">
         <h4 class="feat-h"><span class="ic">B</span>模擬試験モード</h4>
@@ -107,7 +92,7 @@
       </div>
       <div class="feat-item">
         <h4 class="feat-h"><span class="ic">C</span>誤答と自信度で復習</h4>
-        <p class="feat-d">間違えた問題と、勘で当たった問題は「誤答の復習」に入る。迷って当たった問題は翌日にもう一度。復習の予定(今日・明日・7日以内)も出る。正答率の低いサブトピックを集める「弱点集中」もある。</p>
+        <p class="feat-d">復習の日が来た問題を「今日やること」に出す。正解が続くと、1・3・7・14・30日と間隔が空く。間違えた問題と、迷った・勘と答えた問題は早めに戻る。</p>
       </div>
       <div class="feat-item">
         <h4 class="feat-h"><span class="ic">D</span>解説と根拠資料</h4>
@@ -120,26 +105,15 @@
 <section class="alt">
   <div class="s-inner">
     <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">03 / Stats</div>
-      <h2><span class="nowrap">学習履歴を、</span><span class="em nowrap">数字で見る</span></h2>
+      <div class="eyebrow kicker">03 / Before you start</div>
+      <h2><span class="nowrap">使う前に、</span><span class="em nowrap">知っておいてほしいこと</span></h2>
     </div>
-    <div class="lrn-stat" data-reveal>
-      <div class="lrn-stat-cell">
-        <div class="label">Questions</div>
-        <div class="num">1,592</div>
-        <div class="sub">専門課程12科目<br>ほか基礎課程の参考55問<br>(2026-12-12 時点)</div>
-      </div>
-      <div class="lrn-stat-cell">
-        <div class="label">Mock Exam</div>
-        <div class="num">5形式</div>
-        <div class="sub">50問・240問ほか<span class="nowrap">(出題数と時間は独自)</span></div>
-      </div>
-      <div class="lrn-stat-cell">
-        <div class="label">Storage</div>
-        <div class="num">0円</div>
-        <div class="sub">完全無料・ログイン不要</div>
-      </div>
-    </div>
+    <dl class="hq-notes" data-reveal>
+      <div><dt>問題の数</dt><dd>専門課程12科目で1,592問。ほかに基礎課程の参考が55問(2026-12-22 時点)。</dd></div>
+      <div><dt>作り方</dt><dd>作問と点検に AI を使っています。専門家の監修は受けていません。大事な所は、根拠資料と教材で確かめてください。</dd></div>
+      <div><dt>模擬試験</dt><dd>問題の数、時間、配分は独自に決めたものです。実際の試験とは異なります。</dd></div>
+      <div><dt>学習の記録</dt><dd>お使いのブラウザの中だけに保存します。消えることがあるので、書き出して残せます。ほかの端末とは同期しません。</dd></div>
+    </dl>
   </div>
 </section>
 
