@@ -99,7 +99,11 @@
   let noticeEl = null;
   function notice() {
     let broken = null;
-    try { broken = localStorage.getItem(BROKEN_KEY); } catch (e) {}
+    try {
+      broken = localStorage.getItem(BROKEN_KEY);
+      // 閉じた知らせは出し直さない(控えは消さない)
+      if (broken !== null && localStorage.getItem(STORAGE_KEY + '.seen') === String(broken.length)) broken = null;
+    } catch (e) {}
     if (!noticeEl) {
       if (!failed && broken === null) return;
       noticeEl = document.createElement('div');
@@ -114,13 +118,23 @@
         else download('経験の棚卸し-元のデータ.txt', localStorage.getItem(BROKEN_KEY) || '');
       });
       noticeEl.appendChild(btn);
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'btn quiet';
+      close.textContent = 'この知らせを閉じる';
+      close.addEventListener('click', () => {
+        try { localStorage.setItem(STORAGE_KEY + '.seen', String((localStorage.getItem(BROKEN_KEY) || '').length)); } catch (e) {}
+        noticeEl.hidden = true;
+      });
+      noticeEl.appendChild(close);
       document.querySelector('main').prepend(noticeEl);
     }
     noticeEl.hidden = !failed && broken === null;
     noticeEl.firstChild.textContent = failed
       ? 'この端末に保存できていません。閉じたり再読み込みしたりすると、書いた内容が消えます。'
       : '前に保存された内容の一部を読めませんでした。元のデータは残しています。';
-    noticeEl.lastChild.textContent = failed ? 'いまの内容をファイルに残す' : '元のデータを書き出す';
+    noticeEl.children[1].textContent = failed ? 'いまの内容をファイルに残す' : '元のデータを書き出す';
+    noticeEl.lastChild.hidden = failed;
   }
 
   window.addEventListener('beforeunload', (e) => {
