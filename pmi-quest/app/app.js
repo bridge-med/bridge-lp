@@ -165,8 +165,8 @@
         <span>全${TOTAL}問</span>
         <span>登録不要</span>
       </div>
-      <button class="btn btn-primary" data-action="start">診断スタート</button>
-      ${saved ? `<button class="btn btn-ghost" data-action="resume">${saved.length === TOTAL ? '前回の結果と確認リストを見る' : `続きから再開する(${saved.length}問回答済み)`}</button>` : ''}
+      ${saved ? `<button class="btn btn-primary" data-action="resume">${saved.length === TOTAL ? '前回の結果と確認リストを見る' : `続きから再開する(${saved.length}問回答済み)`}</button>` : ''}
+      <button class="btn ${saved ? 'btn-ghost' : 'btn-primary'}" data-action="start">${saved ? '最初から診断する' : '診断スタート'}</button>
       <p class="top-bridge"><a href="../products/index.html">BRIDGE のほかの道具を見る →</a></p>
     </section>`;
   }

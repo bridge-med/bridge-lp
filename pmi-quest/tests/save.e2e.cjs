@@ -46,6 +46,9 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
     await full(false);
     await page.click('.choice >> nth=0');
     assert.equal(await page.locator('.save-warn').count(), 0);
+    // 途中の記録があるときは、続きが主ボタン
+    await page.reload();
+    assert.match(await page.getAttribute('.btn-primary', 'data-action'), /resume/);
     assert.deepEqual(errors, []);
     console.log('ok: pmi-quest');
   } finally {
