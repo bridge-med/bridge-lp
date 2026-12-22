@@ -103,11 +103,12 @@
   
   <div class="sheet-bar">
     <label class="sheet-base"><span>承継日(新しい開設者で始める日)</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付が入ります。期限の日が休みのときの扱いは窓口に確かめてください。</small></label>
-    <label class="sheet-base sheet-end"><span>旧の廃止日</span><input type="date" class="in" data-end><small>旧の側の届出はこの日から数えます。違うときは直してください。遡及指定では、廃止日と指定日が同じ日のことも、翌日のこともあります。</small></label>
+    <label class="sheet-base sheet-end"><span>旧の廃止日</span><input type="date" class="in" data-end><small>旧の側の届出はこの日から数えます。違うときは直してください。遡及指定では、廃止日と指定日が同じ日のことも、翌日のこともあります。</small><b class="sheet-odd" role="status" data-end-odd></b></label>
     <p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>
   </div>
+  <nav class="jump steps" aria-label="段階へ飛ぶ"><ul><li><a href="#step-1">前提</a></li><li><a href="#step-2">6か月前まで</a></li><li><a href="#step-3">4〜3か月前</a></li><li><a href="#step-4">3〜1か月前</a></li><li><a href="#step-5">承継日の前後</a></li></ul></nav>
   <div class="sb sb-fields">
-    <h3>前提</h3>
+    <h3 id="step-1">前提</h3>
     <div class="sf">
       <label class="sf-row"><span class="sf-l">承継の型(上の表のどれか)</span><textarea class="in" rows="2" data-field="type"></textarea></label>
       <label class="sf-row"><span class="sf-l">旧の開設者・管理者・医療機関コード</span><textarea class="in" rows="2" data-field="old"></textarea></label>
@@ -116,7 +117,7 @@
     </div>
   </div>
   <div class="sb sb-checks">
-    <h3>6か月前まで — 型を決める</h3>
+    <h3 id="step-2">6か月前まで — 型を決める</h3>
     <ul class="sc-list">
       <li class="sc" data-k="kubun">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">承継の型を決め、旧の廃止と新の開設が生じるかを確かめる</span></label>
@@ -176,7 +177,7 @@
     </ul>
   </div>
   <div class="sb sb-checks">
-    <h3>4〜3か月前 — 事前相談</h3>
+    <h3 id="step-3">4〜3か月前 — 事前相談</h3>
     <ul class="sc-list">
       <li class="sc" data-k="hokenjo0">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">保健所へ事前相談(開設の許可か届出か、図面、構造設備の確認)</span></label>
@@ -214,7 +215,7 @@
     </ul>
   </div>
   <div class="sb sb-checks">
-    <h3>3〜1か月前 — 人・患者・契約</h3>
+    <h3 id="step-4">3〜1か月前 — 人・患者・契約</h3>
     <ul class="sc-list">
       <li class="sc" data-k="staff">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">職員に承継後の条件を書面で示し、一人ずつ承諾をもらう</span></label>
@@ -274,7 +275,7 @@
     </ul>
   </div>
   <div class="sb sb-checks">
-    <h3>承継日の前後 — 届出</h3>
+    <h3 id="step-5">承継日の前後 — 届出</h3>
     <ul class="sc-list">
       <li class="sc" data-k="open">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">新しい開設者の開設の届出(保健所)</span></label>

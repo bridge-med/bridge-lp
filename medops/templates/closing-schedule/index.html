@@ -106,8 +106,9 @@
     
     <p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>
   </div>
+  <nav class="jump steps" aria-label="段階へ飛ぶ"><ul><li><a href="#step-1">前提</a></li><li><a href="#step-2">6〜4か月前</a></li><li><a href="#step-3">3〜1か月前</a></li><li><a href="#step-4">廃止日まで</a></li><li><a href="#step-5">廃止した後</a></li></ul></nav>
   <div class="sb sb-fields">
-    <h3>前提</h3>
+    <h3 id="step-1">前提</h3>
     <div class="sf">
       <label class="sf-row"><span class="sf-l">最終診療日<small>廃止日と同じとは限りません。返戻や書類の対応期間を見て決めます</small></span><textarea class="in" rows="2" data-field="last"></textarea></label>
       <label class="sf-row"><span class="sf-l">カルテの保管者・保管場所・開示の連絡先<small>廃止後5年は問い合わせが来る前提で決めます</small></span><textarea class="in" rows="2" data-field="keeper"></textarea></label>
@@ -115,7 +116,7 @@
     </div>
   </div>
   <div class="sb sb-checks">
-    <h3>6〜4か月前 — 決める、止められないものを探す</h3>
+    <h3 id="step-2">6〜4か月前 — 決める、止められないものを探す</h3>
     <ul class="sc-list">
       <li class="sc" data-k="decide">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">廃止日と最終診療日を決め、議事録か決裁の記録に残す</span></label>
@@ -175,7 +176,7 @@
     </ul>
   </div>
   <div class="sb sb-checks">
-    <h3>3〜1か月前 — 知らせる、引き継ぐ</h3>
+    <h3 id="step-3">3〜1か月前 — 知らせる、引き継ぐ</h3>
     <ul class="sc-list">
       <li class="sc" data-k="staff">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">職員へ説明し、異動・退職の希望を一人ずつ聞く</span></label>
@@ -257,7 +258,7 @@
     </ul>
   </div>
   <div class="sb sb-checks">
-    <h3>廃止日まで — 残せないものを片づける</h3>
+    <h3 id="step-4">廃止日まで — 残せないものを片づける</h3>
     <ul class="sc-list">
       <li class="sc" data-k="mayaku1">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">麻薬の残りを数え、譲り渡すか廃棄するかを決める。廃棄は先に都道府県へ届け出る</span></label>
@@ -317,7 +318,7 @@
     </ul>
   </div>
   <div class="sb sb-checks">
-    <h3>廃止した後 — 期限のある届出</h3>
+    <h3 id="step-5">廃止した後 — 期限のある届出</h3>
     <ul class="sc-list">
       <li class="sc" data-k="nenkin">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">健康保険・厚生年金の適用事業所でなくなった届出と、被保険者の資格喪失届</span></label>

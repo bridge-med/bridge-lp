@@ -91,11 +91,12 @@ export function sheetHtml(t, S, gc) {
   ${S.intro ? `<p class="sheet-intro">${esc(S.intro)}</p>` : ''}
   <div class="sheet-bar">
     ${S.baseLabel ? `<label class="sheet-base"><span>${esc(S.baseLabel)}</span><input type="date" class="in" data-base>${dated ? '<small>入れると、各行の期限に日付が入ります。期限の日が休みのときの扱いは窓口に確かめてください。</small>' : ''}</label>` : ''}
-    ${S.end ? `<label class="sheet-base sheet-end"><span>${esc(S.end.label)}</span><input type="date" class="in" data-end><small>${esc(S.end.note)}</small></label>` : ''}
+    ${S.end ? `<label class="sheet-base sheet-end"><span>${esc(S.end.label)}</span><input type="date" class="in" data-end><small>${esc(S.end.note)}</small><b class="sheet-odd" role="status" data-end-odd></b></label>` : ''}
     ${hasChecks ? '<p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>' : ''}
   </div>
-  ${S.blocks.map((b) => `<div class="sb sb-${b.type}">
-    ${b.type === 'letters' ? '' : `<h3>${esc(b.title)}</h3>`}${b.type === 'checks' ? checks(b) : b.type === 'fields' ? fields(b) : b.type === 'table' ? table(b) : letters(b, gc)}
+  ${S.steps ? `<nav class="jump steps" aria-label="段階へ飛ぶ"><ul>${S.blocks.map((b, n) => `<li><a href="#step-${n + 1}">${esc(b.title.split(' — ')[0])}</a></li>`).join('')}</ul></nav>` : ''}
+  ${S.blocks.map((b, n) => `<div class="sb sb-${b.type}">
+    ${b.type === 'letters' ? '' : `<h3${S.steps ? ` id="step-${n + 1}"` : ''}>${esc(b.title)}</h3>`}${b.type === 'checks' ? checks(b) : b.type === 'fields' ? fields(b) : b.type === 'table' ? table(b) : letters(b, gc)}
   </div>`).join('\n  ')}
   <div class="sheet-old" data-old hidden><h3>前の版で記入した項目</h3><p>この書式が新しくなり、置き場所がなくなった記入です。要るものは上の欄へ写してください。</p><ul></ul></div>
   <div class="sheet-out">

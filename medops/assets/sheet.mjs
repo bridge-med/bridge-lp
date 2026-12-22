@@ -4,7 +4,7 @@
    記入した内容は端末のブラウザの中だけに置き、どこへも送らない。
    ================================================================ */
 import {
-  STORE_PREFIX, emptyState, parseState, isEmptyState, rowFilled, orphans, progress, dueIn, endOf, mergeState, dateLabel, defaultRows, tableRows, toCsv, toText,
+  STORE_PREFIX, emptyState, parseState, isEmptyState, rowFilled, orphans, progress, dueIn, endOf, endOdd, mergeState, dateLabel, defaultRows, tableRows, toCsv, toText,
 } from './sheet-core.mjs';
 
 const root = document.getElementById('sheet');
@@ -81,6 +81,11 @@ function start(el, model) {
     setVal(n, r.d || auto);
     li.classList.toggle('is-own', !!r.d && r.d !== auto);
   };
+  const paintEnd = () => {
+    const end = $('[data-end]'); if (!end) return;
+    setVal(end, endOf(model, state));
+    $('[data-end-odd]').textContent = endOdd(model, state) ? `${model.end.label}も確かめてください。${model.baseLabel.replace(/\(.*/, '')}の前日でも同日でもありません。` : '';
+  };
   const paintCount = () => {
     const p = progress(model, state); const c = $('[data-count]');
     if (c) c.textContent = `${p.done} / ${p.total} 済み${p.na ? `(該当なし ${p.na})` : ''}`;
@@ -108,7 +113,7 @@ function start(el, model) {
   };
   const paint = () => {
     const base = $('[data-base]'); if (base) setVal(base, state.base);
-    const end = $('[data-end]'); if (end) setVal(end, endOf(model, state));
+    paintEnd();
     $$('.sc').forEach((li) => {
       const r = state.rows[li.dataset.k] || {};
       $('[data-f="c"]', li).checked = !!r.c; li.classList.toggle('is-done', !!r.c);
@@ -130,10 +135,11 @@ function start(el, model) {
     if (n.matches('[data-only]')) { el.classList.toggle('only-open', n.checked); return; }
     if (n.matches('[data-base]')) {
       state.base = n.value;
-      const end = $('[data-end]'); if (end) setVal(end, endOf(model, state));
+      paintEnd();
       $$('.sc').forEach(paintDue);
     } else if (n.matches('[data-end]')) {
       state.end = ''; if (n.value !== endOf(model, state)) state.end = n.value;
+      if (n.value) paintEnd(); /* 空は打ち直しの途中かもしれないので、離れたときに前日を入れ直す */
       $$('.sc').forEach(paintDue);
     }
     else if (n.dataset.field) {
@@ -154,6 +160,8 @@ function start(el, model) {
     } else return;
     saveSoon();
   });
+
+  el.addEventListener('focusout', (e) => { if (e.target.matches('[data-end]')) paintEnd(); });
 
   const change = (msg, fn) => { flush(); undoUnread = null; undo = JSON.stringify(state); const keep = undo; fn(); paint(); save(); undo = keep; if (canSave) tell(msg, true); else undoBtn.hidden = false; };
 
