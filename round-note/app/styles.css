@@ -222,6 +222,15 @@ details[open] > summary::before { transform: rotate(135deg); }
 .figures dd { font-size: 24px; font-weight: 700; line-height: 1.3; color: var(--navy); }
 .figures small { font-size: 13px; font-weight: 400; }
 .figures .over dd { text-decoration: underline; text-underline-offset: 4px; }
+.compare { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.compare caption { text-align: left; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.compare th, .compare td { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: bottom; line-height: 1.4; }
+.compare thead th { font-size: 12px; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+.compare tr > :first-child { padding-left: 0; text-align: left; }
+.compare tbody th { font-weight: 500; }
+.compare td.over { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.form-error .link { display: flex; }
+.form-error { font-size: 13px; font-weight: 700; color: var(--ink); border-left: 3px solid var(--navy); padding-left: 8px; }
 
 /* ---------- データ ---------- */
 .file { position: relative; margin-top: 8px; }
@@ -241,6 +250,6 @@ details[open] > summary::before { transform: rotate(135deg); }
   .bar, #notice, .tabs, .toast, .no-print { display: none !important; }
   .app { max-width: none; padding: 0; }
   .paper { margin: 0; padding: 0; border: none; }
-  .doc h2, .doc h3 { break-after: avoid; }
+  .doc h2, .doc h3, .doc h2 + .doc-note { break-after: avoid; }
   .doc li { break-inside: avoid; }
 }

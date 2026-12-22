@@ -150,11 +150,12 @@
       };
       if (s.visits.length) totals.visited++;
       totals.visits += s.visits.length;
+      s.overdue = s.open.filter(function (it) { return isOverdue(it, today); }).length;
       totals.done += s.done.length;
       totals.open += s.open.length;
       totals.decisions += s.decisions.length;
       totals.doneLater += s.open.filter(function (it) { return it.done; }).length;
-      totals.overdue += s.open.filter(function (it) { return isOverdue(it, today); }).length;
+      totals.overdue += s.overdue;
       totals.soon += s.open.filter(function (it) { return isDueSoon(it, today); }).length;
       return s;
     });
@@ -200,13 +201,22 @@
     L.push('対象: ' + r.facilities.map(function (f) { return f.name; }).join('、'));
     L.push('');
     L.push('■ 要点');
-    L.push('記録のある拠点 ' + t.visited + '/' + r.facilities.length + '(のべ' + t.visits + '日)、決定 ' + t.decisions + '件、完了した宿題 ' + t.done + '件');
+    L.push('記録を書いた拠点 ' + t.visited + '/' + r.facilities.length + '(のべ' + t.visits + '日)、決定 ' + t.decisions + '件、完了した宿題 ' + t.done + '件');
     L.push((r.to < r.today ? '期間末に未完了の宿題 ' : '未完了の宿題 ') + t.open + '件(' + (t.doneLater ? 'その後完了 ' + t.doneLater + '件、' : '') +
       '期限切れ ' + t.overdue + '件、7日以内に期限 ' + t.soon + '件) ※' + label(r.today, r.today) + '時点');
     if (opt.note && opt.note.trim()) { L.push(''); L.push('■ 所見・相談'); L.push(opt.note.trim()); }
+    if (r.sections.length > 1) {
+      L.push('');
+      L.push('■ 拠点の比較');
+      r.sections.forEach(function (s) {
+        var later = s.open.filter(function (it) { return it.done; }).length;
+        L.push('・' + s.facility.name + ': 記録を書いた日 ' + s.visits.length + '、完了 ' + s.done.length + '、' +
+          (r.to < r.today ? '期間末に未完了 ' + s.open.length + (later ? '(その後完了 ' + later + ')' : '') + '、うち期限切れ(' + label(r.today, r.today) + '時点) ' : '未完了 ' + s.open.length + '、うち期限切れ ') + s.overdue);
+      });
+    }
     r.sections.forEach(function (s) {
       L.push('');
-      L.push('■ ' + s.facility.name + (s.visits.length ? '(記録日 ' + s.visits.map(function (d) { return label(d, r.today); }).join('、') + ')' : '(期間内の記録なし)'));
+      L.push('■ ' + s.facility.name + (s.visits.length ? '(記録日 ' + s.visits.map(function (d) { return label(d, r.today); }).join('、') + ')' : '(この期間に書いた記録はなし)'));
       if (s.decisions.length) { L.push('決めたこと'); s.decisions.forEach(function (it) { L.push('・' + it.text); }); }
       if (s.done.length) { L.push('完了'); s.done.forEach(function (it) { L.push('・' + it.text); }); }
       if (s.open.length) { L.push(r.to < r.today ? '期間末に未完了' : '未完了'); s.open.forEach(function (it) { L.push('・' + taskLine(it, r.today)); }); }

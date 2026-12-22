@@ -30,6 +30,13 @@
     stale: false      // 別のタブの変更を、入力が終わるまで画面に出していない
   };
 
+  // 書きかけは、再読み込みやスマートフォンがタブを閉じ直したときのために控える(タブを閉じると消える)
+  var DRAFT = 'round-note:draft';
+  try { ui.draft = JSON.parse(sessionStorage.getItem(DRAFT)) || {}; } catch (e) {}
+  function keepDraft() {
+    try { sessionStorage.setItem(DRAFT, JSON.stringify(ui.draft)); } catch (e) {}
+  }
+
   // ---- ユーティリティ ------------------------------------------------------
   function esc(s) {
     return String(s == null ? '' : s)
@@ -65,10 +72,23 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
   }
 
-  /** 保存できたときだけ「〜しました」と言う */
+  /** 保存できなかった操作。入力は残し、書いた欄のそばにも出す */
+  function failed(form) {
+    renderNotice();
+    toast('保存できませんでした。画面上の注意を確認してください');
+    if (form && !form.querySelector('.form-error')) {
+      var ta = form.querySelector('textarea');
+      form.insertAdjacentHTML('beforeend', '<p class="form-error" role="alert">保存できませんでした。閉じる前にコピーしてください。空き容量を確かめて、もう一度押すと保存します。' +
+        (ta || form.querySelector('[name="name"], [name="text"]') ? btn('copy-input', 'この文をコピー') : '') + '</p>');
+      // 写す前に全文が見えるように欄を広げる
+      if (ta) ta.style.height = Math.min(ta.scrollHeight + 2, 240) + 'px';
+    }
+  }
+
+  /** 保存できた操作の知らせ。失敗は failed() か、各操作の失敗の文で出す */
   function done(msg) {
     renderNotice();
-    toast(store.saveFailed ? '保存できていません。画面上の注意を確認してください' : msg);
+    toast(msg);
   }
 
   function copyText(text, doneMsg) {
@@ -412,15 +432,24 @@
     function plain(i) { return esc(i.text); }
     var h = (store.sample ? '<p class="doc-sample">架空の見本データで作成</p>' : '') +
       '<h2 class="doc-title">巡回報告</h2><p class="doc-period">' + esc(lab(r.from)) + '〜' + esc(lab(r.to)) + '　' + r.facilities.length + '拠点</p>';
-    h += '<dl class="figures"><div><dt>記録のある拠点</dt><dd>' + t.visited + '<small>/' + r.facilities.length + '</small></dd></div>' +
+    h += '<dl class="figures"><div><dt>記録を書いた拠点</dt><dd>' + t.visited + '<small>/' + r.facilities.length + '</small></dd></div>' +
       '<div><dt>決定</dt><dd>' + t.decisions + '</dd></div><div><dt>完了した宿題</dt><dd>' + t.done + '</dd></div>' +
       '<div><dt>' + (past ? '期間末に未完了' : '未完了') + '</dt><dd>' + t.open + '</dd></div>' +
       (t.doneLater ? '<div><dt>その後完了</dt><dd>' + t.doneLater + '</dd></div>' : '') + '<div class="' + (t.overdue ? 'over' : '') + '"><dt>うち期限切れ</dt><dd>' + t.overdue + '</dd></div></dl>';
     h += '<p class="doc-note">' + (past ? '期限切れと完了は ' : '未完了と期限切れは ') + esc(lab(r.today)) + ' 時点。</p>';
+    if (r.sections.length > 1) {
+      h += '<table class="compare"><caption>拠点の比較</caption><thead><tr><th scope="col">拠点</th><th scope="col">書いた<br>日数</th><th scope="col">完了</th><th scope="col">' + (past ? '期間末に<br>未完了' : '未完了') + '</th><th scope="col">期限<br>切れ</th></tr></thead><tbody>' +
+        r.sections.map(function (s) {
+          return '<tr><th scope="row">' + esc(s.facility.name) + '</th><td>' + s.visits.length + '</td><td>' + s.done.length + '</td><td>' + s.open.length + '</td>' +
+            (s.overdue ? '<td class="over">' : '<td>') + s.overdue + '</td></tr>';
+        }).join('') + '</tbody></table>' +
+        '<p class="doc-note">書いた日数は、記録を書いた日の数です。完了や経過だけの日は含みません。' +
+        (past ? '期限切れは ' + esc(lab(r.today)) + ' 時点' + (t.doneLater ? '。期間末に未完了のうち ' + t.doneLater + '件は、その後完了しました' : '') + '。' : '') + '</p>';
+    }
     if (note) h += '<section><h3>所見・相談</h3><p class="doc-free">' + esc(note) + '</p></section>';
     r.sections.forEach(function (sec) {
       h += '<section class="doc-site"><h2>' + esc(sec.facility.name) + '</h2>';
-      h += '<p class="doc-note">' + (sec.visits.length ? '記録日 ' + sec.visits.map(function (d) { return esc(lab(d)); }).join('、') : '期間内の記録なし') + '</p>';
+      h += '<p class="doc-note">' + (sec.visits.length ? '記録日 ' + sec.visits.map(function (d) { return esc(lab(d)); }).join('、') : 'この期間に書いた記録はなし') + '</p>';
       h += list('決めたこと', sec.decisions, plain);
       h += list('完了', sec.done, plain);
       h += list(past ? '期間末に未完了' : '未完了', sec.open, function (i) { return esc(RN.taskLine(i, r.today)); });
@@ -512,6 +541,7 @@
   function renderNotice() {
     var h = '';
     if (store.problem) h += '<div class="banner warn" role="alert">' + esc(store.problem) + ' <a href="#/data">データを開く</a></div>';
+    if (store.mergedNote) h += '<div class="banner" role="alert"><span>' + (+store.mergedNote.slice(5)) + '月分の所見は、別の内容もあったため両方を残しました。「報告」で確かめてください</span>' + btn('merged-ok', '閉じる', 'link') + '</div>';
     if (ui.stale) h += '<div class="banner"><span>別のタブで記録が変わりました。入力中の文は残しています</span>' + btn('refresh', '最新を表示', 'link') + '</div>';
     if (store.sample) h += '<div class="banner"><span>架空の見本を表示中(自分の記録とは別)</span>' + btn('sample-end', '終了して消す', 'link') + '</div>';
     noticeEl.innerHTML = h;
@@ -546,6 +576,9 @@
   window.addEventListener('hashchange', function () {
     ui.editing = ui.logging = ui.pending = null;
     ui.editingFacility = ui.addingFacility = ui.historyOpen = false;
+    // 過去の日付は、画面を移ったら今日に戻す。気づかず次の記録に使わないように
+    Object.keys(ui.draft).forEach(function (k) { ui.draft[k].date = ''; });
+    keepDraft();
     render();
     window.scrollTo(0, 0);
     app.focus({ preventScroll: true });
@@ -560,6 +593,20 @@
     renderNotice();
   });
 
+  // 戻るで復元された画面は読み直す。日付をまたいで開いたままなら、今日の区分で描き直す
+  var shownDay = today();
+  function refresh() {
+    store.reload();
+    shownDay = today();
+    if (!typing()) return render();
+    ui.stale = true;
+    renderNotice();
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && today() !== shownDay) refresh();
+  });
+
   function readForm(form) {
     var fd = new FormData(form), o = {};
     fd.forEach(function (v, k) { o[k] = v; });
@@ -570,7 +617,8 @@
     'toggle': function (id) {
       var it = store.toggleTask(id);
       render('[data-action="toggle"][data-id="' + id + '"]');
-      if (it) done(it.done ? '完了にしました' : '未完了に戻しました');
+      if (!it) return failed();
+      done(it.done ? '完了にしました' : '未完了に戻しました');
     },
     'log': function (id) { ui.logging = id; render('.log-form input'); },
     'log-cancel': function () { ui.logging = null; render(); },
@@ -578,7 +626,7 @@
     'edit-cancel': function () { ui.editing = null; render(); },
     'remove': function (id) {
       if (!window.confirm('この記録を削除しますか')) return;
-      if (!store.removeItem(id)) return toast('控えを作れないため、削除しませんでした');
+      if (!store.removeItem(id)) { render(); return toast('保存できないため、削除しませんでした'); }
       ui.editing = null;
       render();
       done('削除しました。「データ」から戻せます');
@@ -587,13 +635,15 @@
       ui.historyOpen = !!(app.querySelector('.history') || {}).open;
       var it = store.toggleGood(id);
       render('[data-action="good"][data-id="' + id + '"]');
-      if (it) done(it.good ? '好事例に加えました' : '好事例から外しました');
+      if (!it) return failed();
+      done(it.good ? '好事例に加えました' : '好事例から外しました');
     },
     'due': function (id, el) {
       var form = el.closest('form');
       var input = form.querySelector('[name="due"]');
       input.value = RN.addDays(today(), +el.dataset.days);
       draftFor(ui.route.id).due = input.value;
+      keepDraft();
     },
     'facility-add': function () { ui.addingFacility = true; render('[data-form="add-facility"] input'); },
     'facility-cancel': function () { ui.addingFacility = false; render(); },
@@ -601,9 +651,14 @@
     'remove-facility': function () {
       var f = fac(ui.route.id);
       if (!f || !window.confirm('「' + f.name + '」と、その記録をすべて削除しますか')) return;
-      if (!store.removeFacility(f.id)) return toast('控えを作れないため、削除しませんでした');
+      if (!store.removeFacility(f.id)) { render(); return toast('保存できないため、削除しませんでした'); }
       location.hash = '#/';
       done('削除しました。「データ」から戻せます');
+    },
+    'merged-ok': function () { store.clearMerged(); renderNotice(); },
+    'copy-input': function (id, el) {
+      var field = el.closest('.form-error').parentNode.querySelector('textarea, [name="name"], [name="text"]');
+      copyText(field.value, 'コピーしました');
     },
     'copy-agenda': function () { copyText(agendaText(fac(ui.route.id)), '議題をコピーしました'); },
     'copy-report': function () {
@@ -614,13 +669,13 @@
     'print': function () { window.print(); },
     'sample': function () {
       if (!store.startSample()) return toast('この端末では保存できないため、見本を開けません');
-      ui.report = null; ui.draft = {};
+      ui.report = null; ui.draft = {}; keepDraft();
       if (location.hash === '#/' || !location.hash) render(); else location.hash = '#/';
       window.scrollTo(0, 0);
     },
     'sample-end': function () {
       store.endSample();
-      ui.report = null; ui.draft = {};
+      ui.report = null; ui.draft = {}; keepDraft();
       if (location.hash === '#/' || !location.hash) render(); else location.hash = '#/';
       toast('見本を消しました');
     },
@@ -632,7 +687,7 @@
     'import-ok': function () {
       if (!ui.pending) return;
       var ok = store.replaceAll(ui.pending.data);
-      ui.pending = null; ui.report = null;
+      if (ok) { ui.pending = null; ui.report = null; }
       render();
       done(ok ? '読み込みました' : '保存できなかったため、読み込めませんでした');
     },
@@ -646,7 +701,7 @@
     },
     'purge': function () {
       if (!window.confirm('記録と、端末に残っている控えをすべて削除します。戻せません。書き出したファイルは消えません。')) return;
-      var ok = store.purgeAll(); ui.report = null; ui.draft = {}; render(); toast(ok ? '控えも含めて削除しました' : '削除できないものが残りました');
+      var ok = store.purgeAll(); ui.report = null; ui.draft = {}; keepDraft(); render(); toast(ok ? '控えも含めて削除しました' : '削除できないものが残りました');
     },
     'refresh': function () { ui.editing = ui.logging = null; ui.editingFacility = ui.addingFacility = false; render(); },
     'write': function () { var t = $('.composer textarea'); t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); },
@@ -654,7 +709,7 @@
       if (!window.confirm('すべての拠点と記録を削除しますか')) return;
       var ok = store.clearAll();
       render();
-      done(ok ? '削除しました。「データ」から戻せます' : '控えを作れないため、削除しませんでした');
+      done(ok ? '削除しました。「データ」から戻せます' : '保存できないため、削除しませんでした');
     }
   };
 
@@ -670,26 +725,33 @@
     var kind = form.dataset.form, v = readForm(form);
     if (kind === 'add-facility') {
       var f = store.addFacility(v);
-      if (!f) return;
+      if (!f) return failed(form);
       ui.addingFacility = false;
       location.hash = '#/f/' + f.id;
       done('拠点を追加しました');
     } else if (kind === 'edit-facility') {
-      store.updateFacility(ui.route.id, v);
+      if (!store.updateFacility(ui.route.id, v)) return failed(form);
       ui.editingFacility = false;
       render();
       done('保存しました');
     } else if (kind === 'add') {
       var id = ui.route.id;
       var it = store.addItem(Object.assign({ facilityId: id }, v));
-      if (!it) return toast('記録できませんでした。別のタブで拠点や表示が変わっています。文章は残しています');
+      if (!it) {
+        if (store.saveFailed) return failed(form);
+        return toast('記録できませんでした。別のタブで拠点や表示が変わっています。文章は残しています');
+      }
       var keep = draftFor(id);
       // 区分と日付は続けて使えるように残す
       ui.draft[id] = { type: keep.type, text: '', owner: 'site', who: '', due: '', priority: false, date: v.date || '' };
+      keepDraft();
       render('.composer textarea');
       done(RN.TYPES[it.type] + 'を記録しました');
     } else if (kind === 'edit') {
-      if (!store.updateItem(form.dataset.id, v)) return toast('この記録は別のタブで削除されています。文章を控えてから「最新を表示」を押してください');
+      if (!store.updateItem(form.dataset.id, v)) {
+        if (store.saveFailed) return failed(form);
+        return toast('この記録は別のタブで削除されています。文章を控えてから「最新を表示」を押してください');
+      }
       ui.editing = null;
       render();
       done('保存しました');
@@ -698,7 +760,8 @@
         ui.logging = null;
         render();
         done('経過を追加しました');
-      } else toast('経過を追加できませんでした。別のタブで削除されていないか確認してください');
+      } else if (store.saveFailed) failed(form);
+      else toast('経過を追加できませんでした。別のタブで削除されていないか確認してください');
     }
   });
 
@@ -723,8 +786,15 @@
       var d = draftFor(ui.route.id);
       if (t.name === 'priority') d.priority = t.checked;
       else if (t.name) d[t.name] = t.value;
+      keepDraft();
     } else if (t.dataset.report === 'comment') {
-      store.setReportNote(noteMonth(), t.value);
+      var box = t.closest('.panel'), err = box.querySelector('.form-error');
+      if (!store.setReportNote(noteMonth(), t.value)) failed(box);
+      else {
+        if (err) err.remove();
+        // 両方を残した文を欄にも出す。欄が古いままだと、次の入力で片方が消える
+        if (store.mergedNote === noteMonth()) t.value = store.reportNote(noteMonth());
+      }
       renderNotice();
       refreshDoc();
     }
@@ -734,6 +804,7 @@
     var t = e.target;
     if (t.name === 'type' && t.form) {
       t.form.dataset.type = t.value;
+      if (t.form.dataset.form === 'add') { draftFor(ui.route.id).type = t.value; keepDraft(); }
       var ta = t.form.querySelector('textarea');
       if (t.form.dataset.form === 'add') ta.placeholder = placeholder(t.value);
     } else if (t.name === 'filter') {
@@ -761,8 +832,9 @@
       reportState().notes = t.checked;
       refreshDoc();
     } else if (t.dataset.spread) {
-      store.setSpread(t.dataset.spread, t.dataset.facility, t.value);
+      var saved = store.setSpread(t.dataset.spread, t.dataset.facility, t.value);
       render('[data-spread="' + t.dataset.spread + '"][data-facility="' + t.dataset.facility + '"]');
+      if (!saved) return failed();
       done('展開の状況を保存しました');
     } else if (t.id === 'file') {
       var file = t.files && t.files[0];
