@@ -21,24 +21,7 @@
 <script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="stylesheet" href="../shared/subpage.css">
 <style>
-/* RehaBoard 詳細ページ専用。
- * 旧実装はモック内の色を inline style 属性に直書きしていた。inline は
- * prefers-color-scheme からも [data-theme] からも上書きできず、ダーク実装の
- * 妨げになるため、すべてクラス+トークンへ移した(憲法第22条)。 */
-
-/* 担当患者リストの4枚アラート — 緊急度は色相ではなく面の明度1本で表す。
- * 生成りは3段しかないので、4段目は藍から借りる。同じ面を2度使わない。
- * 「期限切れ」は程度ではなく種類が違う(もう過ぎている)ため、地を反転させる。 */
-.ra-alerts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
-@media(max-width:640px){.ra-alerts{grid-template-columns:repeat(2,1fr)}}
-.ra-alert{padding:14px;border-radius:6px;text-align:center;border:1px solid var(--line)}
-.ra-alert .n{font:800 24px/1 var(--sans-en)}
-.ra-alert .l{font-size:10px;letter-spacing:0.04em;margin-top:4px}
-.ra-alert.lv-1{background:var(--navy);border-color:var(--navy);color:var(--on-fill);font-weight:800}
-.ra-alert.lv-2{background:var(--paper-3);color:var(--navy)}
-.ra-alert.lv-3{background:var(--paper-2);color:var(--blue)}
-.ra-alert.lv-4{background:var(--paper);color:var(--ink-2)}
-
+/* RehaBoard 詳細ページ専用。色は subpage.css のトークンだけ */
 /* 06 の .problems — 600px 以下は番号の列と余白を詰め、本文の幅を取り戻す。
  * 番号の列(46px+間 22px)と左右 32px の余白で、本文が 390px で 216px・320px で 146px
  * (約11字/行)まで細り、07 の 8 問が 390px で高さ 2,905px になっていた。
@@ -50,20 +33,9 @@
   .problems .problem-num{width:auto;min-width:30px;font-size:20px;line-height:1.2}
 }
 
-/* 患者一覧の行 — 残日数の少ない行ほど面を濃くする */
-.cmp-table tr.lv-1{background:var(--paper-3)}
-.cmp-table tr.lv-2{background:var(--paper-2)}
-
-/* 院長報告(A4)のモック */
-.ra-report{background:var(--paper);font-family:var(--serif-jp);color:var(--ink);line-height:1.85}
-.ra-report h3{margin:0 0 6px 0;font-weight:700;font-size:18px}
-.ra-report .meta{font-size:12px;color:var(--ink-2);margin-bottom:24px}
-.ra-report .blk{margin-bottom:18px}
-.ra-report .blk-h{font-weight:800;font-size:11px;letter-spacing:0.14em;color:var(--navy);border-left:2px solid var(--navy);padding-left:8px;margin-bottom:8px}
-.ra-report .blk-b{font-size:12px}
-.ra-report .note{color:var(--ink-2);font-size:11px}
-
 /* 使う流れ(左)と、できあがる A4(右) */
+.ra-shot{margin:24px 0 0}
+.ra-shot img{display:block;width:100%;height:auto;border:1px solid var(--line)}
 .ra-flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:40px clamp(32px,6vw,88px);align-items:center;margin-top:24px}
 .ra-flow ol{list-style:none;counter-reset:f}
 .ra-flow li{counter-increment:f;position:relative;padding:20px 0 20px 48px;border-top:1px solid var(--line)}
@@ -71,11 +43,10 @@
 .ra-flow li::before{content:counter(f);position:absolute;left:4px;top:20px;font:600 20px/1.5 var(--serif-en);color:var(--navy)}
 .ra-flow li h3{font:700 16px/1.7 var(--sans-jp);color:var(--ink)}
 .ra-flow li p{margin-top:4px;font:400 13.5px/1.95 var(--sans-jp);color:var(--ink-2)}
-.ra-a4{margin-top:0}
-.ra-a4 .ra-report{min-height:600px;padding:44px 40px}
-@media(max-width:860px){.ra-flow{grid-template-columns:minmax(0,1fr)}.ra-a4 .ra-report{min-height:0;padding:28px 22px}}
-/* 患者一覧: 数字でない列の見出しは左に揃える。デモの一覧は、できないことにだけ × */
-.ra-list th:not(:nth-child(4)):not(:nth-child(5)){text-align:left!important}
+.ra-a4{margin:0}
+.ra-a4 img{display:block;width:100%;height:auto;border:1px solid var(--line);background:var(--card)}
+@media(max-width:860px){.ra-flow{grid-template-columns:minmax(0,1fr)}}
+/* デモの一覧は、できないことにだけ × */
 .ba-col.before li.ok::before{content:'○';font-size:13px}
 
 /* 画面ガイド(#screen-walk。2026-12-16 V4 から移植。このページだけの部品なのでここに置く。designer §6)。
@@ -83,7 +54,7 @@
 .product-walk{scroll-margin-top:80px;margin-top:24px}
 .walk-preview{background:var(--card);border:1px solid var(--line);border-radius:6px;margin-top:8px}
 .walk-preview summary{padding:13px 16px;font-weight:700;min-height:48px;cursor:pointer;display:flex;align-items:center}
-.walk-preview summary::after{content:'開く';margin-left:auto;font-size:13px;font-weight:500;color:var(--ink-3)}
+.walk-preview summary::after{content:'開く';margin-left:auto;padding-left:12px;flex-shrink:0;white-space:nowrap;font-size:13px;font-weight:500;color:var(--ink-3)}
 .walk-preview[open] summary::after{content:'閉じる'}
 .walk-preview summary:focus-visible,.walk-controls button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .product-walk .walk-grid{display:grid;grid-template-columns:1.43fr 1fr;align-items:center;gap:20px;padding:10px 16px 19px}
@@ -91,10 +62,10 @@
 .walk-image{position:relative;background:var(--paper-2);aspect-ratio:8/5;border:1px solid var(--line);overflow:hidden;isolation:isolate}
 .walk-image img{display:block;width:100%;height:100%;object-fit:fill}
 .walk-frame figcaption{font-size:13px;color:var(--ink-3);margin-top:6px}
-.walk-ring{position:absolute;pointer-events:none;top:13.1%;left:20.8%;width:75%;height:17.2%;border:2px solid var(--blue);box-shadow:0 0 0 500px color-mix(in srgb,var(--ink-solid) 12%,transparent);transition:top .32s ease,left .32s ease,width .32s ease,height .32s ease;opacity:0}
+.walk-ring{position:absolute;pointer-events:none;top:8.6%;left:17.8%;width:78%;height:31%;border:2px solid var(--blue);box-shadow:0 0 0 500px color-mix(in srgb,var(--ink-solid) 12%,transparent);transition:top .32s ease,left .32s ease,width .32s ease,height .32s ease;opacity:0}
 .walk-image.ready .walk-ring{opacity:1}
-.walk-preview[data-active="1"] .walk-ring{top:31.7%;height:36.1%}
-.walk-preview[data-active="2"] .walk-ring{top:69.1%;height:15.1%}
+.walk-preview[data-active="1"] .walk-ring{top:72%;height:27%}
+.walk-preview[data-active="2"] .walk-ring{top:26.4%;left:19.2%;width:33.6%;height:11.2%}
 .walk-controls button{background:var(--paper-2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 10px;min-height:44px;font:inherit;font-size:13px;cursor:pointer}
 .walk-step-buttons{display:flex;flex-wrap:wrap;gap:5px}
 .walk-controls button[aria-pressed="true"]{color:var(--on-fill);background:var(--blue);border-color:var(--blue)}
@@ -134,8 +105,8 @@
       <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/rehaboard-demo/" target="_blank" rel="noopener" data-goatcounter-click="rehaboard-demo-open" data-goatcounter-title="RehaBoard のデモを開く">デモを触る ↗</a><a class="buy-btn ghost" href="https://note.com/prime_duck4944/n/n8cb6d8a2de9c" target="_blank" rel="noopener" data-link="purchase-rehaboard" data-goatcounter-click="rehaboard-purchase" data-goatcounter-title="RehaBoard を購入する">買い切り版を購入する ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
     </div>
     <figure class="lp-shot">
-      <div class="fr"><img src="../images/products/rehaboard.webp" alt="RehaBoardのデモ画面。2026年4月のダッシュボードに、総単位数・実施患者数・新規患者数・計画書数・キャンセル率と、日次の単位数推移の棒グラフ。下端に「Demo Mode — データはリロードで消えます」の帯" width="1440" height="900" decoding="async"></div>
-      <figcaption>実際の画面・データはサンプル(撮影 2026-09-21・無加工)</figcaption>
+      <div class="fr"><img src="../images/products/rehaboard.webp" alt="RehaBoardのデモ画面。2026年4月のダッシュボードに、単位数683と目標1,500、前月の同じ営業日までとの差+29、月末の着地の見込み1,434、日ごとの単位数の棒グラフ" width="1600" height="1000" decoding="async"></div>
+      <figcaption>実際の画面・データはサンプル(撮影 2026-12-22。下端のデモの帯を外して撮影)</figcaption>
     </figure>
   </div>
 </section>
@@ -151,45 +122,13 @@
 
     <div class="ra-flow">
       <ol>
-        <li><h3>毎日、数字を入れる</h3><p>担当者と日付ごとに、単位数・患者数・新規・計画書・キャンセルを入れます。入れ忘れた日も分かります。</p></li>
-        <li><h3>朝礼で、そのまま読む</h3><p>基準日を選ぶと、朝礼で読み上げる文ができます。</p></li>
+        <li><h3>毎日、数字を入れる</h3><p>その日の全員分を1つの表に入れて、1回で保存します。入れ忘れた日はカレンダーで分かります。</p></li>
+        <li><h3>朝礼で、そのまま読む</h3><p>日付を選ぶと、部門の数字を読み上げる文ができます。</p></li>
         <li><h3>月末に、1枚にする</h3><p>良かった点と困っていること、来月変えることを1つ書くと、数字と合わせて A4 の報告書になります。</p></li>
       </ol>
-      <div class="mock-wrap ra-a4" data-reveal>
-      <div class="mock-content ra-report">
-        <h3>リハビリ部門 月次報告</h3>
-        <div class="meta">2026年4月 / サンプル整形外科クリニック</div>
-
-        <div class="blk">
-          <div class="blk-h">先月の数字(確定値)</div>
-          <div class="blk-b">
-            実施単位数: <strong>1,512 単位</strong> / 目標 1,500 単位 (達成率 100.8%)<br>
-            実施患者数(延べ): 486 人 / 新規 22 人<br>
-            キャンセル: 18 件 / 計画書: 19 件
-          </div>
-        </div>
-
-        <div class="blk">
-          <div class="blk-h">良かった点</div>
-          <div class="blk-b">新患が前月比 +20%。初回時の説明資料を変更してから、患者からの質問が増えた。</div>
-        </div>
-
-        <div class="blk">
-          <div class="blk-h">詰まりポイント</div>
-          <div class="blk-b">・キャンセル率がやや上昇 (前月 6% → 8%) — リマインド運用の見直し検討</div>
-        </div>
-
-        <div class="blk">
-          <div class="blk-h">来月の運用変更</div>
-          <div class="blk-b">
-            初回リハ後、その場で次回予約を取る運用に統一する。<br>
-            <span class="note">担当: 担当A / 測る指標: 2回目移行率 / 期限: 6/1 から運用</span>
-          </div>
-        </div>
-      </div>
+      <figure class="ra-a4"><img src="../images/products/rehaboard-report.webp" alt="院長報告の例。リハビリ部門の2026年3月の月次報告に、単位数・患者数・キャンセル率の表、月ごとの単位数のグラフ、良かった点、詰まりポイント、来月の改善アクション、相談したいことが1枚に並ぶ" width="1155" height="1641" loading="lazy" decoding="async"></figure>
     </div>
-    </div>
-    <p class="cmp-note" style="margin-top:14px">報告書はサンプルです。施設名と数字は架空です。印刷できるのは本体だけで、デモでは画面で確かめられます。</p>
+    <p class="cmp-note" style="margin-top:14px">実際の画面から作った例です。施設名と数字は架空です。振り返りが長いと2枚になります。印刷できるのは本体だけで、デモでは画面で確かめられます。</p>
   </div>
 </section>
 
@@ -246,35 +185,35 @@
     <div class="feat-grid" data-reveal>
       <div class="feat-item">
         <h4 class="feat-h"><span class="ic">1</span>ダッシュボード</h4>
-        <p class="feat-d">総単位数・実施患者数・新患・キャンセル・計画書と、日・週・月・年ごとの単位数の推移。今月の目標に対する進み具合も出ます。</p>
+        <p class="feat-d">今月の単位数を、前月の同じ営業日までと比べます。目標までの残りと、月末の着地の見込みも、計算の前提つきで出します。</p>
       </div>
       <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">2</span>セラピスト実績</h4>
-        <p class="feat-d">PT別の単位数・達成率・直近3日のトレンド・前月比までを1テーブルで。展開行で日次の内訳も確認できます。</p>
+        <h4 class="feat-h"><span class="ic">2</span>データ入力</h4>
+        <p class="feat-d">その日の全員分を1つの表で。前の営業日を写す、表計算ソフトから貼り付ける、休診日を決める、ができます。</p>
       </div>
       <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">3</span>担当患者リスト</h4>
-        <p class="feat-d">担当 PT × 患者の名簿。起算日から150日までの残日数を出し、担当 PT ごとに少ない順に並べます。「期限切れ」「7日以内」「30日以内」の人数を一覧の上に出します(確認の目安です。04 の注を参照)。</p>
+        <h4 class="feat-h"><span class="ic">3</span>朝礼サマリー</h4>
+        <p class="feat-d">日付を選ぶと、部門の数字を読み上げる文が出ます。個人の達成率は入れません。コピーできます(印刷は本体だけ)。</p>
       </div>
       <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">4</span>データ入力</h4>
-        <p class="feat-d">PT × 日付ごとに、単位数・患者数・新規・計画書・キャンセルを記録。未入力日のサマリーを自動表示します。</p>
+        <h4 class="feat-h"><span class="ic">4</span>担当患者</h4>
+        <p class="feat-d">担当ごとの名簿と申し送り。起算日から150日までの残りの日数が少ない順に並びます(04 の注を参照)。</p>
       </div>
       <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">5</span>朝礼サマリー</h4>
-        <p class="feat-d">基準日を選んで「生成」を押すだけで、朝礼で読み上げる用のテキストを自動生成。クリップボード コピー / 印刷対応。</p>
+        <h4 class="feat-h"><span class="ic">5</span>月次レビュー・院長報告</h4>
+        <p class="feat-d">数字、良かった点、詰まっていること、来月変えることを1つ。そのまま A4 の院長報告になります。</p>
       </div>
       <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">6</span>月次レビュー / 院長報告</h4>
-        <p class="feat-d">数字 / 良かった点 / 詰まり / 改善アクション(1つに絞る) / スタッフへの共有文言。院長報告は A4 1ページで自動生成し、印刷可能。</p>
+        <h4 class="feat-h"><span class="ic">6</span>セラピスト実績</h4>
+        <p class="feat-d">実施日数、1日あたりの単位、稼働率、曜日ごとの体制とキャンセル率。体制を見直すための表です。</p>
       </div>
       <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">7</span>目標設定 + 設定</h4>
-        <p class="feat-d">部門全体の月次目標と PT別目標を別管理。施設名・PT マスタ・データ管理(JSON エクスポート/インポート/全リセット)もここから。</p>
+        <h4 class="feat-h"><span class="ic">7</span>目標設定・設定</h4>
+        <p class="feat-d">月と個人の目標、診療する曜日、1日の枠、担当者、データの書き出しと復元。</p>
       </div>
       <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">+</span>KPI 辞書(全 19 指標)</h4>
-        <p class="feat-d">サイドバーから開ける辞書モーダル。各 KPI に「定義」「良い使い方」「悪い使い方」を併記。導入時の読み合わせ用。</p>
+        <h4 class="feat-h"><span class="ic">+</span>KPI 辞書</h4>
+        <p class="feat-d">それぞれの指標の定義と、良い使い方・悪い使い方。導入のときの読み合わせに。</p>
       </div>
     </div>
 
@@ -283,17 +222,17 @@
     <details class="walk-preview">
     <summary>月次レビューでの見方を、画面で確かめる</summary>
     <div class="walk-grid">
-      <figure class="walk-frame"><div class="walk-image"><img data-src="../images/products/thumbs/rehaboard.webp" width="880" height="550" alt="RehaBoardのサンプル画面：上段に月の指標、中央に単位数の推移、下段に進捗ペース"><span class="walk-ring" aria-hidden="true"></span></div><figcaption>デモの画面です。数字はサンプルで、実在の施設の実績ではありません。</figcaption></figure>
+      <figure class="walk-frame"><div class="walk-image"><img data-src="../images/products/thumbs/rehaboard.webp" width="880" height="550" alt="RehaBoardのサンプル画面：上段に今月の単位数と見込み、中央に患者数などの表、下段に単位数の動き"><span class="walk-ring" aria-hidden="true"></span></div><figcaption>デモの画面です。数字はサンプルで、実在の施設の実績ではありません。</figcaption></figure>
       <div class="walk-copy">
         <div class="walk-controls" aria-label="画面ガイドの操作" hidden><div class="walk-step-buttons" role="group" aria-label="見たい項目">
           <button type="button" data-step="0" aria-pressed="true">月の数字</button>
           <button type="button" data-step="1" aria-pressed="false">日ごとの推移</button>
-          <button type="button" data-step="2" aria-pressed="false">残りの計画</button></div>
+          <button type="button" data-step="2" aria-pressed="false">月末の見込み</button></div>
           <button class="walk-play" type="button" aria-pressed="false">約9秒で見る</button></div>
         <div class="walk-list">
-          <div data-copy="0"><h3>月の数字を同じ画面で確認</h3><p>単位数、新患、キャンセル率などを、目標と並べて見ます。</p></div>
+          <div data-copy="0"><h3>月の数字を同じ画面で確認</h3><p>単位数を、目標と、前月の同じ営業日までの数字と並べて見ます。</p></div>
           <div data-copy="1"><h3>実績が動いた日を探す</h3><p>日ごとの単位数を比較し、何が変わったのかチームで確かめる日を絞ります。</p></div>
-          <div data-copy="2"><h3>月内に何を見直すか決める</h3><p>残り営業日と必要なペースを見て、予約枠や体制を見直すか話し合います。</p></div>
+          <div data-copy="2"><h3>月内に何を見直すか決める</h3><p>着地の見込みと残りの営業日を見て、予約枠や体制を見直すか話し合います。</p></div>
         </div>
         <p class="walk-sr" role="status" aria-live="polite"></p>
       </div>
@@ -303,50 +242,16 @@
   </div>
 </section>
 
-<!-- 画面のイメージ(SVG モック) -->
+<!-- 担当患者(実物の写し) -->
 <section>
   <div class="s-inner">
     <div class="s-head" data-reveal>
       <div class="eyebrow kicker">04 / Patients</div>
-      <h2><span class="nowrap">担当患者リストは、</span><span class="em nowrap">こう見えます</span></h2>
-      <p>「期限切れ」「7日以内」「30日以内」「通院中合計」の4枚アラートと、PT別 担当者サマリー、患者一覧テーブル。患者は担当 PT ごとにまとまり、その中で残日数の少ない順に並びます。</p>
+      <h2><span class="nowrap">確認が必要な患者を、</span><span class="em nowrap">先に見つける</span></h2>
+      <p>起算日から数えた残りの日数で、「7日以内」「30日以内」の人数と、担当ごとの一覧を出します。</p>
     </div>
-
-    <div class="mock-wrap" data-reveal>
-      <div class="mock-bar"><i></i><i></i><i></i><span class="mock-title">RehaBoard — 担当患者リスト</span></div>
-      <div class="mock-content">
-        <div class="ra-alerts">
-          <div class="ra-alert lv-1">
-            <div class="n">2</div>
-            <div class="l">期限切れ</div>
-          </div>
-          <div class="ra-alert lv-2">
-            <div class="n">5</div>
-            <div class="l">7日以内</div>
-          </div>
-          <div class="ra-alert lv-3">
-            <div class="n">12</div>
-            <div class="l">30日以内</div>
-          </div>
-          <div class="ra-alert lv-4">
-            <div class="n">98</div>
-            <div class="l">通院中合計</div>
-          </div>
-        </div>
-        <div class="cmp-scroll">
-        <table class="cmp-table ra-list" style="font-size:11px;">
-          <thead><tr><th>患者ID</th><th>主疾患</th><th>担当PT</th><th>起算日</th><th>残日数</th><th>状態</th></tr></thead>
-          <tbody>
-            <tr class="lv-1"><td>P-2026-018</td><td>膝OA</td><td>担当A</td><td class="num">2025-11-30</td><td class="num mark">期限切れ</td><td>通院中</td></tr>
-            <tr><td>P-2026-022</td><td>肩</td><td>担当A</td><td class="num">2025-12-22</td><td class="num">21日</td><td>通院中</td></tr>
-            <tr class="lv-2"><td>P-2026-007</td><td>腰部脊柱管</td><td>担当B</td><td class="num">2025-12-04</td><td class="num mark">3日</td><td>通院中</td></tr>
-            <tr><td>P-2026-014</td><td>膝OA</td><td>担当C</td><td class="num">2026-01-08</td><td class="num">38日</td><td>通院中</td></tr>
-          </tbody>
-        </table>
-        </div>
-        <p class="cmp-note" style="margin-top:14px">※ サンプルです。残日数は、起算日から150日(運動器リハビリテーション料の算定日数の限度。医科診療報酬点数表 H002 注1。2026年6月1日施行の版で確認)までを数えます。厚生労働大臣が定める場合は150日を超えて算定できるため、残日数は算定の可否の判定ではなく、確認の目安です。ほかの疾患別リハビリテーション料(脳血管疾患等リハビリテーション料など)の日数には対応していません。</p>
-      </div>
-    </div>
+    <figure class="ra-shot" data-reveal><img src="../images/products/rehaboard-patients.webp" alt="担当患者リストの画面。期限切れ0、7日以内0、30日以内5、通院中合計25の4つの数と、セラピストごとの担当人数の表" width="1600" height="1000" loading="lazy" decoding="async"></figure>
+    <p class="cmp-note" style="margin-top:14px">データはサンプルです。残日数は、起算日から150日(運動器リハビリテーション料の算定日数の限度。医科診療報酬点数表 H002 注1。2026年6月1日施行の版で確認)までを数えます。厚生労働大臣が定める場合は150日を超えて算定できるため、残日数は算定の可否の判定ではなく、確認の目安です。ほかの疾患別リハビリテーション料(脳血管疾患等リハビリテーション料など)の日数には対応していません。</p>
   </div>
 </section>
 
