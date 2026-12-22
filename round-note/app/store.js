@@ -33,7 +33,9 @@
     var problem = '';   // 画面に出し続ける注意(保存内容が読めない)
     var locked = false; // 読めない内容を退避できないときは、上書きしない
     var good = '';      // 最後に保存できた(読み込んだ)内容。保存に失敗したら、ここへ戻す
-    var unsavedNotes = {}; // 保存できなかった所見。次の保存に含め、保存できるまで残す
+    // 保存できなかった所見。{ text, base: 書き始めた時点で保存されていた文 }。保存できるまで残す
+    var unsavedNotes = {};
+    var mergedNote = ''; // 別のタブの所見と両方を残した月("YYYY-MM")
 
     function today() { return RN.dateStr(now()); }
     function uid(p) { return p + '_' + now().getTime().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -45,6 +47,19 @@
       return JSON.stringify({ v: 2, facilities: data.facilities, items: data.items, reportNote: data.reportNote, reportNotes: data.reportNotes });
     }
     function pending() { var k = key(); return unsavedNotes[k] || (unsavedNotes[k] = {}); }
+    function storedNote(month) {
+      try {
+        var raw = get(key() + NOTES);
+        var notes = raw ? JSON.parse(raw) : JSON.parse(good).reportNotes;
+        return typeof notes[month] === 'string' ? notes[month] : '';
+      } catch (e) { return ''; }
+    }
+    /** 別の文があるときは、どちらも捨てずにつなぐ */
+    function both(month, theirs, mine) {
+      if (!theirs || !mine || theirs === mine) return mine || theirs;
+      mergedNote = month;
+      return theirs + '\n' + mine;
+    }
     /** 端末に書く。所見は別のキーに置く。本体が書けなければ所見も元に戻す */
     function write() {
       var main = JSON.stringify({ v: 2, facilities: data.facilities, items: data.items, reportNote: data.reportNote });
@@ -64,8 +79,17 @@
       var raw = get(key());
       var notes = null, noteRaw = get(key() + NOTES);
       if (noteRaw) {
-        try { notes = RN.normalize({ facilities: [], items: [], reportNotes: JSON.parse(noteRaw) }).data.reportNotes; }
-        catch (e) { set(KEY + ':broken-' + now().getTime() + '-notes', noteRaw); }
+        try {
+          var parsed = JSON.parse(noteRaw);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('notes');
+          notes = RN.normalize({ facilities: [], items: [], reportNotes: parsed }).data.reportNotes;
+        } catch (e) {
+          var saved = store.brokenCopies().some(function (b) { return b.raw === noteRaw; }) ||
+            set(KEY + ':broken-' + now().getTime() + '-notes', noteRaw);
+          locked = !saved;
+          problem = '保存していた所見を読み取れませんでした。' +
+            (saved ? '元の内容は端末に退避してあります。「データ」から書き出せます。' : '退避する空きがないため、上書きを止めています。');
+        }
       }
       if (!raw) { if (notes) data.reportNotes = notes; good = serialize(); return; }
       var res = null;
@@ -74,7 +98,7 @@
         // 同じ内容は1回だけ退避する
         var kept = store.brokenCopies().some(function (b) { return b.raw === raw; }) ||
           set(KEY + ':broken-' + now().getTime(), raw);
-        locked = !kept;
+        locked = locked || !kept;
         problem = (res ? '保存内容の一部(' + res.skipped + '件)を読み取れませんでした。' : '保存内容を読み取れませんでした。') +
           (kept ? '元の内容は端末に退避してあります。「データ」から書き出せます。' : '退避する空きがないため、上書きを止めています。');
       }
@@ -92,24 +116,32 @@
     function save() {
       var cur = get(key());
       if (!locked && !sample && cur && !get(V1COPY) && !/^\{"v":2,/.test(cur)) set(V1COPY, cur);
-      var waiting = pending();
+      var waiting = pending(), merged = mergedNote;
       Object.keys(waiting).forEach(function (m) {
-        if (waiting[m]) data.reportNotes[m] = waiting[m]; else delete data.reportNotes[m];
+        var w = waiting[m], cur = storedNote(m);
+        var t = cur === w.base ? w.text : both(m, cur, w.text);
+        if (t) data.reportNotes[m] = t; else delete data.reportNotes[m];
       });
       if (!locked && write()) { good = serialize(); unsavedNotes[key()] = {}; saveError = ''; return true; }
+      mergedNote = merged;
       data = JSON.parse(good);
       delete data.v;
       saveError = 'この端末に保存できなかったため、直前の操作は反映していません。書いた文は閉じる前にコピーし、空き容量を確かめて、もう一度押してください。';
       return false;
     }
 
-    /** 中身を丸ごと置き換える(読み込み・全削除・控え) */
-    function swap(next) {
-      var waiting = unsavedNotes[key()];
+    /** 中身を丸ごと置き換える(読み込み・全削除・控え)。keep なら未保存の所見は置き換え先に足す */
+    function swap(next, keep) {
+      var waiting = pending(), merged = mergedNote;
       unsavedNotes[key()] = {};
       data = next;
+      if (keep) Object.keys(waiting).forEach(function (m) {
+        var t = both(m, data.reportNotes[m] || '', waiting[m].text);
+        if (t) data.reportNotes[m] = t;
+      });
       if (save()) return true;
-      unsavedNotes[key()] = waiting || {};
+      unsavedNotes[key()] = waiting;
+      mergedNote = merged;
       return false;
     }
 
@@ -154,6 +186,8 @@
       get problem() { return saveError || problem; },
       get saveFailed() { return !!saveError || locked; },
       today: today,
+      get mergedNote() { return mergedNote; },
+      clearMerged: function () { mergedNote = ''; },
       reload: load,
 
       addFacility: function (d) {
@@ -262,11 +296,13 @@
       /** 所見・相談は月ごと("YYYY-MM"。報告の終了日の月) */
       reportNote: function (month) {
         var w = pending();
-        return Object.prototype.hasOwnProperty.call(w, month) ? w[month] : data.reportNotes[month] || '';
+        return Object.prototype.hasOwnProperty.call(w, month) ? w[month].text : data.reportNotes[month] || '';
       },
       setReportNote: function (month, t) {
-        t = String(t || '').slice(0, 2000);
-        pending()[month] = t;
+        // 欄の上限は2000字。両方を残した文はそれより長くなるので、ここでは切らない
+        t = String(t || '').slice(0, 10000);
+        var w = pending();
+        w[month] = { text: t, base: w[month] ? w[month].base : storedNote(month) };
         return save();
       },
 
@@ -302,7 +338,7 @@
       replaceAll: function (next) {
         if (sample) return false;
         if (!snapshot()) return false;
-        return swap(next);
+        return swap(next, true);
       },
       clearAll: function () {
         if (!snapshot()) return false;
@@ -349,7 +385,7 @@
         var b = sample ? null : readBefore();
         if (!b) return false;
         var cur = JSON.stringify({ at: now().toISOString(), data: JSON.parse(serialize()) });
-        if (!swap(b.data)) return false;
+        if (!swap(b.data, true)) return false;
         set(BEFORE, cur);
         return true;
       },

@@ -541,6 +541,7 @@
   function renderNotice() {
     var h = '';
     if (store.problem) h += '<div class="banner warn" role="alert">' + esc(store.problem) + ' <a href="#/data">データを開く</a></div>';
+    if (store.mergedNote) h += '<div class="banner" role="alert"><span>' + (+store.mergedNote.slice(5)) + '月分の所見は、別の内容もあったため両方を残しました。「報告」で確かめてください</span>' + btn('merged-ok', '閉じる', 'link') + '</div>';
     if (ui.stale) h += '<div class="banner"><span>別のタブで記録が変わりました。入力中の文は残しています</span>' + btn('refresh', '最新を表示', 'link') + '</div>';
     if (store.sample) h += '<div class="banner"><span>架空の見本を表示中(自分の記録とは別)</span>' + btn('sample-end', '終了して消す', 'link') + '</div>';
     noticeEl.innerHTML = h;
@@ -654,6 +655,7 @@
       location.hash = '#/';
       done('削除しました。「データ」から戻せます');
     },
+    'merged-ok': function () { store.clearMerged(); renderNotice(); },
     'copy-input': function (id, el) {
       var field = el.closest('.form-error').parentNode.querySelector('textarea, [name="name"], [name="text"]');
       copyText(field.value, 'コピーしました');
@@ -788,7 +790,11 @@
     } else if (t.dataset.report === 'comment') {
       var box = t.closest('.panel'), err = box.querySelector('.form-error');
       if (!store.setReportNote(noteMonth(), t.value)) failed(box);
-      else if (err) err.remove();
+      else {
+        if (err) err.remove();
+        // 両方を残した文を欄にも出す。欄が古いままだと、次の入力で片方が消える
+        if (store.mergedNote === noteMonth()) t.value = store.reportNote(noteMonth());
+      }
       renderNotice();
       refreshDoc();
     }

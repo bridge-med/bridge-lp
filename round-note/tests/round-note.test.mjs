@@ -364,3 +364,76 @@ test('過去の期間の比較は、期間末の未完了とその後の完了�
   const r = RN.report(s.data, { from: '2026-11-01', to: '2026-11-30', today: TODAY });
   assert.match(RN.reportText(r, {}), /期間末に未完了 1\(その後完了 1\)/);
 });
+
+// 同じ端末を2つのタブで開く。片方だけ書き込みが失敗する
+function twoTabs() {
+  const { mem } = seeded();
+  const tab = () => {
+    const state = { full: false };
+    const storage = {
+      getItem: (k) => mem.getItem(k), removeItem: (k) => mem.removeItem(k), key: (i) => mem.key(i),
+      get length() { return mem.length; },
+      setItem: (k, v) => { if (state.full) throw new Error('quota'); mem.setItem(k, v); },
+    };
+    return Object.assign(state, { store: createStore(storage, NOW) });
+  };
+  return { mem, a: tab(), b: tab() };
+}
+
+for (const reloaded of [true, false]) {
+  test(`2タブ: Aの失敗→Bの保存→Aの回復で、所見は両方残る(読み直し${reloaded ? 'あり' : 'なし'})`, () => {
+    const { mem, a, b } = twoTabs();
+    a.full = true;
+    a.store.setReportNote('2026-12', 'Aの所見');
+    b.store.reload();
+    b.store.setReportNote('2026-12', 'Bの所見');
+    if (reloaded) a.store.reload();
+    a.full = false;
+    assert.equal(a.store.setReportNote('2026-12', 'Aの所見、続き'), true);
+    assert.equal(createStore(mem, NOW).reportNote('2026-12'), 'Bの所見\nAの所見、続き');
+    assert.equal(a.store.reportNote('2026-12'), 'Bの所見\nAの所見、続き');
+    assert.equal(a.store.mergedNote, '2026-12');
+  });
+}
+
+test('2タブ: Bが変えていなければ、Aの回復でつながない', () => {
+  const { mem, a, b } = twoTabs();
+  a.store.setReportNote('2026-12', '元の文');
+  a.full = true;
+  a.store.setReportNote('2026-12', '直した文');
+  b.store.reload();
+  b.store.addItem({ facilityId: b.store.data.facilities[0].id, type: 'note', text: 'Bの記録' });
+  a.store.reload();
+  a.full = false;
+  a.store.addItem({ facilityId: a.store.data.facilities[0].id, type: 'note', text: 'Aの記録' });
+  const s = createStore(mem, NOW);
+  assert.equal(s.reportNote('2026-12'), '直した文');
+  assert.equal(s.data.items.length, 3);
+  assert.equal(a.store.mergedNote, '');
+});
+
+test('読み込みと控え戻しが通っても、未保存の所見は捨てない', () => {
+  for (const op of ['replaceAll', 'restoreBefore']) {
+    const { mem, s } = seeded();
+    s.setReportNote('2026-12', '保存済み');
+    s.clearAll();
+    s.restoreBefore();
+    s.clearAll();
+    mem.full = true;
+    s.setReportNote('2026-12', '未保存');
+    mem.full = false;
+    const next = { facilities: [], items: [], reportNote: '', reportNotes: { '2026-12': '読み込んだ所見' } };
+    assert.equal(op === 'replaceAll' ? s.replaceAll(next) : s.restoreBefore(), true);
+    assert.match(createStore(mem, NOW).reportNote('2026-12'), /未保存/, op);
+  }
+});
+
+test('壊れた所見は知らせ、退避は1回だけ', () => {
+  for (const raw of ['{こわれた', '5']) {
+    const mem = memory({ 'round-note:v1:notes': raw });
+    const s = createStore(mem, NOW);
+    assert.match(s.problem, /所見を読み取れません/);
+    createStore(mem, NOW);
+    assert.equal(s.brokenCopies().length, 1);
+  }
+});
