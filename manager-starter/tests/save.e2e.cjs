@@ -1,0 +1,122 @@
+/* 保存の失敗・控えの書き出しと読み込みを、画面を操作して確かめる。 node manager-starter/tests/save.e2e.cjs */
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '../..');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const server = http.createServer((req, res) => {
+  const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+  const f = p.endsWith('/') ? p + 'index.html' : p;
+  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+
+const KEY = 'ms-90days';
+let base;
+const open = async (ctx, init) => {
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(String(e)));
+  page.on('dialog', (d) => d.accept().catch(() => {}));
+  await page.route((u) => !u.href.startsWith(base), (r) => r.abort());
+  if (init) await page.addInitScript(init);
+  await page.goto(base + '/manager-starter/90days/');
+  await page.waitForSelector('#d90.js');
+  return page;
+};
+const breakSet = (page) => page.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+const fixSet = (page) => page.evaluate(() => { Storage.prototype.setItem = window.__set; });
+const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+const warned = (page) => page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
+const check = (page, id) => page.check(`#i-${id} input[type=checkbox]`);
+
+const tests = {
+  '保存に失敗したら入力の近くに出て、直ればもう一度保存できる': async (ctx) => {
+    const page = await open(ctx);
+    await check(page, 'expect');
+    await breakSet(page);
+    await check(page, 'time');
+    assert.equal(await page.isVisible('#dSave'), true);
+    assert.match(await page.textContent('#dSave'), /保存できていません/);
+    assert.equal(await warned(page), true);
+    assert.equal(await page.isChecked('#i-time input[type=checkbox]'), true);
+    await fixSet(page);
+    await page.click('#dRetry');
+    assert.deepEqual(Object.keys((await stored(page)).done).sort(), ['expect', 'time']);
+    assert.equal(await page.isVisible('#dSave'), false);
+    assert.equal(await warned(page), false);
+  },
+  '一度失敗しても、空きができれば次の操作から保存される': async (ctx) => {
+    const page = await open(ctx);
+    await breakSet(page);
+    await check(page, 'expect');
+    await fixSet(page);
+    await check(page, 'time');
+    assert.deepEqual(Object.keys((await stored(page)).done).sort(), ['expect', 'time']);
+  },
+  '消せなかったのに「記録を消しました」と出さない': async (ctx) => {
+    const page = await open(ctx);
+    await check(page, 'expect');
+    await page.evaluate(() => { Storage.prototype.removeItem = () => { throw new DOMException('no', 'SecurityError'); }; });
+    await page.click('#dClear');
+    assert.doesNotMatch(await page.textContent('#dNotice'), /記録を消しました/);
+    assert.match(await page.textContent('#dNotice'), /消せませんでした/);
+  },
+  'localStorage に触れない端末でも、記入してコピーできる形で残る': async (ctx) => {
+    const page = await open(ctx, () => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }); });
+    await check(page, 'expect');
+    assert.equal(await page.isVisible('#dSave'), true);
+    assert.match(await page.textContent('#dSummary'), /期待されていること/);
+    assert.deepEqual(page.errors, []);
+  },
+  '書き出して、消して、読み込むと戻る。壊れたファイルと別の道具の控えは何も変えない': async (ctx) => {
+    const page = await open(ctx);
+    await page.fill('#dStart', '2026-12-01');
+    await check(page, 'expect');
+    await page.fill('#dAsk', '=1+1 😀 <img src=x onerror=alert(1)>\n2行目');
+    const before = await stored(page);
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click('#dExport')]);
+    const text = fs.readFileSync(await d.path(), 'utf8');
+    await page.click('#dClear');
+    assert.equal(await stored(page), null);
+    const load = async (body) => { await page.setInputFiles('#dImport', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(body) }); await page.waitForTimeout(200); };
+    await load(text);
+    assert.deepEqual(await stored(page), before);
+    assert.equal(await page.inputValue('#dAsk'), before.ask);
+    for (const bad of ['{', 'null', '[]', '{"app":"bridge-medops","state":{}}', JSON.stringify({ ...JSON.parse(text), state: { v: 9 } }), JSON.stringify({ ...JSON.parse(text), state: { v: 1 } })]) {
+      await load(bad);
+      assert.deepEqual(await stored(page), before, bad.slice(0, 30));
+      assert.match(await page.textContent('#dNotice'), /変えていません/);
+    }
+  },
+  '保存できていないタブは、別のタブの変更が届いても自分の記入を失わない': async (ctx) => {
+    const a = await open(ctx); const b = await open(ctx);
+    await breakSet(a);
+    await check(a, 'expect');
+    await check(b, 'time'); await a.waitForTimeout(300);
+    assert.equal(await a.isChecked('#i-expect input[type=checkbox]'), true);
+    assert.equal(await a.isChecked('#i-time input[type=checkbox]'), true);
+    await fixSet(a); await a.click('#dRetry');
+    assert.deepEqual(Object.keys((await stored(a)).done).sort(), ['expect', 'time']);
+  },
+};
+
+(async () => {
+  await new Promise((r) => server.listen(Number(process.env.PORT) || 0, r));
+  base = `http://localhost:${server.address().port}`;
+  const browser = await chromium.launch();
+  let bad = 0;
+  for (const [name, fn] of Object.entries(tests)) {
+    const ctx = await browser.newContext({ acceptDownloads: true });
+    ctx.setDefaultTimeout(5000);
+    try { await fn(ctx); console.log('ok  ', name); }
+    catch (e) { bad++; console.log('FAIL', name, '\n     ', String(e.message).split('\n').slice(0, 4).join(' | ')); }
+    await ctx.close();
+  }
+  await browser.close(); server.close();
+  process.exit(bad ? 1 : 0);
+})();

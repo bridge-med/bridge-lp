@@ -303,9 +303,19 @@ ${breadcrumbs(root, [['最初の90日', null]])}
     </div>
   </section>
   <footer class="d-data">
-    <p>記録はこの端末のブラウザにだけ保存し、外へは送りません。ブラウザの記録を消すと一緒に消えます。メンバーの名前、健康や家庭の事情、患者の情報は書かないでください。共用の端末では、使い終わったら消してください。記録はこの端末にしかないので、面談のたびに要約をコピーして残すことをおすすめします。</p>
-    <button type="button" class="btn ghost small d-need-js" id="dClear" hidden>この端末の記録を消す</button>
+    <p>記録はこの端末のブラウザにだけ保存し、外へは送りません。ブラウザの記録を消すと一緒に消えます。メンバーの名前、健康や家庭の事情、患者の情報は書かないでください。共用の端末では、使い終わったら消してください。記録はこの端末にしかないので、面談のたびに要約をコピーするか、控えを書き出して残してください。別の端末へも控えで移せます。</p>
+    <div class="d-actions d-need-js" hidden>
+      <button type="button" class="btn ghost small" id="dExport">控えを書き出す</button>
+      <label class="btn ghost small d-file">控えを読み込む<input type="file" id="dImport" accept=".json,application/json"></label>
+      <button type="button" class="btn ghost small" id="dClear">この端末の記録を消す</button>
+      <span id="dDataMsg" role="status"></span>
+    </div>
   </footer>
+  <div class="d-save" id="dSave" hidden>
+    <p id="dSaveText" role="alert"></p>
+    <button type="button" class="btn primary small" id="dRetry">もう一度保存する</button>
+    <button type="button" class="btn ghost small" id="dSaveExport">控えを書き出す</button>
+  </div>
 </div>`;
   out('90days/index.html', page({
     path: '90days/index.html',
@@ -1082,7 +1092,7 @@ legalPage('privacy.html', 'プライバシーポリシー',
 <li><strong>表示設定(ライト/ダークテーマ等)</strong> — お使いの端末のローカルストレージにのみ保存され、外部には送信されません。</li>
 <li><strong>このサイトを開いた日</strong> — いちばん最近に開いた日付だけを、端末のローカルストレージに残します。外部には送信されません。</li>
 <li><strong>セルフチェックの回答</strong> — 端末上でのみ処理され、保存も送信もされません。</li>
-<li><strong>「最初の90日」の記録</strong> — 着任日、職種、チェックした日、メモ、絞った課題、次の四半期にやること、相談したいことを、端末のローカルストレージ(ms-90days)に保存します。記録を読み取れなかったときは、その控え(ms-90days-backup)も同じ場所に残します。外部には送信されません。画面の「この端末の記録を消す」か、ブラウザのサイトデータの削除で消せます。</li>
+<li><strong>「最初の90日」の記録</strong> — 着任日、職種、チェックした日、メモ、絞った課題、次の四半期にやること、相談したいことを、端末のローカルストレージ(ms-90days)に保存します。記録を読み取れなかったときは、その控え(ms-90days-backup)も同じ場所に残します。外部には送信されません。画面の「この端末の記録を消す」か、ブラウザのサイトデータの削除で消せます。「控えを書き出す」で作るファイルは、お使いの端末に保存されます。</li>
 <li><strong>同じ操作を二重に数えないための印</strong> — 下の「操作の回数の計測」で数えた操作の名前だけを、タブを閉じるまで端末(セッションストレージ)に置きます。外部には送信されません。</li>
 </ul>
 <h2>2. ページを開くと外部へ届くもの</h2>

@@ -53,7 +53,7 @@ const searchForm = (root, id) =>
 const header = (root, page) => `
 <header class="mo-header">
   <div class="mo-header-in">
-    <a class="mo-brand" href="${root}index.html" aria-label="${esc(SITE.name)} トップへ">
+    <a class="mo-brand" href="${root}index.html">
       <span class="name">${esc(SITE.name)}</span>
       <span class="by">by ${esc(SITE.parent.name)}</span>
     </a>

@@ -54,6 +54,39 @@ export function dayNumber(start, today) {
   return Math.round((t(today) - t(start)) / 86400000) + 1;
 }
 
+export const isEmpty = (s) => JSON.stringify(s) === JSON.stringify(emptyState());
+
+/* 二つのタブで直したとき: was(最後に読み書きした内容)から自分が直した所だけ mine を取り、ほかは theirs を残す */
+export function merge(was, mine, theirs) {
+  const pick = (a, b, c) => (b === a ? c : b);
+  const map = (a, b, c) => Object.fromEntries([...new Set([a, b, c].flatMap(Object.keys))]
+    .map((k) => [k, pick(a[k], b[k], c[k])]).filter(([, v]) => v));
+  return {
+    v: VERSION,
+    start: pick(was.start, mine.start, theirs.start),
+    prof: pick(was.prof, mine.prof, theirs.prof),
+    done: map(was.done, mine.done, theirs.done),
+    memo: map(was.memo, mine.memo, theirs.memo),
+    focus: mine.focus.map((f, i) => ({ issue: pick(was.focus[i].issue, f.issue, theirs.focus[i].issue), step: pick(was.focus[i].step, f.step, theirs.focus[i].step) })),
+    next: pick(was.next, mine.next, theirs.next),
+    ask: pick(was.ask, mine.ask, theirs.ask),
+  };
+}
+
+/* 控え(別の端末へ移す・手元に残す)。unread は、読み取れなかった前の記録の原文 */
+export const BACKUP_APP = 'bridge-manager-starter';
+export const toBackup = (state, unread) => JSON.stringify({ app: BACKUP_APP, kind: '90days', exported: new Date().toISOString(), state, ...(unread ? { unread } : {}) }, null, 1);
+export function readBackup(text) {
+  const other = { ok: false, why: '「最初の90日」の控えではありません' };
+  let j;
+  try { j = JSON.parse(String(text).replace(/^\uFEFF/, '')); } catch (e) { return other; }
+  if (!j || j.app !== BACKUP_APP || j.kind !== '90days') return other;
+  const r = load(JSON.stringify(j.state ?? null));
+  if (r.unreadable) return { ok: false, why: '控えの形式を読み取れません(新しい版で書き出した可能性があります)' };
+  if (isEmpty(r.state)) return { ok: false, why: '控えに記録がありません' };
+  return { ok: true, state: r.state };
+}
+
 export function phaseOf(day) {
   if (day == null || day <= 30) return 'p30';
   if (day <= 60) return 'p60';

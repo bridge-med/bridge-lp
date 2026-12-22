@@ -27,7 +27,7 @@
 
 <header class="mo-header">
   <div class="mo-header-in">
-    <a class="mo-brand" href="../index.html" aria-label="医療管理職スターター トップへ">
+    <a class="mo-brand" href="../index.html">
       <span class="name">医療管理職スターター</span>
       <span class="by">by BRIDGE</span>
     </a>
@@ -288,9 +288,19 @@
     </div>
   </section>
   <footer class="d-data">
-    <p>記録はこの端末のブラウザにだけ保存し、外へは送りません。ブラウザの記録を消すと一緒に消えます。メンバーの名前、健康や家庭の事情、患者の情報は書かないでください。共用の端末では、使い終わったら消してください。記録はこの端末にしかないので、面談のたびに要約をコピーして残すことをおすすめします。</p>
-    <button type="button" class="btn ghost small d-need-js" id="dClear" hidden>この端末の記録を消す</button>
+    <p>記録はこの端末のブラウザにだけ保存し、外へは送りません。ブラウザの記録を消すと一緒に消えます。メンバーの名前、健康や家庭の事情、患者の情報は書かないでください。共用の端末では、使い終わったら消してください。記録はこの端末にしかないので、面談のたびに要約をコピーするか、控えを書き出して残してください。別の端末へも控えで移せます。</p>
+    <div class="d-actions d-need-js" hidden>
+      <button type="button" class="btn ghost small" id="dExport">控えを書き出す</button>
+      <label class="btn ghost small d-file">控えを読み込む<input type="file" id="dImport" accept=".json,application/json"></label>
+      <button type="button" class="btn ghost small" id="dClear">この端末の記録を消す</button>
+      <span id="dDataMsg" role="status"></span>
+    </div>
   </footer>
+  <div class="d-save" id="dSave" hidden>
+    <p id="dSaveText" role="alert"></p>
+    <button type="button" class="btn primary small" id="dRetry">もう一度保存する</button>
+    <button type="button" class="btn ghost small" id="dSaveExport">控えを書き出す</button>
+  </div>
 </div>
 </main>
 
