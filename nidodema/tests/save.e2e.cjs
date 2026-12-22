@@ -48,6 +48,22 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
     await page.click('[data-toggle] >> nth=1');
     assert.equal(await warn.isVisible(), false);
     assert.equal(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('nidodema_v1')).sel).length), 2);
+    // 別のタブが部署を変えても、開いている結果と、コピーする中身は変わらない
+    await page.click('#check-result');
+    await page.evaluate(() => { navigator.clipboard.writeText = (t) => { window.__copied = t; return Promise.resolve(); }; });
+    await page.click('#result-copy');
+    const before = await page.evaluate(() => window.__copied);
+    const dept = () => page.evaluate(() => JSON.parse(localStorage.getItem('nidodema_v1')).dept);
+    const mine = await dept();
+    const other = await context.newPage();
+    other.on('dialog', (d) => d.accept());
+    await other.goto(url);
+    await other.click('#intro-continue');
+    await other.click('#check-dept-change');
+    await other.click('.dept-item >> nth=1');
+    await page.waitForFunction((d) => JSON.parse(localStorage.getItem('nidodema_v1')).dept !== d, mine);
+    await page.click('#result-copy');
+    assert.equal(await page.evaluate(() => window.__copied), before);
     await page.evaluate(() => localStorage.setItem('nidodema_v1', '{broken'));
     await page.reload();
     assert.equal(await page.evaluate(() => localStorage.getItem('nidodema_v1_bak')), '{broken', '読めない内容は控える');

@@ -23,9 +23,11 @@
   /* ---------- 保存と復元 ---------- */
 
   /* 保存できないときは成功と言わず、画面の上に出し続ける。チェックは画面に残り、結果は渡せる */
+  let unsaved = false;
   function save() {
     let ok = true;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { ok = false; }
+    unsaved = !ok;
     document.getElementById('save-warn').hidden = ok;
     return ok;
   }
@@ -404,9 +406,13 @@
 
   /* 別のタブで付けたチェックを、古い内容で上書きしない */
   window.addEventListener('storage', (e) => {
-    if (e.key !== STORAGE_KEY || !e.newValue) return;
+    if (e.key !== STORAGE_KEY || !e.newValue || unsaved) return;
+    /* 別のタブが違う部署を開いたときは、このタブの画面と中身を変えない */
+    try { if (state.dept && JSON.parse(e.newValue).dept !== state.dept) return; } catch (x) { return; }
     load();
-    if (state.dept && views.check.classList.contains('on')) renderCheck();
+    if (!state.dept) return;
+    if (views.check.classList.contains('on')) renderCheck();
+    if (views.result.classList.contains('on')) renderResult();
   });
 
   ['author', 'ask'].forEach((k) => {
