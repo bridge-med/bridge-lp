@@ -12,7 +12,7 @@ export const TOOLS = {
   nidodema: { name: '二度手間さがし', t: '部署の手作業を、減らせるものと守るものに分ける', href: P + 'nidodema/index.html', thumb: 'nidodema', land: false, for: '転記やFAXの手間が多い部署に', facts: ['無料', '登録不要', '端末内保存'], cta: 'チェックを始める', kind: 'app' },
   yawagaeshi: { name: 'やわ返', t: '角の立たない返信案を、3つつくる', href: P + 'yawagaeshi/index.html', th: 'os', thumb: 'yawagaeshi', shot: 'town/shots/yawagaeshi.webp', for: '返信の言い方に迷う人に', facts: ['無料', '登録不要', '端末内保存', 'ホーム画面に追加できる'], cta: '返信案をつくる', kind: 'app' },
   /* リハ部門の運営・人員配置・会議の判断に使う */
-  rehaboard: { name: 'RehaBoard', t: 'リハ部門の運営を、1画面に', href: P + 'rehaboard/index.html', thumb: 'rehaboard', note: '紹介とデモ', for: 'リハ部門の責任者・主任に', facts: ['デモは無料', '本体は買い切り ¥1,980', '登録不要', '端末内保存'], cta: '紹介とデモを見る', kind: 'intro' },
+  rehaboard: { name: 'RehaBoard', t: 'リハ部門の運営を、1画面に', href: P + 'rehaboard/index.html', thumb: 'rehaboard', note: '紹介とデモ', for: 'リハ部門の責任者・主任に', facts: ['デモは無料', '本体は買い切り ¥1,980', '登録不要', '本体は端末内保存'], cta: '紹介とデモを見る', kind: 'intro' },
   medboard: { name: 'MedBoard', t: '外来の患者フローを、2施設で見比べる', href: P + 'medboard/index.html', thumb: 'medboard', note: '紹介とデモ', for: '外来クリニックの院長・事務長に', facts: ['デモは無料', '登録不要', '端末内保存'], cta: '紹介とデモを見る', kind: 'intro' },
   'interview-kit': { name: '面接官の手帖', t: '面接の質問を用意し、事実と印象を分けて記録する', href: P + 'interview-kit/index.html', thumb: 'interview-kit', for: '医療機関の面接官に', facts: ['無料', '登録不要', '端末内保存'], cta: '紹介を見る', kind: 'intro' },
   'consult-simulator': { name: 'ConsultSim', t: '1診と2診で、待ち時間がどう変わるかを試す', href: P + 'consult-simulator/index.html', thumb: 'consult-simulator', note: '紹介とデモ', for: '診察体制を決める院長・事務長に', facts: ['デモは無料', '登録不要'], cta: '紹介とデモを見る', kind: 'intro' },
@@ -30,7 +30,7 @@ export const TOOLS = {
   iikae: { name: '現場のことば 言いかえ帳', t: '現場のことばを、履歴書で通じる言葉に', href: P + 'iikae/index.html', thumb: 'iikae', for: '現場の言葉を履歴書に書けずにいる医療職に', facts: ['無料', '登録不要', '端末内保存'], cta: '言いかえ帳を開く', kind: 'app' },
   moyamoya: { name: '職場モヤモヤ診断', t: '職場の「なんとなくしんどい」を、10問で言葉に', href: P + 'moyamoya/index.html', th: 'os', thumb: 'moyamoya', for: '職場のしんどさを言葉にしたい人に', facts: ['無料', '登録不要', '端末内保存', '10問・約3分'], cta: '診断を始める', kind: 'app' },
   karte: { name: '現場のカルテ', t: '職場のしんどさを、カルテの形で読む', href: P + 'karte/index.html', th: 'os', thumb: 'karte', for: '職場のしんどさを、読み物として眺めたい人に', facts: ['登録不要', '入力の保存なし', '読みもの'], cta: '読んでみる', kind: 'app' },
-  'daily-app': { name: 'キャリアログ', t: '日々の仕事と学びを記録して、キャリアの言葉に', href: P + 'daily-app/', th: 'light', thumb: 'careerlog', status: '更新休止', for: '日々の仕事を記録して、面接や1on1に使いたい人に', facts: ['登録不要', 'Web版(スマホ向けアプリのプレビュー)', '記録は端末内', '文章の整形だけ外部サーバー'], cta: 'Web版を開く', kind: 'app' },
+  'daily-app': { name: 'キャリアログ', t: '日々の仕事と学びを記録して、キャリアの言葉に', href: P + 'daily-app/', th: 'light', thumb: 'careerlog', status: '更新休止', for: '日々の仕事を記録して、面接や1on1に使いたい人に', facts: ['登録不要', 'Web版(スマホ向けアプリのプレビュー)', '記録は端末内', 'AIの機能は文章を外部へ送信'], cta: 'Web版を開く', kind: 'app' },
   'growth-76a805': { name: 'Growth OS', t: '仕事の記録を、企画や発信のたねに', href: P + 'growth-76a805/index.html', thumb: 'growth', for: '仕事の記録を企画や発信につなげたい人に', facts: ['無料', '登録不要', '端末内保存'], cta: '記録を始める', kind: 'app' },
   /* 問題演習と学習管理を、仕事の合間に */
   'him-quiz': { name: 'HIM Quiz', t: '通信教育 専門課程12科目の問題集と模擬試験', href: P + 'him-quiz/index.html', thumb: 'him-quiz', for: '診療情報管理士の通信教育で学ぶ人に', facts: ['無料', 'ログイン不要', '端末内保存', 'スマホ対応'], cta: '紹介を見る', kind: 'intro' },
