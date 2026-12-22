@@ -24,6 +24,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   await page.click('[data-action=begin]');
   await page.dblclick('.choice >> nth=0');
   assert.match(await page.textContent('.quiz-count'), /Q2 /);
+  while (await page.locator('.choice').count()) await page.click('.choice >> nth=1');
+  page.once('dialog', (d) => d.dismiss());
+  await page.click('[data-action=retry]');
+  assert.equal(await page.locator('.screen-result').count(), 1);
   assert.deepEqual(errors, []);
   await browser.close();
   console.log('ok: moyamoya double click');
