@@ -237,6 +237,11 @@
     if (document.visibilityState === 'hidden') flushIfQuest();
   });
 
+  document.getElementById('quest-role')?.addEventListener('click', () => {
+    storeCurrent();
+    show('role');
+  });
+
   /* ---------- ④ 材料一覧 ---------- */
 
   const FIELD_LABEL = { scene: '場面', action: 'やったこと', change: 'そのあとの変化' };
@@ -307,60 +312,17 @@
 
   /* ---------- ⑤ 出力 ---------- */
 
-  // 語尾の重複を避けるため、末尾の句読点だけ落とす(中身の言葉は触らない)
-  function clean(s) {
-    return String(s || '').trim().replace(/[。、\s]+$/, '');
-  }
-
-  /* A. 職務経歴書のたね:・{場面}、{やったこと}。{変化}。 */
-  function formatResume() {
-    const entries = answeredEntries();
-    const parts = [];
-    CATEGORIES.forEach((c) => {
-      const items = entries.filter((e) => e.q.cat === c.id);
-      if (!items.length) return;
-      parts.push('【' + c.name + '】');
-      items.forEach((e) => {
-        const head = [clean(e.a.scene), clean(e.a.action)].filter(Boolean).join('、');
-        const tail = clean(e.a.change);
-        parts.push('・' + head + '。' + (tail ? tail + '。' : ''));
-      });
-      parts.push('');
-    });
-    return parts.join('\n').trim();
-  }
-
-  /* B. 面接の想定問答:カテゴリの固定質問+同じ組み立て+話し方のヒント */
-  function formatInterview() {
-    const entries = answeredEntries();
-    const parts = [];
-    CATEGORIES.forEach((c) => {
-      const items = entries.filter((e) => e.q.cat === c.id);
-      if (!items.length) return;
-      const iv = INTERVIEW[c.id];
-      parts.push('■ 想定質問(' + c.name + ')');
-      parts.push(iv.q);
-      parts.push('');
-      items.forEach((e, k) => {
-        const head = [clean(e.a.scene), clean(e.a.action)].filter(Boolean).join('、');
-        const tail = clean(e.a.change);
-        parts.push((items.length > 1 ? '回答例' + (k + 1) : '回答例') + ':');
-        parts.push(head + '。' + (tail ? 'その結果、' + tail + '。' : ''));
-        parts.push('');
-      });
-      parts.push('話し方のヒント:');
-      parts.push('最初に「' + iv.opener + '」と置き、最後は「この経験を次の職場でも活かしたいです」のように自分の言葉で結ぶと締まります。');
-      parts.push('');
-      parts.push('');
-    });
-    return parts.join('\n').trim();
-  }
+  /* 文章の組み立ては format.js(テストは tests/) */
+  const formatResume = () => TANAOROSHI_FORMAT.formatResume(state.answers, QUESTIONS, CATEGORIES);
+  const formatInterview = () => TANAOROSHI_FORMAT.formatInterview(state.answers, QUESTIONS, CATEGORIES, INTERVIEW);
 
   function renderOutput() {
     document.getElementById('out-tab-resume').classList.toggle('on', outputTab === 'resume');
     document.getElementById('out-tab-interview').classList.toggle('on', outputTab === 'interview');
     document.getElementById('out-text').textContent =
       outputTab === 'resume' ? formatResume() : formatInterview();
+    const head = document.getElementById('print-head'); // 古い index.html にはない
+    if (head) head.textContent = '経験の棚卸し ' + (outputTab === 'resume' ? '職務経歴書のたね' : '面接の想定問答');
   }
 
   document.getElementById('out-tab-resume').addEventListener('click', () => { outputTab = 'resume'; renderOutput(); });
@@ -386,6 +348,8 @@
     try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
     document.body.removeChild(ta);
   }
+
+  document.getElementById('out-print')?.addEventListener('click', () => window.print());
 
   document.getElementById('out-save').addEventListener('click', () => {
     const both = '経験の棚卸し\n\n◆ 職務経歴書のたね\n\n' + formatResume() +
@@ -416,7 +380,17 @@
 
   /* ---------- 起動 ---------- */
 
-  load();
-  renderRoles();
-  renderIntro();
+  function boot() {
+    load();
+    renderRoles();
+    renderIntro();
+  }
+  // 古い index.html が残っていると format.js を読んでいないので、ここで読み込んでから始める
+  if (window.TANAOROSHI_FORMAT) boot();
+  else {
+    const script = document.createElement('script');
+    script.src = 'app/format.js';
+    script.onload = boot;
+    document.head.appendChild(script);
+  }
 })();
