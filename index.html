@@ -660,24 +660,26 @@ html.town-direct .cls .eyebrow::before{display:none}   /* 紺の面の上で見�
 @media (min-width:921px){
   html.town-direct .copy h1{font-size:clamp(31px,3.55vw,55px)}
   html.town-direct .copy .lead{margin-top:14px;font-size:16px;line-height:1.7}
-  html.town-direct .cta-wrap{top:calc(clamp(120px,22vh,220px) + 324px)}   /* 導入文が3文(4行)になったぶん、主ボタンを下げる(社長 2026-12-17 の文言) */
+  /* 言葉と主ボタンは同じ縦の並び。書体が読めず行が増えても、主ボタンが導入文に重ならない */
+  .intro{position:absolute;z-index:6;left:var(--pad);top:clamp(120px,22vh,220px);display:flex;flex-direction:column;align-items:flex-start;gap:24px;pointer-events:none}
+  .intro .copy{position:relative;left:auto;top:auto}
+  html.town-direct .stage .cta-wrap{position:relative;left:auto;top:auto}
+  html.town-direct:not(.opened) .intro > *{pointer-events:auto}
   /* 島の外周が画面の右端で切れないように、右に余白を取る(第三者レビュー 2026-12-22) */
   html.town-direct .still{right:clamp(12px,1.6vw,32px);height:min(98%,calc(100vw * .625 / 1.111))}
 }
 @media (min-width:921px) and (max-height:760px){   /* 1280×720 など背の低い PC でも、導入文(何をしている所か)を出す */
-  html.town-direct .copy{top:88px}
+  .intro{top:88px;gap:20px}
   html.town-direct .copy .lead{display:block}
-  html.town-direct .cta-wrap{top:408px}
 }
 @media (min-width:921px) and (max-width:1180px){   /* 列が狭い幅では、文字リンクを下の行に(島に重ねない) */
   html.town-direct .cta-wrap{display:flex;flex-wrap:wrap;gap:0 11px;width:min(31vw,420px)}
   html.town-direct .cta-wrap .meta{order:1;flex-basis:100%}
   html.town-direct .cta-wrap .town-principles{order:2;padding-left:0}
 }
-@media (min-width:921px) and (max-width:1180px) and (max-height:760px){html.town-direct .cta-wrap{top:440px}}   /* 狭くて低い窓: 導入文の折り返しが増えても主ボタンに重ねない */
+@media (min-width:921px) and (max-height:620px){html.town-direct .copy .lead span+span{display:none}}   /* 200%に拡大した PC など低い窓: 導入文は1文目だけにして、2つの入口を最初の画面に入れる */
 @media (min-width:921px) and (max-height:520px){   /* スマホ横(幅の広い機種): 導入文を外し、入口を画面に入れる */
   html.town-direct .copy .lead{display:none}
-  html.town-direct .cta-wrap{top:248px}
 }
 @media (max-width:920px){
   html.town-direct .chapter-label{display:none}
@@ -763,6 +765,7 @@ html.town-direct .cls .eyebrow::before{display:none}   /* 紺の面の上で見�
   <div class="endfade" aria-hidden="true"></div>
   <div class="clfade" aria-hidden="true"></div>
   <div class="ctags" id="cTags" aria-hidden="true"><button class="ctag" type="button" data-id="observatory" tabindex="-1">展望台</button><button class="ctag" type="button" data-id="plaza" tabindex="-1">広場</button><button class="ctag" type="button" data-id="atelier" tabindex="-1">アトリエ</button><i class="cdot"></i></div><!-- v7 閉じ: 島の上の3つの札(押せる。Tab と読み上げは下の道の先で受ける)と現在地の砂の点。置き場は立体の側から(止めた画像では撮ったときの位置から) -->
+  <div class="intro">
   <div class="copy">
     <div class="chapter-label" aria-hidden="true"><svg viewBox="0 0 240 110"><use href="#lg"/></svg><span>EXPAND CHOICES.</span></div>
     <p class="eyebrow">リハビリテーションの思想を、社会へ</p>
@@ -773,6 +776,7 @@ html.town-direct .cls .eyebrow::before{display:none}   /* 紺の面の上で見�
   <div class="cta-wrap">
     <a class="cta" href="compass/index.html" aria-describedby="ctaMeta">経験を別の言葉にしてみる<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a> <a class="town-principles" href="#town-guide">BRIDGEを探索する</a>
     <p class="meta" id="ctaMeta">BRIDGE Compass・10の質問・約3分・登録不要</p>
+  </div>
   </div>
   <nav class="hits" id="hits" aria-label="町の建物">
     <a class="hit" href="products/index.html#work" data-id="hospital" data-tag="49.93,24.31" data-box="38.46,20.91,65.92,47.13" data-nudge="54.95,29.14" aria-label="病院 — 明日の業務を楽にする"></a>
