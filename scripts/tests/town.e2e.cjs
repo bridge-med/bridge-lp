@@ -1,0 +1,43 @@
+/* トップ(町)を実際のブラウザで確かめる: JS なし・WebGL なし・動きを減らす設定で、言葉とボタンが重ならず、見えている建物を押すとその建物がひらく。
+   node scripts/tests/town.e2e.cjs(playwright が要る。CI の node --test では走らない) */
+const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict');
+const { chromium } = require('playwright');
+const ROOT = path.join(__dirname, '..', '..');
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const server = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split(/[?#]/)[0]));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+});
+const SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [844, 390], [768, 1024], [1024, 768], [1280, 720], [1920, 1080]];
+const PARTS = ['.logo', '#h1', '.mobile-deck', '.lead', '.copy .eyebrow', '.cta', '#ctaMeta', '.town-principles'];
+(async () => {
+  await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+  const url = `http://127.0.0.1:${server.address().port}/index.html?tod=day`;
+  const b = await chromium.launch({ args: ['--disable-gpu', '--disable-3d-apis'] });
+  const bad = [];
+  try {
+    for (const mode of ['JSなし', 'WebGLなし', '動きを減らす']) for (const [width, height] of SIZES) {
+      const c = await b.newContext({ viewport: { width, height }, javaScriptEnabled: mode !== 'JSなし', reducedMotion: mode === '動きを減らす' ? 'reduce' : 'no-preference', hasTouch: true });
+      const p = await c.newPage(); await p.goto(url); await p.waitForTimeout(500);
+      const box = [];
+      for (const s of PARTS) { const r = await p.locator(s).first().boundingBox(); if (r && r.width && r.height && await p.locator(s).first().isVisible()) box.push([s, r]); }
+      for (let i = 0; i < box.length; i++) {
+        const [s, r] = box[i];
+        if (r.x < -1 || r.x + r.width > width + 1) bad.push(`${mode} ${width}×${height} ${s} が横にはみ出す`);
+        for (const [t, q] of box.slice(i + 1)) if (Math.min(r.x + r.width, q.x + q.width) - Math.max(r.x, q.x) > 2 && Math.min(r.y + r.height, q.y + q.height) - Math.max(r.y, q.y) > 2) bad.push(`${mode} ${width}×${height} ${s} と ${t} が重なる`);
+      }
+      if (!box.some(([s, r]) => s === '.cta' && r.y + r.height <= height)) bad.push(`${mode} ${width}×${height} 主ボタンが最初の画面にない`);
+      if (mode === 'WebGLなし' && width !== 1024 && width !== 1920) for (const id of await p.$$eval('.hit', l => l.map(a => a.dataset.id))) {
+        const r = await p.locator(`.hit[data-id="${id}"]`).boundingBox();
+        await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(250);
+        const got = await p.evaluate(() => location.hash);
+        if (got !== '#town/' + id) bad.push(`${width}×${height} ${id} を押すと ${got || '何も起きない'}`);
+        await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+      }
+      await c.close();
+    }
+    assert.deepEqual(bad, []);
+    console.log('town.e2e: 合格');
+  } finally { await b.close(); server.close(); }
+})().catch(e => { console.error(e.message); process.exitCode = 1; });
