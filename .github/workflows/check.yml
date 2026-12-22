@@ -35,6 +35,8 @@ jobs:
         run: node scripts/check-site.mjs
       - name: テスト(compass・clinic-flow-3d・ハーネスの scripts/tests)
         run: node --test compass/tests/*.test.mjs clinic-flow-3d/tests/*.test.mjs scripts/tests/*.test.mjs
+      - name: テスト(medops の書式)
+        run: node --test medops/tests/*.test.mjs
       - name: 出荷の段階(参考。PR のときだけ)
         if: github.event_name == 'pull_request'
         run: node scripts/ship-tier.mjs --base ${{ github.event.pull_request.base.sha }}

@@ -29,6 +29,23 @@ export const SOURCES = {
   shokuankisoku: law('322M40002000012', '職業安定法施行規則'),
   shotokuzei: law('340AC0000000033', '所得税法'),
   kojinho: law('415AC0000000057', '個人情報の保護に関する法律', '個人情報保護法'),
+  chihozei: law('325AC0000000226', '地方税法'),
+  chihozeikisoku: law('329M50000002023', '地方税法施行規則'),
+  anei: law('347AC0000000057', '労働安全衛生法'),
+  kokuhokisoku: law('333M50000100053', '国民健康保険法施行規則'),
+  mayakukisoku: law('328M50000100014', '麻薬及び向精神薬取締法施行規則', '麻薬取締法施行規則'),
+  kanrisha2: {
+    short: '管理者の要件の通知',
+    issuer: '厚生労働省保険局医療課長ほか通知', issued: '令和8年3月19日 保医発0319第4号',
+    title: '医療法等の一部を改正する法律の一部の施行等について(健康保険法関係)',
+    url: 'https://www.mhlw.go.jp/content/12400000/001677842.pdf', checkedOn: '2026-12-22',
+  },
+  gigi: {
+    short: '管理者の疑義解釈',
+    issuer: '厚生労働省保険局医療課(上の通知の別添)', issued: '令和8年3月19日',
+    title: '保険医療機関の管理者に関する疑義解釈及び事例集',
+    url: 'https://www.mhlw.go.jp/content/12400000/001677843.pdf', checkedOn: '2026-12-22',
+  },
   sokyu: {
     short: '遡及指定の通知',
     issuer: '厚生労働省保険局医療課長通知', issued: '令和8年6月5日 保医発0605第2号',

@@ -178,7 +178,7 @@ ${breadcrumbs(root, [['書式', null]])}
     <h2 class="li-h" id="tplH">書式</h2>
     <div class="li" id="tplList">
     ${domains.flatMap((d) => d.rows.map((r) => r.tpl)).filter((id, n, a) => a.indexOf(id) === n).map(tplById)
-      .concat(tpls.filter((t) => !domainsOf(t.id).length)).map((t) => tplCard(t, root)).join('\n    ')}
+      .concat(tpls.filter((t) => !domainsOf(t.id).length)).map((t) => tplCard(t, root, true)).join('\n    ')}
     </div>
   </section>
   <section aria-labelledby="artH" id="artSec">

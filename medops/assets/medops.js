@@ -5,7 +5,7 @@
    テーマ / ドロワー / 検索と絞り込み / 購入モック / 端末内の記録
    書式の記入・保存・持ち出しは sheet.mjs
    ================================================================ */
-import { matches, norm } from './sheet-core.mjs';
+import { rankOf, matches, norm } from './sheet-core.mjs';
 
 (function () {
   'use strict';
@@ -75,11 +75,15 @@ import { matches, norm } from './sheet-core.mjs';
     const params = new URLSearchParams(typeof window.__bridgeQuery === 'string' ? window.__bridgeQuery : location.search);
     let cat = params.get('cat') || ''; let free = params.get('free') === '1';
     if (cat && !tpls.concat(arts).some((c) => c.dataset.cat === cat)) cat = '';
-    /* 言葉で探したときは、名前にその言葉があるものを上に置く(ほかは用事の順のまま) */
+    /* 言葉で探したときは、名前 → 用事・説明 → 中の項目 の順に置く(同じ順位は用事の順のまま) */
+    const found = new Map();
     const rank = (word) => {
-      const first = word.split(' ')[0];
-      const score = (c) => (first && norm(c.querySelector('.t').textContent).includes(first) ? 0 : 1);
-      tpls.map((c, n) => [score(c), n, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).forEach((x) => list.appendChild(x[2]));
+      tpls.forEach((c) => {
+        const r = rankOf({ title: c.querySelector('.t').textContent, text: c.dataset.text, items: (c.dataset.items || '').split('|') }, word);
+        found.set(c, r.rank);
+        const h = c.querySelector('.hit'); h.textContent = r.hit ? `中の項目: ${r.hit}` : ''; h.hidden = !r.hit;
+      });
+      tpls.map((c, n) => [found.get(c), n, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).forEach((x) => list.appendChild(x[2]));
     };
     const show = (cards, test) => cards.filter((c) => { const ok = test(c); c.hidden = !ok; return ok; }).length;
     const apply = () => {
@@ -87,7 +91,7 @@ import { matches, norm } from './sheet-core.mjs';
       rank(word);
       const nt = show(tpls, (c) => (!cat || c.dataset.cat === cat) && (!free || c.dataset.free === '1')
         && (!dom.value || c.dataset.dom.split(' ').includes(dom.value))
-        && (!role.value || c.dataset.roles.split(' ').includes(role.value)) && matches(c.dataset.text, word));
+        && (!role.value || c.dataset.roles.split(' ').includes(role.value)) && found.get(c) >= 0);
       /* 記事には用事・使う人の印がないので、それで絞ったときは出さない */
       const na = show(arts, (c) => !dom.value && !role.value && (!cat || c.dataset.cat === cat) && matches(c.dataset.text, word));
       $('tplSec').hidden = !nt; $('artSec').hidden = !na; $('fEmpty').hidden = nt + na > 0;

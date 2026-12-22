@@ -74,15 +74,27 @@
   <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/new-director-first-30days/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/role-assignment-sheet/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/inquiry-letter-templates/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/opening-schedule/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/succession-schedule/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/pmi-100days/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/merger-schedule/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/closing-schedule/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/hiring-onboarding/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/leaving-handover/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/monthly-management/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/kaizen-4weeks/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/safety-system-check/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/homecare-operation-check/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/rehab-monthly-check/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/medops/templates/oneonone-sheet/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/clinic-integration-first-10/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/kanri-ishi-change-tasks/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/ehr-migration-data/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/new-jimucho-first-30days/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/gyosei-question-writing/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/clinic-integration-first-10/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/kanri-ishi-change-tasks/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/ehr-migration-data/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/new-jimucho-first-30days/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/gyosei-question-writing/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/backoffice-for-clinicians/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/nurse-clerk-role-split/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/nurse-clerk-role-split/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/medops/articles/ai-for-medical-admin/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/medops/categories/integration/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/medops/categories/admin/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>

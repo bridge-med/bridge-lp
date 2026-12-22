@@ -92,9 +92,9 @@
     <tbody><tr><th scope="row">開設するのは医師個人か、法人か</th><td data-h="">医師個人は開設後10日以内の届出、法人などは開設前の許可と、開設後10日以内の届出です。</td></tr>
     <tr><th scope="row">外来医師過多区域に当たるか</th><td data-h="">都道府県が指定した区域の無床診療所は、開設日の6か月前までの届出が要ります。届出の前に開設日を決めないでください。</td></tr>
     <tr><th scope="row">保険診療はいつから始めるか</th><td data-h="">保険医療機関の指定は、通常、申請した翌月の1日です。開設日と保険診療の開始日がずれる分の家賃と人件費を資金計画に入れます。</td></tr>
-    <tr><th scope="row">院長は管理者の要件を満たすか</th><td data-h="">令和8年4月から、保険医療機関の管理者には診療経験などの要件があります。経歴を証明する書類を先に集めます。</td></tr></tbody>
+    <tr><th scope="row">院長は管理者の要件を満たすか</th><td data-h="">保険医であることに加えて経験が要ります。令和8年4月1日の時点で臨床研修を終えていた医師(必修化の前に医師になった人を含む)は、病院・診療所を問わず、臨床研修の期間を含めて3年以上。終えていなかった医師は、研修の後に病院で3年以上(原則、週4日以上かつ週31時間以上)か、専門医などの別の要件です。</td></tr></tbody>
   </table></div>
-  <p class="small">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第7条第1項、第8条、第30条の18の6第3項</a>、<a href="https://laws.e-gov.go.jp/law/211AC0000000070" target="_blank" rel="noopener noreferrer">健康保険法 第70条の2第1項</a>、<a href="https://www.mhlw.go.jp/content/12400000/001732372.pdf" target="_blank" rel="noopener noreferrer">遡及指定の通知 別添 1(1)</a></p>
+  <p class="small">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第7条第1項、第8条、第30条の18の6第3項</a>、<a href="https://laws.e-gov.go.jp/law/211AC0000000070" target="_blank" rel="noopener noreferrer">健康保険法 第70条の2第1項、令和7年法律第87号附則第7条・第8条</a>、<a href="https://www.mhlw.go.jp/content/12400000/001677842.pdf" target="_blank" rel="noopener noreferrer">管理者の要件の通知 第1の2、4</a>、<a href="https://www.mhlw.go.jp/content/12400000/001732372.pdf" target="_blank" rel="noopener noreferrer">遡及指定の通知 別添 1(1)</a></p>
 </section>
   
 <section class="sheet" id="sheet" aria-labelledby="sheet-h">
@@ -102,6 +102,7 @@
   
   <div class="sheet-bar">
     <label class="sheet-base"><span>開設日</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付が入ります。期限の日が休みのときの扱いは窓口に確かめてください。</small></label>
+    
     <p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>
   </div>
   <div class="sb sb-fields">
@@ -117,6 +118,7 @@
     <ul class="sc-list">
       <li class="sc" data-k="kata">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">開設地が外来医師過多区域かを都道府県に確認し、当たるなら届出を出す</span></label>
+        
         <p class="sc-meta"><b>6か月前まで</b><span>担当の目安 開設者</span></p>
         <p class="sc-note">国が示した候補は東京都・京都府・大阪府・兵庫県・福岡県の9つの医療圏です。実際に指定するのは都道府県なので、最新の公示を確かめます。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第30条の18の6</a>、<a href="https://www.mhlw.go.jp/content/10800000/001681549.pdf" target="_blank" rel="noopener noreferrer">候補区域の事務連絡 別添</a></span></p>
         <div class="sc-in">
@@ -127,8 +129,9 @@
       </li>
       <li class="sc" data-k="kanrisha">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">管理者の要件を確かめ、経歴を証明する書類を集める</span></label>
+        
         <p class="sc-meta"><b>8か月前(目安)</b><span>担当の目安 院長になる医師</span></p>
-        <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/211AC0000000070" target="_blank" rel="noopener noreferrer">健康保険法 第70条の2第1項</a>、<a href="https://www.mhlw.go.jp/stf/newpage_70739.html" target="_blank" rel="noopener noreferrer">管理者の要件(厚労省) 2 要件</a></span></p>
+        <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/211AC0000000070" target="_blank" rel="noopener noreferrer">健康保険法 第70条の2第1項、令和7年法律第87号附則第7条・第8条</a>、<a href="https://www.mhlw.go.jp/content/12400000/001677842.pdf" target="_blank" rel="noopener noreferrer">管理者の要件の通知 第1の2、4</a>、<a href="https://www.mhlw.go.jp/stf/newpage_70739.html" target="_blank" rel="noopener noreferrer">管理者の要件(厚労省) 5 手続</a></span></p>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 管理者の要件を確かめ、経歴を証明する書類を集める"></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 管理者の要件を確かめ、経歴を証明する書類を集める" autocomplete="off"></label>
@@ -137,6 +140,7 @@
       </li>
       <li class="sc" data-k="name">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">診療所の名称と標榜する診療科を、保健所の事前相談で確かめる</span></label>
+        
         <p class="sc-meta"><b>8か月前(目安)</b><span>担当の目安 開設者</span></p>
         
         <div class="sc-in">
@@ -147,6 +151,7 @@
       </li>
       <li class="sc" data-k="cash">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">開設から最初の入金までの支払いを月ごとに書き出し、資金を用意する</span></label>
+        
         <p class="sc-meta"><b>8か月前(目安)</b><span>担当の目安 開設者、税理士</span></p>
         
         <div class="sc-in">
@@ -162,6 +167,7 @@
     <ul class="sc-list">
       <li class="sc" data-k="plan">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">平面図を保健所に見せ、診察室・待合・エックス線室などの指摘を受けてから工事を発注する</span></label>
+        
         <p class="sc-meta"><b>6か月前(目安)</b><span>担当の目安 設計、開設者</span></p>
         
         <div class="sc-in">
@@ -172,6 +178,7 @@
       </li>
       <li class="sc" data-k="fire">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">消防設備・用途変更の届出の要否を、管轄の消防署と自治体の建築担当に確認する</span></label>
+        
         <p class="sc-meta"><b>6か月前(目安)</b><span>担当の目安 設計</span></p>
         <p class="sc-note">建物と自治体で異なります。</p>
         <div class="sc-in">
@@ -181,17 +188,19 @@
         </div>
       </li>
       <li class="sc" data-k="kyoka">
-        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">法人などが開設するとき、開設の許可を申請する(医療法人は定款変更の認可を先に)</span></label>
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">開設の許可を申請する(医療法人は定款変更の認可を先に)</span></label>
+        <p class="sc-only"><span>法人などが開設するときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 開設の許可を申請する(医療法人は定款変更の認可を先に)">該当しない</label></p>
         <p class="sc-meta"><b>開設の前。日数は管轄に確認</b><span>担当の目安 開設者</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第7条第1項、第54条の9第3項</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 法人などが開設するとき、開設の許可を申請する(医療法人は定款変更の認可を先に)"></label>
-          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 法人などが開設するとき、開設の許可を申請する(医療法人は定款変更の認可を先に)" autocomplete="off"></label>
-          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 法人などが開設するとき、開設の許可を申請する(医療法人は定款変更の認可を先に)"></textarea></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 開設の許可を申請する(医療法人は定款変更の認可を先に)"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 開設の許可を申請する(医療法人は定款変更の認可を先に)" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 開設の許可を申請する(医療法人は定款変更の認可を先に)"></textarea></label>
         </div>
       </li>
       <li class="sc" data-k="ehr">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">電子カルテ・レセコン・オンライン資格確認の発注と、試運転の日を決める</span></label>
+        
         <p class="sc-meta"><b>4か月前(目安)</b><span>担当の目安 事務長</span></p>
         <p class="sc-note">オンライン資格確認の申込みは、指定申請と時期が異なります。地方厚生局の案内で確かめます。<span class="sc-src">根拠 <a href="https://kouseikyoku.mhlw.go.jp/kinki/shinsei/shido_kansa/hoken_shitei/index.html" target="_blank" rel="noopener noreferrer">近畿厚生局の案内 オンライン資格確認を導入しようとするとき</a></span></p>
         <div class="sc-in">
@@ -202,6 +211,7 @@
       </li>
       <li class="sc" data-k="hire">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">職員を募集する(業務・勤務地・賃金・試用期間・変更の範囲まで書く)</span></label>
+        
         <p class="sc-meta"><b>4か月前(目安)</b><span>担当の目安 事務長</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/322M40002000012" target="_blank" rel="noopener noreferrer">職業安定法施行規則 第4条の2第3項</a></span></p>
         <div class="sc-in">
@@ -217,7 +227,8 @@
     <ul class="sc-list">
       <li class="sc" data-k="terms">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">採用する人に、労働条件を書面で示す</span></label>
-        <p class="sc-meta"><b>入職まで</b><span>担当の目安 事務長</span></p>
+        
+        <p class="sc-meta"><b>労働契約を結ぶとき</b><span>担当の目安 事務長</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/322AC0000000049" target="_blank" rel="noopener noreferrer">労働基準法 第15条第1項</a>、<a href="https://laws.e-gov.go.jp/law/322M40000100023" target="_blank" rel="noopener noreferrer">労働基準法施行規則 第5条</a></span></p>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 採用する人に、労働条件を書面で示す"></label>
@@ -227,6 +238,7 @@
       </li>
       <li class="sc" data-k="anzen">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医療安全と院内感染対策の指針、医薬品の手順書をつくり、責任者を決める</span></label>
+        
         <p class="sc-meta"><b>開設日まで</b><span>担当の目安 院長</span></p>
         <p class="sc-note">「<a href="../safety-system-check/index.html">医療安全の体制点検表</a>」で抜けを確かめられます。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第6条の12</a>、<a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第1条の11</a></span></p>
         <div class="sc-in">
@@ -237,6 +249,7 @@
       </li>
       <li class="sc" data-k="mayakumenkyo">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">麻薬を使うなら、麻薬施用者の免許を都道府県に申請する(2人以上なら麻薬管理者も)</span></label>
+        
         <p class="sc-meta"><b>2か月前(目安)</b><span>担当の目安 院長</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/328AC0000000014" target="_blank" rel="noopener noreferrer">麻薬及び向精神薬取締法 第3条、第33条第1項</a></span></p>
         <div class="sc-in">
@@ -247,6 +260,7 @@
       </li>
       <li class="sc" data-k="keiji">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">管理者・医師の氏名、診療日と診療時間を院内に掲示する</span></label>
+        
         <p class="sc-meta"><b>開設日まで</b><span>担当の目安 事務長</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第14条の2第1項</a></span></p>
         <div class="sc-in">
@@ -257,6 +271,7 @@
       </li>
       <li class="sc" data-k="rehearsal">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">受付から会計まで、架空の患者で通しの練習をする(保険証利用の登録ができない場合も)</span></label>
+        
         <p class="sc-meta"><b>1週間前(目安)</b><span>担当の目安 全員</span></p>
         
         <div class="sc-in">
@@ -272,8 +287,9 @@
     <ul class="sc-list">
       <li class="sc" data-k="shaho">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">健康保険・厚生年金の新規適用届と資格取得届</span></label>
+        
         <p class="sc-meta"><b>5日以内</b><span>担当の目安 社労士</span></p>
-        <p class="sc-note">個人の診療所は、職員の人数で適用が変わります。年金事務所に確認してください。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/215M10000008036" target="_blank" rel="noopener noreferrer">健康保険法施行規則 第19条、第24条</a></span></p>
+        <p class="sc-note">開設日より前に雇ったら、雇った日から数えて期限の欄を直します。個人の診療所は、職員の人数で適用が変わります。年金事務所に確認してください。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/215M10000008036" target="_blank" rel="noopener noreferrer">健康保険法施行規則 第19条、第24条</a></span></p>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 健康保険・厚生年金の新規適用届と資格取得届"></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 健康保険・厚生年金の新規適用届と資格取得届" autocomplete="off"></label>
@@ -282,6 +298,7 @@
       </li>
       <li class="sc" data-k="todoke">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">診療所の開設の届出(保健所)</span></label>
+        
         <p class="sc-meta"><b>10日以内</b><span>担当の目安 開設者</span></p>
         <p class="sc-note">診療所の所在地の都道府県知事(保健所を設置する市・特別区は市長・区長)。窓口は管轄の保健所です。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第8条第1項</a>、<a href="https://laws.e-gov.go.jp/law/323CO0000000326" target="_blank" rel="noopener noreferrer">医療法施行令 第4条の2第1項</a></span></p>
         <div class="sc-in">
@@ -292,6 +309,7 @@
       </li>
       <li class="sc" data-k="xray">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">エックス線装置を備えた届出(保健所)</span></label>
+        <p class="sc-only"><span>エックス線装置があるときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: エックス線装置を備えた届出(保健所)">該当しない</label></p>
         <p class="sc-meta"><b>10日以内</b><span>担当の目安 管理者</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第24条の2</a></span></p>
         <div class="sc-in">
@@ -302,16 +320,29 @@
       </li>
       <li class="sc" data-k="roudou">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">労働保険の成立の届出と、雇用保険の事業所設置の届出</span></label>
+        <p class="sc-only"><span>職員を雇うときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 労働保険の成立の届出と、雇用保険の事業所設置の届出">該当しない</label></p>
         <p class="sc-meta"><b>10日以内</b><span>担当の目安 社労士</span></p>
-        <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/344AC0000000084" target="_blank" rel="noopener noreferrer">労働保険徴収法 第4条の2第1項</a>、<a href="https://laws.e-gov.go.jp/law/350M50002000003" target="_blank" rel="noopener noreferrer">雇用保険法施行規則 第141条</a></span></p>
+        <p class="sc-note">最初に職員を雇った日の翌日から数えます。開設日より前なら、期限の欄を直してください。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/344AC0000000084" target="_blank" rel="noopener noreferrer">労働保険徴収法 第4条の2第1項</a>、<a href="https://laws.e-gov.go.jp/law/350M50002000003" target="_blank" rel="noopener noreferrer">雇用保険法施行規則 第141条</a></span></p>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 労働保険の成立の届出と、雇用保険の事業所設置の届出"></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 労働保険の成立の届出と、雇用保険の事業所設置の届出" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 労働保険の成立の届出と、雇用保険の事業所設置の届出"></textarea></label>
         </div>
       </li>
+      <li class="sc" data-k="gaisan">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">労働保険の概算保険料の申告と納付</span></label>
+        <p class="sc-only"><span>職員を雇うときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 労働保険の概算保険料の申告と納付">該当しない</label></p>
+        <p class="sc-meta"><b>50日以内</b><span>担当の目安 社労士</span></p>
+        <p class="sc-note">保険関係が成立した日(最初に職員を雇った日)から50日以内です。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/344AC0000000084" target="_blank" rel="noopener noreferrer">労働保険徴収法 第15条第1項</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 労働保険の概算保険料の申告と納付"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 労働保険の概算保険料の申告と納付" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 労働保険の概算保険料の申告と納付"></textarea></label>
+        </div>
+      </li>
       <li class="sc" data-k="shitei">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">保険医療機関の指定申請(生活保護の指定も同時に申請できます)</span></label>
+        
         <p class="sc-meta"><b>地方厚生局の締切</b><span>担当の目安 開設者</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/332M50000100013" target="_blank" rel="noopener noreferrer">指定・登録の省令 第3条</a></span></p>
         <div class="sc-in">
@@ -322,6 +353,7 @@
       </li>
       <li class="sc" data-k="kijun">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">施設基準の届出</span></label>
+        
         <p class="sc-meta"><b>算定したい月に間に合う日</b><span>担当の目安 医事</span></p>
         <p class="sc-note">月末までに要件の審査を終えて受理されると翌月1日から、月の最初の開庁日ならその月の1日からの算定です。<span class="sc-src">根拠 <a href="https://kouseikyoku.mhlw.go.jp/kyushu/000456074.pdf" target="_blank" rel="noopener noreferrer">基本診療料の届出通知 第2の7</a></span></p>
         <div class="sc-in">
@@ -332,26 +364,62 @@
       </li>
       <li class="sc" data-k="zeimu">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">給与を支払う事務所の開設の届出(税務署)</span></label>
+        
         <p class="sc-meta"><b>1か月以内</b><span>担当の目安 税理士</span></p>
-        <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/340AC0000000033" target="_blank" rel="noopener noreferrer">所得税法 第230条</a></span></p>
+        <p class="sc-note">給与の支払いを扱う事務所を設けた日から数えます。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/340AC0000000033" target="_blank" rel="noopener noreferrer">所得税法 第230条</a></span></p>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 給与を支払う事務所の開設の届出(税務署)"></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 給与を支払う事務所の開設の届出(税務署)" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 給与を支払う事務所の開設の届出(税務署)"></textarea></label>
         </div>
       </li>
-      <li class="sc" data-k="kisoku">
-        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">職員が常時10人以上なら、就業規則をつくり労働基準監督署へ届け出る</span></label>
-        <p class="sc-meta"><b>10人に達したら</b><span>担当の目安 社労士</span></p>
-        <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/322AC0000000049" target="_blank" rel="noopener noreferrer">労働基準法 第89条、第90条</a></span></p>
+      <li class="sc" data-k="kaigyo">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">個人の開業の届出と、青色申告の承認の申請(税務署)</span></label>
+        <p class="sc-only"><span>医師個人で開設するときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 個人の開業の届出と、青色申告の承認の申請(税務署)">該当しない</label></p>
+        <p class="sc-meta"><b>青色申告は2か月以内</b><span>担当の目安 税理士</span></p>
+        <p class="sc-note">開業の届出は、開業した年の分の確定申告期限までです。青色申告は、1月15日までに開業したらその年の3月15日が期限です。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/340AC0000000033" target="_blank" rel="noopener noreferrer">所得税法 第144条、第229条</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 職員が常時10人以上なら、就業規則をつくり労働基準監督署へ届け出る"></label>
-          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 職員が常時10人以上なら、就業規則をつくり労働基準監督署へ届け出る" autocomplete="off"></label>
-          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 職員が常時10人以上なら、就業規則をつくり労働基準監督署へ届け出る"></textarea></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 個人の開業の届出と、青色申告の承認の申請(税務署)"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 個人の開業の届出と、青色申告の承認の申請(税務署)" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 個人の開業の届出と、青色申告の承認の申請(税務署)"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="others">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">労災・難病・自立支援医療など、扱う制度の指定を申請する</span></label>
+        
+        <p class="sc-meta"><b>制度ごとに確認</b><span>担当の目安 医事</span></p>
+        <p class="sc-note">指定が始まる日は制度で違います。患者を受ける前に、それぞれの窓口へ聞きます。</p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 労災・難病・自立支援医療など、扱う制度の指定を申請する"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 労災・難病・自立支援医療など、扱う制度の指定を申請する" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 労災・難病・自立支援医療など、扱う制度の指定を申請する"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="johou">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医療機能情報(ナビイ)を都道府県へ報告する</span></label>
+        
+        <p class="sc-meta"><b>都道府県に確認</b><span>担当の目安 事務長</span></p>
+        <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第6条の3第1項</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療機能情報(ナビイ)を都道府県へ報告する"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医療機能情報(ナビイ)を都道府県へ報告する" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医療機能情報(ナビイ)を都道府県へ報告する"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="kisoku">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">36協定を届け出る。職員が常時10人以上なら、就業規則もつくって届け出る(労働基準監督署)</span></label>
+        <p class="sc-only"><span>職員を雇うときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 36協定を届け出る。職員が常時10人以上なら、就業規則もつくって届け出る(労働基準監督署)">該当しない</label></p>
+        <p class="sc-meta"><b>時間外の勤務を始める前</b><span>担当の目安 社労士</span></p>
+        <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/322AC0000000049" target="_blank" rel="noopener noreferrer">労働基準法 第36条第1項、第89条、第90条</a>、<a href="https://laws.e-gov.go.jp/law/322M40000100023" target="_blank" rel="noopener noreferrer">労働基準法施行規則 第16条</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 36協定を届け出る。職員が常時10人以上なら、就業規則もつくって届け出る(労働基準監督署)"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 36協定を届け出る。職員が常時10人以上なら、就業規則もつくって届け出る(労働基準監督署)" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 36協定を届け出る。職員が常時10人以上なら、就業規則もつくって届け出る(労働基準監督署)"></textarea></label>
         </div>
       </li>
       <li class="sc" data-k="hyoji">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">保険医療機関であることを見やすい場所に標示する</span></label>
+        
         <p class="sc-meta"><b>指定の日</b><span>担当の目安 事務長</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/332M50000100013" target="_blank" rel="noopener noreferrer">指定・登録の省令 第7条</a></span></p>
         <div class="sc-in">
@@ -372,7 +440,7 @@
   <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>
-<script type="application/json" id="sheetModel">{"id":"opening-schedule","title":"診療所開業の工程表","baseLabel":"開設日","blocks":[{"type":"fields","title":"前提","items":[{"k":"opener","t":"開設者・管理者","note":"医師個人か、法人か"},{"k":"place","t":"開設場所・診療科・訪問の有無","note":""},{"k":"start","t":"保険診療の開始日","note":"指定の日。開設日と分けて書きます"}]},{"type":"checks","title":"12〜7か月前 — 契約の前","items":[{"k":"kata","t":"開設地が外来医師過多区域かを都道府県に確認し、当たるなら届出を出す","when":"6か月前まで","m":-6,"who":"開設者","note":"国が示した候補は東京都・京都府・大阪府・兵庫県・福岡県の9つの医療圏です。実際に指定するのは都道府県なので、最新の公示を確かめます。","src":"医療法 第30条の18の6、候補区域の事務連絡 別添"},{"k":"kanrisha","t":"管理者の要件を確かめ、経歴を証明する書類を集める","when":"8か月前(目安)","m":-8,"who":"院長になる医師","src":"健康保険法 第70条の2第1項、管理者の要件(厚労省) 2 要件"},{"k":"name","t":"診療所の名称と標榜する診療科を、保健所の事前相談で確かめる","when":"8か月前(目安)","m":-8,"who":"開設者"},{"k":"cash","t":"開設から最初の入金までの支払いを月ごとに書き出し、資金を用意する","when":"8か月前(目安)","m":-8,"who":"開設者、税理士"}]},{"type":"checks","title":"6〜3か月前 — 図面・工事・仕組み","items":[{"k":"plan","t":"平面図を保健所に見せ、診察室・待合・エックス線室などの指摘を受けてから工事を発注する","when":"6か月前(目安)","m":-6,"who":"設計、開設者"},{"k":"fire","t":"消防設備・用途変更の届出の要否を、管轄の消防署と自治体の建築担当に確認する","when":"6か月前(目安)","m":-6,"who":"設計","note":"建物と自治体で異なります。"},{"k":"kyoka","t":"法人などが開設するとき、開設の許可を申請する(医療法人は定款変更の認可を先に)","when":"開設の前。日数は管轄に確認","m":-4,"who":"開設者","src":"医療法 第7条第1項、第54条の9第3項"},{"k":"ehr","t":"電子カルテ・レセコン・オンライン資格確認の発注と、試運転の日を決める","when":"4か月前(目安)","m":-4,"who":"事務長","note":"オンライン資格確認の申込みは、指定申請と時期が異なります。地方厚生局の案内で確かめます。","src":"近畿厚生局の案内 オンライン資格確認を導入しようとするとき"},{"k":"hire","t":"職員を募集する(業務・勤務地・賃金・試用期間・変更の範囲まで書く)","when":"4か月前(目安)","m":-4,"who":"事務長","src":"職業安定法施行規則 第4条の2第3項"}]},{"type":"checks","title":"2か月前〜開設日 — 動く状態にする","items":[{"k":"terms","t":"採用する人に、労働条件を書面で示す","when":"入職まで","m":-1,"who":"事務長","src":"労働基準法 第15条第1項、労働基準法施行規則 第5条"},{"k":"anzen","t":"医療安全と院内感染対策の指針、医薬品の手順書をつくり、責任者を決める","when":"開設日まで","d":0,"who":"院長","note":"「医療安全の体制点検表」で抜けを確かめられます。","src":"医療法 第6条の12、医療法施行規則 第1条の11"},{"k":"mayakumenkyo","t":"麻薬を使うなら、麻薬施用者の免許を都道府県に申請する(2人以上なら麻薬管理者も)","when":"2か月前(目安)","m":-2,"who":"院長","src":"麻薬及び向精神薬取締法 第3条、第33条第1項"},{"k":"keiji","t":"管理者・医師の氏名、診療日と診療時間を院内に掲示する","when":"開設日まで","d":0,"who":"事務長","src":"医療法 第14条の2第1項"},{"k":"rehearsal","t":"受付から会計まで、架空の患者で通しの練習をする(保険証利用の登録ができない場合も)","when":"1週間前(目安)","d":-7,"who":"全員"}]},{"type":"checks","title":"開設した後 — 届出","items":[{"k":"shaho","t":"健康保険・厚生年金の新規適用届と資格取得届","when":"5日以内","d":5,"who":"社労士","note":"個人の診療所は、職員の人数で適用が変わります。年金事務所に確認してください。","src":"健康保険法施行規則 第19条、第24条"},{"k":"todoke","t":"診療所の開設の届出(保健所)","when":"10日以内","d":10,"who":"開設者","note":"診療所の所在地の都道府県知事(保健所を設置する市・特別区は市長・区長)。窓口は管轄の保健所です。","src":"医療法 第8条第1項、医療法施行令 第4条の2第1項"},{"k":"xray","t":"エックス線装置を備えた届出(保健所)","when":"10日以内","d":10,"who":"管理者","src":"医療法施行規則 第24条の2"},{"k":"roudou","t":"労働保険の成立の届出と、雇用保険の事業所設置の届出","when":"10日以内","d":10,"who":"社労士","src":"労働保険徴収法 第4条の2第1項、雇用保険法施行規則 第141条"},{"k":"shitei","t":"保険医療機関の指定申請(生活保護の指定も同時に申請できます)","when":"地方厚生局の締切","who":"開設者","src":"指定・登録の省令 第3条"},{"k":"kijun","t":"施設基準の届出","when":"算定したい月に間に合う日","who":"医事","note":"月末までに要件の審査を終えて受理されると翌月1日から、月の最初の開庁日ならその月の1日からの算定です。","src":"基本診療料の届出通知 第2の7"},{"k":"zeimu","t":"給与を支払う事務所の開設の届出(税務署)","when":"1か月以内","m":1,"who":"税理士","src":"所得税法 第230条"},{"k":"kisoku","t":"職員が常時10人以上なら、就業規則をつくり労働基準監督署へ届け出る","when":"10人に達したら","who":"社労士","src":"労働基準法 第89条、第90条"},{"k":"hyoji","t":"保険医療機関であることを見やすい場所に標示する","when":"指定の日","who":"事務長","src":"指定・登録の省令 第7条"}]}]}</script>
+<script type="application/json" id="sheetModel">{"id":"opening-schedule","title":"診療所開業の工程表","baseLabel":"開設日","blocks":[{"type":"fields","title":"前提","items":[{"k":"opener","t":"開設者・管理者","note":"医師個人か、法人か"},{"k":"place","t":"開設場所・診療科・訪問の有無","note":""},{"k":"start","t":"保険診療の開始日","note":"指定の日。開設日と分けて書きます"}]},{"type":"checks","title":"12〜7か月前 — 契約の前","items":[{"k":"kata","t":"開設地が外来医師過多区域かを都道府県に確認し、当たるなら届出を出す","when":"6か月前まで","m":-6,"who":"開設者","note":"国が示した候補は東京都・京都府・大阪府・兵庫県・福岡県の9つの医療圏です。実際に指定するのは都道府県なので、最新の公示を確かめます。","src":"医療法 第30条の18の6、候補区域の事務連絡 別添"},{"k":"kanrisha","t":"管理者の要件を確かめ、経歴を証明する書類を集める","when":"8か月前(目安)","m":-8,"who":"院長になる医師","src":"健康保険法 第70条の2第1項、令和7年法律第87号附則第7条・第8条、管理者の要件の通知 第1の2、4、管理者の要件(厚労省) 5 手続"},{"k":"name","t":"診療所の名称と標榜する診療科を、保健所の事前相談で確かめる","when":"8か月前(目安)","m":-8,"who":"開設者"},{"k":"cash","t":"開設から最初の入金までの支払いを月ごとに書き出し、資金を用意する","when":"8か月前(目安)","m":-8,"who":"開設者、税理士"}]},{"type":"checks","title":"6〜3か月前 — 図面・工事・仕組み","items":[{"k":"plan","t":"平面図を保健所に見せ、診察室・待合・エックス線室などの指摘を受けてから工事を発注する","when":"6か月前(目安)","m":-6,"who":"設計、開設者"},{"k":"fire","t":"消防設備・用途変更の届出の要否を、管轄の消防署と自治体の建築担当に確認する","when":"6か月前(目安)","m":-6,"who":"設計","note":"建物と自治体で異なります。"},{"k":"kyoka","t":"開設の許可を申請する(医療法人は定款変更の認可を先に)","when":"開設の前。日数は管轄に確認","m":-4,"only":"法人などが開設するとき","who":"開設者","src":"医療法 第7条第1項、第54条の9第3項"},{"k":"ehr","t":"電子カルテ・レセコン・オンライン資格確認の発注と、試運転の日を決める","when":"4か月前(目安)","m":-4,"who":"事務長","note":"オンライン資格確認の申込みは、指定申請と時期が異なります。地方厚生局の案内で確かめます。","src":"近畿厚生局の案内 オンライン資格確認を導入しようとするとき"},{"k":"hire","t":"職員を募集する(業務・勤務地・賃金・試用期間・変更の範囲まで書く)","when":"4か月前(目安)","m":-4,"who":"事務長","src":"職業安定法施行規則 第4条の2第3項"}]},{"type":"checks","title":"2か月前〜開設日 — 動く状態にする","items":[{"k":"terms","t":"採用する人に、労働条件を書面で示す","when":"労働契約を結ぶとき","m":-1,"who":"事務長","src":"労働基準法 第15条第1項、労働基準法施行規則 第5条"},{"k":"anzen","t":"医療安全と院内感染対策の指針、医薬品の手順書をつくり、責任者を決める","when":"開設日まで","d":0,"who":"院長","note":"「医療安全の体制点検表」で抜けを確かめられます。","src":"医療法 第6条の12、医療法施行規則 第1条の11"},{"k":"mayakumenkyo","t":"麻薬を使うなら、麻薬施用者の免許を都道府県に申請する(2人以上なら麻薬管理者も)","when":"2か月前(目安)","m":-2,"who":"院長","src":"麻薬及び向精神薬取締法 第3条、第33条第1項"},{"k":"keiji","t":"管理者・医師の氏名、診療日と診療時間を院内に掲示する","when":"開設日まで","d":0,"who":"事務長","src":"医療法 第14条の2第1項"},{"k":"rehearsal","t":"受付から会計まで、架空の患者で通しの練習をする(保険証利用の登録ができない場合も)","when":"1週間前(目安)","d":-7,"who":"全員"}]},{"type":"checks","title":"開設した後 — 届出","items":[{"k":"shaho","t":"健康保険・厚生年金の新規適用届と資格取得届","when":"5日以内","d":5,"who":"社労士","note":"開設日より前に雇ったら、雇った日から数えて期限の欄を直します。個人の診療所は、職員の人数で適用が変わります。年金事務所に確認してください。","src":"健康保険法施行規則 第19条、第24条"},{"k":"todoke","t":"診療所の開設の届出(保健所)","when":"10日以内","d":10,"who":"開設者","note":"診療所の所在地の都道府県知事(保健所を設置する市・特別区は市長・区長)。窓口は管轄の保健所です。","src":"医療法 第8条第1項、医療法施行令 第4条の2第1項"},{"k":"xray","t":"エックス線装置を備えた届出(保健所)","when":"10日以内","d":10,"only":"エックス線装置があるとき","who":"管理者","src":"医療法施行規則 第24条の2"},{"k":"roudou","t":"労働保険の成立の届出と、雇用保険の事業所設置の届出","when":"10日以内","d":10,"only":"職員を雇うとき","who":"社労士","note":"最初に職員を雇った日の翌日から数えます。開設日より前なら、期限の欄を直してください。","src":"労働保険徴収法 第4条の2第1項、雇用保険法施行規則 第141条"},{"k":"gaisan","t":"労働保険の概算保険料の申告と納付","when":"50日以内","d":50,"only":"職員を雇うとき","who":"社労士","note":"保険関係が成立した日(最初に職員を雇った日)から50日以内です。","src":"労働保険徴収法 第15条第1項"},{"k":"shitei","t":"保険医療機関の指定申請(生活保護の指定も同時に申請できます)","when":"地方厚生局の締切","who":"開設者","src":"指定・登録の省令 第3条"},{"k":"kijun","t":"施設基準の届出","when":"算定したい月に間に合う日","who":"医事","note":"月末までに要件の審査を終えて受理されると翌月1日から、月の最初の開庁日ならその月の1日からの算定です。","src":"基本診療料の届出通知 第2の7"},{"k":"zeimu","t":"給与を支払う事務所の開設の届出(税務署)","when":"1か月以内","m":1,"who":"税理士","note":"給与の支払いを扱う事務所を設けた日から数えます。","src":"所得税法 第230条"},{"k":"kaigyo","t":"個人の開業の届出と、青色申告の承認の申請(税務署)","when":"青色申告は2か月以内","m":2,"only":"医師個人で開設するとき","who":"税理士","note":"開業の届出は、開業した年の分の確定申告期限までです。青色申告は、1月15日までに開業したらその年の3月15日が期限です。","src":"所得税法 第144条、第229条"},{"k":"others","t":"労災・難病・自立支援医療など、扱う制度の指定を申請する","when":"制度ごとに確認","who":"医事","note":"指定が始まる日は制度で違います。患者を受ける前に、それぞれの窓口へ聞きます。"},{"k":"johou","t":"医療機能情報(ナビイ)を都道府県へ報告する","when":"都道府県に確認","who":"事務長","src":"医療法 第6条の3第1項"},{"k":"kisoku","t":"36協定を届け出る。職員が常時10人以上なら、就業規則もつくって届け出る(労働基準監督署)","when":"時間外の勤務を始める前","only":"職員を雇うとき","who":"社労士","src":"労働基準法 第36条第1項、第89条、第90条、労働基準法施行規則 第16条"},{"k":"hyoji","t":"保険医療機関であることを見やすい場所に標示する","when":"指定の日","who":"事務長","src":"指定・登録の省令 第7条"}]}]}</script>
   
   
 <section id="example"><h2>記入例</h2>
@@ -397,26 +465,27 @@
 </section>
   
 <section id="sources"><h2>出典</h2>
-  <details><summary>法令・通知 18件と確認日</summary>
+  <details><summary>法令・通知 19件と確認日</summary>
   <ol class="src">
-    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法</a>」<span>第7条第1項、第8条、第30条の18の6第3項、第30条の18の6、第7条第1項、第54条の9第3項、第6条の12、第14条の2第1項、第8条第1項。確認日 2026/12/22</span></li>
-    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/211AC0000000070" target="_blank" rel="noopener noreferrer">健康保険法</a>」<span>第70条の2第1項。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法</a>」<span>第7条第1項、第8条、第30条の18の6第3項、第30条の18の6、第7条第1項、第54条の9第3項、第6条の12、第14条の2第1項、第8条第1項、第6条の3第1項。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/211AC0000000070" target="_blank" rel="noopener noreferrer">健康保険法</a>」<span>第70条の2第1項、令和7年法律第87号附則第7条・第8条。確認日 2026/12/22</span></li>
+    <li>厚生労働省保険局医療課長ほか通知「<a href="https://www.mhlw.go.jp/content/12400000/001677842.pdf" target="_blank" rel="noopener noreferrer">医療法等の一部を改正する法律の一部の施行等について(健康保険法関係)</a>」(令和8年3月19日 保医発0319第4号)<span>第1の2、4。確認日 2026/12/22</span></li>
     <li>厚生労働省保険局医療課長通知「<a href="https://www.mhlw.go.jp/content/12400000/001732372.pdf" target="_blank" rel="noopener noreferrer">保険医療機関等の遡及指定及び機能移転の取扱いについて</a>」(令和8年6月5日 保医発0605第2号)<span>別添 1(1)。確認日 2026/12/22</span></li>
     <li>厚生労働省医政局地域医療計画課 事務連絡「<a href="https://www.mhlw.go.jp/content/10800000/001681549.pdf" target="_blank" rel="noopener noreferrer">外来医師過多区域に係る候補区域の公表について</a>」(令和8年3月27日)<span>別添。確認日 2026/12/22</span></li>
-    <li>厚生労働省「<a href="https://www.mhlw.go.jp/stf/newpage_70739.html" target="_blank" rel="noopener noreferrer">保険医療機関の管理者の要件・責務について</a>」<span>2 要件。確認日 2026/12/22</span></li>
+    <li>厚生労働省「<a href="https://www.mhlw.go.jp/stf/newpage_70739.html" target="_blank" rel="noopener noreferrer">保険医療機関の管理者の要件・責務について</a>」<span>5 手続。確認日 2026/12/22</span></li>
     <li>近畿厚生局「<a href="https://kouseikyoku.mhlw.go.jp/kinki/shinsei/shido_kansa/hoken_shitei/index.html" target="_blank" rel="noopener noreferrer">保険医療機関・保険薬局の指定等に関する申請・届出</a>」<span>オンライン資格確認を導入しようとするとき。確認日 2026/12/22</span></li>
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/322M40002000012" target="_blank" rel="noopener noreferrer">職業安定法施行規則</a>」<span>第4条の2第3項。確認日 2026/12/22</span></li>
-    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/322AC0000000049" target="_blank" rel="noopener noreferrer">労働基準法</a>」<span>第15条第1項、第89条、第90条。確認日 2026/12/22</span></li>
-    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/322M40000100023" target="_blank" rel="noopener noreferrer">労働基準法施行規則</a>」<span>第5条。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/322AC0000000049" target="_blank" rel="noopener noreferrer">労働基準法</a>」<span>第15条第1項、第36条第1項、第89条、第90条。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/322M40000100023" target="_blank" rel="noopener noreferrer">労働基準法施行規則</a>」<span>第5条、第16条。確認日 2026/12/22</span></li>
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則</a>」<span>第1条の11、第24条の2。確認日 2026/12/22</span></li>
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/328AC0000000014" target="_blank" rel="noopener noreferrer">麻薬及び向精神薬取締法</a>」<span>第3条、第33条第1項。確認日 2026/12/22</span></li>
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/215M10000008036" target="_blank" rel="noopener noreferrer">健康保険法施行規則</a>」<span>第19条、第24条。確認日 2026/12/22</span></li>
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/323CO0000000326" target="_blank" rel="noopener noreferrer">医療法施行令</a>」<span>第4条の2第1項。確認日 2026/12/22</span></li>
-    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/344AC0000000084" target="_blank" rel="noopener noreferrer">労働保険の保険料の徴収等に関する法律</a>」<span>第4条の2第1項。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/344AC0000000084" target="_blank" rel="noopener noreferrer">労働保険の保険料の徴収等に関する法律</a>」<span>第4条の2第1項、第15条第1項。確認日 2026/12/22</span></li>
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/350M50002000003" target="_blank" rel="noopener noreferrer">雇用保険法施行規則</a>」<span>第141条。確認日 2026/12/22</span></li>
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/332M50000100013" target="_blank" rel="noopener noreferrer">保険医療機関及び保険薬局の指定並びに保険医及び保険薬剤師の登録に関する省令</a>」<span>第3条、第7条。確認日 2026/12/22</span></li>
     <li>厚生労働省保険局医療課長通知「<a href="https://kouseikyoku.mhlw.go.jp/kyushu/000456074.pdf" target="_blank" rel="noopener noreferrer">基本診療料の施設基準等及びその届出に関する手続きの取扱いについて</a>」(令和8年3月5日 保医発0305第7号)<span>第2の7。確認日 2026/12/22</span></li>
-    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/340AC0000000033" target="_blank" rel="noopener noreferrer">所得税法</a>」<span>第230条。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/340AC0000000033" target="_blank" rel="noopener noreferrer">所得税法</a>」<span>第230条、第144条、第229条。確認日 2026/12/22</span></li>
   </ol></details>
 </section>
   <p class="doc-note">届出の要否・期限・様式は、開設の形と自治体・地方厚生局で変わります。書いてある期限は確認日の条文と通知によるものです。着手するときに窓口へ確認してください。</p>

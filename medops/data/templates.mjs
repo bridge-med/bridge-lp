@@ -173,7 +173,7 @@ export const TEMPLATES = [
     version: '2.0',
     publishedAt: '2026-07-18',
     updatedAt: '2026-12-22',
-    keywords: '院長交代 管理者変更 保健所 厚生局 麻薬 理事 承継 施設基準 届出',
+    keywords: '管理者の要件 院長交代 管理者変更 保健所 厚生局 麻薬 理事 承継 施設基準 届出',
     effectiveDate: '2026-12-22',
     reviewNote: '様式と添付書類は、自治体と地方厚生局で異なります。着手するときに窓口へ確認してください。',
     relatedTemplateIds: ['inquiry-letters', 'succession-schedule'],

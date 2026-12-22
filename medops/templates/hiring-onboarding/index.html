@@ -92,6 +92,7 @@
   
   <div class="sheet-bar">
     <label class="sheet-base"><span>入職日</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付が入ります。期限の日が休みのときの扱いは窓口に確かめてください。</small></label>
+    
     <p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>
   </div>
   <div class="sb sb-fields">
@@ -107,6 +108,7 @@
     <ul class="sc-list">
       <li class="sc" data-k="post">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">求人票に、業務・勤務地とその変更の範囲、契約期間、試用期間、時間、賃金、保険、受動喫煙の対策を書く</span></label>
+        
         <p class="sc-meta"><b>募集の開始まで</b><span>担当の目安 採用の担当</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/322M40002000012" target="_blank" rel="noopener noreferrer">職業安定法施行規則 第4条の2第3項</a></span></p>
         <div class="sc-in">
@@ -117,6 +119,7 @@
       </li>
       <li class="sc" data-k="ask">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">面接で全員に同じ質問をし、事実と印象を分けて書く</span></label>
+        
         <p class="sc-meta"><b>面接の日</b><span>担当の目安 面接者</span></p>
         <p class="sc-note">「<a href="../interview-check-sheet/index.html">面接確認事項シート</a>」を使えます。</p>
         <div class="sc-in">
@@ -127,6 +130,7 @@
       </li>
       <li class="sc" data-k="reply">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">合否と理由を記録し、応募者へ約束した日までに返事をする</span></label>
+        
         <p class="sc-meta"><b>面接から1週間(目安)</b><span>担当の目安 採用の担当</span></p>
         
         <div class="sc-in">
@@ -137,6 +141,7 @@
       </li>
       <li class="sc" data-k="terms">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">労働条件を書面で示す(変更の範囲、有期なら更新の基準と上限も)</span></label>
+        
         <p class="sc-meta"><b>契約を結ぶとき</b><span>担当の目安 事務長</span></p>
         <p class="sc-note">本人が希望すれば、メールなど印刷できる方法でも示せます。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/322AC0000000049" target="_blank" rel="noopener noreferrer">労働基準法 第15条第1項</a>、<a href="https://laws.e-gov.go.jp/law/322M40000100023" target="_blank" rel="noopener noreferrer">労働基準法施行規則 第5条</a></span></p>
         <div class="sc-in">
@@ -152,6 +157,7 @@
     <ul class="sc-list">
       <li class="sc" data-k="license">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">免許証・保険医登録票などの原本を見て、写しと確認日を残す</span></label>
+        
         <p class="sc-meta"><b>入職日まで</b><span>担当の目安 事務長</span></p>
         
         <div class="sc-in">
@@ -162,6 +168,7 @@
       </li>
       <li class="sc" data-k="health">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">雇入時の健康診断を手配する(3か月以内の結果を出してもらえる項目は省ける)</span></label>
+        
         <p class="sc-meta"><b>入職日まで</b><span>担当の目安 事務長</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/347M50002000032" target="_blank" rel="noopener noreferrer">労働安全衛生規則 第43条</a></span></p>
         <div class="sc-in">
@@ -170,8 +177,20 @@
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 雇入時の健康診断を手配する(3か月以内の結果を出してもらえる項目は省ける)"></textarea></label>
         </div>
       </li>
+      <li class="sc" data-k="fuyo">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">扶養控除等申告書とマイナンバーを受け取り、本人確認をする</span></label>
+        
+        <p class="sc-meta"><b>最初の給与の前日まで</b><span>担当の目安 事務長</span></p>
+        <p class="sc-note">マイナンバーは税と社会保険の届出に使います。受け取る方法と保管場所を先に決めます。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/340AC0000000033" target="_blank" rel="noopener noreferrer">所得税法 第194条第1項</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 扶養控除等申告書とマイナンバーを受け取り、本人確認をする"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 扶養控除等申告書とマイナンバーを受け取り、本人確認をする" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 扶養控除等申告書とマイナンバーを受け取り、本人確認をする"></textarea></label>
+        </div>
+      </li>
       <li class="sc" data-k="ids">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">カルテの ID、鍵、名札、制服、PC、メール、ロッカーを用意する</span></label>
+        
         <p class="sc-meta"><b>1週間前(目安)</b><span>担当の目安 事務長</span></p>
         <p class="sc-note">ほかの人の ID を貸して始めないために、申請の締切を先に確かめます。</p>
         <div class="sc-in">
@@ -182,6 +201,7 @@
       </li>
       <li class="sc" data-k="buddy">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">最初の1週間の予定と、教える人を決める</span></label>
+        
         <p class="sc-meta"><b>1週間前(目安)</b><span>担当の目安 現場の責任者</span></p>
         
         <div class="sc-in">
@@ -195,8 +215,20 @@
   <div class="sb sb-checks">
     <h3>入職した後</h3>
     <ul class="sc-list">
+      <li class="sc" data-k="anzen">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">雇入れ時の安全衛生の教育をする(針刺し、感染、薬剤、転倒、緊急時の動き)</span></label>
+        
+        <p class="sc-meta"><b>遅滞なく</b><span>担当の目安 現場の責任者</span></p>
+        <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/347AC0000000057" target="_blank" rel="noopener noreferrer">労働安全衛生法 第59条第1項</a>、<a href="https://laws.e-gov.go.jp/law/347M50002000032" target="_blank" rel="noopener noreferrer">労働安全衛生規則 第35条第1項</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 雇入れ時の安全衛生の教育をする(針刺し、感染、薬剤、転倒、緊急時の動き)"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 雇入れ時の安全衛生の教育をする(針刺し、感染、薬剤、転倒、緊急時の動き)" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 雇入れ時の安全衛生の教育をする(針刺し、感染、薬剤、転倒、緊急時の動き)"></textarea></label>
+        </div>
+      </li>
       <li class="sc" data-k="shaho">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">健康保険・厚生年金の資格取得届</span></label>
+        
         <p class="sc-meta"><b>5日以内</b><span>担当の目安 事務長、社労士</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/215M10000008036" target="_blank" rel="noopener noreferrer">健康保険法施行規則 第24条</a></span></p>
         <div class="sc-in">
@@ -207,6 +239,7 @@
       </li>
       <li class="sc" data-k="koyo">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">雇用保険の資格取得届</span></label>
+        
         <p class="sc-meta"><b>翌月10日まで</b><span>担当の目安 事務長、社労士</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/350M50002000003" target="_blank" rel="noopener noreferrer">雇用保険法施行規則 第6条</a></span></p>
         <div class="sc-in">
@@ -216,17 +249,19 @@
         </div>
       </li>
       <li class="sc" data-k="hokeni">
-        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医師なら、保険医の異動の届出(地方厚生局)</span></label>
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">保険医の異動の届出(地方厚生局)</span></label>
+        <p class="sc-only"><span>医師を採用したときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 保険医の異動の届出(地方厚生局)">該当しない</label></p>
         <p class="sc-meta"><b>速やかに</b><span>担当の目安 医事</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/332M50000100013" target="_blank" rel="noopener noreferrer">指定・登録の省令 第8条第1項</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医師なら、保険医の異動の届出(地方厚生局)"></label>
-          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医師なら、保険医の異動の届出(地方厚生局)" autocomplete="off"></label>
-          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医師なら、保険医の異動の届出(地方厚生局)"></textarea></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 保険医の異動の届出(地方厚生局)"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 保険医の異動の届出(地方厚生局)" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 保険医の異動の届出(地方厚生局)"></textarea></label>
         </div>
       </li>
       <li class="sc" data-k="kijun">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">配置が要件の施設基準に、入職で新しく届け出られるもの・変わるものがあるか見る</span></label>
+        
         <p class="sc-meta"><b>1か月(目安)</b><span>担当の目安 医事</span></p>
         
         <div class="sc-in">
@@ -237,6 +272,7 @@
       </li>
       <li class="sc" data-k="w1">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">1週間後に聞く: 聞いていた話と違うことはあったか</span></label>
+        
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 現場の責任者</span></p>
         
         <div class="sc-in">
@@ -247,6 +283,7 @@
       </li>
       <li class="sc" data-k="m1">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">1か月後に聞く: 一人で任せられること、まだ不安なこと</span></label>
+        
         <p class="sc-meta"><b>1か月(目安)</b><span>担当の目安 現場の責任者</span></p>
         
         <div class="sc-in">
@@ -257,6 +294,7 @@
       </li>
       <li class="sc" data-k="m3">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">3か月後に、最初に決めた「できてほしいこと」と照らして話す</span></label>
+        
         <p class="sc-meta"><b>3か月(目安)</b><span>担当の目安 現場の責任者</span></p>
         <p class="sc-note">試用期間の終わりに初めて伝えることがないようにします。</p>
         <div class="sc-in">
@@ -277,7 +315,7 @@
   <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>
-<script type="application/json" id="sheetModel">{"id":"hiring-onboarding","title":"採用から入職後3か月の手続き表","baseLabel":"入職日","blocks":[{"type":"fields","title":"決めておくこと","items":[{"k":"job","t":"任せる仕事と、入職後3か月でできてほしいこと","note":""},{"k":"must","t":"譲れない条件(3つまで)","note":""},{"k":"offer","t":"賃金の幅、勤務日・時間、訪問・当番の有無","note":""}]},{"type":"checks","title":"募集〜内定","items":[{"k":"post","t":"求人票に、業務・勤務地とその変更の範囲、契約期間、試用期間、時間、賃金、保険、受動喫煙の対策を書く","when":"募集の開始まで","m":-3,"who":"採用の担当","src":"職業安定法施行規則 第4条の2第3項"},{"k":"ask","t":"面接で全員に同じ質問をし、事実と印象を分けて書く","when":"面接の日","who":"面接者","note":"「面接確認事項シート」を使えます。"},{"k":"reply","t":"合否と理由を記録し、応募者へ約束した日までに返事をする","when":"面接から1週間(目安)","who":"採用の担当"},{"k":"terms","t":"労働条件を書面で示す(変更の範囲、有期なら更新の基準と上限も)","when":"契約を結ぶとき","d":-30,"who":"事務長","note":"本人が希望すれば、メールなど印刷できる方法でも示せます。","src":"労働基準法 第15条第1項、労働基準法施行規則 第5条"}]},{"type":"checks","title":"入職日まで","items":[{"k":"license","t":"免許証・保険医登録票などの原本を見て、写しと確認日を残す","when":"入職日まで","d":0,"who":"事務長"},{"k":"health","t":"雇入時の健康診断を手配する(3か月以内の結果を出してもらえる項目は省ける)","when":"入職日まで","d":0,"who":"事務長","src":"労働安全衛生規則 第43条"},{"k":"ids","t":"カルテの ID、鍵、名札、制服、PC、メール、ロッカーを用意する","when":"1週間前(目安)","d":-7,"who":"事務長","note":"ほかの人の ID を貸して始めないために、申請の締切を先に確かめます。"},{"k":"buddy","t":"最初の1週間の予定と、教える人を決める","when":"1週間前(目安)","d":-7,"who":"現場の責任者"}]},{"type":"checks","title":"入職した後","items":[{"k":"shaho","t":"健康保険・厚生年金の資格取得届","when":"5日以内","d":5,"who":"事務長、社労士","src":"健康保険法施行規則 第24条"},{"k":"koyo","t":"雇用保険の資格取得届","when":"翌月10日まで","nextMonth":10,"who":"事務長、社労士","src":"雇用保険法施行規則 第6条"},{"k":"hokeni","t":"医師なら、保険医の異動の届出(地方厚生局)","when":"速やかに","d":0,"who":"医事","src":"指定・登録の省令 第8条第1項"},{"k":"kijun","t":"配置が要件の施設基準に、入職で新しく届け出られるもの・変わるものがあるか見る","when":"1か月(目安)","m":1,"who":"医事"},{"k":"w1","t":"1週間後に聞く: 聞いていた話と違うことはあったか","when":"1週間(目安)","d":7,"who":"現場の責任者"},{"k":"m1","t":"1か月後に聞く: 一人で任せられること、まだ不安なこと","when":"1か月(目安)","m":1,"who":"現場の責任者"},{"k":"m3","t":"3か月後に、最初に決めた「できてほしいこと」と照らして話す","when":"3か月(目安)","m":3,"who":"現場の責任者","note":"試用期間の終わりに初めて伝えることがないようにします。"}]}]}</script>
+<script type="application/json" id="sheetModel">{"id":"hiring-onboarding","title":"採用から入職後3か月の手続き表","baseLabel":"入職日","blocks":[{"type":"fields","title":"決めておくこと","items":[{"k":"job","t":"任せる仕事と、入職後3か月でできてほしいこと","note":""},{"k":"must","t":"譲れない条件(3つまで)","note":""},{"k":"offer","t":"賃金の幅、勤務日・時間、訪問・当番の有無","note":""}]},{"type":"checks","title":"募集〜内定","items":[{"k":"post","t":"求人票に、業務・勤務地とその変更の範囲、契約期間、試用期間、時間、賃金、保険、受動喫煙の対策を書く","when":"募集の開始まで","m":-3,"who":"採用の担当","src":"職業安定法施行規則 第4条の2第3項"},{"k":"ask","t":"面接で全員に同じ質問をし、事実と印象を分けて書く","when":"面接の日","who":"面接者","note":"「面接確認事項シート」を使えます。"},{"k":"reply","t":"合否と理由を記録し、応募者へ約束した日までに返事をする","when":"面接から1週間(目安)","who":"採用の担当"},{"k":"terms","t":"労働条件を書面で示す(変更の範囲、有期なら更新の基準と上限も)","when":"契約を結ぶとき","d":-30,"who":"事務長","note":"本人が希望すれば、メールなど印刷できる方法でも示せます。","src":"労働基準法 第15条第1項、労働基準法施行規則 第5条"}]},{"type":"checks","title":"入職日まで","items":[{"k":"license","t":"免許証・保険医登録票などの原本を見て、写しと確認日を残す","when":"入職日まで","d":0,"who":"事務長"},{"k":"health","t":"雇入時の健康診断を手配する(3か月以内の結果を出してもらえる項目は省ける)","when":"入職日まで","d":0,"who":"事務長","src":"労働安全衛生規則 第43条"},{"k":"fuyo","t":"扶養控除等申告書とマイナンバーを受け取り、本人確認をする","when":"最初の給与の前日まで","who":"事務長","note":"マイナンバーは税と社会保険の届出に使います。受け取る方法と保管場所を先に決めます。","src":"所得税法 第194条第1項"},{"k":"ids","t":"カルテの ID、鍵、名札、制服、PC、メール、ロッカーを用意する","when":"1週間前(目安)","d":-7,"who":"事務長","note":"ほかの人の ID を貸して始めないために、申請の締切を先に確かめます。"},{"k":"buddy","t":"最初の1週間の予定と、教える人を決める","when":"1週間前(目安)","d":-7,"who":"現場の責任者"}]},{"type":"checks","title":"入職した後","items":[{"k":"anzen","t":"雇入れ時の安全衛生の教育をする(針刺し、感染、薬剤、転倒、緊急時の動き)","when":"遅滞なく","who":"現場の責任者","src":"労働安全衛生法 第59条第1項、労働安全衛生規則 第35条第1項"},{"k":"shaho","t":"健康保険・厚生年金の資格取得届","when":"5日以内","d":5,"who":"事務長、社労士","src":"健康保険法施行規則 第24条"},{"k":"koyo","t":"雇用保険の資格取得届","when":"翌月10日まで","nextMonth":10,"who":"事務長、社労士","src":"雇用保険法施行規則 第6条"},{"k":"hokeni","t":"保険医の異動の届出(地方厚生局)","when":"速やかに","only":"医師を採用したとき","who":"医事","src":"指定・登録の省令 第8条第1項"},{"k":"kijun","t":"配置が要件の施設基準に、入職で新しく届け出られるもの・変わるものがあるか見る","when":"1か月(目安)","m":1,"who":"医事"},{"k":"w1","t":"1週間後に聞く: 聞いていた話と違うことはあったか","when":"1週間(目安)","d":7,"who":"現場の責任者"},{"k":"m1","t":"1か月後に聞く: 一人で任せられること、まだ不安なこと","when":"1か月(目安)","m":1,"who":"現場の責任者"},{"k":"m3","t":"3か月後に、最初に決めた「できてほしいこと」と照らして話す","when":"3か月(目安)","m":3,"who":"現場の責任者","note":"試用期間の終わりに初めて伝えることがないようにします。"}]}]}</script>
   
 <section id="judge"><h2>迷いやすい場面</h2>
   <div class="tw" tabindex="0" role="region" aria-label="迷いやすい場面"><table class="jt">
@@ -312,12 +350,14 @@
 </section>
   
 <section id="sources"><h2>出典</h2>
-  <details><summary>法令・通知 7件と確認日</summary>
+  <details><summary>法令・通知 9件と確認日</summary>
   <ol class="src">
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/322M40002000012" target="_blank" rel="noopener noreferrer">職業安定法施行規則</a>」<span>第4条の2第3項。確認日 2026/12/22</span></li>
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/322AC0000000049" target="_blank" rel="noopener noreferrer">労働基準法</a>」<span>第15条第1項。確認日 2026/12/22</span></li>
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/322M40000100023" target="_blank" rel="noopener noreferrer">労働基準法施行規則</a>」<span>第5条。確認日 2026/12/22</span></li>
-    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/347M50002000032" target="_blank" rel="noopener noreferrer">労働安全衛生規則</a>」<span>第43条。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/347M50002000032" target="_blank" rel="noopener noreferrer">労働安全衛生規則</a>」<span>第43条、第35条第1項。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/340AC0000000033" target="_blank" rel="noopener noreferrer">所得税法</a>」<span>第194条第1項。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/347AC0000000057" target="_blank" rel="noopener noreferrer">労働安全衛生法</a>」<span>第59条第1項。確認日 2026/12/22</span></li>
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/215M10000008036" target="_blank" rel="noopener noreferrer">健康保険法施行規則</a>」<span>第24条。確認日 2026/12/22</span></li>
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/350M50002000003" target="_blank" rel="noopener noreferrer">雇用保険法施行規則</a>」<span>第6条。確認日 2026/12/22</span></li>
     <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/332M50000100013" target="_blank" rel="noopener noreferrer">保険医療機関及び保険薬局の指定並びに保険医及び保険薬剤師の登録に関する省令</a>」<span>第8条第1項。確認日 2026/12/22</span></li>

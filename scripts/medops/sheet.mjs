@@ -3,7 +3,7 @@
    入力欄はすべてここで書き出す。JS が動かない環境でも、読むことと、空欄のままの印刷はできる。
    ================================================================ */
 import { SOURCES } from '../../medops/data/sources.mjs';
-import { dueOf, dateLabel, defaultRows } from '../../medops/assets/sheet-core.mjs';
+import { dueIn, dateLabel, defaultRows } from '../../medops/assets/sheet-core.mjs';
 import { publishedTemplates } from '../../medops/data/templates.mjs';
 import { esc, dateJp } from './html.mjs';
 
@@ -25,6 +25,7 @@ export function validateSheet(id, S) {
     const ks = b.type === 'table' ? [`table:${b.id}`] : b.items.map((i) => i.k);
     for (const k of ks) { if (seen.has(k)) errs.push(`書式 ${id}: 項目の k「${k}」が重複`); seen.add(k); }
   }
+  for (const i of S.blocks.flatMap((b) => b.items || [])) if (i.from && !(i.from === 'end' && S.end)) errs.push(`書式 ${id}: 「${i.k}」の from に当たる日がない`);
   for (const [s] of allSrc(S)) if (!SOURCES[s]) errs.push(`書式 ${id}: 出典「${s}」が sources.mjs にない`);
   if (S.ex) {
     for (const [k] of [...(S.ex.rows || []), ...(S.ex.fields || [])]) if (!seen.has(k)) errs.push(`書式 ${id}: 記入例の「${k}」に当たる項目がない`);
@@ -36,16 +37,17 @@ export function validateSheet(id, S) {
 
 /* ブラウザへ渡す最小の中身(入出力に要るものだけ) */
 export const sheetModel = (t, S) => ({
-  id: t.id, title: t.title, baseLabel: S.baseLabel || '',
+  id: t.id, title: t.title, baseLabel: S.baseLabel || '', end: S.end && { label: S.end.label, off: S.end.off },
   blocks: S.blocks.map((b) => b.type === 'table'
     ? { type: b.type, id: b.id, title: b.title, cols: b.cols.map(({ k, label, num }) => ({ k, label, num })), rows: b.rows, seeds: b.seeds }
-    : { type: b.type, title: b.title, items: b.items.map(({ k, t: x, when, d, m, nextMonth, who, note, src, body }) => ({ k, t: x, when, d, m, nextMonth, who, note, src: srcText(src) || undefined, body })) }),
+    : { type: b.type, title: b.title, items: b.items.map(({ k, t: x, when, d, m, nextMonth, from, only, who, note, src, body }) => ({ k, t: x, when, d, m, nextMonth, from, only, who, note, src: srcText(src) || undefined, body })) }),
 });
 
 const checks = (b) => `
     <ul class="sc-list">${b.items.map((i) => `
       <li class="sc" data-k="${i.k}">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">${esc(i.t)}</span></label>
+        ${i.only ? `<p class="sc-only"><span>${esc(i.only)}だけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: ${esc(i.t)}">該当しない</label></p>` : ''}
         ${i.when || i.who ? `<p class="sc-meta">${i.when ? `<b>${esc(i.when)}</b>` : ''}${i.who ? `<span>担当の目安 ${esc(i.who)}</span>` : ''}</p>` : ''}
         ${i.note || i.src ? `<p class="sc-note">${rich(i.note || '')}${i.src ? `<span class="sc-src">根拠 ${srcLinks(i.src)}</span>` : ''}</p>` : ''}
         <div class="sc-in">
@@ -89,6 +91,7 @@ export function sheetHtml(t, S, gc) {
   ${S.intro ? `<p class="sheet-intro">${esc(S.intro)}</p>` : ''}
   <div class="sheet-bar">
     ${S.baseLabel ? `<label class="sheet-base"><span>${esc(S.baseLabel)}</span><input type="date" class="in" data-base>${dated ? '<small>入れると、各行の期限に日付が入ります。期限の日が休みのときの扱いは窓口に確かめてください。</small>' : ''}</label>` : ''}
+    ${S.end ? `<label class="sheet-base sheet-end"><span>${esc(S.end.label)}</span><input type="date" class="in" data-end><small>${esc(S.end.note)}</small></label>` : ''}
     ${hasChecks ? '<p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>' : ''}
   </div>
   ${S.blocks.map((b) => `<div class="sb sb-${b.type}">
@@ -126,13 +129,14 @@ export const judgeHtml = (S) => !S.judge ? '' : `
 export const exampleHtml = (S) => {
   const x = S.ex;
   if (!x) return '';
+  const model = sheetModel({ id: '', title: '' }, S);
   const item = (k) => S.blocks.flatMap((b) => b.items || []).find((i) => i.k === k);
   const tableOf = (id) => S.blocks.find((b) => b.type === 'table' && b.id === id);
   return `
 <section id="example"><h2>記入例</h2>
   <p class="small">${esc(x.note)}${x.base ? `。${esc(S.baseLabel)}は ${dateLabel(x.base)}` : ''}</p>
   ${x.fields ? `<dl class="ex-f">${x.fields.map(([k, v]) => `<div><dt>${esc(item(k).t)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-  ${x.rows ? `<ul class="ex-r">${x.rows.map(([k, c, o, m]) => { const i = item(k); const due = dueOf(i, x.base || ''); return `
+  ${x.rows ? `<ul class="ex-r">${x.rows.map(([k, c, o, m]) => { const i = item(k); const due = dueIn(model, { base: x.base || '', end: '' }, i); return `
     <li><span class="ex-c">${c ? '済み' : 'まだ'}</span><div><b>${esc(i.t)}</b><p>${[due ? dateLabel(due) : i.when, o].filter(Boolean).map(esc).join('・')}</p>${m ? `<p class="ex-m">${esc(m)}</p>` : ''}</div></li>`; }).join('')}
   </ul>` : ''}
   ${Object.entries(x.table || {}).map(([id, rows]) => { const b = tableOf(id); return `

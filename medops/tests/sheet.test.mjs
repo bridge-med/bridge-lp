@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addDays, addMonths, dueOf, dateLabel, parseState, emptyState, isEmptyState, orphans, progress, csvCell, toCsv, toText, tableRows, matches,
+  addDays, addMonths, dueOf, dateLabel, parseState, emptyState, isEmptyState, orphans, progress, csvCell, toCsv, toText, tableRows, matches, dueIn, mergeState, rankOf,
 } from '../assets/sheet-core.mjs';
 import { SHEETS } from '../data/sheets.mjs';
 import { SOURCES } from '../data/sources.mjs';
@@ -10,7 +10,7 @@ import { DOMAINS } from '../data/domains.mjs';
 import { publishedTemplates } from '../data/templates.mjs';
 import { publishedArticles } from '../data/articles.mjs';
 import { sheetModel, validateSheet } from '../../scripts/medops/sheet.mjs';
-import { tplText, artText } from '../../scripts/medops/html.mjs';
+import { tplText, tplItems, artText } from '../../scripts/medops/html.mjs';
 
 const tpls = publishedTemplates();
 const modelOf = (id) => sheetModel(tpls.find((t) => t.id === id), SHEETS[id]);
@@ -37,7 +37,8 @@ test('法定の期限は、確かめた日数のまま変わっていない', ()
     ['closing-schedule', 'nenkin', 5], ['closing-schedule', 'hokenjo', 10], ['closing-schedule', 'xray', 10], ['closing-schedule', 'seiho', 10],
     ['closing-schedule', 'hello', 10], ['closing-schedule', 'mayaku2', 15], ['closing-schedule', 'zeimu', 1], ['closing-schedule', 'roudou', 50],
     ['kanri-ishi-contacts', 'hokenjo', 10], ['kanri-ishi-contacts', 'seiho', 10], ['kanri-ishi-contacts', 'mayaku2', 15],
-    ['succession-schedule', 'yotei', -3], ['merger-schedule', 'kinou', -3], ['opening-schedule', 'kata', -6], ['opening-schedule', 'todoke', 10],
+    ['succession-schedule', 'yotei', -3], ['succession-schedule', 'xray', 10], ['kanri-ishi-contacts', 'xray', 10], ['opening-schedule', 'gaisan', 50], ['opening-schedule', 'kaigyo', 2],
+    ['leaving-handover', 'gensen', 1], ['leaving-handover', 'taishoku', 1], ['leaving-handover', 'juminzei', 10], ['merger-schedule', 'kinou', -3], ['opening-schedule', 'kata', -6], ['opening-schedule', 'todoke', 10],
     ['hiring-onboarding', 'shaho', 5], ['hiring-onboarding', 'koyo', 10], ['leaving-handover', 'shaho', 5], ['leaving-handover', 'koyo', 10],
   ]) assert.equal(due(id, k), v, `${id} ${k}`);
 });
@@ -72,7 +73,7 @@ test('保存: 書き出して読み直しても同じ。項目がなくなった
   assert.deepEqual(orphans(m, s).map((x) => x[1]), ['消えた項目', '前の欄', '前の表']);
   assert.match(toCsv(m, s), /前の版で記入した項目[\s\S]*消えた項目/);
   assert.match(toText(m, s), /前の版で記入した項目[\s\S]*前の表/);
-  assert.deepEqual(progress(m, s), { done: 1, total: 28 });
+  assert.deepEqual(progress(m, s), { done: 1, total: 28, na: 0 });
 });
 
 test('CSV: BOM と CRLF、引用符・改行・式の無害化。ただの数は数のまま', () => {
@@ -105,7 +106,8 @@ test('入口: 用事の一覧は公開中の書式だけを指し、すべての
 });
 
 test('検索: 使う人の言葉で、目当ての書式が出る', () => {
-  const hit = (q) => tpls.filter((t) => matches(tplText(t), q)).map((t) => t.id);
+  const found = (q) => tpls.map((t) => [t.id, rankOf({ title: t.title, text: tplText(t), items: tplItems(t) }, q)]).filter((x) => x[1].rank >= 0);
+  const hit = (q) => found(q).map((x) => x[0]);
   for (const [q, id] of [
     ['統合 チェックリスト', 'integration-first-checklist'], ['統合　チェックリスト', 'merger-schedule'], ['閉院', 'closing-schedule'], ['廃院', 'closing-schedule'],
     ['開業', 'opening-schedule'], ['Ｍ＆Ａ', 'succession-schedule'], ['pmi', 'pmi-100days'], ['院長交代', 'kanri-ishi-contacts'], ['管理者変更', 'kanri-ishi-contacts'],
@@ -115,5 +117,54 @@ test('検索: 使う人の言葉で、目当ての書式が出る', () => {
   assert.deepEqual(hit('宇宙飛行士'), []);
   assert.equal(hit('').length, tpls.length);
   assert.ok(publishedArticles().some((a) => matches(artText(a), 'カルテ 移行')));
-  assert.ok(hit('閉院').length <= 6, '広がりすぎ');
+  assert.ok(found('閉院').filter((x) => x[1].rank < 2).length <= 6, '広がりすぎ');
+  for (const [q, id] of [['院内感染', 'safety-system-check'], ['36協定', 'opening-schedule'], ['３６協定', 'succession-schedule'], ['定款', 'closing-schedule'], ['レセプト', 'closing-schedule'], ['源泉徴収票', 'leaving-handover'], ['サイバーセキュリティ', 'safety-system-check']]) assert.ok(hit(q).includes(id), `「${q}」で ${id} が出ない: ${hit(q)}`);
+  const rank = (q, id) => found(q).find((x) => x[0] === id)[1].rank;
+  assert.equal(rank('閉院', 'closing-schedule'), 0, '名前が先'); assert.equal(rank('麻薬', 'kanri-ishi-contacts'), 1); assert.equal(rank('定款', 'closing-schedule'), 2);
+  assert.match(found('定款').find((x) => x[0] === 'closing-schedule')[1].hit, /定款/);
+});
+
+test('旧の側の期限: 新体制の初日が 4/1 なら、前日の 3/31 から数える。廃止日を直せばそこから数える', () => {
+  const due = (id, k, st) => { const m = modelOf(id); return dueIn(m, { ...emptyState(), base: '2027-04-01', ...st }, m.blocks.flatMap((b) => b.items || []).find((i) => i.k === k)); };
+  for (const [id, k, v] of [
+    ['succession-schedule', 'close', '2027-04-10'], ['succession-schedule', 'seiho', '2027-04-10'], ['succession-schedule', 'mayaku', '2027-04-15'],
+    ['succession-schedule', 'koyo', '2027-04-10'], ['succession-schedule', 'shaho', '2027-04-05'], ['succession-schedule', 'xray', '2027-04-10'],
+    ['merger-schedule', 'close', '2027-04-10'], ['kanri-ishi-contacts', 'mayaku2', '2027-04-15'],
+    ['succession-schedule', 'open', '2027-04-11'], ['kanri-ishi-contacts', 'hokenjo', '2027-04-11'], ['kanri-ishi-contacts', 'seiho', '2027-04-11'],
+  ]) assert.equal(due(id, k), v, `${id} ${k}`);
+  assert.equal(due('succession-schedule', 'close', { end: '2027-04-01' }), '2027-04-11', '廃止日と指定日が同じ日');
+  assert.equal(due('succession-schedule', 'open', { end: '2027-02-01' }), '2027-04-11', '新の側は動かない');
+  const csv = toCsv(modelOf('succession-schedule'), { ...emptyState(), base: '2027-04-01' });
+  assert.match(csv, /旧の廃止日,2027-03-31/); assert.match(csv, /旧の開設者の廃止の届出\(保健所\),2027-04-10/);
+  assert.match(toText(modelOf('succession-schedule'), { ...emptyState(), base: '2027-04-01' }), /旧の廃止日: 2027\/3\/31/);
+});
+
+test('前の形の記録(end・n なし)は、記入も自分で直した期限もそのまま読める', () => {
+  const r = parseState('{"v":1,"base":"2027-04-01","rows":{"close":{"c":1,"d":"2027-04-08","o":"院長","m":"済"}},"fields":{"old":"A"},"tables":{},"updated":"2026-12-22T00:00:00.000Z"}');
+  assert.ok(r.ok); assert.equal(r.state.end, ''); assert.deepEqual(r.state.rows.close, { c: 1, d: '2027-04-08', o: '院長', m: '済' });
+  assert.match(toCsv(modelOf('succession-schedule'), r.state), /済,旧の開設者の廃止の届出\(保健所\),2027-04-08/);
+});
+
+test('「速やかに」「遅滞なく」の行に、計算した日付を入れない', () => {
+  for (const [id, S] of Object.entries(SHEETS)) for (const i of S.blocks.flatMap((b) => b.items || [])) {
+    if (/速やかに|遅滞なく/.test(i.when || '')) assert.equal(dueOf(i, '2027-04-01'), '', `${id} ${i.k}`);
+  }
+});
+
+test('該当しない項目は数から外れ、CSV と文字に「該当なし」と出て、期限は出ない', () => {
+  const m = modelOf('closing-schedule');
+  const s = parseState(JSON.stringify({ ...emptyState(), base: '2027-03-31', rows: { xray: { c: 0, d: '', o: '', m: '', n: 1 } } })).state;
+  assert.equal(s.rows.xray.n, 1); assert.deepEqual(progress(m, s), { done: 0, total: 27, na: 1 });
+  assert.match(toCsv(m, s), /該当なし,エックス線装置を備えなくなった届出\(保健所\),,/); assert.match(toText(m, s), /エックス線.*該当なし/);
+});
+
+test('二つのタブ: 自分が直した欄だけを重ね、相手の記入を消さない', () => {
+  const st = (o) => ({ ...emptyState(), ...o }); const row = (o) => ({ c: 0, d: '', o: '', m: '', ...o });
+  const was = st({ base: '2027-04-01', rows: { a: row({ o: '院長' }) }, fields: { f: '前' }, tables: { t: [{ x: '1', y: '2' }] } });
+  const mine = st({ base: '2027-04-01', rows: { a: row({ o: '院長', m: '私のメモ' }) }, fields: { f: '前' }, tables: { t: [{ x: '1', y: '私' }] } });
+  const theirs = st({ base: '2027-05-01', rows: { a: row({ c: 1, o: '事務長' }), b: row({ c: 1 }) }, fields: { f: '相手', g: '新' }, tables: { t: [{ x: '相手', y: '2' }] } });
+  const r = mergeState(was, mine, theirs);
+  assert.equal(r.base, '2027-05-01'); assert.deepEqual(r.rows, { a: row({ c: 1, o: '事務長', m: '私のメモ' }), b: row({ c: 1 }) });
+  assert.deepEqual(r.fields, { f: '相手', g: '新' }); assert.deepEqual(r.tables, { t: [{ x: '相手', y: '私' }] });
+  assert.ok(isEmptyState(mergeState(was, was, emptyState())), '相手が消したら消える');
 });

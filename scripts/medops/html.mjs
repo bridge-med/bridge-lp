@@ -6,6 +6,7 @@
 import { SITE, NAV, FOOTER_LINKS, FORMATS, fmtPrice } from '../../medops/data/site.mjs';
 import { CATEGORIES } from '../../medops/data/categories.mjs';
 import { domainsOf } from '../../medops/data/domains.mjs';
+import { SHEETS } from '../../medops/data/sheets.mjs';
 import { isEventName } from '../articles/validate.mjs';
 
 export const esc = (s) => String(s ?? '')
@@ -189,14 +190,16 @@ export const priceHtml = (t) => {
 /* 検索の対象になる文字(画面には出さない)。言いかえは sheet-core.mjs の SYNONYMS が受け持つ */
 export const tplText = (t) => [t.title, t.summary, t.keywords, catName(t.categoryId), typeFormats(t).map(formatLabel).join(' '),
   domainsOf(t.id).map((d) => d.label + ' ' + d.rows.filter((r) => r.tpl === t.id).map((r) => r.say).join(' ')).join(' '), 'テンプレート 書式'].filter(Boolean).join(' ');
+/* 書式の中の項目。名前や用事で当たらない言葉(36協定・定款など)を拾う */
+export const tplItems = (t) => ((SHEETS[t.id] || {}).blocks || []).flatMap((b) => [b.title, ...(b.items || []).map((i) => i.t)]).filter(Boolean).map((s) => s.replace(/\|/g, ' '));
 export const artText = (a) => [a.title, a.description, (a.tags || []).join(' '), catName(a.categoryId), '記事'].join(' ');
 
 /* 書式の1行。無料のものに「無料」は付けない(すべて無料のうちは区別にならない)。有料のものだけ値段と状態を書く */
-export const tplCard = (t, root) => `<a class="li-row" href="${root}templates/${t.slug}/index.html"
+export const tplCard = (t, root, items = false) => `<a class="li-row" href="${root}templates/${t.slug}/index.html"
    data-cat="${t.categoryId}" data-free="${t.isFree ? 1 : 0}" data-dom="${domainsOf(t.id).map((d) => d.id).join(' ')}"
-   data-roles="${(t.targetRoles || []).join(' ')}" data-text="${esc(tplText(t))}">
+   data-roles="${(t.targetRoles || []).join(' ')}" data-text="${esc(tplText(t))}"${items ? ` data-items="${esc(tplItems(t).join('|'))}"` : ''}>
     <span class="t">${esc(t.title)}</span>
-    <span class="d">${esc(t.summary)}</span>${t.isFree ? '' : `
+    <span class="d">${esc(t.summary)}</span>${items ? '<span class="hit" hidden></span>' : ''}${t.isFree ? '' : `
     <span class="meta"><span class="badge paid">有料</span><span class="badge prep">決済準備中</span>${priceHtml(t)}</span>`}
   </a>`;
 

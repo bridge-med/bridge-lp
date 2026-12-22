@@ -101,6 +101,7 @@
   
   <div class="sheet-bar">
     <label class="sheet-base"><span>統合日(新しい体制で診療を始める日)</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付が入ります。期限の日が休みのときの扱いは窓口に確かめてください。</small></label>
+    <label class="sheet-base sheet-end"><span>閉じる拠点の廃止日</span><input type="date" class="in" data-end><small>閉じる拠点の届出はこの日から数えます。違うときは直してください。</small></label>
     <p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>
   </div>
   <div class="sb sb-fields">
@@ -117,6 +118,7 @@
     <ul class="sc-list">
       <li class="sc" data-k="day">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">統合日を月初に置けるか、医事とカルテ会社に確かめて仮決めする</span></label>
+        
         <p class="sc-meta"><b>6か月前(目安)</b><span>担当の目安 本部</span></p>
         <p class="sc-note">月の途中で切り替えると、同じ月の請求が二つのシステムにまたがります。</p>
         <div class="sc-in">
@@ -127,6 +129,7 @@
       </li>
       <li class="sc" data-k="kijunlist">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">両院の施設基準の届出控えを並べ、統合後に「続く・届け直す・失う」に分ける</span></label>
+        
         <p class="sc-meta"><b>6か月前(目安)</b><span>担当の目安 医事</span></p>
         
         <div class="sc-in">
@@ -137,6 +140,7 @@
       </li>
       <li class="sc" data-k="income">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">失う・変わる算定と、減る家賃や人件費を月額で並べ、統合の可否を確かめる</span></label>
+        
         <p class="sc-meta"><b>6か月前(目安)</b><span>担当の目安 本部、税理士</span></p>
         
         <div class="sc-in">
@@ -147,6 +151,7 @@
       </li>
       <li class="sc" data-k="contracts">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">賃貸借・リース・保守の解約予告の期限を一覧にする</span></label>
+        
         <p class="sc-meta"><b>6か月前(目安)</b><span>担当の目安 事務長</span></p>
         
         <div class="sc-in">
@@ -156,13 +161,14 @@
         </div>
       </li>
       <li class="sc" data-k="teikan">
-        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医療法人の診療所が減る・増えるとき、定款変更の認可の日程を都道府県に確認する</span></label>
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">診療所が減る・増えるとき、定款変更の認可の日程を都道府県に確認する</span></label>
+        <p class="sc-only"><span>医療法人が開設しているときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 診療所が減る・増えるとき、定款変更の認可の日程を都道府県に確認する">該当しない</label></p>
         <p class="sc-meta"><b>6か月前(目安)</b><span>担当の目安 法人本部</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第44条第2項、第54条の9第3項</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療法人の診療所が減る・増えるとき、定款変更の認可の日程を都道府県に確認する"></label>
-          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医療法人の診療所が減る・増えるとき、定款変更の認可の日程を都道府県に確認する" autocomplete="off"></label>
-          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医療法人の診療所が減る・増えるとき、定款変更の認可の日程を都道府県に確認する"></textarea></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 診療所が減る・増えるとき、定款変更の認可の日程を都道府県に確認する"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 診療所が減る・増えるとき、定款変更の認可の日程を都道府県に確認する" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 診療所が減る・増えるとき、定款変更の認可の日程を都道府県に確認する"></textarea></label>
         </div>
       </li>
     </ul>
@@ -172,6 +178,7 @@
     <ul class="sc-list">
       <li class="sc" data-k="hokenjo">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">保健所へ事前相談(廃止・開設・構造設備の変更のどれが要るか)</span></label>
+        
         <p class="sc-meta"><b>4か月前(目安)</b><span>担当の目安 本部</span></p>
         
         <div class="sc-in">
@@ -182,6 +189,7 @@
       </li>
       <li class="sc" data-k="kinou">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">施設基準の実績を引き継ぎたいとき、地方厚生局へ機能移転の予定届出書を出す</span></label>
+        
         <p class="sc-meta"><b>3か月前まで</b><span>担当の目安 本部、医事</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://www.mhlw.go.jp/content/12400000/001732372.pdf" target="_blank" rel="noopener noreferrer">遡及指定の通知 別添 2(2)</a></span></p>
         <div class="sc-in">
@@ -192,6 +200,7 @@
       </li>
       <li class="sc" data-k="ehr">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">カルテの移行範囲、移らない情報の見方、費用、予行の日をベンダーと文書で決める</span></label>
+        
         <p class="sc-meta"><b>4か月前(目安)</b><span>担当の目安 事務長</span></p>
         
         <div class="sc-in">
@@ -202,6 +211,7 @@
       </li>
       <li class="sc" data-k="room">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">残る拠点の駐車場・更衣室・ロッカー・電話回線・PC の数が足りるか、人数で数える</span></label>
+        
         <p class="sc-meta"><b>3か月前(目安)</b><span>担当の目安 事務長</span></p>
         
         <div class="sc-in">
@@ -217,6 +227,7 @@
     <ul class="sc-list">
       <li class="sc" data-k="staff">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">職員へ説明し、勤務地・時間・手当の変更を個別に合意する</span></label>
+        
         <p class="sc-meta"><b>3か月前(目安)</b><span>担当の目安 本部、院長</span></p>
         <p class="sc-note">労働条件の変更は、原則として本人との合意です。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/419AC0000000128" target="_blank" rel="noopener noreferrer">労働契約法 第8条、第9条</a></span></p>
         <div class="sc-in">
@@ -227,6 +238,7 @@
       </li>
       <li class="sc" data-k="ways">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">電話の受け方、予約、処方、発注、夜間当番のやり方を、項目ごとに「A院・B院・新しく決める」から選ぶ</span></label>
+        
         <p class="sc-meta"><b>2か月前(目安)</b><span>担当の目安 両院の責任者</span></p>
         <p class="sc-note">下の「やり方をそろえる表」に書きます。</p>
         <div class="sc-in">
@@ -237,6 +249,7 @@
       </li>
       <li class="sc" data-k="partners">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">訪問看護・居宅・薬局・施設へ、新しい連絡先と切り替え日を知らせる</span></label>
+        
         <p class="sc-meta"><b>2か月前(目安)</b><span>担当の目安 相談員</span></p>
         
         <div class="sc-in">
@@ -247,6 +260,7 @@
       </li>
       <li class="sc" data-k="patients">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">患者へ、場所・担当医・電話・会計の変更を文書で知らせ、通えない人の転医先を探す</span></label>
+        
         <p class="sc-meta"><b>2か月前(目安)</b><span>担当の目安 医事</span></p>
         
         <div class="sc-in">
@@ -257,6 +271,7 @@
       </li>
       <li class="sc" data-k="test">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">カルテの移行を予行し、両院の患者を10件ずつ開いて抜けを確かめる</span></label>
+        
         <p class="sc-meta"><b>1か月前(目安)</b><span>担当の目安 看護、医事</span></p>
         
         <div class="sc-in">
@@ -272,6 +287,7 @@
     <ul class="sc-list">
       <li class="sc" data-k="daily">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">最初の2週間、毎日15分だけ困りごとを集め、その日に担当を決める</span></label>
+        
         <p class="sc-meta"><b>14日後まで(目安)</b><span>担当の目安 両院の責任者</span></p>
         
         <div class="sc-in">
@@ -282,6 +298,7 @@
       </li>
       <li class="sc" data-k="close">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">閉じる側の廃止の届出(保健所・地方厚生局ほか)</span></label>
+        
         <p class="sc-meta"><b>10日以内</b><span>担当の目安 開設者</span></p>
         <p class="sc-note">期限の一覧は「<a href="../closing-schedule/index.html">閉院の工程表</a>」にあります。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第9条第1項</a></span></p>
         <div class="sc-in">
@@ -292,6 +309,7 @@
       </li>
       <li class="sc" data-k="ido">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">残る側の保険医の異動の届出(地方厚生局)</span></label>
+        
         <p class="sc-meta"><b>速やかに</b><span>担当の目安 医事</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/332M50000100013" target="_blank" rel="noopener noreferrer">指定・登録の省令 第8条第1項</a>、<a href="https://kouseikyoku.mhlw.go.jp/kyushu/000494868.pdf" target="_blank" rel="noopener noreferrer">九州厚生局の留意事項 1(4)</a></span></p>
         <div class="sc-in">
@@ -302,6 +320,7 @@
       </li>
       <li class="sc" data-k="kijun">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">施設基準の届出・変更・辞退</span></label>
+        
         <p class="sc-meta"><b>地方厚生局の期日</b><span>担当の目安 医事</span></p>
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://kouseikyoku.mhlw.go.jp/kyushu/000456074.pdf" target="_blank" rel="noopener noreferrer">基本診療料の届出通知 第3の1・2</a>、<a href="https://www.mhlw.go.jp/content/12400000/001732372.pdf" target="_blank" rel="noopener noreferrer">遡及指定の通知 別添 2(4)</a></span></p>
         <div class="sc-in">
@@ -312,6 +331,7 @@
       </li>
       <li class="sc" data-k="bill">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">最初のレセプト提出の前に、患者負担・公費・医師の登録を両院分で点検する</span></label>
+        
         <p class="sc-meta"><b>翌月10日の請求前</b><span>担当の目安 医事</span></p>
         
         <div class="sc-in">
@@ -349,7 +369,7 @@
   <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>
-<script type="application/json" id="sheetModel">{"id":"merger-schedule","title":"拠点統合の工程表","baseLabel":"統合日(新しい体制で診療を始める日)","blocks":[{"type":"fields","title":"前提","items":[{"k":"form","t":"統合の形(上の表のどれか)","note":""},{"k":"sites","t":"残す拠点 / 閉じる拠点(医療機関コード)","note":""},{"k":"count","t":"引き継ぐ患者数・職員数・訪問エリア","note":""},{"k":"owner","t":"決める人と、決まらないときに上げる先","note":""}]},{"type":"checks","title":"6か月前まで — 前提をそろえる","items":[{"k":"day","t":"統合日を月初に置けるか、医事とカルテ会社に確かめて仮決めする","when":"6か月前(目安)","m":-6,"who":"本部","note":"月の途中で切り替えると、同じ月の請求が二つのシステムにまたがります。"},{"k":"kijunlist","t":"両院の施設基準の届出控えを並べ、統合後に「続く・届け直す・失う」に分ける","when":"6か月前(目安)","m":-6,"who":"医事"},{"k":"income","t":"失う・変わる算定と、減る家賃や人件費を月額で並べ、統合の可否を確かめる","when":"6か月前(目安)","m":-6,"who":"本部、税理士"},{"k":"contracts","t":"賃貸借・リース・保守の解約予告の期限を一覧にする","when":"6か月前(目安)","m":-6,"who":"事務長"},{"k":"teikan","t":"医療法人の診療所が減る・増えるとき、定款変更の認可の日程を都道府県に確認する","when":"6か月前(目安)","m":-6,"who":"法人本部","src":"医療法 第44条第2項、第54条の9第3項"}]},{"type":"checks","title":"5〜3か月前 — 外の相手と日付を合わせる","items":[{"k":"hokenjo","t":"保健所へ事前相談(廃止・開設・構造設備の変更のどれが要るか)","when":"4か月前(目安)","m":-4,"who":"本部"},{"k":"kinou","t":"施設基準の実績を引き継ぎたいとき、地方厚生局へ機能移転の予定届出書を出す","when":"3か月前まで","m":-3,"who":"本部、医事","src":"遡及指定の通知 別添 2(2)"},{"k":"ehr","t":"カルテの移行範囲、移らない情報の見方、費用、予行の日をベンダーと文書で決める","when":"4か月前(目安)","m":-4,"who":"事務長"},{"k":"room","t":"残る拠点の駐車場・更衣室・ロッカー・電話回線・PC の数が足りるか、人数で数える","when":"3か月前(目安)","m":-3,"who":"事務長"}]},{"type":"checks","title":"3〜1か月前 — 知らせる、一つに決める","items":[{"k":"staff","t":"職員へ説明し、勤務地・時間・手当の変更を個別に合意する","when":"3か月前(目安)","m":-3,"who":"本部、院長","note":"労働条件の変更は、原則として本人との合意です。","src":"労働契約法 第8条、第9条"},{"k":"ways","t":"電話の受け方、予約、処方、発注、夜間当番のやり方を、項目ごとに「A院・B院・新しく決める」から選ぶ","when":"2か月前(目安)","m":-2,"who":"両院の責任者","note":"下の「やり方をそろえる表」に書きます。"},{"k":"partners","t":"訪問看護・居宅・薬局・施設へ、新しい連絡先と切り替え日を知らせる","when":"2か月前(目安)","m":-2,"who":"相談員"},{"k":"patients","t":"患者へ、場所・担当医・電話・会計の変更を文書で知らせ、通えない人の転医先を探す","when":"2か月前(目安)","m":-2,"who":"医事"},{"k":"test","t":"カルテの移行を予行し、両院の患者を10件ずつ開いて抜けを確かめる","when":"1か月前(目安)","m":-1,"who":"看護、医事"}]},{"type":"checks","title":"統合日の前後","items":[{"k":"daily","t":"最初の2週間、毎日15分だけ困りごとを集め、その日に担当を決める","when":"14日後まで(目安)","d":14,"who":"両院の責任者"},{"k":"close","t":"閉じる側の廃止の届出(保健所・地方厚生局ほか)","when":"10日以内","d":10,"who":"開設者","note":"期限の一覧は「閉院の工程表」にあります。","src":"医療法 第9条第1項"},{"k":"ido","t":"残る側の保険医の異動の届出(地方厚生局)","when":"速やかに","d":0,"who":"医事","src":"指定・登録の省令 第8条第1項、九州厚生局の留意事項 1(4)"},{"k":"kijun","t":"施設基準の届出・変更・辞退","when":"地方厚生局の期日","who":"医事","src":"基本診療料の届出通知 第3の1・2、遡及指定の通知 別添 2(4)"},{"k":"bill","t":"最初のレセプト提出の前に、患者負担・公費・医師の登録を両院分で点検する","when":"翌月10日の請求前","m":1,"who":"医事"}]},{"type":"table","id":"ways","title":"やり方をそろえる表","cols":[{"k":"job","label":"業務"},{"k":"a","label":"A院のやり方"},{"k":"b","label":"B院のやり方"},{"k":"new","label":"統合後(決めた人・日)"}],"rows":2,"seeds":[{"job":"電話の一次対応"},{"job":"初診・新規依頼の受付"},{"job":"処方と薬局への連絡"},{"job":"検査・物品の発注"},{"job":"夜間・休日の当番"},{"job":"書類の作成と発送"}]}]}</script>
+<script type="application/json" id="sheetModel">{"id":"merger-schedule","title":"拠点統合の工程表","baseLabel":"統合日(新しい体制で診療を始める日)","end":{"label":"閉じる拠点の廃止日","off":-1},"blocks":[{"type":"fields","title":"前提","items":[{"k":"form","t":"統合の形(上の表のどれか)","note":""},{"k":"sites","t":"残す拠点 / 閉じる拠点(医療機関コード)","note":""},{"k":"count","t":"引き継ぐ患者数・職員数・訪問エリア","note":""},{"k":"owner","t":"決める人と、決まらないときに上げる先","note":""}]},{"type":"checks","title":"6か月前まで — 前提をそろえる","items":[{"k":"day","t":"統合日を月初に置けるか、医事とカルテ会社に確かめて仮決めする","when":"6か月前(目安)","m":-6,"who":"本部","note":"月の途中で切り替えると、同じ月の請求が二つのシステムにまたがります。"},{"k":"kijunlist","t":"両院の施設基準の届出控えを並べ、統合後に「続く・届け直す・失う」に分ける","when":"6か月前(目安)","m":-6,"who":"医事"},{"k":"income","t":"失う・変わる算定と、減る家賃や人件費を月額で並べ、統合の可否を確かめる","when":"6か月前(目安)","m":-6,"who":"本部、税理士"},{"k":"contracts","t":"賃貸借・リース・保守の解約予告の期限を一覧にする","when":"6か月前(目安)","m":-6,"who":"事務長"},{"k":"teikan","t":"診療所が減る・増えるとき、定款変更の認可の日程を都道府県に確認する","when":"6か月前(目安)","m":-6,"only":"医療法人が開設しているとき","who":"法人本部","src":"医療法 第44条第2項、第54条の9第3項"}]},{"type":"checks","title":"5〜3か月前 — 外の相手と日付を合わせる","items":[{"k":"hokenjo","t":"保健所へ事前相談(廃止・開設・構造設備の変更のどれが要るか)","when":"4か月前(目安)","m":-4,"who":"本部"},{"k":"kinou","t":"施設基準の実績を引き継ぎたいとき、地方厚生局へ機能移転の予定届出書を出す","when":"3か月前まで","m":-3,"who":"本部、医事","src":"遡及指定の通知 別添 2(2)"},{"k":"ehr","t":"カルテの移行範囲、移らない情報の見方、費用、予行の日をベンダーと文書で決める","when":"4か月前(目安)","m":-4,"who":"事務長"},{"k":"room","t":"残る拠点の駐車場・更衣室・ロッカー・電話回線・PC の数が足りるか、人数で数える","when":"3か月前(目安)","m":-3,"who":"事務長"}]},{"type":"checks","title":"3〜1か月前 — 知らせる、一つに決める","items":[{"k":"staff","t":"職員へ説明し、勤務地・時間・手当の変更を個別に合意する","when":"3か月前(目安)","m":-3,"who":"本部、院長","note":"労働条件の変更は、原則として本人との合意です。","src":"労働契約法 第8条、第9条"},{"k":"ways","t":"電話の受け方、予約、処方、発注、夜間当番のやり方を、項目ごとに「A院・B院・新しく決める」から選ぶ","when":"2か月前(目安)","m":-2,"who":"両院の責任者","note":"下の「やり方をそろえる表」に書きます。"},{"k":"partners","t":"訪問看護・居宅・薬局・施設へ、新しい連絡先と切り替え日を知らせる","when":"2か月前(目安)","m":-2,"who":"相談員"},{"k":"patients","t":"患者へ、場所・担当医・電話・会計の変更を文書で知らせ、通えない人の転医先を探す","when":"2か月前(目安)","m":-2,"who":"医事"},{"k":"test","t":"カルテの移行を予行し、両院の患者を10件ずつ開いて抜けを確かめる","when":"1か月前(目安)","m":-1,"who":"看護、医事"}]},{"type":"checks","title":"統合日の前後","items":[{"k":"daily","t":"最初の2週間、毎日15分だけ困りごとを集め、その日に担当を決める","when":"14日後まで(目安)","d":14,"who":"両院の責任者"},{"k":"close","t":"閉じる側の廃止の届出(保健所・地方厚生局ほか)","when":"10日以内","d":10,"from":"end","who":"開設者","note":"期限の一覧は「閉院の工程表」にあります。","src":"医療法 第9条第1項"},{"k":"ido","t":"残る側の保険医の異動の届出(地方厚生局)","when":"速やかに","who":"医事","src":"指定・登録の省令 第8条第1項、九州厚生局の留意事項 1(4)"},{"k":"kijun","t":"施設基準の届出・変更・辞退","when":"地方厚生局の期日","who":"医事","src":"基本診療料の届出通知 第3の1・2、遡及指定の通知 別添 2(4)"},{"k":"bill","t":"最初のレセプト提出の前に、患者負担・公費・医師の登録を両院分で点検する","when":"翌月10日の請求前","m":1,"who":"医事"}]},{"type":"table","id":"ways","title":"やり方をそろえる表","cols":[{"k":"job","label":"業務"},{"k":"a","label":"A院のやり方"},{"k":"b","label":"B院のやり方"},{"k":"new","label":"統合後(決めた人・日)"}],"rows":2,"seeds":[{"job":"電話の一次対応"},{"job":"初診・新規依頼の受付"},{"job":"処方と薬局への連絡"},{"job":"検査・物品の発注"},{"job":"夜間・休日の当番"},{"job":"書類の作成と発送"}]}]}</script>
   
   
 <section id="example"><h2>記入例</h2>

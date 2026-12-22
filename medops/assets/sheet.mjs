@@ -4,7 +4,7 @@
    記入した内容は端末のブラウザの中だけに置き、どこへも送らない。
    ================================================================ */
 import {
-  STORE_PREFIX, emptyState, parseState, isEmptyState, rowFilled, orphans, progress, dueOf, dateLabel, defaultRows, tableRows, toCsv, toText,
+  STORE_PREFIX, emptyState, parseState, isEmptyState, rowFilled, orphans, progress, dueIn, endOf, mergeState, dateLabel, defaultRows, tableRows, toCsv, toText,
 } from './sheet-core.mjs';
 
 const root = document.getElementById('sheet');
@@ -12,6 +12,7 @@ if (root) start(root, JSON.parse(document.getElementById('sheetModel').textConte
 
 function start(el, model) {
   const key = STORE_PREFIX + model.id;
+  const unreadKey = key + ':unread';
   const $ = (s, r = el) => r.querySelector(s);
   const $$ = (s, r = el) => Array.from(r.querySelectorAll(s));
   const say = $('[data-say]');
@@ -21,7 +22,9 @@ function start(el, model) {
   const tables = model.blocks.filter((b) => b.type === 'table');
   let state = emptyState();
   let undo = null;
+  let undoUnread = null;
   let canSave = true;
+  let last = null; /* 最後に読み書きした記録(別のタブが間に書いていないかを見る) */
 
   const tell = (msg, withUndo) => { say.textContent = msg; undoBtn.hidden = !withUndo; if (!withUndo) undo = null; };
 
@@ -32,16 +35,19 @@ function start(el, model) {
     const r = parseState(raw);
     if (!r.ok) {
       /* 読めない記録は消さない。別の名前に写せたときだけ、新しい記録で上書きする */
-      try { localStorage.setItem(key + ':unread', raw); } catch { canSave = false; }
+      try { localStorage.setItem(unreadKey, raw); } catch { canSave = false; }
       tell('前の記録を読み取れませんでした。元の記録は端末に残したまま、新しく始めます。');
     }
-    state = r.state;
+    state = r.state; last = r.ok ? raw : null;
   };
   const save = () => {
     if (canSave) {
       try {
-        if (isEmptyState(state)) localStorage.removeItem(key);
-        else { state.updated = new Date().toISOString(); localStorage.setItem(key, JSON.stringify(state)); }
+        /* 知らせが届く前に別のタブが書いていたら、その内容に自分が直した欄を重ねる */
+        const now = localStorage.getItem(key);
+        if (now !== last && parseState(now).ok) { state = mergeState(parseState(last).state, state, parseState(now).state); paint(); }
+        if (isEmptyState(state)) { localStorage.removeItem(key); last = null; }
+        else { state.updated = new Date().toISOString(); last = JSON.stringify(state); localStorage.setItem(key, last); }
         tell('この端末に保存しました');
         return;
       } catch { /* 下で伝える */ }
@@ -53,11 +59,13 @@ function start(el, model) {
   const flush = () => { if (timer) { clearTimeout(timer); timer = 0; save(); } };
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
-  /* 同じ書式を別のタブで直したら、こちらの古い内容で上書きしないよう読み直す */
+  /* 同じ書式を別のタブで直したら読み直す。まだ保存していない自分の入力があれば、それを重ねて保存する */
   window.addEventListener('storage', (e) => {
     if (e.key !== key) return;
-    clearTimeout(timer); timer = 0;
-    state = parseState(e.newValue).state; paint();
+    if (timer) { flush(); return; }
+    const raw = localStorage.getItem(key); const r = parseState(raw);
+    if (!r.ok) return;
+    state = r.state; last = raw; paint();
     tell('別のタブで直した内容に合わせました');
   });
 
@@ -68,14 +76,14 @@ function start(el, model) {
 
   const paintDue = (li) => {
     const i = items.get(li.dataset.k); const r = state.rows[i.k] || {};
-    const auto = dueOf(i, state.base);
+    const auto = dueIn(model, state, i);
     const n = $('[data-f="d"]', li);
     setVal(n, r.d || auto);
     li.classList.toggle('is-own', !!r.d && r.d !== auto);
   };
   const paintCount = () => {
     const p = progress(model, state); const c = $('[data-count]');
-    if (c) c.textContent = `${p.done} / ${p.total} 済み`;
+    if (c) c.textContent = `${p.done} / ${p.total} 済み${p.na ? `(該当なし ${p.na})` : ''}`;
   };
   const tableEl = (id) => $(`[data-table="${id}"]`);
   const paintTable = (b) => {
@@ -100,9 +108,11 @@ function start(el, model) {
   };
   const paint = () => {
     const base = $('[data-base]'); if (base) setVal(base, state.base);
+    const end = $('[data-end]'); if (end) setVal(end, endOf(model, state));
     $$('.sc').forEach((li) => {
       const r = state.rows[li.dataset.k] || {};
       $('[data-f="c"]', li).checked = !!r.c; li.classList.toggle('is-done', !!r.c);
+      const na = $('[data-f="n"]', li); if (na) { na.checked = !!r.n; li.classList.toggle('is-na', !!r.n); }
       setVal($('[data-f="o"]', li), r.o || ''); setVal($('[data-f="m"]', li), r.m || '');
       paintDue(li);
     });
@@ -118,7 +128,14 @@ function start(el, model) {
   el.addEventListener('input', (e) => {
     const n = e.target;
     if (n.matches('[data-only]')) { el.classList.toggle('only-open', n.checked); return; }
-    if (n.matches('[data-base]')) { state.base = n.value; $$('.sc').forEach(paintDue); }
+    if (n.matches('[data-base]')) {
+      state.base = n.value;
+      const end = $('[data-end]'); if (end) setVal(end, endOf(model, state));
+      $$('.sc').forEach(paintDue);
+    } else if (n.matches('[data-end]')) {
+      state.end = ''; if (n.value !== endOf(model, state)) state.end = n.value;
+      $$('.sc').forEach(paintDue);
+    }
     else if (n.dataset.field) {
       const k = n.dataset.field;
       if (letters.get(k) === n.value) delete state.fields[k]; else state.fields[k] = n.value;
@@ -126,7 +143,8 @@ function start(el, model) {
     } else if (n.dataset.f) {
       const li = n.closest('.sc'); const r = row(li.dataset.k); const f = n.dataset.f;
       if (f === 'c') { r.c = n.checked ? 1 : 0; li.classList.toggle('is-done', n.checked); paintCount(); }
-      else if (f === 'd') { r.d = n.value === dueOf(items.get(li.dataset.k), state.base) ? '' : n.value; li.classList.toggle('is-own', !!r.d); }
+      else if (f === 'n') { if (n.checked) r.n = 1; else delete r.n; li.classList.toggle('is-na', n.checked); paintCount(); }
+      else if (f === 'd') { r.d = n.value === dueIn(model, state, items.get(li.dataset.k)) ? '' : n.value; li.classList.toggle('is-own', !!r.d); }
       else { r[f] = n.value; grow(n); }
       if (!rowFilled(r)) delete state.rows[li.dataset.k];
     } else if (n.dataset.c) {
@@ -137,7 +155,7 @@ function start(el, model) {
     saveSoon();
   });
 
-  const change = (msg, fn) => { flush(); undo = JSON.stringify(state); const keep = undo; fn(); paint(); save(); undo = keep; if (canSave) tell(msg, true); else undoBtn.hidden = false; };
+  const change = (msg, fn) => { flush(); undoUnread = null; undo = JSON.stringify(state); const keep = undo; fn(); paint(); save(); undo = keep; if (canSave) tell(msg, true); else undoBtn.hidden = false; };
 
   el.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -151,11 +169,18 @@ function start(el, model) {
       change('1行消しました', () => { state.tables[t.id] = tableRows(t, state).filter((_, n) => n !== +b.dataset.del); });
       $('[data-add]', box).focus();
     } else if ('clear' in b.dataset) {
-      if (isEmptyState(state)) { tell('記入した内容はありません'); return; }
-      if (!window.confirm('この書式に記入した内容を、すべて消しますか。')) return;
-      change('記入した内容を消しました', () => { state = emptyState(); });
+      let unread = null;
+      try { unread = localStorage.getItem(unreadKey); } catch { /* 保存できない端末 */ }
+      if (isEmptyState(state) && unread === null) { tell('記入した内容はありません'); return; }
+      if (!window.confirm(`この書式に記入した内容${unread === null ? '' : 'と、読み取れなかった前の記録'}を、すべて消しますか。`)) return;
+      change('記入した内容を消しました', () => { state = emptyState(); if (unread !== null) localStorage.removeItem(unreadKey); });
+      undoUnread = unread;
     } else if ('undo' in b.dataset) {
-      if (undo) { state = parseState(undo).state; paint(); save(); tell('元に戻しました'); }
+      if (undo) {
+        state = parseState(undo).state; paint(); save();
+        if (undoUnread !== null) { try { localStorage.setItem(unreadKey, undoUnread); } catch { /* 上の save が伝える */ } undoUnread = null; }
+        tell('元に戻しました');
+      }
     } else if ('copy' in b.dataset) {
       flush(); copy(toText(model, state));
     } else if (b.dataset.copyLetter) {
