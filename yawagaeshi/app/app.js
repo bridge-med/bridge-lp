@@ -361,6 +361,7 @@
         '<div class="sub">' + esc(settingLine(h)) + '</div></div>' +
         '<div class="logo-dot">' + mascot(30, 'cheer') + '</div></header>' +
       '<div class="buddy-wrap">' + buddyBubble('伝えたいことはそのままで、やさしく整えよう。', 'cheer') + '</div>' +
+      (Store.unsaved ? '<div class="privacy" role="alert"><div><b>この端末に保存できていません。</b>この画面を閉じると下書きは消えます。使う文はコピーしてください。</div></div>' : '') +
       h.suggestions.map(function (s) { return suggestionCard(h, s); }).join('') +
       (h.relationship === '患者・ご家族' ? '<div class="privacy"><div>病状や診療の内容に触れる返信は、担当者と院内の決まりを確認してから送ってください。</div></div>' : '') +
       (Service.plainEnding(h) ? '<p class="center mini-note" role="status">「伝えたいこと」の文末はそのままです。「です・ます」にするか確かめてください。</p>' : '') +
@@ -368,10 +369,9 @@
       '<p class="center"><button type="button" class="text-btn" id="del-item">この下書きを削除</button></p>';
     wrap.querySelector('#del-item').addEventListener('click', function () {
       if (!global.confirm('この下書きを削除します。よろしいですか。')) return;
-      var id = h.id;
+      if (!Store.removeHistory(h.id)) { toast('保存できないため、削除できませんでした'); return; }
       currentId = null;
       route = { name: 'history', params: {} };
-      Store.removeHistory(id);
       render();
       toast('削除しました');
     });
@@ -420,7 +420,7 @@
     wrap.querySelectorAll('[data-fav]').forEach(function (b) {
       b.addEventListener('click', function () {
         var now = Store.toggleFavorite(h.id, b.getAttribute('data-fav'));
-        toast(now ? 'お気に入りに追加しました ★' : 'お気に入りを外しました');
+        toast(now === null ? '保存できないため、お気に入りは変えていません' : now ? 'お気に入りに追加しました ★' : 'お気に入りを外しました');
       });
     });
     wrap.querySelectorAll('[data-refine]').forEach(function (b) {
@@ -430,8 +430,8 @@
         var mode = b.getAttribute('data-refine');
         b.disabled = true; b.textContent = '…';
         Service.regenerate(reqFromHistory(h), s.label, mode).then(function (res) {
-          Store.updateSuggestion(h.id, sid, { text: res.text, note: res.note });
-          toast(mode === 'polite' ? 'もう少し丁寧にしました' : '短く整えました');
+          var ok = Store.updateSuggestion(h.id, sid, { text: res.text, note: res.note });
+          toast(!ok ? '文は直しましたが、保存できていません' : mode === 'polite' ? 'もう少し丁寧にしました' : '短く整えました');
         });
       });
     });
@@ -551,8 +551,8 @@
     var clear = wrap.querySelector('#clear-all');
     if (clear) clear.addEventListener('click', function () {
       if (!global.confirm('履歴とお気に入りをすべて消します。元に戻せません。よろしいですか。')) return;
+      if (!Store.clearAll()) { toast('保存できないため、消せませんでした'); return; }
       currentId = null;
-      Store.clearAll();
       render();
     });
 
@@ -706,6 +706,13 @@
     // 入力画面など、フォーム編集中の不要な再描画は避ける
     if (route.name === 'input' || route.name === 'tone' || route.name === 'history') return;
     render();
+  });
+
+  // 別のタブで変わった履歴を読み直す
+  global.addEventListener('storage', function (e) {
+    if (e.key !== 'yawagaeshi:v1') return;
+    Store.reload();
+    if (route.name !== 'input' && route.name !== 'tone') render();
   });
 
   // =========================================================================

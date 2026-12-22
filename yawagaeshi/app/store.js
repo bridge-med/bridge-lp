@@ -38,29 +38,69 @@
   }
 
   // ---- 永続化 --------------------------------------------------------------
+  /* 画面が落ちない形にそろえる。読めない行は数えて、元の内容は控えに残す */
+  function clean(list) {
+    var lost = 0;
+    var out = list.filter(function (h) {
+      var ok = h && typeof h === 'object' && typeof h.id === 'string';
+      if (!ok) lost++;
+      return ok;
+    });
+    out.forEach(function (h) {
+      if (!Array.isArray(h.tones)) h.tones = [];
+      h.suggestions = Array.isArray(h.suggestions) ? h.suggestions.filter(function (s) { return s && typeof s.text === 'string'; }) : [];
+    });
+    return { list: out, lost: lost };
+  }
+  function backup(raw) {
+    try { global.localStorage.setItem(STORAGE_KEY + ':bak', raw); } catch (e) {}
+  }
+
   function load() {
+    var raw = null;
     try {
-      var raw = global.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.history)) {
-          state.history = parsed.history;
-          return true;
-        }
+      raw = global.localStorage.getItem(STORAGE_KEY);
+      if (!raw) { state.history = []; return true; }
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.history)) {
+        var c = clean(parsed.history);
+        state.history = c.list;
+        if (c.lost) backup(raw);
+        return true;
       }
     } catch (e) {
-      /* 読めないデータは、上書きする前に控えを残す */
-      try { global.localStorage.setItem(STORAGE_KEY + ':bak', global.localStorage.getItem(STORAGE_KEY)); } catch (x) {}
+      /* 読めないデータは、下で控えを残す */
     }
+    if (raw) { backup(raw); state.history = []; }
     return false;
   }
+
+  /* 別のタブで増えた分を消さないように、書き換える前に読み直す。
+     保存できていない下書きがある間は、読み直すと消えるので読み直さない */
+  var unsaved = false;
+  function sync() { if (!unsaved) load(); }
 
   function save() {
     try {
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify({ history: state.history, v: 1 }));
+      unsaved = false;
+      return true;
     } catch (e) {
-      /* ストレージ不可(プライベートモード等)でも UI は動かす */
+      /* 保存できない端末でも下書きは使えるようにし、呼び出し側が「保存できていない」と伝える */
+      unsaved = true;
+      return false;
     }
+  }
+
+  /* 消す・印を付ける操作は、保存できなければ元に戻す。画面と端末の内容を食い違わせない */
+  function commit(change) {
+    sync();
+    var before = JSON.stringify(state.history), was = unsaved;
+    change();
+    if (save()) return true;
+    state.history = JSON.parse(before);
+    unsaved = was;
+    return false;
   }
 
   // ---- 取得 ----------------------------------------------------------------
@@ -152,61 +192,68 @@
       selectedText: '',
       riskCheck: result.riskCheck || null
     };
+    sync();
     state.history.unshift(item);
     save();
     emit();
     return item.id;
   }
 
-  /** 返信案のテキスト等を差し替える（「もっと丁寧に / もっと短く」用） */
+  /** 返信案のテキスト等を差し替える（「もっと丁寧に / もっと短く」用）。保存できなくても画面には反映し、false を返す */
   function updateSuggestion(historyId, suggestionId, patch) {
+    sync();
     var h = getHistory(historyId);
-    if (!h) return;
+    if (!h) return false;
     (h.suggestions || []).forEach(function (s) {
       if (s.id === suggestionId) {
         if (patch.text != null) s.text = patch.text;
         if (patch.note != null) s.note = patch.note;
       }
     });
-    save();
+    var ok = save();
     emit();
+    return ok;
   }
 
-  /** お気に入りの ON/OFF を切り替える */
+  /** お気に入りの ON/OFF を切り替える。保存できなければ null */
   function toggleFavorite(historyId, suggestionId) {
-    var h = getHistory(historyId);
-    if (!h) return false;
     var now = false;
-    (h.suggestions || []).forEach(function (s) {
-      if (s.id === suggestionId) { s.isFavorite = !s.isFavorite; now = s.isFavorite; }
+    var ok = commit(function () {
+      var h = getHistory(historyId);
+      ((h && h.suggestions) || []).forEach(function (s) {
+        if (s.id === suggestionId) { s.isFavorite = !s.isFavorite; now = s.isFavorite; }
+      });
     });
-    save();
     emit();
-    return now;
+    return ok ? now : null;
   }
 
   /** 送信前チェック用に「採用した文」を保存する */
   function setSelected(historyId, text, riskCheck) {
+    sync();
     var h = getHistory(historyId);
-    if (!h) return;
+    if (!h) return false;
     h.selectedText = text;
     if (riskCheck) h.riskCheck = riskCheck;
-    save();
+    var ok = save();
     emit();
+    return ok;
   }
 
   function removeHistory(id) {
-    state.history = state.history.filter(function (h) { return h.id !== id; });
-    save();
+    var ok = commit(function () {
+      state.history = state.history.filter(function (h) { return h.id !== id; });
+    });
     emit();
+    return ok;
   }
 
   function clearAll() {
-    state.history = [];
-    save();
+    var ok = commit(function () { state.history = []; });
     /* 「すべて消す」は、読めなかったときの控えも消す */
-    try { global.localStorage.removeItem(STORAGE_KEY + ':bak'); } catch (e) {}
+    if (ok) { try { global.localStorage.removeItem(STORAGE_KEY + ':bak'); } catch (e) {} }
     emit();
+    return ok;
   }
 
   // ---- 購読 ----------------------------------------------------------------
@@ -242,6 +289,8 @@
     setSelected: setSelected,
     removeHistory: removeHistory,
     clearAll: clearAll,
-    subscribe: subscribe
+    subscribe: subscribe,
+    reload: sync,
+    get unsaved() { return unsaved; }
   };
 })(window);
