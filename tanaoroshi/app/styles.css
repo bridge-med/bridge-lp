@@ -92,7 +92,7 @@ a { color: inherit; text-decoration: none; }
   font: 600 9px/1 var(--en);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--ink-4);
+  color: var(--ink-3);
 }
 .bar-right { display: flex; align-items: center; gap: 10px; }
 .theme-btn {
@@ -300,7 +300,7 @@ a { color: inherit; text-decoration: none; }
   color: var(--ink-2);
   margin-bottom: 6px;
 }
-.field label .opt { font-weight: 400; color: var(--ink-3); font-size: 11.5px; margin-left: 8px; }
+.field label .opt { font-weight: 400; color: var(--ink-3); font-size: 12px; margin-left: 8px; }
 .field textarea {
   width: 100%;
   min-height: 72px;
@@ -313,7 +313,7 @@ a { color: inherit; text-decoration: none; }
   resize: vertical;
   transition: border-color .25s;
 }
-.field textarea::placeholder { color: var(--ink-4); font-size: 13px; }
+.field textarea::placeholder { color: var(--ink-3); font-size: 13px; }
 .field textarea:focus { outline: none; border-color: var(--blue-soft); }
 
 .quest-nav {
@@ -349,7 +349,7 @@ a { color: inherit; text-decoration: none; }
 }
 .mat-row .q .draft {
   display: inline-block;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--dawn-deep);
   border: 1px solid currentColor;
@@ -360,7 +360,7 @@ a { color: inherit; text-decoration: none; }
   vertical-align: 1px;
 }
 .mat-row .a { font-size: 13.5px; color: var(--ink-2); line-height: 2.05; }
-.mat-row .a .k { color: var(--ink-3); font-size: 11px; margin-right: 7px; }
+.mat-row .a .k { color: var(--ink-3); font-size: 12px; margin-right: 7px; }
 .mat-row .ops { display: flex; gap: 16px; }
 .mat-row .ops button {
   font-size: 12px;
@@ -458,7 +458,7 @@ a { color: inherit; text-decoration: none; }
   display: flex;
   flex-wrap: wrap;
   gap: 6px 18px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 .foot a:hover { color: var(--ink-2); }
@@ -492,13 +492,19 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- 印刷:表示中の結果だけを紙に載せる ---------- */
 .print-head { display: none; }
+.save-note { border: 1px solid var(--dawn-deep); border-radius: 8px; padding: 12px 14px; margin: 16px 0; font-size: 13px; }
+.save-note[hidden] { display: none; }
+.save-note .btn { margin-top: 8px; min-height: 44px; }
+
+@media (max-width: 800px) { textarea { font-size: 16px !important; } } /* iOS で入力のたびに拡大しないように */
+
 @media print {
   @page { margin: 16mm; }
   :root, [data-theme="dark"] { --bg: #fff; --ink: #1B1B1E; --ink-2: #45464C; --card: #fff; --line: transparent; --shadow: none; }
   body { min-height: 0; transition: none; }
   .wrap { max-width: none; padding: 0; }
   .view.on { animation: none; }
-  .bar, .view-head, .out-toggle, .out-actions, .out-note, .careerlog, .back-line, .toast { display: none !important; }
+  .bar, .view-head, .out-toggle, .out-actions, .out-note, .careerlog, .back-line, .toast, .save-note { display: none !important; }
   .print-head { display: block; font-size: 15px; font-weight: 700; margin-bottom: 12px; }
   .out-paper { margin: 0; padding: 0; border: 0; }
   .out-paper pre { font-size: 11pt; line-height: 1.9; }
