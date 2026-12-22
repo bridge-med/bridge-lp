@@ -470,7 +470,7 @@
     const ta = document.createElement('textarea');
     ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした。お手数ですが手動で選択してください'); }
+    try { if (!document.execCommand('copy')) throw new Error('copy'); done(); } catch (e) { toast('コピーできませんでした。残すときは、印刷・PDFで保存してください'); }
     ta.remove();
   }
   let toastTimer = null;

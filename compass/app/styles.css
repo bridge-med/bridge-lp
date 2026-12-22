@@ -268,6 +268,6 @@ html.cp-from-town #cpIntro{visibility:hidden} /* 導入を一瞬も描かない(
   .cp-main,.cp-result,.cp-r-hero{min-height:0 !important;padding-top:0 !important}
   .cp-r-sec{padding-block:20px !important}
   .cp-r-close{padding-block:20px !important}
-  .cp-bridge,.cp-tr li,.cp-quote,.cp-self-q,.cp-map{break-inside:avoid}
+  .cp-bridge,.cp-tr li,.cp-quote,.cp-self-q,.cp-map,.cp-r-close{break-inside:avoid}
   .cp-r-sub{break-after:avoid}
 }
