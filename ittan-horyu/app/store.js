@@ -61,27 +61,44 @@
 
   // ---- 永続化 --------------------------------------------------------------
   function load() {
+    var raw = null;
     try {
-      var raw = global.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.items)) {
-          state.items = parsed.items;
-          return true;
-        }
+      raw = global.localStorage.getItem(STORAGE_KEY);
+      if (!raw) { state.items = []; return true; }
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.items)) {
+        state.items = parsed.items.filter(function (it) { return it && typeof it === 'object' && it.id; });
+        if (state.items.length !== parsed.items.length) backup(raw);
+        return true;
       }
     } catch (e) {
-      /* 壊れていたら初期化にフォールバック */
+      /* 読めないデータは、下で控えを残す */
     }
+    if (raw) { backup(raw); state.items = []; }
     return false;
+  }
+  function backup(raw) {
+    try { global.localStorage.setItem(STORAGE_KEY + ':bak', raw); } catch (e) {}
   }
 
   function save() {
     try {
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: state.items, v: 1 }));
+      return true;
     } catch (e) {
-      /* ストレージ不可(プライベートモード等)でも UI は動かす */
+      return false;
     }
+  }
+
+  /* 別のタブの分を読み直してから書き換え、保存できなければ元に戻す。画面と端末の内容を食い違わせない */
+  function commit(change) {
+    load();
+    var before = JSON.stringify(state.items);
+    change();
+    var ok = save();
+    if (!ok) state.items = JSON.parse(before);
+    emit();
+    return ok;
   }
 
   // ---- サンプルデータ（初回のみ） ------------------------------------------
@@ -122,7 +139,6 @@
     }
 
     state.items = items;
-    save();
   }
 
   // ---- 派生状態 ------------------------------------------------------------
@@ -246,37 +262,31 @@
     if (input.memo) item.memo = String(input.memo).trim();
     if (input.image) item.image = input.image;          // 縮小済みデータURL（任意）
     if (input.url) item.url = String(input.url).trim();  // 商品ページURL（任意）
-    state.items.unshift(item);
-    save();
-    emit();
-    return item.id;
+    return commit(function () { state.items.unshift(item); }) ? item.id : null;
   }
 
   function decide(id, decision) {
-    var it = find(id);
-    if (!it) return;
-    it.status = decision === 'buy' ? 'purchased' : 'skipped';
-    it.decidedAt = new Date().toISOString();
-    save();
-    emit();
+    return commit(function () {
+      var it = find(id);
+      if (!it) return;
+      it.status = decision === 'buy' ? 'purchased' : 'skipped';
+      it.decidedAt = new Date().toISOString();
+    });
   }
 
   function removeItem(id) {
-    state.items = state.items.filter(function (it) { return it.id !== id; });
-    save();
-    emit();
+    return commit(function () {
+      state.items = state.items.filter(function (it) { return it.id !== id; });
+    });
   }
 
   function resetAll() {
-    seed();
-    emit();
+    return commit(seed);
   }
 
   // すべてのアイテムを削除して空にする（サンプルを一掃したいとき用）
   function clearAll() {
-    state.items = [];
-    save();
-    emit();
+    return commit(function () { state.items = []; });
   }
 
   // ---- 購読 ----------------------------------------------------------------
@@ -293,7 +303,7 @@
   // ---- 初期化 --------------------------------------------------------------
   function init() {
     // 初回は空からスタート（サンプルは「ふりかえり」画面から任意で投入できる）
-    if (!load()) state.items = [];
+    load();
   }
 
   // ---- 公開API -------------------------------------------------------------
@@ -313,6 +323,7 @@
     monthlySummary: monthlySummary,
     totalSaved: totalSaved,
     periodLabel: periodLabel,
-    subscribe: subscribe
+    subscribe: subscribe,
+    reload: function () { load(); emit(); }
   };
 })(window);
