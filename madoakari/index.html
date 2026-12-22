@@ -242,6 +242,8 @@ footer {
     padding-top: calc(max(env(safe-area-inset-top, 0px), 16px) + 8px);
   }
   .mark { position: absolute; top: max(env(safe-area-inset-top, 0px), 16px); left: env(safe-area-inset-left, 0px); z-index: 2; padding-top: 12px; }
+  /* 夜の空の上でも読めるように、名前の下にだけ地を敷く */
+  .mark a { margin: -10px -8px; padding: 12px 10px; background: var(--bg); border-radius: 4px; }
   canvas { flex: 1; min-width: 0; height: 100%; }
   .hud {
     width: min(340px, 42vw);
