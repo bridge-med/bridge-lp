@@ -78,6 +78,17 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   await page.fill('#f-scene', 'x');
   await page.click('#quest-next');
   assert.equal(await page.evaluate((k) => localStorage.getItem(k + '_broken'), KEY), '{broken');
+
+  // 知らせを閉じた後に別の壊れたデータが出たら、もう一度知らせる。書き出しには両方が入る
+  await page.getByRole('button', { name: 'この知らせを閉じる' }).click();
+  await page.reload();
+  assert.equal(await page.locator('.save-note:visible').count(), 0);
+  await page.evaluate((k) => localStorage.setItem(k, '[another'), KEY);
+  await page.reload();
+  await page.locator('.save-note:visible').waitFor();
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '元のデータを書き出す' }).click()]);
+  const kept = require('node:fs').readFileSync(await file.path(), 'utf8');
+  assert.ok(kept.includes('{broken') && kept.includes('[another'), kept);
   await ctx.close();
 
   assert.deepEqual(errors, []);

@@ -95,12 +95,18 @@
     try { if (localStorage.getItem(BROKEN_KEY) !== null) notice(); } catch (e) {}
   }
 
+  // 読めなかった元データの控え(1つ目と2つ目)。なければ null
+  function brokenText() {
+    const kept = [BROKEN_KEY, BROKEN_KEY + '.2'].map((k) => localStorage.getItem(k)).filter((v) => v !== null);
+    return kept.length ? kept.join('\n\n') : null;
+  }
+
   /* 知らせ。保存できないときと、読めない控えがあるとき */
   let noticeEl = null;
   function notice() {
     let broken = null;
     try {
-      broken = localStorage.getItem(BROKEN_KEY);
+      broken = brokenText();
       // 閉じた知らせは出し直さない(控えは消さない)
       if (broken !== null && localStorage.getItem(STORAGE_KEY + '.seen') === String(broken.length)) broken = null;
     } catch (e) {}
@@ -115,7 +121,7 @@
       btn.className = 'btn ghost';
       btn.addEventListener('click', () => {
         if (failed) download('経験の棚卸し.txt', fullText());
-        else download('経験の棚卸し-元のデータ.txt', localStorage.getItem(BROKEN_KEY) || '');
+        else download('経験の棚卸し-元のデータ.txt', brokenText() || '');
       });
       noticeEl.appendChild(btn);
       const close = document.createElement('button');
@@ -123,7 +129,7 @@
       close.className = 'btn quiet';
       close.textContent = 'この知らせを閉じる';
       close.addEventListener('click', () => {
-        try { localStorage.setItem(STORAGE_KEY + '.seen', String((localStorage.getItem(BROKEN_KEY) || '').length)); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY + '.seen', String((brokenText() || '').length)); } catch (e) {}
         noticeEl.hidden = true;
       });
       noticeEl.appendChild(close);
