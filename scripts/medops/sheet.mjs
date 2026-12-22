@@ -4,6 +4,7 @@
    ================================================================ */
 import { SOURCES } from '../../medops/data/sources.mjs';
 import { dueIn, dateLabel, defaultRows } from '../../medops/assets/sheet-core.mjs';
+import { filingOf } from '../../medops/data/filings.mjs';
 import { publishedTemplates } from '../../medops/data/templates.mjs';
 import { esc, dateJp } from './html.mjs';
 
@@ -35,23 +36,26 @@ export function validateSheet(id, S) {
   return errs;
 }
 
+const toDoc = (id, k) => { const f = filingOf(id, k); return f ? { to: f[0], doc: f[1] } : {}; };
+
 /* ブラウザへ渡す最小の中身(入出力に要るものだけ) */
 export const sheetModel = (t, S) => ({
   id: t.id, title: t.title, baseLabel: S.baseLabel || '', end: S.end && { label: S.end.label, off: S.end.off },
   blocks: S.blocks.map((b) => b.type === 'table'
     ? { type: b.type, id: b.id, title: b.title, cols: b.cols.map(({ k, label, num }) => ({ k, label, num })), rows: b.rows, seeds: b.seeds }
-    : { type: b.type, title: b.title, items: b.items.map(({ k, t: x, when, d, m, nextMonth, from, only, who, note, src, body }) => ({ k, t: x, when, d, m, nextMonth, from, only, who, note, src: srcText(src) || undefined, body })) }),
+    : { type: b.type, title: b.title, items: b.items.map(({ k, t: x, when, d, m, nextMonth, from, only, who, note, src, body }) => ({ k, t: x, when, d, m, nextMonth, from, only, who, note, src: srcText(src) || undefined, body, ...toDoc(t.id, k) })) }),
 });
 
-const checks = (b) => `
+const checks = (b, id) => `
     <ul class="sc-list">${b.items.map((i) => `
       <li class="sc" data-k="${i.k}">
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">${esc(i.t)}</span></label>
         ${i.only ? `<p class="sc-only"><span>${esc(i.only)}だけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: ${esc(i.t)}">該当しない</label></p>` : ''}
         ${i.when || i.who ? `<p class="sc-meta">${i.when ? `<b>${esc(i.when)}</b>` : ''}${i.who ? `<span>担当の目安 ${esc(i.who)}</span>` : ''}</p>` : ''}
+        ${filingOf(id, i.k) ? `<dl class="sc-file"><div><dt>提出先</dt><dd>${esc(filingOf(id, i.k)[0])}</dd></div><div><dt>持っていくもの</dt><dd>${esc(filingOf(id, i.k)[1])}</dd></div></dl>` : ''}
         ${i.note || i.src ? `<p class="sc-note">${rich(i.note || '')}${i.src ? `<span class="sc-src">根拠 ${srcLinks(i.src)}</span>` : ''}</p>` : ''}
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: ${esc(i.t)}"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: ${esc(i.t)}"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: ${esc(i.t)}" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: ${esc(i.t)}"></textarea></label>
         </div>
@@ -90,21 +94,23 @@ export function sheetHtml(t, S, gc) {
   <h2 id="sheet-h">${only ? '文例' : '記入する'}</h2>
   ${S.intro ? `<p class="sheet-intro">${esc(S.intro)}</p>` : ''}
   <div class="sheet-bar">
-    ${S.baseLabel ? `<label class="sheet-base"><span>${esc(S.baseLabel)}</span><input type="date" class="in" data-base>${dated ? '<small>入れると、各行の期限に日付が入ります。期限の日が休みのときの扱いは窓口に確かめてください。</small>' : ''}</label>` : ''}
+    ${S.baseLabel ? `<label class="sheet-base"><span>${esc(S.baseLabel)}</span><input type="date" class="in" data-base>${dated ? '<small>入れると、各行の期限に日付と曜日が入ります。祝日は判定していません。期限の日が土日祝のときの扱いは窓口に確かめてください。</small>' : ''}</label>` : ''}
     ${S.end ? `<label class="sheet-base sheet-end"><span>${esc(S.end.label)}</span><input type="date" class="in" data-end><small>${esc(S.end.note)}</small><b class="sheet-odd" role="status" data-end-odd></b></label>` : ''}
     ${hasChecks ? '<p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>' : ''}
   </div>
+  ${S.blocks.some((b) => (b.items || []).some((i) => filingOf(t.id, i.k))) ? '<p class="sheet-intro">届出の行には、提出先と持っていくものを添えています。様式の名前と添付書類は窓口ごとに違うので、出す前に確かめてください。</p>' : ''}
   ${S.steps ? `<nav class="jump steps" aria-label="段階へ飛ぶ"><ul>${S.blocks.map((b, n) => `<li><a href="#step-${n + 1}">${esc(b.title.split(' — ')[0])}</a></li>`).join('')}</ul></nav>` : ''}
   ${S.blocks.map((b, n) => `<div class="sb sb-${b.type}">
-    ${b.type === 'letters' ? '' : `<h3${S.steps ? ` id="step-${n + 1}"` : ''}>${esc(b.title)}</h3>`}${b.type === 'checks' ? checks(b) : b.type === 'fields' ? fields(b) : b.type === 'table' ? table(b) : letters(b, gc)}
+    ${b.type === 'letters' ? '' : `<h3${S.steps ? ` id="step-${n + 1}"` : ''}>${esc(b.title)}</h3>`}${b.type === 'checks' ? checks(b, t.id) : b.type === 'fields' ? fields(b) : b.type === 'table' ? table(b) : letters(b, gc)}
   </div>`).join('\n  ')}
   <div class="sheet-old" data-old hidden><h3>前の版で記入した項目</h3><p>この書式が新しくなり、置き場所がなくなった記入です。要るものは上の欄へ写してください。</p><ul></ul></div>
   <div class="sheet-out">
     ${only ? '' : `<button type="button" class="btn primary" data-print>印刷・PDF</button>
     <button type="button" class="btn ghost" data-csv>CSV(Excel で開く)</button>
     <button type="button" class="btn ghost" data-copy${gc}>文字でコピー</button>`}
-    <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
+    <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-retry hidden>もう一度保存する</button><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
   </div>
+  <p class="sheet-move"><button type="button" class="btn-text" data-export>控えを書き出す</button><label class="btn-text sheet-file">控えを読み込む<input type="file" accept=".json,application/json" data-import></label><span>別の端末へ移すときや、手元に残すときに使います</span></p>
   <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>

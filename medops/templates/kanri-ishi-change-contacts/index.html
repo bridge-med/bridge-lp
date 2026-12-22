@@ -29,7 +29,7 @@
 
 <header class="mo-header">
   <div class="mo-header-in">
-    <a class="mo-brand" href="../../index.html" aria-label="医療管理実務ライブラリ トップへ">
+    <a class="mo-brand" href="../../index.html">
       <span class="name">医療管理実務ライブラリ</span>
       <span class="by">by BRIDGE</span>
     </a>
@@ -100,10 +100,11 @@
   <h2 id="sheet-h">記入する</h2>
   
   <div class="sheet-bar">
-    <label class="sheet-base"><span>管理者が替わる日</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付が入ります。期限の日が休みのときの扱いは窓口に確かめてください。</small></label>
+    <label class="sheet-base"><span>管理者が替わる日</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付と曜日が入ります。祝日は判定していません。期限の日が土日祝のときの扱いは窓口に確かめてください。</small></label>
     <label class="sheet-base sheet-end"><span>前の管理者の最後の日</span><input type="date" class="in" data-end><small>前の管理者の届出はこの日から数えます。違うときは直してください。</small><b class="sheet-odd" role="status" data-end-odd></b></label>
     <p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>
   </div>
+  <p class="sheet-intro">届出の行には、提出先と持っていくものを添えています。様式の名前と添付書類は窓口ごとに違うので、出す前に確かめてください。</p>
   
   <div class="sb sb-fields">
     <h3>日付と人</h3>
@@ -120,9 +121,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">管理者の要件を確かめ、証明する書類を本人からもらう</span></label>
         
         <p class="sc-meta"><b>3か月前(目安)</b><span>担当の目安 本部</span></p>
+        
         <p class="sc-note">医師免許証・臨床研修修了登録証・保険医登録票の写しも一緒に頼むと、保健所の分もそろいます。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/211AC0000000070" target="_blank" rel="noopener noreferrer">健康保険法 第70条の2第1項</a>、<a href="https://laws.e-gov.go.jp/law/332M50000100013" target="_blank" rel="noopener noreferrer">指定・登録の省令 第8条第1項</a>、<a href="https://www.mhlw.go.jp/stf/newpage_70739.html" target="_blank" rel="noopener noreferrer">管理者の要件(厚労省) 5 手続</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 管理者の要件を確かめ、証明する書類を本人からもらう"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 管理者の要件を確かめ、証明する書類を本人からもらう"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 管理者の要件を確かめ、証明する書類を本人からもらう" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 管理者の要件を確かめ、証明する書類を本人からもらう"></textarea></label>
         </div>
@@ -131,9 +133,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">勤務日数と、ほかの勤務先・管理者の兼務を確かめ、保健所に相談する</span></label>
         
         <p class="sc-meta"><b>3か月前(目安)</b><span>担当の目安 本部</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第12条第2項</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 勤務日数と、ほかの勤務先・管理者の兼務を確かめ、保健所に相談する"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 勤務日数と、ほかの勤務先・管理者の兼務を確かめ、保健所に相談する"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 勤務日数と、ほかの勤務先・管理者の兼務を確かめ、保健所に相談する" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 勤務日数と、ほかの勤務先・管理者の兼務を確かめ、保健所に相談する"></textarea></label>
         </div>
@@ -142,9 +145,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">社員総会・理事会の日程を決める</span></label>
         <p class="sc-only"><span>医療法人が開設しているときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 社員総会・理事会の日程を決める">該当しない</label></p>
         <p class="sc-meta"><b>3か月前(目安)</b><span>担当の目安 法人本部</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第46条の5第6項・第7項</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 社員総会・理事会の日程を決める"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 社員総会・理事会の日程を決める"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 社員総会・理事会の日程を決める" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 社員総会・理事会の日程を決める"></textarea></label>
         </div>
@@ -153,9 +157,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">麻薬の免許を確かめる。新しい医師の施用者の免許、2人以上なら麻薬管理者</span></label>
         <p class="sc-only"><span>麻薬を扱うときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 麻薬の免許を確かめる。新しい医師の施用者の免許、2人以上なら麻薬管理者">該当しない</label></p>
         <p class="sc-meta"><b>3か月前(目安)</b><span>担当の目安 薬剤の担当</span></p>
+        <dl class="sc-file"><div><dt>提出先</dt><dd>都道府県の薬務担当(麻薬)</dd></div><div><dt>持っていくもの</dt><dd>免許の申請か記載事項の変更届(免許証を添える)。様式と添付は窓口に確認</dd></div></dl>
         <p class="sc-note">施用者の免許は、主に勤める施設の都道府県知事が出します。同じ都道府県の中なら、従として勤める施設を免許証に足す変更の届出(15日以内)で足りることがあります。薬務担当に確認してください。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/328AC0000000014" target="_blank" rel="noopener noreferrer">麻薬及び向精神薬取締法 第3条第1項、第9条第1項、第33条第1項</a>、<a href="https://laws.e-gov.go.jp/law/328M50000100014" target="_blank" rel="noopener noreferrer">麻薬取締法施行規則 第2条</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 麻薬の免許を確かめる。新しい医師の施用者の免許、2人以上なら麻薬管理者"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 麻薬の免許を確かめる。新しい医師の施用者の免許、2人以上なら麻薬管理者"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 麻薬の免許を確かめる。新しい医師の施用者の免許、2人以上なら麻薬管理者" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 麻薬の免許を確かめる。新しい医師の施用者の免許、2人以上なら麻薬管理者"></textarea></label>
         </div>
@@ -165,8 +170,9 @@
         
         <p class="sc-meta"><b>2か月前(目安)</b><span>担当の目安 医事</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 前の管理者の氏名・資格で届け出ている施設基準がないか、控えを見る"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 前の管理者の氏名・資格で届け出ている施設基準がないか、控えを見る"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 前の管理者の氏名・資格で届け出ている施設基準がないか、控えを見る" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 前の管理者の氏名・資格で届け出ている施設基準がないか、控えを見る"></textarea></label>
         </div>
@@ -181,8 +187,9 @@
         
         <p class="sc-meta"><b>1か月前(目安)</b><span>担当の目安 事務長、ベンダー</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 電子カルテ・レセコンの医師の登録、管理者の権限、文書の医師名を切り替える日を決める"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 電子カルテ・レセコンの医師の登録、管理者の権限、文書の医師名を切り替える日を決める"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 電子カルテ・レセコンの医師の登録、管理者の権限、文書の医師名を切り替える日を決める" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 電子カルテ・レセコンの医師の登録、管理者の権限、文書の医師名を切り替える日を決める"></textarea></label>
         </div>
@@ -192,8 +199,9 @@
         
         <p class="sc-meta"><b>1か月前(目安)</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: オンライン請求・資格確認・電子処方箋の登録と、電子証明書の名義を確かめる"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: オンライン請求・資格確認・電子処方箋の登録と、電子証明書の名義を確かめる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: オンライン請求・資格確認・電子処方箋の登録と、電子証明書の名義を確かめる" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: オンライン請求・資格確認・電子処方箋の登録と、電子証明書の名義を確かめる"></textarea></label>
         </div>
@@ -203,8 +211,9 @@
         
         <p class="sc-meta"><b>1か月前(目安)</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 職員、連携先、施設へ、切り替え日と担当を知らせる"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 職員、連携先、施設へ、切り替え日と担当を知らせる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 職員、連携先、施設へ、切り替え日と担当を知らせる" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 職員、連携先、施設へ、切り替え日と担当を知らせる"></textarea></label>
         </div>
@@ -218,9 +227,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">管理者の変更の届出(保健所)</span></label>
         
         <p class="sc-meta"><b>10日以内</b><span>担当の目安 開設者</span></p>
+        <dl class="sc-file"><div><dt>提出先</dt><dd>保健所(所在地の都道府県知事、保健所設置市・特別区は市長・区長)</dd></div><div><dt>持っていくもの</dt><dd>管理者の変更の届出。新しい管理者の免許証の写しなど添付は窓口に確認</dd></div></dl>
         <p class="sc-note">法人が開設した診療所も、医師個人が開設した診療所も10日以内です。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323CO0000000326" target="_blank" rel="noopener noreferrer">医療法施行令 第4条第3項、第4条の2第2項</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 管理者の変更の届出(保健所)"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 管理者の変更の届出(保健所)"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 管理者の変更の届出(保健所)" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 管理者の変更の届出(保健所)"></textarea></label>
         </div>
@@ -229,9 +239,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">エックス線診療に従事する医師の氏名の変更の届出(保健所)</span></label>
         <p class="sc-only"><span>エックス線装置があるときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: エックス線診療に従事する医師の氏名の変更の届出(保健所)">該当しない</label></p>
         <p class="sc-meta"><b>10日以内</b><span>担当の目安 管理者</span></p>
+        <dl class="sc-file"><div><dt>提出先</dt><dd>保健所(所在地の都道府県知事、保健所設置市・特別区は市長・区長)</dd></div><div><dt>持っていくもの</dt><dd>変更の届出書。様式と添付は窓口に確認</dd></div></dl>
         <p class="sc-note">従事する医師として届け出ている人が替わるときです。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第24条第10号、第24条の2第5号、第29条第1項</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: エックス線診療に従事する医師の氏名の変更の届出(保健所)"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: エックス線診療に従事する医師の氏名の変更の届出(保健所)"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: エックス線診療に従事する医師の氏名の変更の届出(保健所)" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: エックス線診療に従事する医師の氏名の変更の届出(保健所)"></textarea></label>
         </div>
@@ -240,9 +251,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">管理者の異動の届出(地方厚生局)。要件を証明する書類を添える</span></label>
         
         <p class="sc-meta"><b>速やかに</b><span>担当の目安 開設者</span></p>
+        <dl class="sc-file"><div><dt>提出先</dt><dd>地方厚生局の都府県事務所</dd></div><div><dt>持っていくもの</dt><dd>管理者の異動の届出、新しい管理者の要件を証明する書類</dd></div></dl>
         <p class="sc-note">前の管理者が辞めるときは、保険医の異動の欄も忘れずに書きます。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/332M50000100013" target="_blank" rel="noopener noreferrer">指定・登録の省令 第8条第1項第1号</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 管理者の異動の届出(地方厚生局)。要件を証明する書類を添える"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 管理者の異動の届出(地方厚生局)。要件を証明する書類を添える"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 管理者の異動の届出(地方厚生局)。要件を証明する書類を添える" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 管理者の異動の届出(地方厚生局)。要件を証明する書類を添える"></textarea></label>
         </div>
@@ -251,9 +263,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">生活保護の指定医療機関の変更の届出</span></label>
         
         <p class="sc-meta"><b>10日以内</b><span>担当の目安 開設者</span></p>
+        <dl class="sc-file"><div><dt>提出先</dt><dd>指定をした都道府県・市(窓口は自治体に確認)</dd></div><div><dt>持っていくもの</dt><dd>変更の届出(地方厚生局への届出に付記して出せる)</dd></div></dl>
         <p class="sc-note">地方厚生局への届出に併せて出せます。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/325AC0000000144" target="_blank" rel="noopener noreferrer">生活保護法 第50条の2</a>、<a href="https://laws.e-gov.go.jp/law/332M50000100013" target="_blank" rel="noopener noreferrer">指定・登録の省令 第8条第3項</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 生活保護の指定医療機関の変更の届出"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 生活保護の指定医療機関の変更の届出"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 生活保護の指定医療機関の変更の届出" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 生活保護の指定医療機関の変更の届出"></textarea></label>
         </div>
@@ -262,9 +275,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医療法人の役員変更の届出(都道府県)。就任承諾書と履歴書を添える</span></label>
         <p class="sc-only"><span>医療法人が開設しているときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 医療法人の役員変更の届出(都道府県)。就任承諾書と履歴書を添える">該当しない</label></p>
         <p class="sc-meta"><b>遅滞なく</b><span>担当の目安 法人本部</span></p>
+        <dl class="sc-file"><div><dt>提出先</dt><dd>都道府県(医療法人の担当)</dd></div><div><dt>持っていくもの</dt><dd>役員変更の届出、新しい役員の就任承諾書と履歴書</dd></div></dl>
         <p class="sc-note">理事長も替わるときは登記も要ります。司法書士に確認してください。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323CO0000000326" target="_blank" rel="noopener noreferrer">医療法施行令 第5条の13</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療法人の役員変更の届出(都道府県)。就任承諾書と履歴書を添える"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療法人の役員変更の届出(都道府県)。就任承諾書と履歴書を添える"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医療法人の役員変更の届出(都道府県)。就任承諾書と履歴書を添える" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医療法人の役員変更の届出(都道府県)。就任承諾書と履歴書を添える"></textarea></label>
         </div>
@@ -273,9 +287,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">前の医師の麻薬の業務廃止の届出か、免許証の記載事項の変更の届出(免許証を添える)</span></label>
         <p class="sc-only"><span>前の医師に麻薬の免許があるときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 前の医師の麻薬の業務廃止の届出か、免許証の記載事項の変更の届出(免許証を添える)">該当しない</label></p>
         <p class="sc-meta"><b>15日以内</b><span>担当の目安 前の管理者</span></p>
+        <dl class="sc-file"><div><dt>提出先</dt><dd>都道府県の薬務担当(麻薬)</dd></div><div><dt>持っていくもの</dt><dd>業務廃止の届出か記載事項の変更届、免許証</dd></div></dl>
         <p class="sc-note">同じ都道府県の別の施設へ移るだけなら、廃止ではなく変更の届出になる場合があります。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/328AC0000000014" target="_blank" rel="noopener noreferrer">麻薬及び向精神薬取締法 第7条第1項、第9条第1項</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 前の医師の麻薬の業務廃止の届出か、免許証の記載事項の変更の届出(免許証を添える)"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 前の医師の麻薬の業務廃止の届出か、免許証の記載事項の変更の届出(免許証を添える)"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 前の医師の麻薬の業務廃止の届出か、免許証の記載事項の変更の届出(免許証を添える)" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 前の医師の麻薬の業務廃止の届出か、免許証の記載事項の変更の届出(免許証を添える)"></textarea></label>
         </div>
@@ -284,9 +299,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">難病・自立支援医療・労災・介護保険など、管理者名を届けている制度に変更を出す</span></label>
         
         <p class="sc-meta"><b>制度ごとに確認</b><span>担当の目安 医事</span></p>
+        <dl class="sc-file"><div><dt>提出先</dt><dd>制度ごとの窓口</dd></div><div><dt>持っていくもの</dt><dd>様式と添付は窓口に確認</dd></div></dl>
         
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 難病・自立支援医療・労災・介護保険など、管理者名を届けている制度に変更を出す"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 難病・自立支援医療・労災・介護保険など、管理者名を届けている制度に変更を出す"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 難病・自立支援医療・労災・介護保険など、管理者名を届けている制度に変更を出す" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 難病・自立支援医療・労災・介護保険など、管理者名を届けている制度に変更を出す"></textarea></label>
         </div>
@@ -295,9 +311,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医療機能情報(ナビイ)の管理者名を直す</span></label>
         
         <p class="sc-meta"><b>速やかに</b><span>担当の目安 事務長</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第6条の3第2項</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療機能情報(ナビイ)の管理者名を直す"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療機能情報(ナビイ)の管理者名を直す"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医療機能情報(ナビイ)の管理者名を直す" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医療機能情報(ナビイ)の管理者名を直す"></textarea></label>
         </div>
@@ -311,9 +328,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">院内の掲示(管理者・医師の氏名、診療日・診療時間)を差し替える</span></label>
         
         <p class="sc-meta"><b>替わる日</b><span>担当の目安 事務長</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第14条の2第1項</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 院内の掲示(管理者・医師の氏名、診療日・診療時間)を差し替える"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 院内の掲示(管理者・医師の氏名、診療日・診療時間)を差し替える"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 院内の掲示(管理者・医師の氏名、診療日・診療時間)を差し替える" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 院内の掲示(管理者・医師の氏名、診療日・診療時間)を差し替える"></textarea></label>
         </div>
@@ -323,8 +341,9 @@
         
         <p class="sc-meta"><b>替わる日</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: Web サイト、診察券、封筒、同意書・計画書のひな形の医師名を直す"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: Web サイト、診察券、封筒、同意書・計画書のひな形の医師名を直す"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: Web サイト、診察券、封筒、同意書・計画書のひな形の医師名を直す" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: Web サイト、診察券、封筒、同意書・計画書のひな形の医師名を直す"></textarea></label>
         </div>
@@ -334,8 +353,9 @@
         
         <p class="sc-meta"><b>替わる日</b><span>担当の目安 院長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療安全・感染・医薬品・医療機器の責任者の名前を直す"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療安全・感染・医薬品・医療機器の責任者の名前を直す"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医療安全・感染・医薬品・医療機器の責任者の名前を直す" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医療安全・感染・医薬品・医療機器の責任者の名前を直す"></textarea></label>
         </div>
@@ -347,12 +367,13 @@
     <button type="button" class="btn primary" data-print>印刷・PDF</button>
     <button type="button" class="btn ghost" data-csv>CSV(Excel で開く)</button>
     <button type="button" class="btn ghost" data-copy data-goatcounter-click="medops-template-kanri-ishi-contacts" data-goatcounter-title="無料テンプレートの取得: 管理医師変更の工程表">文字でコピー</button>
-    <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
+    <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-retry hidden>もう一度保存する</button><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
   </div>
+  <p class="sheet-move"><button type="button" class="btn-text" data-export>控えを書き出す</button><label class="btn-text sheet-file">控えを読み込む<input type="file" accept=".json,application/json" data-import></label><span>別の端末へ移すときや、手元に残すときに使います</span></p>
   <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>
-<script type="application/json" id="sheetModel">{"id":"kanri-ishi-contacts","title":"管理医師変更の工程表","baseLabel":"管理者が替わる日","end":{"label":"前の管理者の最後の日","off":-1},"blocks":[{"type":"fields","title":"日付と人","items":[{"k":"old","t":"前の管理者と、最後の勤務日","note":""},{"k":"new","t":"新しい管理者と、勤務の始まる日","note":"勤務日数と、ほかの勤務先も書きます"},{"k":"with","t":"同時に変わること","note":"診療時間、診療科、開設者、名称。変わるものがあれば届出が増えます"}]},{"type":"checks","title":"3か月前まで — 替われるかを確かめる","items":[{"k":"youken","t":"管理者の要件を確かめ、証明する書類を本人からもらう","when":"3か月前(目安)","m":-3,"who":"本部","note":"医師免許証・臨床研修修了登録証・保険医登録票の写しも一緒に頼むと、保健所の分もそろいます。","src":"健康保険法 第70条の2第1項、指定・登録の省令 第8条第1項、管理者の要件(厚労省) 5 手続"},{"k":"kinmu","t":"勤務日数と、ほかの勤務先・管理者の兼務を確かめ、保健所に相談する","when":"3か月前(目安)","m":-3,"who":"本部","src":"医療法 第12条第2項"},{"k":"riji","t":"社員総会・理事会の日程を決める","when":"3か月前(目安)","m":-3,"only":"医療法人が開設しているとき","who":"法人本部","src":"医療法 第46条の5第6項・第7項"},{"k":"mayaku1","t":"麻薬の免許を確かめる。新しい医師の施用者の免許、2人以上なら麻薬管理者","when":"3か月前(目安)","m":-3,"only":"麻薬を扱うとき","who":"薬剤の担当","note":"施用者の免許は、主に勤める施設の都道府県知事が出します。同じ都道府県の中なら、従として勤める施設を免許証に足す変更の届出(15日以内)で足りることがあります。薬務担当に確認してください。","src":"麻薬及び向精神薬取締法 第3条第1項、第9条第1項、第33条第1項、麻薬取締法施行規則 第2条"},{"k":"kijun","t":"前の管理者の氏名・資格で届け出ている施設基準がないか、控えを見る","when":"2か月前(目安)","m":-2,"who":"医事"}]},{"type":"checks","title":"1か月前まで — 手配する","items":[{"k":"ehr","t":"電子カルテ・レセコンの医師の登録、管理者の権限、文書の医師名を切り替える日を決める","when":"1か月前(目安)","m":-1,"who":"事務長、ベンダー"},{"k":"online","t":"オンライン請求・資格確認・電子処方箋の登録と、電子証明書の名義を確かめる","when":"1か月前(目安)","m":-1,"who":"事務長"},{"k":"notice","t":"職員、連携先、施設へ、切り替え日と担当を知らせる","when":"1か月前(目安)","m":-1,"who":"事務長"}]},{"type":"checks","title":"替わった後 — 届出","items":[{"k":"hokenjo","t":"管理者の変更の届出(保健所)","when":"10日以内","d":10,"who":"開設者","note":"法人が開設した診療所も、医師個人が開設した診療所も10日以内です。","src":"医療法施行令 第4条第3項、第4条の2第2項"},{"k":"xray","t":"エックス線診療に従事する医師の氏名の変更の届出(保健所)","when":"10日以内","d":10,"only":"エックス線装置があるとき","who":"管理者","note":"従事する医師として届け出ている人が替わるときです。","src":"医療法施行規則 第24条第10号、第24条の2第5号、第29条第1項"},{"k":"koseikyoku","t":"管理者の異動の届出(地方厚生局)。要件を証明する書類を添える","when":"速やかに","who":"開設者","note":"前の管理者が辞めるときは、保険医の異動の欄も忘れずに書きます。","src":"指定・登録の省令 第8条第1項第1号"},{"k":"seiho","t":"生活保護の指定医療機関の変更の届出","when":"10日以内","d":10,"who":"開設者","note":"地方厚生局への届出に併せて出せます。","src":"生活保護法 第50条の2、指定・登録の省令 第8条第3項"},{"k":"yakuin","t":"医療法人の役員変更の届出(都道府県)。就任承諾書と履歴書を添える","when":"遅滞なく","only":"医療法人が開設しているとき","who":"法人本部","note":"理事長も替わるときは登記も要ります。司法書士に確認してください。","src":"医療法施行令 第5条の13"},{"k":"mayaku2","t":"前の医師の麻薬の業務廃止の届出か、免許証の記載事項の変更の届出(免許証を添える)","when":"15日以内","d":15,"from":"end","only":"前の医師に麻薬の免許があるとき","who":"前の管理者","note":"同じ都道府県の別の施設へ移るだけなら、廃止ではなく変更の届出になる場合があります。","src":"麻薬及び向精神薬取締法 第7条第1項、第9条第1項"},{"k":"others","t":"難病・自立支援医療・労災・介護保険など、管理者名を届けている制度に変更を出す","when":"制度ごとに確認","who":"医事"},{"k":"johou","t":"医療機能情報(ナビイ)の管理者名を直す","when":"速やかに","who":"事務長","src":"医療法 第6条の3第2項"}]},{"type":"checks","title":"院内と外の表示","items":[{"k":"keiji","t":"院内の掲示(管理者・医師の氏名、診療日・診療時間)を差し替える","when":"替わる日","d":0,"who":"事務長","src":"医療法 第14条の2第1項"},{"k":"web","t":"Web サイト、診察券、封筒、同意書・計画書のひな形の医師名を直す","when":"替わる日","d":0,"who":"事務長"},{"k":"anzen","t":"医療安全・感染・医薬品・医療機器の責任者の名前を直す","when":"替わる日","d":0,"who":"院長"}]}]}</script>
+<script type="application/json" id="sheetModel">{"id":"kanri-ishi-contacts","title":"管理医師変更の工程表","baseLabel":"管理者が替わる日","end":{"label":"前の管理者の最後の日","off":-1},"blocks":[{"type":"fields","title":"日付と人","items":[{"k":"old","t":"前の管理者と、最後の勤務日","note":""},{"k":"new","t":"新しい管理者と、勤務の始まる日","note":"勤務日数と、ほかの勤務先も書きます"},{"k":"with","t":"同時に変わること","note":"診療時間、診療科、開設者、名称。変わるものがあれば届出が増えます"}]},{"type":"checks","title":"3か月前まで — 替われるかを確かめる","items":[{"k":"youken","t":"管理者の要件を確かめ、証明する書類を本人からもらう","when":"3か月前(目安)","m":-3,"who":"本部","note":"医師免許証・臨床研修修了登録証・保険医登録票の写しも一緒に頼むと、保健所の分もそろいます。","src":"健康保険法 第70条の2第1項、指定・登録の省令 第8条第1項、管理者の要件(厚労省) 5 手続"},{"k":"kinmu","t":"勤務日数と、ほかの勤務先・管理者の兼務を確かめ、保健所に相談する","when":"3か月前(目安)","m":-3,"who":"本部","src":"医療法 第12条第2項"},{"k":"riji","t":"社員総会・理事会の日程を決める","when":"3か月前(目安)","m":-3,"only":"医療法人が開設しているとき","who":"法人本部","src":"医療法 第46条の5第6項・第7項"},{"k":"mayaku1","t":"麻薬の免許を確かめる。新しい医師の施用者の免許、2人以上なら麻薬管理者","when":"3か月前(目安)","m":-3,"only":"麻薬を扱うとき","who":"薬剤の担当","note":"施用者の免許は、主に勤める施設の都道府県知事が出します。同じ都道府県の中なら、従として勤める施設を免許証に足す変更の届出(15日以内)で足りることがあります。薬務担当に確認してください。","src":"麻薬及び向精神薬取締法 第3条第1項、第9条第1項、第33条第1項、麻薬取締法施行規則 第2条","to":"都道府県の薬務担当(麻薬)","doc":"免許の申請か記載事項の変更届(免許証を添える)。様式と添付は窓口に確認"},{"k":"kijun","t":"前の管理者の氏名・資格で届け出ている施設基準がないか、控えを見る","when":"2か月前(目安)","m":-2,"who":"医事"}]},{"type":"checks","title":"1か月前まで — 手配する","items":[{"k":"ehr","t":"電子カルテ・レセコンの医師の登録、管理者の権限、文書の医師名を切り替える日を決める","when":"1か月前(目安)","m":-1,"who":"事務長、ベンダー"},{"k":"online","t":"オンライン請求・資格確認・電子処方箋の登録と、電子証明書の名義を確かめる","when":"1か月前(目安)","m":-1,"who":"事務長"},{"k":"notice","t":"職員、連携先、施設へ、切り替え日と担当を知らせる","when":"1か月前(目安)","m":-1,"who":"事務長"}]},{"type":"checks","title":"替わった後 — 届出","items":[{"k":"hokenjo","t":"管理者の変更の届出(保健所)","when":"10日以内","d":10,"who":"開設者","note":"法人が開設した診療所も、医師個人が開設した診療所も10日以内です。","src":"医療法施行令 第4条第3項、第4条の2第2項","to":"保健所(所在地の都道府県知事、保健所設置市・特別区は市長・区長)","doc":"管理者の変更の届出。新しい管理者の免許証の写しなど添付は窓口に確認"},{"k":"xray","t":"エックス線診療に従事する医師の氏名の変更の届出(保健所)","when":"10日以内","d":10,"only":"エックス線装置があるとき","who":"管理者","note":"従事する医師として届け出ている人が替わるときです。","src":"医療法施行規則 第24条第10号、第24条の2第5号、第29条第1項","to":"保健所(所在地の都道府県知事、保健所設置市・特別区は市長・区長)","doc":"変更の届出書。様式と添付は窓口に確認"},{"k":"koseikyoku","t":"管理者の異動の届出(地方厚生局)。要件を証明する書類を添える","when":"速やかに","who":"開設者","note":"前の管理者が辞めるときは、保険医の異動の欄も忘れずに書きます。","src":"指定・登録の省令 第8条第1項第1号","to":"地方厚生局の都府県事務所","doc":"管理者の異動の届出、新しい管理者の要件を証明する書類"},{"k":"seiho","t":"生活保護の指定医療機関の変更の届出","when":"10日以内","d":10,"who":"開設者","note":"地方厚生局への届出に併せて出せます。","src":"生活保護法 第50条の2、指定・登録の省令 第8条第3項","to":"指定をした都道府県・市(窓口は自治体に確認)","doc":"変更の届出(地方厚生局への届出に付記して出せる)"},{"k":"yakuin","t":"医療法人の役員変更の届出(都道府県)。就任承諾書と履歴書を添える","when":"遅滞なく","only":"医療法人が開設しているとき","who":"法人本部","note":"理事長も替わるときは登記も要ります。司法書士に確認してください。","src":"医療法施行令 第5条の13","to":"都道府県(医療法人の担当)","doc":"役員変更の届出、新しい役員の就任承諾書と履歴書"},{"k":"mayaku2","t":"前の医師の麻薬の業務廃止の届出か、免許証の記載事項の変更の届出(免許証を添える)","when":"15日以内","d":15,"from":"end","only":"前の医師に麻薬の免許があるとき","who":"前の管理者","note":"同じ都道府県の別の施設へ移るだけなら、廃止ではなく変更の届出になる場合があります。","src":"麻薬及び向精神薬取締法 第7条第1項、第9条第1項","to":"都道府県の薬務担当(麻薬)","doc":"業務廃止の届出か記載事項の変更届、免許証"},{"k":"others","t":"難病・自立支援医療・労災・介護保険など、管理者名を届けている制度に変更を出す","when":"制度ごとに確認","who":"医事","to":"制度ごとの窓口","doc":"様式と添付は窓口に確認"},{"k":"johou","t":"医療機能情報(ナビイ)の管理者名を直す","when":"速やかに","who":"事務長","src":"医療法 第6条の3第2項"}]},{"type":"checks","title":"院内と外の表示","items":[{"k":"keiji","t":"院内の掲示(管理者・医師の氏名、診療日・診療時間)を差し替える","when":"替わる日","d":0,"who":"事務長","src":"医療法 第14条の2第1項"},{"k":"web","t":"Web サイト、診察券、封筒、同意書・計画書のひな形の医師名を直す","when":"替わる日","d":0,"who":"事務長"},{"k":"anzen","t":"医療安全・感染・医薬品・医療機器の責任者の名前を直す","when":"替わる日","d":0,"who":"院長"}]}]}</script>
   
   
 <section id="example"><h2>記入例</h2>

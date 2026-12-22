@@ -30,6 +30,18 @@ export const addMonths = (s, n) => {
   const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   return iso(new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last))));
 };
+/* 「n か月以内」の末日。初日は数えず(民法140条)、翌日から暦で数える(民法143条)。
+   起算日に応当する日の前日まで。応当する日がない月は、その月の末日。
+   例: 2/28 の出来事の1か月以内は、3/1 から数えて 3/31。4/30 なら 5/31 */
+export const monthsWithin = (s, n) => {
+  const start = parseDate(addDays(s, 1));
+  if (!start) return '';
+  const y = start.getUTCFullYear(); const m = start.getUTCMonth() + n; const day = start.getUTCDate();
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return iso(new Date(Date.UTC(y, m, day > last ? last : day - 1)));
+};
+/* 「n か月前まで」: 期限の日と基準日の間を丸 n か月空ける早いほう。同じ日の前日(4/1 の6か月前までは 9/30) */
+export const monthsBefore = (s, n) => addDays(addMonths(s, -n), -1);
 /* 基準日から期限の日を出す。「10日以内」は基準日の翌日から数えて10日目 */
 export const dueOf = (item, base) => {
   if (!parseDate(base)) return '';
@@ -37,7 +49,9 @@ export const dueOf = (item, base) => {
     const first = addMonths(base.slice(0, 8) + '01', 1);
     return first.slice(0, 8) + String(item.nextMonth).padStart(2, '0');
   }
-  if (Number.isInteger(item.m)) return addMonths(base, item.m);
+  /* 「以内」の期限は民法の数え方。前もって済ませる目安(負の月)と「3か月後」は暦の同じ日 */
+  if (Number.isInteger(item.m) && item.m < 0 && /前まで|より前/.test(item.when || '')) return monthsBefore(base, -item.m);
+  if (Number.isInteger(item.m)) return item.m > 0 && /以内/.test(item.when || '') ? monthsWithin(base, item.m) : addMonths(base, item.m);
   if (Number.isInteger(item.d)) return addDays(base, item.d);
   return '';
 };
@@ -50,6 +64,14 @@ export const dueIn = (model, state, item) => dueOf(item, item.from === 'end' ? e
 export const dateLabel = (s) => {
   const d = parseDate(s);
   return d ? `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}(${'日月火水木金土'[d.getUTCDay()]})` : '';
+};
+
+/* 画面の期限に添える曜日。祝日は判定しない */
+export const dowLabel = (s) => {
+  const d = parseDate(s);
+  if (!d) return '';
+  const w = d.getUTCDay();
+  return `(${'日月火水木金土'[w]})${w === 0 || w === 6 ? ' 土日です。窓口の扱いを確認' : ''}`;
 };
 
 /* ---- 端末に置くデータ ----
@@ -76,7 +98,7 @@ export function parseState(raw) {
   }
   for (const [k, v] of Object.entries(isObj(j.fields) ? j.fields : {})) if (typeof v === 'string') s.fields[k] = v;
   for (const [k, v] of Object.entries(isObj(j.tables) ? j.tables : {})) {
-    if (Array.isArray(v)) s.tables[k] = v.filter(isObj).map((r) => Object.fromEntries(Object.entries(r).map(([a, b]) => [a, str(b)])));
+    if (Array.isArray(v)) s.tables[k] = withIds(v.filter(isObj).map((r) => Object.fromEntries(Object.entries(r).map(([a, b]) => [a, str(b)]))));
   }
   return { ok: true, state: s };
 }
@@ -85,8 +107,68 @@ export const rowFilled = (r) => !!r && !!(r.c || r.d || r.o || r.m || r.n);
 export const isEmptyState = (s) => !s.base && !s.end && !Object.values(s.rows).some(rowFilled)
   && !Object.values(s.fields).some(Boolean) && !Object.keys(s.tables).length;
 
+/* 表の行には固有の id(_id)を持たせ、合わせるときは位置ではなく id で突き合わせる。
+   id の無い以前の記録と初めからある行は、並び順の id(s0, s1 …)を付ける。どのタブで読んでも同じになる */
+export const newRowId = () => 'n' + Math.random().toString(36).slice(2, 10);
+const withIds = (rows) => {
+  const used = new Set();
+  return rows.map((r, i) => {
+    let id = r._id || `s${i}`;
+    while (used.has(id)) id += '+';
+    used.add(id);
+    return { ...r, _id: id };
+  });
+};
+
+/* a は最後に合わせた版、b は自分、c は相手。
+   行を足すのはどちらも残す。消した行は、もう一方が直していなければ消える。直していれば残して知らせる。
+   同じ欄を両方が直したら自分の字を残し、相手の行を下に写して知らせる。並び順は、自分が並べ替えていれば自分の順 */
+function mergeTable(id, a, b, c, defs, notes) {
+  if (!a && !b && !c) return undefined;
+  /* 片方が表ごと消し(記入を消す)、もう片方が何も直していなければ、消えたままにする */
+  const kept = JSON.stringify(a);
+  if (a && ((!c && JSON.stringify(b) === kept) || (!b && JSON.stringify(c) === kept))) return undefined;
+  const def = defs.find((t) => t.id === id);
+  const d = def ? defaultRows(def) : [];
+  const [was, mine, theirs] = [a, b, c].map((x) => withIds(x || d));
+  const cols = [...new Set([...d, ...was, ...mine, ...theirs].flatMap(Object.keys))].filter((f) => f !== '_id');
+  const same = (x, y) => cols.every((f) => (x[f] || '') === (y[f] || ''));
+  const [A, B, C] = [was, mine, theirs].map((rows) => new Map(rows.map((r) => [r._id, r])));
+  const out = new Map(); /* id → 残す行(相手の写しがあれば2行) */
+  for (const k of new Set([...A.keys(), ...B.keys(), ...C.keys()])) {
+    const x = A.get(k); const y = B.get(k); const z = C.get(k);
+    if (!y && !z) continue; /* 両方が消した */
+    if (x && (!y || !z)) {
+      const left = y || z;
+      if (left && !same(x, left)) { out.set(k, [left]); notes.push(id); }
+      continue;
+    }
+    if (!y || !z) { out.set(k, [y || z]); continue; }
+    const v = { _id: k }; let clash = false;
+    for (const f of cols) {
+      const [p, q, r] = [x ? x[f] || '' : '', y[f] || '', z[f] || ''];
+      v[f] = q === p ? r : q;
+      if (q !== p && r !== p && q !== r) clash = true;
+    }
+    out.set(k, [v]);
+    if (clash) {
+      /* 前に写して、まだ手を付けていない行があれば、それを相手の新しい字に差し替える(打つたびに写しを増やさない) */
+      let id = [...B.keys()].find((i) => i.startsWith(`${k}~`) && !A.has(i) && !C.has(i) && x && same(B.get(i), x));
+      if (id) B.delete(id);
+      else { let n = 2; while (A.has(`${k}~${n}`) || B.has(`${k}~${n}`) || C.has(`${k}~${n}`)) n += 1; id = `${k}~${n}`; }
+      out.get(k).push({ ...z, _id: id });
+      notes.push(id);
+    }
+  }
+  const order = (rows, keys) => rows.map((r) => r._id).filter((k) => keys.has(k)).join();
+  const [first, second] = order(mine, A) === order(was, B) ? [theirs, mine] : [mine, theirs];
+  const rows = [...new Set([...first, ...second].map((r) => r._id))].flatMap((k) => out.get(k) || []);
+  const asDefault = def && rows.length === d.length && rows.every((r, i) => r._id === d[i]._id && same(r, d[i]));
+  return asDefault ? undefined : rows;
+}
+
 /* 二つのタブで同時に直したとき: was(最後に読み書きした内容)から自分が直した欄だけ mine を取り、ほかは theirs を残す */
-export function mergeState(was, mine, theirs) {
+export function mergeState(was, mine, theirs, defs = [], notes = []) {
   const pick = (a, b, c) => (JSON.stringify(b) === JSON.stringify(a) ? c : b);
   const keys = (...o) => [...new Set(o.flatMap((x) => Object.keys(x || {})))];
   const out = { ...emptyState(), base: pick(was.base, mine.base, theirs.base), end: pick(was.end, mine.end, theirs.end), updated: theirs.updated || mine.updated };
@@ -101,9 +183,7 @@ export function mergeState(was, mine, theirs) {
     if (v !== undefined) out.fields[k] = v;
   }
   for (const k of keys(was.tables, mine.tables, theirs.tables)) {
-    const [a, b, c] = [was.tables[k], mine.tables[k], theirs.tables[k]];
-    const same = a && b && c && a.length === b.length && b.length === c.length;
-    const v = same ? b.map((r, i) => Object.fromEntries(keys(r, c[i]).map((f) => [f, pick(a[i][f], r[f], c[i][f]) ?? '']))) : pick(a, b, c);
+    const v = mergeTable(k, was.tables[k], mine.tables[k], theirs.tables[k], defs, notes);
     if (v) out.tables[k] = v;
   }
   return out;
@@ -122,7 +202,7 @@ export function orphans(model, state) {
   }
   for (const [k, v] of Object.entries(state.fields)) if (!fields.has(k) && v) out.push([k, v]);
   for (const [k, rows] of Object.entries(state.tables)) {
-    if (!tables.has(k)) rows.forEach((r) => { const v = Object.values(r).filter(Boolean).join(' / '); if (v) out.push([k, v]); });
+    if (!tables.has(k)) rows.forEach((r) => { const v = textOf(r).join(' / '); if (v) out.push([k, v]); });
   }
   return out;
 }
@@ -135,10 +215,11 @@ export const progress = (model, state) => {
 
 export const defaultRows = (b) => {
   const blank = () => Object.fromEntries(b.cols.map((c) => [c.k, '']));
-  return (b.seeds || []).map((s) => ({ ...blank(), ...s })).concat(Array.from({ length: b.rows || 0 }, blank));
+  return withIds((b.seeds || []).map((s) => ({ ...blank(), ...s })).concat(Array.from({ length: b.rows || 0 }, blank)));
 };
 export const tableRows = (b, state) => state.tables[b.id] || defaultRows(b);
-const hasText = (r) => Object.values(r).some(Boolean);
+const textOf = (r) => Object.entries(r).filter(([k, v]) => k !== '_id' && v).map(([, v]) => v);
+const hasText = (r) => textOf(r).length > 0;
 
 /* ---- 持ち出し ---- */
 /* 表計算ソフトで式として動く先頭の文字(= + - @ タブ 改行)は、' を付けて文字にする。
@@ -158,10 +239,10 @@ export function toCsv(model, state) {
     if (b.type === 'letters') continue;
     out.push([], [b.title]);
     if (b.type === 'checks') {
-      out.push(['済', '項目', '期限', '期限の目安', '担当', '担当の目安', 'メモ', '補足', '根拠']);
+      out.push(['済', '項目', '期限', '期限の目安', '担当', '担当の目安', '提出先', '持っていくもの', 'メモ', '補足', '根拠']);
       for (const i of b.items) {
         const r = state.rows[i.k] || {};
-        out.push([r.n ? '該当なし' : r.c ? '済' : '', i.t, r.n ? '' : r.d || dueIn(model, state, i), i.when || '', r.o, i.who || '', r.m, [i.only && `${i.only}だけ。`, i.note].filter(Boolean).join(''), i.src || '']);
+        out.push([r.n ? '該当なし' : r.c ? '済' : '', i.t, r.n ? '' : r.d || dueIn(model, state, i), i.when || '', r.o, i.who || '', i.to || '', i.doc || '', r.m, [i.only && `${i.only}だけ。`, i.note].filter(Boolean).join(''), i.src || '']);
       }
     } else if (b.type === 'fields') {
       out.push(['項目', '記入']);
@@ -190,6 +271,7 @@ export function toText(model, state) {
         const due = dateLabel(r.d || dueIn(model, state, i));
         const tail = [due || i.when, r.o || (i.who ? `担当の目安: ${i.who}` : '')].filter(Boolean).join('・');
         out.push(`${r.c ? '☑' : '□'} ${i.t}${tail ? ` (${tail})` : ''}`);
+        if (i.to) out.push(`   提出先: ${i.to} / 持っていくもの: ${i.doc}`);
         if (r.m) out.push(...r.m.split('\n').map((l) => `   ${l}`));
       }
     } else if (b.type === 'fields') {
@@ -202,6 +284,45 @@ export function toText(model, state) {
   const old = orphans(model, state);
   if (old.length) out.push('', '■ 前の版で記入した項目', ...old.map(([k, v]) => `・${k}: ${v}`));
   return out.join('\n') + '\n';
+}
+
+/* ---- 端末への書き込み ----
+   store は localStorage と同じ形。last は、画面の内容に取り込み済みの保存の原文。
+   ほかのタブが書いていたら先に合わせ、合わせた相手の版を次の基準にする(書き込みに失敗しても、二度は合わせない)。
+   keepBad(raw) は、読めない原文を退避できたら true */
+export function writeSheet(store, key, last, state, defs, keepBad) {
+  const out = { ok: false, state, last, notes: [] };
+  try {
+    const now = store.getItem(key);
+    if (now !== out.last) {
+      const theirs = parseState(now);
+      if (theirs.ok) out.state = mergeState(parseState(out.last).state, out.state, theirs.state, defs, out.notes);
+      else if (!keepBad(now)) return out;
+      out.last = now;
+    }
+    if (isEmptyState(out.state)) { store.removeItem(key); out.last = null; }
+    else {
+      out.state.updated = new Date().toISOString();
+      const next = JSON.stringify(out.state);
+      store.setItem(key, next);
+      out.last = next;
+    }
+    out.ok = true;
+  } catch { /* 呼ぶ側が「保存できていない」と伝える */ }
+  return out;
+}
+
+/* ---- 控え(別の端末へ移す・手元に残す) ---- */
+export const BACKUP_APP = 'bridge-medops';
+export const toBackup = (model, state, unread) => JSON.stringify({ app: BACKUP_APP, sheet: model.id, title: model.title, exported: new Date().toISOString(), state, ...(unread ? { unread } : {}) }, null, 1);
+export function readBackup(text, model) {
+  let j;
+  try { j = JSON.parse(String(text).replace(/^\uFEFF/, '')); } catch { return { ok: false, why: 'この書式の控えではありません' }; }
+  if (!isObj(j) || j.app !== BACKUP_APP || !isObj(j.state)) return { ok: false, why: 'この書式の控えではありません' };
+  if (j.sheet !== model.id) return { ok: false, why: `これは「${str(j.title) || '別の書式'}」の控えです。その書式を開いて読み込んでください` };
+  const r = parseState(JSON.stringify(j.state));
+  if (!r.ok || isEmptyState(r.state)) return { ok: false, why: r.ok ? '控えに記入がありません' : '控えの形式を読み取れません(新しい版で書き出した可能性があります)' };
+  return { ok: true, state: r.state };
 }
 
 /* ---- 検索 ----

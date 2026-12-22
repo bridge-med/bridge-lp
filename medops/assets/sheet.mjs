@@ -4,7 +4,7 @@
    記入した内容は端末のブラウザの中だけに置き、どこへも送らない。
    ================================================================ */
 import {
-  STORE_PREFIX, emptyState, parseState, isEmptyState, rowFilled, orphans, progress, dueIn, endOf, endOdd, mergeState, dateLabel, defaultRows, tableRows, toCsv, toText,
+  STORE_PREFIX, emptyState, parseState, isEmptyState, rowFilled, orphans, progress, dueIn, endOf, endOdd, writeSheet, newRowId, dateLabel, dowLabel, defaultRows, tableRows, toCsv, toText, toBackup, readBackup,
 } from './sheet-core.mjs';
 
 const root = document.getElementById('sheet');
@@ -23,46 +23,53 @@ function start(el, model) {
   let state = emptyState();
   let undo = null;
   let undoUnread = null;
-  let canSave = true;
-  let last = null; /* 最後に読み書きした記録(別のタブが間に書いていないかを見る) */
+  let dirty = false; /* 画面の内容が、まだ端末に保存できていない */
+  let unkept = null; /* 読めない記録のうち、別の名前にまだ写せていないもの。写せるまで上書きしない */
+  let merged = ''; /* 別のタブの行を足した知らせ。次の入力まで残す */
+  let last = null; /* 最後に読み書きした記録(別のタブが間に書いていないかを見る)。保存できたときだけ進める */
 
+  const retry = $('[data-retry]');
+  const NOT_SAVED = '端末に保存できていません。閉じる前に、控えの書き出し・CSV・印刷で残してください。';
   const tell = (msg, withUndo) => { say.textContent = msg; undoBtn.hidden = !withUndo; if (!withUndo) undo = null; };
+  const setDirty = (v) => { dirty = v; retry.hidden = !v; };
 
-  /* ---- 読み書き ---- */
+  /* ---- 読み書き。save は保存できたら true ---- */
+  const keep = (raw) => { try { localStorage.setItem(unreadKey, raw); unkept = null; } catch { unkept = raw; } return unkept === null; };
   const load = () => {
     let raw = null;
-    try { raw = localStorage.getItem(key); } catch { canSave = false; }
+    try { raw = localStorage.getItem(key); } catch { setDirty(true); tell(NOT_SAVED); return; }
     const r = parseState(raw);
-    if (!r.ok) {
-      /* 読めない記録は消さない。別の名前に写せたときだけ、新しい記録で上書きする */
-      try { localStorage.setItem(unreadKey, raw); } catch { canSave = false; }
-      tell('前の記録を読み取れませんでした。元の記録は端末に残したまま、新しく始めます。');
-    }
-    state = r.state; last = r.ok ? raw : null;
+    state = r.state; last = raw;
+    if (r.ok) return;
+    /* 読めない記録は消さない。別の名前に写せたときだけ、新しい記録で上書きする */
+    if (keep(raw)) tell('前の記録を読み取れませんでした。元の記録は端末に残したまま、新しく始めます。');
+    else { setDirty(true); tell('前の記録を読み取れず、控えを作る空きもありません。元の記録は変えていません。' + NOT_SAVED); }
   };
   const save = () => {
-    if (canSave) {
-      try {
-        /* 知らせが届く前に別のタブが書いていたら、その内容に自分が直した欄を重ねる */
-        const now = localStorage.getItem(key);
-        if (now !== last && parseState(now).ok) { state = mergeState(parseState(last).state, state, parseState(now).state); paint(); }
-        if (isEmptyState(state)) { localStorage.removeItem(key); last = null; }
-        else { state.updated = new Date().toISOString(); last = JSON.stringify(state); localStorage.setItem(key, last); }
-        tell('この端末に保存しました');
-        return;
-      } catch { /* 下で伝える */ }
-    }
-    tell('この端末に保存できません。閉じる前に、CSV か印刷で残してください。');
+    let ok = false;
+    try {
+      if (unkept === null || keep(unkept)) {
+        const r = writeSheet(localStorage, key, last, state, tables, keep);
+        const moved = r.state !== state;
+        state = r.state; last = r.last; ok = r.ok;
+        if (moved) paint();
+        if (r.notes.length) merged = '別のタブの内容と合わせました。表に行の重なりや、消したはずの行がないか確かめてください';
+      }
+    } catch { /* localStorage に触れない端末 */ }
+    setDirty(!ok);
+    tell(ok ? merged || 'この端末に保存しました' : NOT_SAVED);
+    return ok;
   };
   let timer = 0;
   const saveSoon = () => { clearTimeout(timer); timer = setTimeout(() => { timer = 0; save(); }, 400); };
   const flush = () => { if (timer) { clearTimeout(timer); timer = 0; save(); } };
   window.addEventListener('pagehide', flush);
+  window.addEventListener('beforeunload', (e) => { flush(); if (dirty && !isEmptyState(state)) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
   /* 同じ書式を別のタブで直したら読み直す。まだ保存していない自分の入力があれば、それを重ねて保存する */
   window.addEventListener('storage', (e) => {
     if (e.key !== key) return;
-    if (timer) { flush(); return; }
+    if (timer || dirty) { clearTimeout(timer); timer = 0; save(); return; }
     const raw = localStorage.getItem(key); const r = parseState(raw);
     if (!r.ok) return;
     state = r.state; last = raw; paint();
@@ -74,11 +81,13 @@ function start(el, model) {
   const setVal = (n, v) => { if (n.value !== v) n.value = v; grow(n); };
   const row = (k) => (state.rows[k] = state.rows[k] || { c: 0, d: '', o: '', m: '' });
 
+  const paintDow = (li) => { const d = dowLabel($('[data-f="d"]', li).value); const o = $('[data-dow]', li); if (o) o.textContent = d; };
   const paintDue = (li) => {
     const i = items.get(li.dataset.k); const r = state.rows[i.k] || {};
     const auto = dueIn(model, state, i);
     const n = $('[data-f="d"]', li);
     setVal(n, r.d || auto);
+    paintDow(li);
     li.classList.toggle('is-own', !!r.d && r.d !== auto);
   };
   const paintEnd = () => {
@@ -150,7 +159,7 @@ function start(el, model) {
       const li = n.closest('.sc'); const r = row(li.dataset.k); const f = n.dataset.f;
       if (f === 'c') { r.c = n.checked ? 1 : 0; li.classList.toggle('is-done', n.checked); paintCount(); }
       else if (f === 'n') { if (n.checked) r.n = 1; else delete r.n; li.classList.toggle('is-na', n.checked); paintCount(); }
-      else if (f === 'd') { r.d = n.value === dueIn(model, state, items.get(li.dataset.k)) ? '' : n.value; li.classList.toggle('is-own', !!r.d); }
+      else if (f === 'd') { r.d = n.value === dueIn(model, state, items.get(li.dataset.k)) ? '' : n.value; li.classList.toggle('is-own', !!r.d); paintDow(li); }
       else { r[f] = n.value; grow(n); }
       if (!rowFilled(r)) delete state.rows[li.dataset.k];
     } else if (n.dataset.c) {
@@ -158,18 +167,47 @@ function start(el, model) {
       state.tables[b.id] = tableRows(b, state);
       state.tables[b.id][+n.dataset.n][n.dataset.c] = n.value; grow(n);
     } else return;
+    merged = '';
     saveSoon();
   });
 
   el.addEventListener('focusout', (e) => { if (e.target.matches('[data-end]')) paintEnd(); });
 
-  const change = (msg, fn) => { flush(); undoUnread = null; undo = JSON.stringify(state); const keep = undo; fn(); paint(); save(); undo = keep; if (canSave) tell(msg, true); else undoBtn.hidden = false; };
+  /* 消す・戻す・読み込むは、保存できたかで知らせを分ける。どちらでも元に戻せる */
+  const change = (msg, fn) => {
+    flush(); undoUnread = null;
+    const before = JSON.stringify(state);
+    fn(); paint();
+    const ok = save();
+    tell(ok ? msg : `${msg.replace(/。$/, '')}(画面の上だけです)。${NOT_SAVED}`, true);
+    undo = before;
+  };
+  const unreadNow = () => { try { return localStorage.getItem(unreadKey); } catch { return unkept; } };
+  const download = (blob, name) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  const importFile = async (file) => {
+    let r;
+    try { r = file.size > 2e6 ? { ok: false, why: 'この書式の控えではありません' } : readBackup(await file.text(), model); } catch { r = { ok: false, why: 'ファイルを読めませんでした' }; }
+    if (!r.ok) { tell(`${r.why}。いまの記入は変えていません。`); return; }
+    flush();
+    if (!isEmptyState(state) && !window.confirm('いまの記入を、控えの内容に置き換えますか。')) return;
+    change('控えを読み込みました', () => { state = r.state; });
+  };
+  el.addEventListener('change', (e) => {
+    const n = e.target;
+    if (!n.matches('[data-import]')) return;
+    const f = n.files && n.files[0]; n.value = '';
+    if (f) importFile(f);
+  });
 
   el.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.add) {
       const t = tables.find((x) => x.id === b.dataset.add);
-      state.tables[t.id] = [...tableRows(t, state), Object.fromEntries(t.cols.map((c) => [c.k, '']))];
+      state.tables[t.id] = [...tableRows(t, state), { _id: newRowId(), ...Object.fromEntries(t.cols.map((c) => [c.k, ''])) }];
       paintTable(t); save();
       const rows = $$('.st-row', tableEl(t.id)); $('textarea', rows[rows.length - 1]).focus();
     } else if (b.dataset.del) {
@@ -177,18 +215,24 @@ function start(el, model) {
       change('1行消しました', () => { state.tables[t.id] = tableRows(t, state).filter((_, n) => n !== +b.dataset.del); });
       $('[data-add]', box).focus();
     } else if ('clear' in b.dataset) {
-      let unread = null;
-      try { unread = localStorage.getItem(unreadKey); } catch { /* 保存できない端末 */ }
+      const unread = unreadNow();
       if (isEmptyState(state) && unread === null) { tell('記入した内容はありません'); return; }
       if (!window.confirm(`この書式に記入した内容${unread === null ? '' : 'と、読み取れなかった前の記録'}を、すべて消しますか。`)) return;
-      change('記入した内容を消しました', () => { state = emptyState(); if (unread !== null) localStorage.removeItem(unreadKey); });
+      change('記入した内容を消しました', () => { state = emptyState(); unkept = null; if (unread !== null) { try { localStorage.removeItem(unreadKey); } catch { /* 下の save が伝える */ } } });
       undoUnread = unread;
     } else if ('undo' in b.dataset) {
       if (undo) {
-        state = parseState(undo).state; paint(); save();
-        if (undoUnread !== null) { try { localStorage.setItem(unreadKey, undoUnread); } catch { /* 上の save が伝える */ } undoUnread = null; }
-        tell('元に戻しました');
+        state = parseState(undo).state; paint();
+        if (undoUnread !== null) { keep(undoUnread); undoUnread = null; }
+        if (save()) tell('元に戻しました');
+        else tell(`元に戻しました(画面の上だけです)。${NOT_SAVED}`);
       }
+    } else if ('retry' in b.dataset) {
+      clearTimeout(timer); timer = 0; save();
+    } else if ('export' in b.dataset) {
+      flush();
+      download(new Blob([toBackup(model, state, unreadNow())], { type: 'application/json' }), `${model.title}_控え${state.base ? '_' + state.base : ''}.json`);
+      tell('控えを書き出しました。別の端末では、この書式の「控えを読み込む」で開きます');
     } else if ('copy' in b.dataset) {
       flush(); copy(toText(model, state));
     } else if (b.dataset.copyLetter) {
@@ -199,10 +243,7 @@ function start(el, model) {
       change('元の文に戻しました', () => { delete state.fields[k]; });
     } else if ('csv' in b.dataset) {
       flush();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([toCsv(model, state)], { type: 'text/csv;charset=utf-8' }));
-      a.download = `${model.title}${state.base ? '_' + state.base : ''}.csv`;
-      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      download(new Blob([toCsv(model, state)], { type: 'text/csv;charset=utf-8' }), `${model.title}${state.base ? '_' + state.base : ''}.csv`);
       tell('CSV を書き出しました。Excel やスプレッドシートで開けます');
     } else if ('print' in b.dataset) { flush(); window.print(); }
   });
@@ -229,7 +270,6 @@ function start(el, model) {
     const u = new Date(state.updated);
     tell(isNaN(u) ? '前回の記入を開きました' : `${u.getMonth() + 1}/${u.getDate()} に記入した内容を開きました`);
   }
-  if (!canSave && !msg) tell('この端末に保存できません。閉じる前に、CSV か印刷で残してください。');
   el.classList.add('is-ready');
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => $$('textarea').forEach(grow));
   let w = window.innerWidth;
