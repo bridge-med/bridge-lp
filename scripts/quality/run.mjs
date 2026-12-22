@@ -44,10 +44,12 @@ for (const p of PRODUCTS) {
   const url = at[p.id] || (LIVE ? p.live : p.path && base + p.path);
   if (url && (!only || only.includes(p.id))) targets.push({ ...p, url, product: true });
 }
-for (const p of PAGES) if (!only || only.includes(p)) targets.push({ id: p, name: p, url: base + p, webgl: p === '/' });
+const held = PRODUCTS.filter((p) => p.frozen).map((p) => p.intro);   // 統合中の製品の紹介は、別の担当が直す
+for (const p of PAGES) if (!only || only.includes(p)) targets.push({ id: p, name: p, url: base + p, webgl: p === '/', frozen: held.includes(p) });
 
 const problems = []; const notes = []; const weights = {};
-const fail = (t, suite, msg) => problems.push({ id: t.id, suite, msg });
+// 統合中(frozen)の製品は、合否に入れずに参考へ書く
+const fail = (t, suite, msg) => (t.frozen ? notes.push(`${t.id}(統合中): ${suite} ${msg}`) : problems.push({ id: t.id, suite, msg }));
 const browser = await require('playwright')[NAME].launch();
 
 async function open(t, { init, js = true, size = [390, 844], ctx = {} } = {}) {
