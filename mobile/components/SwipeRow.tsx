@@ -2,7 +2,8 @@
 // (no extra native deps). A confirmation dialog guards against accidents.
 
 import { useRef } from 'react';
-import { Alert, Animated, PanResponder, StyleSheet, Text, View } from 'react-native';
+import { Animated, PanResponder, StyleSheet, Text, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { spacing } from '../lib/theme';
 import { tapLight } from '../lib/haptics';
 

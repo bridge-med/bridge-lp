@@ -157,12 +157,12 @@ function ModuleSheet({
   const set = (k: string, v: unknown) => setVals((s) => ({ ...s, [k]: v }));
 
   function save() {
-    col.upsert({ id: record?.id ?? singletonId, ...vals } as Partial<GenericRecord>);
-    onClose();
+    // 保存できなければ閉じない(入力を残す)
+    col.upsert({ id: record?.id ?? singletonId, ...vals } as Partial<GenericRecord>).then(onClose, () => {});
   }
   function del() {
-    if (record) col.remove(record.id);
-    onClose();
+    if (!record) return onClose();
+    col.remove(record.id).then(onClose, () => {});
   }
 
   return (

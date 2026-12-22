@@ -1,7 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, Switch, Text, View, Platform } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { BlockHeader } from '../../components/BlockHeader';
 import { CategoryEditSheet } from '../../components/CategoryPicker';
 import { Picker } from '../../components/Picker';
@@ -10,7 +11,9 @@ import { ThemePicker } from '../../components/ThemePicker';
 import { useColors } from '../../components/ThemeProvider';
 import { Button, Card, Chip, Field, SectionTitle } from '../../components/ui';
 import { PROFESSIONS, PURPOSES, ROLES } from '../../lib/constants';
+import { aiBackendEnabled } from '../../lib/backend';
 import { useCoins } from '../../lib/credits';
+import { todayKey } from '../../lib/date';
 import { buildExport, careerOutputs, clearAll, importBundle, quickMemos, reflections, tasks, workLogs } from '../../lib/data';
 import { cancelDaily, isNotifSupported, requestPermission, scheduleDaily } from '../../lib/notifications';
 import { prefs, usePrefs } from '../../lib/prefs';
@@ -34,7 +37,7 @@ export default function SettingsScreen() {
   useCollection(careerOutputs);
   const coins = useCoins();
   const c = useColors();
-  const { profession, role, purpose, reminderEnabled, reminderHour, reminderMinute } = usePrefs();
+  const { profession, role, purpose, reminderEnabled, reminderHour, reminderMinute, aiOff } = usePrefs();
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
@@ -60,8 +63,19 @@ export default function SettingsScreen() {
   }
 
   async function onExport() {
+    const json = JSON.stringify(buildExport(), null, 2);
+    if (Platform.OS === 'web') {
+      // Web の共有機能は使えない端末が多いので、ファイルとして保存する
+      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `careerlog-backup-${todayKey()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return;
+    }
     try {
-      await Share.share({ message: JSON.stringify(buildExport(), null, 2), title: 'BRIDGE Worklog バックアップ' });
+      await Share.share({ message: json, title: 'BRIDGE Worklog バックアップ' });
     } catch {
       // cancelled
     }
@@ -79,7 +93,7 @@ export default function SettingsScreen() {
   function onClear() {
     Alert.alert('全データを削除', '仕事ログ・メモ・タスク・振り返りをすべて削除します。取り消せません。', [
       { text: 'キャンセル', style: 'cancel' },
-      { text: '削除する', style: 'destructive', onPress: () => void clearAll() },
+      { text: '削除する', style: 'destructive', onPress: () => void clearAll().catch(() => Alert.alert('削除できませんでした', 'ブラウザや端末の設定を確かめて、もう一度試してください。')) },
     ]);
   }
 
@@ -121,8 +135,32 @@ export default function SettingsScreen() {
             <Text style={[type.title, { color: c.good }]}>安心して使えます</Text>
           </View>
           <Text style={[type.body, { color: colors.text2, marginTop: spacing.xs }]}>
-            アカウント不要 / 広告なし / 端末内保存。オフラインでも利用できます。AIはアプリ内で完結し、面倒な設定は不要です。
+            アカウント不要 / 広告なし / 記録は端末内に保存。オフラインでも記録できます。AI の機能を使うときだけ、送る内容を見せ、選んだ場合に外部へ送ります。
           </Text>
+        </Card>
+      </View>
+
+      <View>
+        <SectionTitle>外部の AI</SectionTitle>
+        <Card style={{ gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+            <View style={{ flex: 1 }}>
+              <Text style={type.title}>外部の AI に送ることを許可する</Text>
+              <Text style={type.muted}>
+                {aiOff
+                  ? '送りません。「整える」などは端末の中だけで作ります。'
+                  : '送る前に毎回、内容と送り先を見せます。「送る」を選んだときだけ送ります。'}
+                {aiBackendEnabled() ? '' : 'この版には AI の接続先がないため、どちらでも送りません。'}
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="外部の AI に送ることを許可する"
+              value={!aiOff}
+              onValueChange={(v) => void prefs.set({ aiOff: !v }).catch(() => {})}
+              trackColor={{ true: c.primary, false: colors.line2 }}
+              thumbColor="#fff"
+            />
+          </View>
         </Card>
       </View>
 

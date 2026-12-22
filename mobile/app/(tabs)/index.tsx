@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BuddySprite } from '../../components/BuddySprite';
@@ -34,6 +34,9 @@ export default function HomeScreen() {
   const [memoOpen, setMemoOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(false);
 
+  // 書き出した HTML には作った日の日付が入るので、日付は画面を開いてから出す(React #418 を防ぐ)
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const d = parseKey(todayKey());
   const today = todayKey();
   const weekStart = startOfWeekKey();
@@ -83,7 +86,7 @@ export default function HomeScreen() {
           </View>
           <Text style={styles.greeting}>おかえりなさい{userName ? `、${userName}さん` : ''}！</Text>
           <Text style={styles.subtle}>
-            {d.getMonth() + 1}月{d.getDate()}日 {WD[d.getDay()]}曜 — 今日も一歩ずつ、いっしょに
+            {mounted ? `${d.getMonth() + 1}月${d.getDate()}日 ${WD[d.getDay()]}曜 — ` : ''}今日も一歩ずつ、いっしょに
           </Text>
         </View>
 

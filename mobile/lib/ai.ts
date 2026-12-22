@@ -1,13 +1,15 @@
-// AI helpers. When the managed backend is configured (lib/backend.ts) these
-// call the server (developer key, server-side prompts). Otherwise they fall
-// back to offline previews so the app is fully usable without a backend.
+// AI helpers. 外部へ送るのは、利用者がその都度「送る」を選んだときだけ
+// (lib/backend.ts の sendIfApproved)。それ以外は端末の中だけで作る。
 
 import { CAREER_OUTPUTS, type CareerOutputType } from './constants';
-import { aiBackendEnabled, BackendError, callBackend } from './backend';
+import { BackendError, sendIfApproved, type Approve } from './backend';
 import { formatDateJa, todayKey } from './date';
 import type { Profile, ReflectionContent, WorkLog } from './types';
 
 export class AiError extends Error {}
+
+/** null は「やめる」。sent は外部の AI が作ったかどうか */
+export type Generated<T> = { value: T; sent: boolean } | null;
 
 function wrap(e: unknown): AiError {
   if (e instanceof BackendError) return new AiError(e.message);
@@ -34,15 +36,17 @@ export interface DraftTask {
   tags: string[];
 }
 
-export async function extractTasks(dump: string): Promise<DraftTask[]> {
-  if (!aiBackendEnabled()) return localExtractTasks(dump);
+export async function extractTasks(dump: string, approve?: Approve): Promise<Generated<DraftTask[]>> {
   try {
-    const { tasks } = await callBackend<{ tasks: DraftTask[] }>('tasks', { dump, today: todayKey() });
-    return (Array.isArray(tasks) ? tasks : []).map((t) => ({
+    const r = await sendIfApproved<{ tasks: DraftTask[] }>('tasks', { dump, today: todayKey() }, approve);
+    if (!r) return null;
+    if (!r.sent) return { value: localExtractTasks(dump), sent: false };
+    const { tasks } = r.data;
+    return { sent: true, value: (Array.isArray(tasks) ? tasks : []).map((t) => ({
       title: String(t.title ?? '').trim(),
       dueDate: t.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(t.dueDate) ? t.dueDate : null,
       tags: Array.isArray(t.tags) ? t.tags.map((x) => String(x).replace(/^#/, '').trim()).filter(Boolean).slice(0, 3) : [],
-    })).filter((t) => t.title);
+    })).filter((t) => t.title) };
   } catch (e) {
     throw wrap(e);
   }
@@ -59,11 +63,12 @@ export function localExtractTasks(dump: string): DraftTask[] {
 
 // --- Quick memo tidy ---------------------------------------------------------
 
-export async function tidyMemo(input: string): Promise<string> {
-  if (!aiBackendEnabled()) return localTidy(input);
+export async function tidyMemo(input: string, approve?: Approve): Promise<Generated<string>> {
   try {
-    const { text } = await callBackend<{ text: string }>('memo', { input });
-    return cleanText(text?.trim() || localTidy(input));
+    const r = await sendIfApproved<{ text: string }>('memo', { input }, approve);
+    if (!r) return null;
+    if (!r.sent) return { value: localTidy(input), sent: false };
+    return { value: cleanText(r.data.text?.trim() || localTidy(input)), sent: true };
   } catch (e) {
     throw wrap(e);
   }
@@ -99,11 +104,13 @@ function logsToText(logs: WorkLog[]): string {
     .join('\n\n');
 }
 
-export async function generateReflection(logs: WorkLog[]): Promise<ReflectionContent> {
-  if (!aiBackendEnabled()) return mockReflection(logs);
+export async function generateReflection(logs: WorkLog[], approve?: Approve): Promise<Generated<ReflectionContent>> {
   try {
-    const { content } = await callBackend<{ content: Partial<ReflectionContent> }>('reflection', { logsText: logsToText(logs) });
-    return {
+    const r = await sendIfApproved<{ content: Partial<ReflectionContent> }>('reflection', { logsText: logsToText(logs) }, approve);
+    if (!r) return null;
+    if (!r.sent) return { value: mockReflection(logs), sent: false };
+    const { content } = r.data;
+    return { sent: true, value: {
       did: cleanText(content.did ?? ''),
       impressive: cleanText(content.impressive ?? ''),
       issues: cleanText(content.issues ?? ''),
@@ -111,7 +118,7 @@ export async function generateReflection(logs: WorkLog[]): Promise<ReflectionCon
       next: cleanText(content.next ?? ''),
       strengths: cleanText(content.strengths ?? ''),
       achievements: cleanText(content.achievements ?? ''),
-    };
+    } };
   } catch (e) {
     throw wrap(e);
   }
@@ -136,12 +143,16 @@ function mockReflection(logs: WorkLog[]): ReflectionContent {
 
 // --- Career output -----------------------------------------------------------
 
-export async function generateCareerOutput(logs: WorkLog[], outputType: CareerOutputType, profile: Profile): Promise<string> {
-  if (!aiBackendEnabled()) return mockCareerOutput(logs, outputType, profile);
+export async function generateCareerOutput(logs: WorkLog[], outputType: CareerOutputType, profile: Profile, approve?: Approve): Promise<Generated<string>> {
   const label = CAREER_OUTPUTS.find((o) => o.key === outputType)?.label ?? '';
+  // サーバーが使うのは職種と立場だけなので、それ以外は送らない
+  const input = { label, profile: { profession: profile.profession, role: profile.role }, logsText: logsToText(logs) };
   try {
-    const { text } = await callBackend<{ text: string }>('career', { label, profile, logsText: logsToText(logs) });
-    return cleanText(text?.trim() || mockCareerOutput(logs, outputType, profile));
+    const r = await sendIfApproved<{ text: string }>('career', input, approve);
+    if (!r) return null;
+    const local = () => mockCareerOutput(logs, outputType, profile);
+    if (!r.sent) return { value: local(), sent: false };
+    return { value: cleanText(r.data.text?.trim() || local()), sent: true };
   } catch (e) {
     throw wrap(e);
   }
@@ -168,11 +179,12 @@ function mockCareerOutput(logs: WorkLog[], outputType: CareerOutputType, profile
 
 // --- Work-style / personality analysis --------------------------------------
 
-export async function generateWorkStyle(material: string): Promise<string> {
-  if (!aiBackendEnabled()) return localWorkStyle(material);
+export async function generateWorkStyle(material: string, approve?: Approve): Promise<Generated<string>> {
   try {
-    const { text } = await callBackend<{ text: string }>('workstyle', { material });
-    return cleanText(text?.trim() || localWorkStyle(material));
+    const r = await sendIfApproved<{ text: string }>('workstyle', { material }, approve);
+    if (!r) return null;
+    if (!r.sent) return { value: localWorkStyle(material), sent: false };
+    return { value: cleanText(r.data.text?.trim() || localWorkStyle(material)), sent: true };
   } catch (e) {
     throw wrap(e);
   }
