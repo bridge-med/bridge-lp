@@ -398,7 +398,7 @@
       if (act === 'skip') { state.answers[step] = ''; save(); return advance(); }
       if (act === 'share') return share();
       if (act === 'print') return window.print();
-      if (act === 'restart') { town = null; state = { step: 'intro', answers: {} }; save(); return go('profession'); }
+      if (act === 'restart') { if (!window.confirm('この結果と、書いた答えを消してやり直します。残すときは、先に印刷かPDFで保存してください。よろしいですか。')) return; town = null; state = { step: 'intro', answers: {} }; save(); return go('profession'); }
       const id = btn.dataset.opt;
       if (id) choose(el, step, id);
     });
@@ -470,7 +470,7 @@
     const ta = document.createElement('textarea');
     ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした。お手数ですが手動で選択してください'); }
+    try { if (!document.execCommand('copy')) throw new Error('copy'); done(); } catch (e) { toast('コピーできませんでした。残すときは、印刷・PDFで保存してください'); }
     ta.remove();
   }
   let toastTimer = null;
