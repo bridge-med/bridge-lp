@@ -1,12 +1,13 @@
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { BlockHeader } from '../components/BlockHeader';
 import { useColors } from '../components/ThemeProvider';
 import { Button, Card, Chip, EmptyState } from '../components/ui';
 import { AiError, generateCareerOutput } from '../lib/ai';
 import { CAREER_OUTPUTS, type CareerOutputType } from '../lib/constants';
-import { credits, GEN_COST_HEAVY, useCoins } from '../lib/credits';
+import { useAiSend } from '../lib/consent';
+import { GEN_COST_HEAVY, useCoins } from '../lib/credits';
 import { careerOutputs, workLogs } from '../lib/data';
 import { formatDateJa } from '../lib/date';
 import { usePrefs } from '../lib/prefs';
@@ -23,6 +24,7 @@ export default function CareerScreen() {
   const [outputType, setOutputType] = useState<CareerOutputType>('resume');
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const ai = useAiSend(GEN_COST_HEAVY);
 
   const sortedLogs = useMemo(() => [...logs].sort((a, b) => (a.date < b.date ? 1 : -1)), [logs]);
   const sortedOutputs = useMemo(() => [...outputs].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)), [outputs]);
@@ -32,30 +34,28 @@ export default function CareerScreen() {
   }
 
   async function generate() {
+    if (busy) return;
     const chosen = sortedLogs.filter((l) => selected.includes(l.id));
     if (chosen.length === 0) {
       Alert.alert('ログを選択してください', '変換のもとにする仕事ログを1つ以上選んでください。');
       return;
     }
-    if (!(await credits.spend(GEN_COST_HEAVY))) {
-      Alert.alert('コインが足りません', '生成には2コイン必要です。', [
-        { text: '閉じる', style: 'cancel' },
-        { text: 'コインを見る', onPress: () => router.push('/coins') },
-      ]);
-      return;
-    }
     setBusy(true);
     try {
-      const content = await generateCareerOutput(chosen, outputType, { profession, role, purpose });
-      await careerOutputs.upsert({
-        outputType,
-        sourceLogIds: chosen.map((l) => l.id),
-        content,
-        aiGenerated: true,
-      } as Partial<CareerOutput>);
-      setSelected([]);
+      const r = await generateCareerOutput(chosen, outputType, { profession, role, purpose }, ai.approve);
+      if (!r) return;
+      try {
+        await careerOutputs.upsert({
+          outputType,
+          sourceLogIds: chosen.map((l) => l.id),
+          content: r.value,
+          aiGenerated: r.sent,
+        } as Partial<CareerOutput>);
+        setSelected([]);
+      } catch {
+        ai.approve.failed();
+      }
     } catch (e) {
-      void credits.add(GEN_COST_HEAVY); // refund on failure
       Alert.alert('生成に失敗', e instanceof AiError ? e.message : '予期しないエラーが発生しました。');
     } finally {
       setBusy(false);
@@ -101,9 +101,9 @@ export default function CareerScreen() {
           <Text style={type.muted}>生成しています…</Text>
         </View>
       ) : (
-        <Button label="生成する（2コイン）" onPress={generate} disabled={selected.length === 0} />
+        <Button label="生成する" onPress={generate} disabled={selected.length === 0} />
       )}
-      <Text style={type.muted}>選んだ仕事ログから下書きを生成します。1回2コイン・残り {coins} コイン。</Text>
+      <Text style={type.muted}>選んだ仕事ログから下書きを作ります。外部の AI に送るときだけ2コイン・残り {coins} コイン。</Text>
 
       {sortedOutputs.length > 0 ? (
         <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
@@ -128,6 +128,7 @@ export default function CareerScreen() {
         </View>
       ) : null}
       </View>
+      {ai.dialog}
     </ScrollView>
   );
 }

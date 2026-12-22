@@ -17,8 +17,46 @@ export function aiBackendEnabled(): boolean {
   return !!backendUrl();
 }
 
+export type Choice = 'send' | 'local' | 'cancel';
+
+/** 送る直前に利用者へ見せて選んでもらう側(lib/consent.tsx) */
+export interface Approve {
+  ask(req: { kind: string; input: Record<string, unknown> }): Promise<Choice>;
+  /** 送ったのに結果を使えなかったとき(コインを戻す) */
+  failed(): void;
+}
+
+let inFlight = false;
+
+/**
+ * 外部へ送る唯一の入口。利用者が「送る」を選んだときだけ、画面に見せた input をそのまま送る。
+ * null は「やめる」か、送信中の二重の操作。sent:false は端末の中で作る。
+ */
+export async function sendIfApproved<T>(
+  kind: string,
+  input: Record<string, unknown>,
+  approve: Approve | undefined,
+): Promise<{ sent: true; data: T } | { sent: false } | null> {
+  if (!aiBackendEnabled() || !approve) return { sent: false };
+  if (inFlight) return null;
+  inFlight = true;
+  try {
+    const choice = await approve.ask({ kind, input });
+    if (choice === 'cancel') return null;
+    if (choice === 'local') return { sent: false };
+    try {
+      return { sent: true, data: await post<T>(kind, input) };
+    } catch (e) {
+      approve.failed();
+      throw e;
+    }
+  } finally {
+    inFlight = false;
+  }
+}
+
 /** POST { kind, input } to the backend and return its JSON body. */
-export async function callBackend<T>(kind: string, input: unknown): Promise<T> {
+async function post<T>(kind: string, input: unknown): Promise<T> {
   const url = backendUrl();
   if (!url) throw new BackendError('backend not configured');
 

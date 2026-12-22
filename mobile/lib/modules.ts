@@ -166,6 +166,14 @@ export async function importModules(data: Record<string, GenericRecord[]> | unde
   await Promise.all(MODULES.map((m) => moduleCollection(m.key).replaceAll(Array.isArray(data[m.key]) ? data[m.key] : [])));
 }
 
+export function moduleNames(): string[] {
+  return MODULES.map((m) => moduleCollection(m.key).name);
+}
+
+export async function reloadModules(): Promise<void> {
+  await Promise.all(MODULES.map((m) => moduleCollection(m.key).reload()));
+}
+
 export async function clearModules(): Promise<void> {
   await Promise.all(MODULES.map((m) => moduleCollection(m.key).clear()));
 }

@@ -4,7 +4,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { newId, nowIso } from './id';
-import { readCollection, writeCollection, clearCollection } from './storage';
+import { readCollection, writeCollection, clearCollection, notifySaveFailed } from './storage';
 import type { BaseRecord } from './types';
 
 type Listener = () => void;
@@ -46,49 +46,67 @@ export class Collection<T extends BaseRecord> {
     return this.loadPromise;
   }
 
-  private async persist() {
-    await writeCollection(this.name, this.items);
-    this.emit();
+  private queue: Promise<unknown> = Promise.resolve();
+
+  /**
+   * 変更は1つずつ、保存してから画面へ反映する。
+   * 書く直前に読み直すので、別のタブで足した記録は消えない。
+   * 失敗したら知らせて例外にする(呼び出し側は入力の画面を閉じない)。
+   */
+  private mutate(change: (items: T[]) => T[]): Promise<void> {
+    const run = this.queue.then(async () => {
+      try {
+        const next = change(await readCollection<T>(this.name));
+        await writeCollection(this.name, next);
+        this.items = next;
+        this.loaded = true;
+        this.emit();
+      } catch (e) {
+        notifySaveFailed();
+        throw e;
+      }
+    });
+    this.queue = run.catch(() => {});
+    return run;
   }
 
   /** Insert (when no id) or update an existing record by id. Returns the saved record. */
   async upsert(input: Partial<T>): Promise<T> {
     const ts = nowIso();
-    if (input.id) {
-      const idx = this.items.findIndex((it) => it.id === input.id);
+    const id = input.id ?? newId();
+    let saved!: T;
+    await this.mutate((items) => {
+      const idx = items.findIndex((it) => it.id === id);
       if (idx >= 0) {
-        const updated = { ...this.items[idx], ...input, updatedAt: ts } as T;
-        this.items = [...this.items.slice(0, idx), updated, ...this.items.slice(idx + 1)];
-        await this.persist();
-        return updated;
+        saved = { ...items[idx], ...input, updatedAt: ts } as T;
+        return [...items.slice(0, idx), saved, ...items.slice(idx + 1)];
       }
-    }
-    const created = {
-      ...input,
-      id: input.id ?? newId(),
-      createdAt: ts,
-      updatedAt: ts,
-    } as T;
-    this.items = [created, ...this.items];
-    await this.persist();
-    return created;
+      saved = { ...input, id, createdAt: ts, updatedAt: ts } as T;
+      return [saved, ...items];
+    });
+    return saved;
   }
 
   async remove(id: string): Promise<void> {
-    this.items = this.items.filter((it) => it.id !== id);
-    await this.persist();
+    await this.mutate((items) => items.filter((it) => it.id !== id));
   }
 
   /** Replace the whole collection (used by import). */
   async replaceAll(items: T[]): Promise<void> {
-    this.items = items;
-    await this.persist();
+    await this.mutate(() => items);
   }
 
   async clear(): Promise<void> {
+    await clearCollection(this.name);
     this.items = [];
     this.loaded = true;
-    await clearCollection(this.name);
+    this.emit();
+  }
+
+  /** 保存されている中身を読み直す(別のタブの変更、読み込みの取り消し) */
+  async reload(): Promise<void> {
+    this.items = await readCollection<T>(this.name);
+    this.loaded = true;
     this.emit();
   }
 }

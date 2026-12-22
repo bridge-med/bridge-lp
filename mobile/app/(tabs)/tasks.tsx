@@ -56,8 +56,10 @@ export default function TasksScreen() {
   }
 
   function removeWithUndo(t: Task) {
-    void tasks.remove(t.id);
-    showToast('削除しました', () => void tasks.upsert(t));
+    tasks.remove(t.id).then(
+      () => showToast('削除しました', () => void tasks.upsert(t)),
+      () => {},
+    );
   }
 
   function addToQuad(q: Quadrant) {
@@ -134,8 +136,12 @@ export default function TasksScreen() {
         } as Partial<Task>);
       }
     }
-    void tasks.upsert({ id: t.id, status: toDone ? 'done' : 'todo', doneAt: toDone ? new Date().toISOString() : null } as Partial<Task>);
-    if (toDone) showToast('完了にしました', () => void tasks.upsert({ id: t.id, status: t.status, doneAt: t.doneAt } as Partial<Task>));
+    tasks.upsert({ id: t.id, status: toDone ? 'done' : 'todo', doneAt: toDone ? new Date().toISOString() : null } as Partial<Task>).then(
+      () => {
+        if (toDone) showToast('完了にしました', () => void tasks.upsert({ id: t.id, status: t.status, doneAt: t.doneAt } as Partial<Task>));
+      },
+      () => {},
+    );
   }
 
   function edit(t: Task) {

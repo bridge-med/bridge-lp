@@ -1,9 +1,11 @@
 import { Feather } from '@expo/vector-icons';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { router } from 'expo-router';
 import { AiError, tidyMemo } from '../lib/ai';
-import { credits, GEN_COST } from '../lib/credits';
+import { useAiSend } from '../lib/consent';
+import { GEN_COST } from '../lib/credits';
 import { quickMemos, tasks } from '../lib/data';
 import { progress } from '../lib/progress';
 import { wordbank } from '../lib/wordbank';
@@ -22,6 +24,8 @@ export function QuickMemoSheet({ visible, memo, onClose }: { visible: boolean; m
   const [category, setCategory] = useState<string | undefined>(undefined);
   const [seed, setSeed] = useState<string | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
+  const ai = useAiSend(GEN_COST);
+  const busy = useRef(false);
 
   const key = (visible ? 'open' : 'closed') + ':' + (memo?.id ?? 'new');
   if (key !== seed && visible) {
@@ -32,22 +36,28 @@ export function QuickMemoSheet({ visible, memo, onClose }: { visible: boolean; m
   }
 
   async function runAi() {
-    if (!content.trim()) return;
-    if (!(await credits.spend(GEN_COST))) {
-      Alert.alert('コインが足りません', 'AIで整えるにはコインが必要です。', [
-        { text: '閉じる', style: 'cancel' },
-        { text: 'コインを見る', onPress: () => router.push('/coins') },
-      ]);
-      return;
-    }
+    if (!content.trim() || aiBusy) return;
     setAiBusy(true);
     try {
-      setContent(await tidyMemo(content));
+      const r = await tidyMemo(content, ai.approve);
+      if (r) setContent(r.value);
     } catch (e) {
-      void credits.add(GEN_COST); // refund on failure
       Alert.alert('整理に失敗', e instanceof AiError ? e.message : '予期しないエラーが発生しました。');
     } finally {
       setAiBusy(false);
+    }
+  }
+
+  // 保存に失敗したら閉じない(入力を残す)。知らせは保存の側が出す
+  async function once(work: () => Promise<void>) {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      await work();
+    } catch {
+      // 画面はそのまま
+    } finally {
+      busy.current = false;
     }
   }
 
@@ -56,51 +66,59 @@ export function QuickMemoSheet({ visible, memo, onClose }: { visible: boolean; m
       onClose();
       return;
     }
-    void quickMemos.upsert({
-      id: memo?.id,
-      content: content.trim(),
-      tags,
-      category,
-      convertedToLogId: memo?.convertedToLogId ?? null,
-    } as Partial<QuickMemo>);
-    if (!memo) void progress.recordActivity('memo');
-    void wordbank.collectFrom(content);
-    onClose();
+    void once(async () => {
+      await quickMemos.upsert({
+        id: memo?.id,
+        content: content.trim(),
+        tags,
+        category,
+        convertedToLogId: memo?.convertedToLogId ?? null,
+      } as Partial<QuickMemo>);
+      if (!memo) void progress.recordActivity('memo');
+      void wordbank.collectFrom(content);
+      onClose();
+    });
   }
   function del() {
-    if (memo) void quickMemos.remove(memo.id);
-    onClose();
+    void once(async () => {
+      if (memo) await quickMemos.remove(memo.id);
+      onClose();
+    });
   }
 
   // Turn this memo into a task (first line = title, rest = memo).
   function toTask() {
     if (!content.trim()) return;
     const lines = content.trim().split('\n');
-    void tasks.upsert({
-      title: lines[0].slice(0, 80),
-      memo: lines.slice(1).join('\n').trim(),
-      status: 'todo',
-      dueDate: null,
-      repeat: 'none',
-      relatedLogId: null,
-      doneAt: null,
-    } as Partial<Task>);
-    void progress.recordActivity('task');
-    onClose();
-    Alert.alert('タスクにしました', '「タスク」タブで期限などを設定できます。');
+    void once(async () => {
+      await tasks.upsert({
+        title: lines[0].slice(0, 80),
+        memo: lines.slice(1).join('\n').trim(),
+        status: 'todo',
+        dueDate: null,
+        repeat: 'none',
+        relatedLogId: null,
+        doneAt: null,
+      } as Partial<Task>);
+      void progress.recordActivity('task');
+      onClose();
+      Alert.alert('タスクにしました', '「タスク」タブで期限などを設定できます。');
+    });
   }
 
   // Promote this memo into a full work log (prefilled in the log editor).
   async function toLog() {
     if (!content.trim()) return;
-    let memoId = memo?.id;
-    if (!memoId) {
-      const saved = await quickMemos.upsert({ content: content.trim(), tags, convertedToLogId: null } as Partial<QuickMemo>);
-      memoId = saved.id;
-      void progress.recordActivity('memo');
-    }
-    onClose();
-    router.push({ pathname: '/log-edit', params: { seed: content.trim(), memoId } });
+    await once(async () => {
+      let memoId = memo?.id;
+      if (!memoId) {
+        const saved = await quickMemos.upsert({ content: content.trim(), tags, convertedToLogId: null } as Partial<QuickMemo>);
+        memoId = saved.id;
+        void progress.recordActivity('memo');
+      }
+      onClose();
+      router.push({ pathname: '/log-edit', params: { seed: content.trim(), memoId } });
+    });
   }
 
   return (
@@ -122,6 +140,7 @@ export function QuickMemoSheet({ visible, memo, onClose }: { visible: boolean; m
           </View>
         )}
       </Pressable>
+      {ai.dialog}
       <CategoryPicker value={category} onChange={setCategory} />
       <TagPicker value={tags} onChange={setTags} />
 
