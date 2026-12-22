@@ -128,7 +128,7 @@ const OG_IMAGE = new URL('../images/ogp.png', SITE.baseUrl).href;
 const jsonld = (objs) => objs.filter(Boolean).map((o) =>
   `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
 
-export function page({ path, title, description, pageId, event, body, ld = [], hasSticky = false, isHome = false, ogType = 'website' }) {
+export function page({ path, title, description, pageId, event, body, ld = [], module = '', hasSticky = false, isHome = false, ogType = 'website' }) {
   const depth = path.split('/').length - 1;
   const root = '../'.repeat(depth);
   const url = SITE.baseUrl + path.replace(/index\.html$/, '');
@@ -166,7 +166,7 @@ ${body}
 ${footer(root)}
 <script src="${root}../shared/usage.js" defer></script>
 <script src="${root}assets/ms.js" defer></script>
-</body>
+${module ? `<script type="module" src="${root}${module}"></script>\n` : ''}</body>
 </html>
 `;
 }

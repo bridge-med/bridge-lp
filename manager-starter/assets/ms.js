@@ -133,6 +133,9 @@
     });
   });
 
+  /* ---- 印刷 ---- */
+  document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
+
   /* ---- 問い合わせダイアログ(パック。決済未実装を正直に伝える) ---- */
   const dialog = document.getElementById('buyDialog');
   if (dialog) {
