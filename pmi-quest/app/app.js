@@ -27,7 +27,8 @@
         // 設問リセット時のみクリア(トップ表示では保存データを残す)
         localStorage.removeItem(STORAGE_KEY);
       }
-    } catch (e) { /* プライベートモード等では保存しない */ }
+      return true;
+    } catch (e) { return false; }
   }
 
   function loadSaved() {
@@ -130,9 +131,10 @@
 
   function render() {
     setProgress();
-    saveState();
+    const saved = saveState();
     const screens = { top: renderTop, story: renderStory, quiz: renderQuiz, result: renderResult };
     appEl.innerHTML = screens[state.screen]();
+    if (!saved) appEl.insertAdjacentHTML('afterbegin', '<p class="save-warn" role="alert">この端末に進み具合を保存できていません。閉じると、ここまでの内容は残りません。</p>');
     appEl.classList.remove('enter');
     void appEl.offsetWidth; // アニメーション再生のためのreflow
     appEl.classList.add('enter');
@@ -163,8 +165,8 @@
         <span>全${TOTAL}問</span>
         <span>登録不要</span>
       </div>
-      <button class="btn btn-primary" data-action="start">診断スタート</button>
-      ${saved ? `<button class="btn btn-ghost" data-action="resume">${saved.length === TOTAL ? '前回の結果と確認リストを見る' : `続きから再開する(${saved.length}問回答済み)`}</button>` : ''}
+      ${saved ? `<button class="btn btn-primary" data-action="resume">${saved.length === TOTAL ? '前回の結果と確認リストを見る' : `続きから再開する(${saved.length}問回答済み)`}</button>` : ''}
+      <button class="btn ${saved ? 'btn-ghost' : 'btn-primary'}" data-action="start">${saved ? '最初から診断する' : '診断スタート'}</button>
       <p class="top-bridge"><a href="../products/index.html">BRIDGE のほかの道具を見る →</a></p>
     </section>`;
   }
