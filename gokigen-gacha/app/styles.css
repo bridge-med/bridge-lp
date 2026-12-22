@@ -948,3 +948,5 @@ button:active { transform: scale(0.985); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+.save-warn { margin: 0 0 12px; padding: 8px 10px; border: 2px solid currentColor; border-radius: 8px; font-size: 13px; font-weight: 700; }
