@@ -5,7 +5,7 @@
  * 返信文の「生成」は store ではなく replyService.js が担当（責務分離）。
  *
  * 型(参考・JSDocで表現):
- *   Relationship   : "取引先"|"上司"|"同僚"|"部下"|"友人"|"家族"|"その他"
+ *   Relationship   : "患者・ご家族"|"他部署"|"取引先"|"上司"|"同僚"|"部下"|"友人"|"家族"|"その他"
  *   ReplyChannel   : "メール"|"Slack"|"LINE"|"DM"|"その他"
  *   ReplyTone      : "やわらかく"|"丁寧に"|"短く"|"きっぱり"|"催促"|"断る"|"謝る"|"感情を抜く"
  *   ReplyLength    : "短め"|"普通"|"丁寧に長め"
@@ -20,26 +20,13 @@
   var STORAGE_KEY = 'yawagaeshi:v1';
 
   /** 相手との関係 */
-  var RELATIONSHIPS = ['取引先', '上司', '同僚', '部下', '友人', '家族', 'その他'];
+  var RELATIONSHIPS = ['患者・ご家族', '取引先', '上司', '同僚', '部下', '他部署', '友人', '家族', 'その他'];
   /** 利用チャネル */
   var CHANNELS = ['メール', 'Slack', 'LINE', 'DM', 'その他'];
   /** トーン（複数選択） */
   var TONES = ['やわらかく', '丁寧に', '短く', 'きっぱり', '催促', '断る', '謝る', '感情を抜く'];
   /** 文章の長さ（単一選択） */
   var LENGTHS = ['短め', '普通', '丁寧に長め'];
-
-  /** 関係・チャネルの簡易アイコン（一覧やプレビューで利用） */
-  var REL_ICONS = {
-    '取引先': '🤝', '上司': '👔', '同僚': '🧑‍💼', '部下': '🌱',
-    '友人': '🙆', '家族': '🏠', 'その他': '✉️'
-  };
-  var CHANNEL_ICONS = {
-    'メール': '✉️', 'Slack': '💬', 'LINE': '💚', 'DM': '📩', 'その他': '🗨️'
-  };
-  var TONE_ICONS = {
-    'やわらかく': '☁️', '丁寧に': '🎀', '短く': '✂️', 'きっぱり': '⚡',
-    '催促': '⏰', '断る': '🙏', '謝る': '🍵', '感情を抜く': '🧊'
-  };
 
   // ---- 内部状態 ------------------------------------------------------------
   var state = { history: [] };
@@ -62,7 +49,8 @@
         }
       }
     } catch (e) {
-      /* 壊れていたら初期化にフォールバック */
+      /* 読めないデータは、上書きする前に控えを残す */
+      try { global.localStorage.setItem(STORAGE_KEY + ':bak', global.localStorage.getItem(STORAGE_KEY)); } catch (x) {}
     }
     return false;
   }
@@ -73,66 +61,6 @@
     } catch (e) {
       /* ストレージ不可(プライベートモード等)でも UI は動かす */
     }
-  }
-
-  // ---- サンプルデータ（初回のみ・触ってすぐ体験できるように） --------------
-  function seed() {
-    var now = Date.now();
-    var DAY = 24 * 60 * 60 * 1000;
-    state.history = [
-      {
-        id: uid(),
-        createdAt: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
-        originalMessage: 'まだですか？',
-        userIntent: '本日中は難しく、明日午前なら対応できると伝えたい',
-        relationship: '取引先',
-        channel: 'メール',
-        tones: ['やわらかく', '丁寧に'],
-        length: '普通',
-        suggestions: [
-          { id: uid('s_'), label: 'やわらかめ', text: 'お世話になっております。\nご連絡ありがとうございます。\n恐れ入りますが、本日中の対応は難しい状況です。明日午前であれば対応可能です。\nどうぞよろしくお願いいたします。', note: 'クッション言葉を添えて、やわらかい印象に。', isFavorite: true },
-          { id: uid('s_'), label: 'ちょうどいい', text: 'お世話になっております。\n本日中の対応は難しいのですが、明日午前に対応可能です。\nよろしくお願いいたします。', note: 'ていねいさと簡潔さのバランス。' },
-          { id: uid('s_'), label: '短め', text: '本日中は難しいため、明日午前に対応いたします。\nよろしくお願いします。', note: '要点だけ、すっきり短く。' }
-        ],
-        selectedText: 'お世話になっております。\n本日中の対応は難しいのですが、明日午前に対応可能です。\nよろしくお願いいたします。',
-        riskCheck: { coldness: 1, pressure: 1, length: 2, comment: 'やわらかく整っています。そのまま送れそうです。' }
-      },
-      {
-        id: uid(),
-        createdAt: new Date(now - 1 * DAY).toISOString(),
-        originalMessage: '今週中にお返事いただけますか？',
-        userIntent: '今回は見送らせてほしいと丁寧に断りたい',
-        relationship: '取引先',
-        channel: 'メール',
-        tones: ['断る', '丁寧に'],
-        length: '丁寧に長め',
-        suggestions: [
-          { id: uid('s_'), label: 'やわらかめ', text: 'お世話になっております。\nご提案いただきありがとうございます。\n大変申し訳ないのですが、今回は見送らせていただきます。\nまたの機会がございましたら、ぜひよろしくお願いいたします。', note: 'お礼とお詫びを添えて、角を立てずに。', isFavorite: false },
-          { id: uid('s_'), label: 'ちょうどいい', text: 'お世話になっております。\n申し訳ありませんが、今回は見送らせていただきます。\n何卒ご理解いただけますと幸いです。', note: 'ていねいさと簡潔さのバランス。' },
-          { id: uid('s_'), label: '短め', text: '申し訳ありませんが、今回は見送らせていただきます。\nよろしくお願いします。', note: '要点だけ、すっきり短く。' }
-        ],
-        selectedText: 'お世話になっております。\nご提案いただきありがとうございます。\n大変申し訳ないのですが、今回は見送らせていただきます。\nまたの機会がございましたら、ぜひよろしくお願いいたします。',
-        riskCheck: { coldness: 2, pressure: 1, length: 3, comment: '少しかしこまった印象。相手や場面に合わせて調整しても。' }
-      },
-      {
-        id: uid(),
-        createdAt: new Date(now - 3 * DAY).toISOString(),
-        originalMessage: '',
-        userIntent: '先日お願いした資料、いつ頃いただけるか確認したい',
-        relationship: '同僚',
-        channel: 'Slack',
-        tones: ['催促', 'やわらかく'],
-        length: '短め',
-        suggestions: [
-          { id: uid('s_'), label: 'やわらかめ', text: 'おつかれさまです。\nお忙しいところ恐れ入りますが、先日お願いした資料の進み具合はいかがでしょうか。\nお手すきの際にご確認いただけますと助かります。', note: 'やわらかく、急かしすぎない催促。' },
-          { id: uid('s_'), label: 'ちょうどいい', text: 'おつかれさまです。\n先日お願いした資料、進み具合はいかがでしょうか。\nご確認のほどよろしくお願いします。', note: 'ていねいさと簡潔さのバランス。' },
-          { id: uid('s_'), label: '短め', text: '先日の資料、進み具合いかがでしょうか？\nご確認お願いします。', note: '要点だけ、すっきり短く。' }
-        ],
-        selectedText: '',
-        riskCheck: { coldness: 1, pressure: 2, length: 1, comment: '少し急かす印象があるかもしれません。一言そえると印象がやわらぎます。' }
-      }
-    ];
-    save();
   }
 
   // ---- 取得 ----------------------------------------------------------------
@@ -273,8 +201,11 @@
     emit();
   }
 
-  function resetAll() {
-    seed();
+  function clearAll() {
+    state.history = [];
+    save();
+    /* 「すべて消す」は、読めなかったときの控えも消す */
+    try { global.localStorage.removeItem(STORAGE_KEY + ':bak'); } catch (e) {}
     emit();
   }
 
@@ -289,7 +220,7 @@
 
   // ---- 初期化 --------------------------------------------------------------
   function init() {
-    if (!load()) seed();
+    load();
   }
 
   // ---- 公開API -------------------------------------------------------------
@@ -298,9 +229,6 @@
     CHANNELS: CHANNELS,
     TONES: TONES,
     LENGTHS: LENGTHS,
-    REL_ICONS: REL_ICONS,
-    CHANNEL_ICONS: CHANNEL_ICONS,
-    TONE_ICONS: TONE_ICONS,
     init: init,
     history: history,
     getHistory: getHistory,
@@ -313,7 +241,7 @@
     toggleFavorite: toggleFavorite,
     setSelected: setSelected,
     removeHistory: removeHistory,
-    resetAll: resetAll,
+    clearAll: clearAll,
     subscribe: subscribe
   };
 })(window);

@@ -412,3 +412,9 @@ h2.section .hint { font-weight: 600; color: var(--mint-deep); font-size: 12px; m
 /* フェード（画面遷移） */
 .fade-in { animation: fade .22s ease both; }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.text-btn { min-height: 44px; padding: 0 12px; background: none; border: none; font: inherit; font-size: 12.5px; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
+.filters .text-btn { margin-left: auto; }
+.search:focus-within { outline: 2px solid var(--mint); outline-offset: 1px; }
+button:focus-visible, textarea:focus-visible { outline: 2px solid var(--mint-deep); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
