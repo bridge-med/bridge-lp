@@ -92,7 +92,10 @@ export const LAW_NOTES = {
     ],
   },
   authority: {
-    text: '残業代の扱いが変わる「管理監督者」は、役職名では決まりません。権限、労働時間の裁量、待遇の実態で判断されます(労働基準法41条2号)。',
-    sources: [['管理監督者の範囲(厚生労働省)', 'https://www.mhlw.go.jp/bunya/roudoukijun/dl/kanri.pdf']],
+    text: '残業代の扱いが変わる「管理監督者」は、役職名では決まりません。職務内容、責任と権限、勤務態様、待遇の実態で判断されます(労働基準法41条2号)。管理監督者でも、深夜(22時から翌朝5時)の割増賃金は必要です(同法37条4項)。',
+    sources: [
+      ['管理監督者の範囲(厚生労働省)', 'https://www.mhlw.go.jp/bunya/roudoukijun/dl/kanri.pdf'],
+      ['労働基準法(e-Gov)', 'https://laws.e-gov.go.jp/law/322AC0000000049'],
+    ],
   },
 };

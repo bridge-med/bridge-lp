@@ -82,7 +82,7 @@ const paint = () => {
   const left = leftBefore(ITEMS, state.done, now);
   const before = $('#dBefore');
   before.hidden = !(day != null && left);
-  before.textContent = `前の時期の項目が${left}つ残っています。見る`;
+  before.textContent = `前の時期の項目が${left}件残っています。見る`;
 
   $$('[role="tab"]').forEach((t) => t.toggleAttribute('data-now', day != null && t.dataset.phase === now));
   $$('.d-item').forEach((li) => {

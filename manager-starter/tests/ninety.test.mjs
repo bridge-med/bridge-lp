@@ -30,6 +30,15 @@ test('先にやる3つは、いまの時期の未完了を順に。終われば�
   assert.equal(leftBefore(ITEMS, done, 'p60'), 0);
 });
 
+test('後の時期だけ済ませても、前の時期の残りが先にやる3つと面談メモに出る', () => {
+  const p90 = Object.fromEntries(ITEMS.filter((i) => i.phase === 'p90').map((i) => [i.id, '2026-07-01']));
+  assert.deepEqual(nextThree(ITEMS, p90, 'p90').map((i) => i.id), ['expect', 'time', 'people']);
+  const s = { ...emptyState(), start: '2026-04-01', done: p90 };
+  assert.ok(summary(s, ITEMS, '2026-07-01').sections.some((x) => x.h === 'これからやること' && x.rows.length === 3));
+  const all = Object.fromEntries(ITEMS.map((i) => [i.id, '2026-07-01']));
+  for (const p of PHASES) assert.equal(nextThree(ITEMS, all, p.id).length, 0, p.id);
+});
+
 test('保存した記録を読み戻せる。知らない id は残し、壊れた記録は unreadable', () => {
   const s = emptyState();
   s.start = '2026-04-01'; s.done = { expect: '2026-04-02', old: '2026-04-02' }; s.memo = { expect: 'メモ' };

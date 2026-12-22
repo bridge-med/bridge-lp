@@ -257,7 +257,7 @@ const REFUND_A = PRODUCT.refundable === false
   };
   const field = (id, label, rows, attrs = '') => `<label class="d-field"><span>${label}</span><textarea rows="${rows}"${id ? ` id="${id}"` : ''}${attrs}></textarea></label>`;
   const extra = {
-    p30: profs.map((p) => `<div class="d-prof" data-prof="${p.id}" hidden><h3>${esc(p.title)}は、あわせて確かめる</h3><ul>${p.firstChecks.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><p><a class="d-link" href="${root}professions/${p.slug}/index.html">${esc(p.title)}のページ</a></p></div>`).join(''),
+    p30: profs.map((p) => `<div class="d-prof" data-prof="${p.id}" hidden><h3>参考: ${esc(p.title)}があわせて確かめること</h3><p>読むための一覧で、チェックや面談メモには入りません。面談で伝えることは、近い項目のメモか「相談したいこと」に書いてください。</p><ul>${p.firstChecks.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><p><a class="d-link" href="${root}professions/${p.slug}/index.html">${esc(p.title)}のページ</a></p></div>`).join(''),
     p60: `<fieldset class="d-need-js d-focus" hidden><legend>絞った課題(2つまで)</legend>${[0, 1].map((n) => `<div class="d-pair">${field('', `課題${n + 1}`, 2, ` data-focus="${n}" data-part="issue"`)}${field('', '小さく試すことと、確かめる日', 2, ` data-focus="${n}" data-part="step"`)}</div>`).join('')}</fieldset>`,
     p90: `<div class="d-need-js" hidden>${field('dNextQ', '次の四半期にやること', 3)}</div>`,
   };
@@ -303,7 +303,7 @@ ${breadcrumbs(root, [['最初の90日', null]])}
     </div>
   </section>
   <footer class="d-data">
-    <p>記録はこの端末のブラウザにだけ保存し、外へは送りません。ブラウザの記録を消すと一緒に消えます。メンバーの名前、健康や家庭の事情、患者の情報は書かないでください。共用の端末では、使い終わったら消してください。</p>
+    <p>記録はこの端末のブラウザにだけ保存し、外へは送りません。ブラウザの記録を消すと一緒に消えます。メンバーの名前、健康や家庭の事情、患者の情報は書かないでください。共用の端末では、使い終わったら消してください。記録はこの端末にしかないので、面談のたびに要約をコピーして残すことをおすすめします。</p>
     <button type="button" class="btn ghost small d-need-js" id="dClear" hidden>この端末の記録を消す</button>
   </footer>
 </div>`;
@@ -521,6 +521,7 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
 <div class="wrap detail">
   <div class="prose">
     <p>${esc(PRODUCT.longDescription)}</p>
+    <p>無料の<a href="${root}90days/index.html">最初の90日</a>は、確かめる項目を画面で追い、面談メモを作る道具です。パックの「90日アクションプラン」は、到達目標と週ごとの予定を書き込む Excel ファイルです。</p>
     <h2 id="target">このような人向け</h2>
     <ul>${PRODUCT.targetUsers.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <h2 id="problems">こんな状態のときに</h2>
@@ -1024,7 +1025,7 @@ ${breadcrumbs(root, [[CORP_TITLE, null]])}
 /* 規約の文(第2条の利用範囲、第5条)が DECISIONS や販売の切り替えで変わるときは、この日付も合わせて変える */
 const LEGAL_REVISED = '2026年12月10日';
 /* プライバシーポリシーだけの改定日。計測(ms.js の SEND)を変えたら、文と一緒にここも変える(第32条) */
-const PRIVACY_REVISED = '2026年12月15日';
+const PRIVACY_REVISED = '2026年12月22日';
 const legalPage = (file, title, description, bodyHtml, dates = '') => {
   const root = '../';
   out(`legal/${file}`, page({
@@ -1081,6 +1082,7 @@ legalPage('privacy.html', 'プライバシーポリシー',
 <li><strong>表示設定(ライト/ダークテーマ等)</strong> — お使いの端末のローカルストレージにのみ保存され、外部には送信されません。</li>
 <li><strong>このサイトを開いた日</strong> — いちばん最近に開いた日付だけを、端末のローカルストレージに残します。外部には送信されません。</li>
 <li><strong>セルフチェックの回答</strong> — 端末上でのみ処理され、保存も送信もされません。</li>
+<li><strong>「最初の90日」の記録</strong> — 着任日、職種、チェックした日、メモ、絞った課題、次の四半期にやること、相談したいことを、端末のローカルストレージ(ms-90days)に保存します。記録を読み取れなかったときは、その控え(ms-90days-backup)も同じ場所に残します。外部には送信されません。画面の「この端末の記録を消す」か、ブラウザのサイトデータの削除で消せます。</li>
 <li><strong>同じ操作を二重に数えないための印</strong> — 下の「操作の回数の計測」で数えた操作の名前だけを、タブを閉じるまで端末(セッションストレージ)に置きます。外部には送信されません。</li>
 </ul>
 <h2>2. ページを開くと外部へ届くもの</h2>
@@ -1156,8 +1158,7 @@ if (tokushohoPage) {
   const START = '  <!-- manager-starter:auto:start (scripts/manager-starter/build.mjs が生成。手で編集しない) -->';
   const END = '  <!-- manager-starter:auto:end -->';
   const urls = written
-    /* 90days/ の sitemap への追加は、共有ファイルの変更として別に扱う */
-  .filter((p) => p.endsWith('.html') && p !== '90days/index.html')
+    .filter((p) => p.endsWith('.html'))
     .map((p) => SITE.baseUrl + p.replace(/index\.html$/, ''))
     // lastmod は scripts/sitemap-lastmod.mjs が git から入れる。作り直しても消さないよう、いまの値を持ち越す
     .map((u) => [u, (xml.match(new RegExp('<loc>' + u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</loc><lastmod>([^<]+)</lastmod>')) || [])[1]])

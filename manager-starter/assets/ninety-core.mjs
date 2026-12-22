@@ -69,11 +69,14 @@ export function statusText(day) {
   return `着任${day}日目。90日を過ぎました。残った項目は、次の四半期の材料にします。`;
 }
 
-/* 先にやる3つ。指定の時期の未完了を並び順に。その時期が終わっていれば後の時期から */
+/* 先にやる3つ。指定の時期の未完了を並び順に。その時期が終わっていれば後の時期から。
+   後にも残っていなければ、前の時期の残りを出す(空になるのは全部済んだときだけ) */
 export function nextThree(items, done, phase, n = 3) {
   const order = ['p30', 'p60', 'p90'];
   const later = order.slice(order.indexOf(phase));
-  return later.flatMap((p) => items.filter((i) => i.phase === p && !done[i.id])).slice(0, n);
+  const open = (phases) => phases.flatMap((p) => items.filter((i) => i.phase === p && !done[i.id]));
+  const rest = open(later);
+  return (rest.length ? rest : open(order)).slice(0, n);
 }
 
 /* 指定の時期より前に残っている項目の数 */
