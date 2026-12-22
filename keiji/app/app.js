@@ -29,10 +29,15 @@
     changed.set(path, apply);
     apply(state);
   }
+  // 欄を離れただけ(値は同じ)なら、変えたことにしない。別のタブで直した欄を古い値で戻さないため
   function setField(typeId, key, value) {
+    if ((state.data[typeId] || {})[key] === value) return;
     touch(typeId + '.' + key, (s) => { (s.data[typeId] || (s.data[typeId] = {}))[key] = value; });
   }
-  function setCommon(key, value) { touch('common.' + key, (s) => { s.common[key] = value; }); }
+  function setCommon(key, value) {
+    if (state.common[key] === value) return;
+    touch('common.' + key, (s) => { s.common[key] = value; });
+  }
 
   function save() {
     let ok = true;

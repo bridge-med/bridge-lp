@@ -87,6 +87,14 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
     assert.equal(after.common.signer, '回復後の肩書');
     assert.equal(after.common.facility, '別のタブの医院');
     assert.deepEqual(after.data, theirs.data, '別のタブの日付を消さない');
+    // 打ち終えて保存済みの欄を、保存できない間に離れても、別のタブの直しを古い値で戻さない
+    await page.fill('#f-_facility', 'こちらの医院');
+    await full(true);
+    await b.fill('#f-_facility', '別のタブで直した医院');
+    await page.locator('#f-_facility').evaluate((e) => e.dispatchEvent(new Event('change', { bubbles: true })));
+    await full(false);
+    await page.fill('#f-_signer', '最後の肩書');
+    assert.equal((await stored()).common.facility, '別のタブで直した医院');
     assert.deepEqual(errors, []);
     console.log('ok: keiji');
   } finally {
