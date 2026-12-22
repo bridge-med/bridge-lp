@@ -23,7 +23,7 @@ document.documentElement.classList.add('js');
     { id: 'philosophy', en: 'Philosophy', jp: '考え方',      d: 'BRIDGEが何を大切にし、なぜこの活動をしているのか。', href: 'philosophy/index.html', primary: true },
     { id: 'projects',   en: 'Projects',   jp: '活動',        d: 'PMI、AI、教育、研究。いま動いていること。',           href: 'projects/index.html', primary: true },
     { id: 'insights',   en: 'Insights',   jp: '知見',        d: '研究・現場・開発の知見を、テーマから探して読む。',       href: 'insights/index.html', primary: true },
-    { id: 'about',      en: 'About',      jp: 'BRIDGEについて', d: '名前の由来と、運営者のこれまでの歩み。',              href: 'about/index.html', primary: true },
+    { id: 'about',      en: 'About',      jp: 'BRIDGEについて', d: '運営者の歩みと、名前の由来。',              href: 'about/index.html', primary: true },
     { id: 'journal',    en: 'Journal',    jp: '手記',        d: '完成していない考えも、そのまま公開しています。',       href: 'journal/index.html' },
     { id: 'stories',    en: 'Stories',    jp: '物語',        d: '現場で実際にあったことを、一人称で。',                 href: 'stories/index.html' },
   ];

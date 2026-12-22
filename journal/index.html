@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Journal — 手記 / BRIDGE</title>
-<meta name="description" content="noteに書いた新しい記事の一覧。開発の過程、現場で考えたこと、医療職のキャリアを、途中のまま公開しています。タグで絞れます。">
+<meta name="description" content="noteに書いた記事の一覧。開発の過程、現場で考えたこと、医療職のキャリアを、途中のまま公開しています。タグで絞れます。">
 <link rel="canonical" href="https://bridge-med.github.io/bridge-lp/journal/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bridge-med.github.io/bridge-lp/"},{"@type":"ListItem","position":2,"name":"Journal","item":"https://bridge-med.github.io/bridge-lp/journal/"}]}</script>
 <meta property="og:title" content="Journal — 手記 / BRIDGE">
@@ -67,7 +67,7 @@ a.lab-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Journal</span></div>
     <h1>途中をそのまま公開する</h1>
     <p class="lead">
-      開発の過程、現場で考えたこと、医療職のキャリア。noteに書いた新しい記事を並べています。テーマから探すなら、<a href="../insights/index.html" style="text-decoration:underline;text-underline-offset:4px">Insights</a>へ。
+      開発の過程、現場で考えたこと、医療職のキャリア。noteに書いた記事を、新しい順に並べています。テーマから探すなら、<a href="../insights/index.html" style="text-decoration:underline;text-underline-offset:4px">Insights</a>へ。
     </p>
   </div>
 </header>
@@ -78,7 +78,7 @@ a.lab-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 <section class="sec">
   <div class="sec-inner">
     <div class="eyebrow" data-reveal>Articles — 記事</div>
-    <h2 class="sec-h" data-reveal data-reveal-delay="1">新しい記事</h2>
+    <h2 class="sec-h" data-reveal data-reveal-delay="1">noteの記事</h2>
     <div class="tag-row" id="tagRow" role="group" aria-label="タグで絞る"></div>
   </div>
   <div id="jLead"></div>
@@ -178,7 +178,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     state.hidden = true;
     const first = list[0];
     lead.innerHTML = '<a class="j-lead" href="' + esc(first.url) + '" target="_blank" rel="noopener">' +
-      (first.thumbnail ? '<img class="j-thumb" src="' + esc(first.thumbnail) + '" alt="" width="1200" height="630" onerror="this.remove()">' : '<span></span>') +
+      (first.thumbnail ? '<img class="j-thumb" src="' + esc(first.thumbnail) + '" alt="" width="1200" height="630" onerror="this.replaceWith(document.createElement(&quot;span&quot;))">' : '<span></span>') +
       '<span class="j-lead-body"><span class="j-meta"><span>' + esc(first.date || '') + (active === 'all' ? ' · 最新' : '') + '</span><span>note ↗</span></span>' +
       '<span class="j-t">' + esc(first.title) + '</span><span class="j-ex">' + esc(first.excerpt || '') + '</span>' + tagHtml(first) + '</span></a>';
     list.slice(1).forEach(it => {
@@ -186,7 +186,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       a.className = 'j-row';
       a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
       a.innerHTML =
-        (it.thumbnail ? '<img class="j-thumb" src="' + esc(it.thumbnail) + '" alt="" loading="lazy" width="1200" height="630" onerror="this.remove()">' : '<span></span>') +
+        (it.thumbnail ? '<img class="j-thumb" src="' + esc(it.thumbnail) + '" alt="" loading="lazy" width="1200" height="630" onerror="this.replaceWith(document.createElement(&quot;span&quot;))">' : '<span></span>') +
         '<span class="j-date">' + esc(it.date || '') + '</span>' +
         '<span><span class="j-t">' + esc(it.title) + '</span><span class="j-ex">' + esc(it.excerpt || '') + '</span>' + tagHtml(it) + '</span>' +
         '<span class="j-go">note ↗</span>';

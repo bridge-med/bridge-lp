@@ -60,7 +60,7 @@
   <div class="page-hero-inner">
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Insights</span></div>
     <h1>医療・経営・テクノロジーの知見</h1>
-    <p class="lead">管理の実務記事、現場で実際にあったこと、研究とキャリアの話。関係する道具がある記事には、その場所を添えています。</p>
+    <p class="lead">管理の実務記事、現場で実際にあったこと、研究とキャリアの話。創作の連載は、分類を分けて載せています。</p>
   </div>
 </header>
 
@@ -75,7 +75,7 @@
     <ul class="be-index" aria-labelledby="reading">
       <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ 医療管理実務ライブラリ</p><h3><a href="../medops/articles/clinic-integration-first-10/index.html">クリニック統合で最初に整理すべき10項目</a></h3><p class="d">作業の一覧を作る前に、決めておくこと。</p><p class="made">関連する道具: <a href="../medops/templates/integration-first-checklist/index.html">初動チェックリスト</a>・<a href="../pmi-quest/index.html">クリニックPMIクエスト</a></p></li>
       <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ 医療管理実務ライブラリ</p><h3><a href="../medops/articles/new-jimucho-first-30days/index.html">新任事務長が最初の30日で確認すること</a></h3><p class="d">鍵と権限、お金の流れ、職員と契約、行政書類の所在から。</p><p class="made">関連する道具: <a href="../medops/templates/new-director-first-30days/index.html">30日チェックリスト</a></p></li>
-      <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ 医療管理職スターター</p><h3><a href="../manager-starter/articles/first-numbers/index.html">医療管理職が最初に見るべき数字</a></h3><p class="d">3つだけ選んで、変化を見る。</p><p class="made">関連する道具: <a href="../rehaboard/index.html">RehaBoard</a></p></li>
+      <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ 医療管理職スターター</p><h3><a href="../manager-starter/articles/first-numbers/index.html">医療管理職が最初に見るべき数字</a></h3><p class="d">3つだけ選んで、変化を見る。</p><p class="made">関連する道具: <a href="../manager-starter/templates/boss-report-format/index.html">上司報告フォーマット</a></p></li>
       <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ 医療管理職スターター</p><h3><a href="../manager-starter/articles/first-oneonone/index.html">初めての1on1で何を聞けばよいか</a></h3><p class="d">最初に伝えること、聞くこと、面談の後の3行の記録。</p><p class="made">関連する道具: <a href="../manager-starter/templates/first-oneonone-questions/index.html">1on1質問シート</a></p></li>
       <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ 医療管理実務ライブラリ</p><h3><a href="../medops/articles/ai-for-medical-admin/index.html">AIで医療管理業務を効率化するときの注意点</a></h3><p class="d">効果が出る使いどころと、入力してはいけない情報の線引き。</p><p class="made">関連する道具: <a href="../manager-starter/templates/ai-rules-for-managers/index.html">医療管理職のAI利用ルール(1枚版)</a></p></li>
       <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ note <time datetime="2026-10-31">2026-10-31</time></p><h3><a href="https://note.com/prime_duck4944/n/n4d20dd57c20b" target="_blank" rel="noopener noreferrer">スタッフ同士の対立に、管理職はどこまで介入するべきか <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p class="d">「AさんとBさんが、また揉めています」と相談を受けたときに。</p><p class="made">関連する道具: <a href="../manager-starter/index.html">医療管理職スターター</a></p></li>
@@ -127,7 +127,7 @@
     const words = normalize(query.value).split(/\s+/).filter(Boolean);
     let found = 0;
     for (const item of items) {
-      const text = normalize(item.textContent);
+      const text = normalize([...item.childNodes].map(function txt(n) { return n.nodeType === 3 ? n.data : n.classList && n.classList.contains('sr-only') ? '' : [...n.childNodes].map(txt).join(''); }).join(''));
       const match = (!category.value || category.value === item.dataset.category) && words.every((w) => text.includes(w));
       item.hidden = !match;
       if (match) found++;
