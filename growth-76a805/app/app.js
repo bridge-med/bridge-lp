@@ -9,6 +9,12 @@
   const S = window.GrowthStore;
   const AI = window.GrowthAI;
 
+  /* 公開の直後は、古い HTML や store.js が手元に残ることがある。そのときは一度だけ読み直す */
+  if ((!document.getElementById('save-note') || !S.addMany) && !/[?&]v=/.test(location.search)) {
+    location.replace(location.pathname + '?v=20261222' + location.hash);
+    return;
+  }
+
   /* ---------- 小物 ---------- */
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s == null ? '' : s)
@@ -501,7 +507,7 @@
       '<thead><tr><th class="jp">アイデア</th><th class="jp">状態</th><th class="jp num">作</th><th class="jp num">売</th><th class="jp num">続</th><th class="jp">チャネル</th><th class="jp">次の検証</th><th></th></tr></thead><tbody>' +
       list.map((i) =>
         '<tr>' +
-          '<td><b>' + esc(i.title) + '</b>' + (i.problem ? '<div class="excerpt" style="font-size:12px;color:var(--ink-3)">' + esc(shorten(i.problem, 60)) + '</div>' : '') + '</td>' +
+          '<td><b>' + esc(i.title) + '</b>' + (i.problem ? '<div class="excerpt" style="font-size:.75rem;color:var(--ink-3)">' + esc(shorten(i.problem, 60)) + '</div>' : '') + '</td>' +
           '<td><span class="tag status">' + esc(i.status) + '</span></td>' +
           '<td class="num">' + esc(i.easeScore || '-') + '</td>' +
           '<td class="num">' + esc(i.revenueScore || '-') + '</td>' +
@@ -616,8 +622,8 @@
             '<div class="t">' + esc(c.title) +
               '<div class="meta"><span class="tag">' + esc(c.type) + '</span>' +
                 (src ? '<span>' + esc(src) + '</span>' : '') +
-                (c.publishUrl ? '<a href="' + esc(c.publishUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:12px">公開先 ↗</a>' : '') +
-                (c.monetizationLink ? '<a href="' + esc(c.monetizationLink) + '" target="_blank" rel="noopener noreferrer" style="font-size:12px">販売 ↗</a>' : '') +
+                (c.publishUrl ? '<a href="' + esc(c.publishUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:.75rem">公開先 ↗</a>' : '') +
+                (c.monetizationLink ? '<a href="' + esc(c.monetizationLink) + '" target="_blank" rel="noopener noreferrer" style="font-size:.75rem">販売 ↗</a>' : '') +
               '</div>' +
               (c.mainMessage ? '<div class="excerpt">' + esc(shorten(c.mainMessage, 70)) + '</div>' : '') +
               '<div class="row-actions">' +
@@ -742,9 +748,9 @@
       return (w.date || '').slice(0, 7) === month && (w.learnings || w.reusableInsight);
     }).slice(0, 3);
     $('#r-improve').innerHTML =
-      (hints.length ? '<div class="rows">' + hints.map((h) => '<div class="rowitem"><div class="t" style="font-weight:400;font-size:12.5px">' + esc(h) + '</div></div>').join('') + '</div>' : empty('改善候補はいまのところありません')) +
+      (hints.length ? '<div class="rows">' + hints.map((h) => '<div class="rowitem"><div class="t" style="font-weight:400;font-size:.78125rem">' + esc(h) + '</div></div>').join('') + '</div>' : empty('改善候補はいまのところありません')) +
       (learnings.length ? '<div class="panel-head" style="margin-top:14px"><h3>今月の学び</h3></div><div class="rows">' +
-        learnings.map((w) => '<div class="rowitem"><div class="t" style="font-weight:400;font-size:12.5px">' + esc(shorten(w.learnings || w.reusableInsight, 80)) + '<div class="meta"><span>' + esc(w.title) + '</span></div></div></div>').join('') + '</div>' : '');
+        learnings.map((w) => '<div class="rowitem"><div class="t" style="font-weight:400;font-size:.78125rem">' + esc(shorten(w.learnings || w.reusableInsight, 80)) + '<div class="meta"><span>' + esc(w.title) + '</span></div></div></div>').join('') + '</div>' : '');
 
     const rows = S.revenueRecords();
     $('#r-list').innerHTML = rows.length ? '<div class="tbl-wrap"><table aria-label="売上の記録">' +
@@ -841,10 +847,13 @@
 
   function buildSource() {
     if (cv.kind === 'week') {
-      const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      // 端末の日付で、今日を含む7日
+      const from = new Date();
+      from.setDate(from.getDate() - 6);
+      const since = from.toLocaleDateString('sv-SE');
       return {
         kind: 'week',
-        worklogs: S.worklogs().filter((w) => new Date(w.date).getTime() >= since)
+        worklogs: S.worklogs().filter((w) => String(w.date) >= since)
       };
     }
     const coll = cv.kind === 'worklog' ? 'worklogs' : cv.kind === 'idea' ? 'ideas' : 'projects';
@@ -957,7 +966,7 @@
     const logs = S.aiLogs().slice(0, 12);
     $('#cv-log').innerHTML = logs.length ? '<div class="rows">' + logs.map((l) =>
       '<div class="rowitem">' +
-        '<div class="t" style="font-weight:400;font-size:12.5px">' + esc(l.templateLabel || l.templateId) +
+        '<div class="t" style="font-weight:400;font-size:.78125rem">' + esc(l.templateLabel || l.templateId) +
           '<div class="meta"><span>' + esc(shorten(l.sourceTitle || '', 30)) + '</span><span class="tag status">' + (l.provider === 'remote' ? '自前API' : 'テンプレート') + '</span></div></div>' +
         '<div class="side">' + esc(fmtDateTime(l.at)) + '</div>' +
       '</div>').join('') + '</div>' : empty('まだ実行していません');
@@ -1035,6 +1044,11 @@
     if (S.removeSamples()) toast('サンプルを消しました');
     else fail();
   });
+  // 知らせを閉じても、控えは消さない。新しい控えができたらまた知らせる
+  $('#broken-close').addEventListener('click', () => {
+    try { localStorage.setItem('bridge-growth-v1.seen', String(S.brokenData().length)); } catch (e) {}
+    $('#broken-note').hidden = true;
+  });
   $('#broken-save').addEventListener('click', () => download('growth-os-broken.json', S.brokenData()));
 
   $('#s-reset').addEventListener('click', () => {
@@ -1096,7 +1110,11 @@
     const samples = S.sampleCount();
     $('#demo-note').hidden = !samples;
     $('#demo-count').textContent = samples;
-    $('#broken-note').hidden = !S.brokenData();
+    const kept = S.brokenData();
+    let seen = null;
+    try { seen = localStorage.getItem('bridge-growth-v1.seen'); } catch (e) {}
+    $('#broken-note').hidden = !kept || (S.status() === 'ok' && seen === String(kept.length));
+    $('#broken-close').hidden = S.status() !== 'ok';
     const st = S.status();
     $('#broken-text').textContent = st === 'newer'
       ? '新しい版で保存されたデータです。この画面では書き換えません。再読み込みしてください。'
@@ -1124,11 +1142,14 @@
   document.addEventListener('visibilitychange', rollDate);
   document.addEventListener('focusin', rollDate);
 
-  /* 書きかけがあるまま閉じる・再読み込みするときは確かめる */
+  /* 手を入れた書きかけがあるまま閉じる・再読み込みするときは確かめる */
+  const forms = ['#form-log', '#form-project', '#form-idea', '#form-content', '#form-revenue'].map($);
+  forms.forEach((f) => {
+    f.addEventListener('input', () => { f.dataset.dirty = '1'; });
+    f.addEventListener('reset', () => { delete f.dataset.dirty; });
+  });
   window.addEventListener('beforeunload', (e) => {
-    const typing = ['#l-title', '#l-body', '#p-title', '#i-title', '#c-title', '#c-draft', '#r-product']
-      .some((sel) => $(sel).value.trim() !== '');
-    if (typing) { e.preventDefault(); e.returnValue = ''; }
+    if (forms.some((f) => f.dataset.dirty)) { e.preventDefault(); e.returnValue = ''; }
   });
   S.subscribe(renderAll);
   renderAll();
