@@ -3,7 +3,7 @@
  * `node tests/consent.e2e.cjs`(mobile/ で)。架空の接続先で Web 版を書き出し、通信はすべて止める。
  * DIST=<書き出し済みのフォルダ> を指定すると、書き出しを省く。
  */
-const { chromium } = require('playwright');
+const engine = require('playwright')[process.env.BROWSER || 'chromium'];
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const http = require('node:http');
@@ -15,6 +15,10 @@ const APP = path.join(__dirname, '..');
 const BASE = '/bridge-lp/daily-app/';
 const AI = 'https://ai.test.invalid/ai';
 let dist = process.env.DIST;
+if (!dist && !fs.existsSync(path.join(APP, 'node_modules', 'expo'))) {
+  console.log('見送り: mobile/ の依存が入っていない(mobile/ で npm ci をしてから走らせる)');
+  process.exit(3);
+}
 if (!dist) {
   dist = fs.mkdtempSync(path.join(os.tmpdir(), 'careerlog-web-'));
   execFileSync('npx', ['expo', 'export', '--platform', 'web', '--output-dir', dist, '--clear'], {
@@ -41,7 +45,7 @@ const SEED = { 'bridge-daily:prefs': JSON.stringify({ onboardingDone: true, prof
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch();
+  const browser = await engine.launch();
   const failures = [];
 
   async function open(route = '', seed = SEED, context) {
