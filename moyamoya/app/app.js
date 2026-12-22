@@ -341,6 +341,7 @@
         const action = el.dataset.action;
         if (action === 'tweet') return; // aタグはそのまま遷移
         e.preventDefault();
+        if (action === 'choose' && e.detail > 1) return; // 二度押しで次の問いまで答えてしまわない
         handle(action, el);
         if (['start', 'begin', 'home', 'choose', 'back', 'retry', 'resume'].includes(action)) focusHeading();
       });
