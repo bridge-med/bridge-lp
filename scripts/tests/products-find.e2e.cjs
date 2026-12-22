@@ -1,7 +1,8 @@
 /* Products の「探す」を、実際のブラウザで打って確かめる(日本語変換の途中・0件・Enter・再読み込み)。
    node scripts/tests/products-find.e2e.cjs(playwright が要る。CI の node --test では走らない) */
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict');
-const { chromium } = require('playwright');
+const NAME = process.env.BROWSER || 'chromium';   // chromium / firefox / webkit
+const engine = require('playwright')[NAME];
 const ROOT = path.join(__dirname, '..', '..');
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const server = http.createServer((q, r) => {
@@ -11,22 +12,23 @@ const server = http.createServer((q, r) => {
 });
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-  const b = await chromium.launch();
+  const b = await engine.launch();
   try {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'ja-JP' });
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, ...(NAME === 'firefox' ? {} : { isMobile: true }), locale: 'ja-JP' });
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(`http://127.0.0.1:${server.address().port}/products/index.html`);
     await p.waitForSelector('#findQ', { state: 'visible' });
-    const c = await p.context().newCDPSession(p);
+    const c = NAME === 'chromium' && await p.context().newCDPSession(p);   // 日本語変換の途中を作れるのは Chromium だけ
     const names = () => p.$$eval('#results .item-name', l => l.map(x => x.firstChild.textContent));
     const zero = () => p.isVisible('#findEmpty');
     await p.tap('#findQ');
     for (const t of ['k', 'き', 'きゅ', 'きゅうsh', 'きゅうし', 'きゅうしん', '休診']) {
-      await c.send('Input.imeSetComposition', { text: t, selectionStart: t.length, selectionEnd: t.length });
+      if (c) await c.send('Input.imeSetComposition', { text: t, selectionStart: t.length, selectionEnd: t.length });
+      else await p.fill('#findQ', t);
       assert.equal(await zero(), false, `変換の途中「${t}」で0件と言わない`);
       if (/しん|休診|きゅうし$/.test(t)) assert.deepEqual(await names(), ['掲示じたく'], t);
     }
-    await c.send('Input.insertText', { text: '休診' });
+    if (c) await c.send('Input.insertText', { text: '休診' });
     assert.deepEqual(await names(), ['掲示じたく']);
     assert.match(p.url(), /#find\?q=/);
     const y = s => p.$eval(s, e => e.getBoundingClientRect().top);
