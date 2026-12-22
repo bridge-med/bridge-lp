@@ -24,11 +24,11 @@ const server = http.createServer((q, r) => {
     await p.tap('#findQ');
     for (const t of ['k', 'き', 'きゅ', 'きゅうsh', 'きゅうし', 'きゅうしん', '休診']) {
       if (c) await c.send('Input.imeSetComposition', { text: t, selectionStart: t.length, selectionEnd: t.length });
-      else await p.fill('#findQ', t);
+      else { await p.dispatchEvent('#findQ', 'compositionstart'); await p.fill('#findQ', t); }
       assert.equal(await zero(), false, `変換の途中「${t}」で0件と言わない`);
       if (/しん|休診|きゅうし$/.test(t)) assert.deepEqual(await names(), ['掲示じたく'], t);
     }
-    if (c) await c.send('Input.insertText', { text: '休診' });
+    if (c) await c.send('Input.insertText', { text: '休診' }); else await p.dispatchEvent('#findQ', 'compositionend');
     assert.deepEqual(await names(), ['掲示じたく']);
     assert.match(p.url(), /#find\?q=/);
     const y = s => p.$eval(s, e => e.getBoundingClientRect().top);

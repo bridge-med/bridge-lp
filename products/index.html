@@ -146,6 +146,7 @@
 .item .facts li{white-space:normal;line-height:1.4} /* 狭い行では折り返す(360px 以下で横スクロールしていた。qa 2026-10-11) */
 .item-cta{font:700 12.5px/1.4 var(--sans);letter-spacing:0.02em;color:var(--blue);white-space:nowrap;display:inline-flex;gap:8px;align-items:center;min-height:44px}
 .item-cta .ar{transition:transform .3s var(--ease)}
+@media(max-width:360px){.item-cta{white-space:normal}} /* 書体の幅によって、長い一語が横にはみ出すのを防ぐ */
 .item:hover .item-cta .ar{transform:translateX(5px)}
 @media(max-width:860px){
   .item-guide{position:static;margin:0 0 8px 120px}
