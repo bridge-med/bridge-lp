@@ -50,6 +50,8 @@
 .be-article .made a{border-bottom:0;text-decoration:underline;text-decoration-color:var(--ink-4);text-underline-offset:.35em}
 .be-out{margin-top:28px;display:flex;flex-wrap:wrap;gap:4px 28px}
 @media(max-width:760px){.be-index{grid-template-columns:1fr}}
+.be-none{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:8px}
+.be-none[hidden]{display:none}
 </style>
 </head>
 <body data-root="../" data-page="insights">
@@ -72,21 +74,22 @@
     <div class="be-heading"><h2 class="sec-h" id="reading">記事と実話を探す</h2></div>
     <form class="be-filter" role="search" aria-labelledby="reading" hidden><label>キーワード<input type="search" id="be-q" placeholder="例: 1on1、RehaBoard"></label><label>カテゴリ<select id="be-cat"><option value="">すべて</option><option>経営・管理</option><option>臨床</option><option>制度</option><option>研究</option><option>キャリア</option><option>連載(創作)</option></select></label><button type="reset">クリア</button></form>
     <p class="be-count" aria-live="polite" id="be-count"></p>
+    <p class="be-none" id="be-none" hidden><a class="tx-link" href="../products/index.html">同じ言葉で道具を探す <span class="ar" aria-hidden="true">→</span></a> <a class="tx-link" href="../community/index.html">読みたいことを伝える <span class="ar" aria-hidden="true">→</span></a></p>
     <ul class="be-index" aria-labelledby="reading">
-      <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ 医療管理実務ライブラリ</p><h3><a href="../medops/articles/clinic-integration-first-10/index.html">クリニック統合で最初に整理すべき10項目</a></h3><p class="d">作業の一覧を作る前に、決めておくこと。</p><p class="made">関連する道具: <a href="../medops/templates/integration-first-checklist/index.html">初動チェックリスト</a>・<a href="../pmi-quest/index.html">クリニックPMIクエスト</a></p></li>
-      <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ 医療管理実務ライブラリ</p><h3><a href="../medops/articles/new-jimucho-first-30days/index.html">新任事務長が最初の30日で確認すること</a></h3><p class="d">鍵と権限、お金の流れ、職員と契約、行政書類の所在から。</p><p class="made">関連する道具: <a href="../medops/templates/new-director-first-30days/index.html">30日チェックリスト</a></p></li>
-      <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ 医療管理職スターター</p><h3><a href="../manager-starter/articles/first-numbers/index.html">医療管理職が最初に見るべき数字</a></h3><p class="d">3つだけ選んで、変化を見る。</p><p class="made">関連する道具: <a href="../manager-starter/templates/boss-report-format/index.html">上司報告フォーマット</a></p></li>
-      <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ 医療管理職スターター</p><h3><a href="../manager-starter/articles/first-oneonone/index.html">初めての1on1で何を聞けばよいか</a></h3><p class="d">最初に伝えること、聞くこと、面談の後の3行の記録。</p><p class="made">関連する道具: <a href="../manager-starter/templates/first-oneonone-questions/index.html">1on1質問シート</a></p></li>
-      <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ 医療管理実務ライブラリ</p><h3><a href="../medops/articles/ai-for-medical-admin/index.html">AIで医療管理業務を効率化するときの注意点</a></h3><p class="d">効果が出る使いどころと、入力してはいけない情報の線引き。</p><p class="made">関連する道具: <a href="../manager-starter/templates/ai-rules-for-managers/index.html">医療管理職のAI利用ルール(1枚版)</a></p></li>
-      <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ note <time datetime="2026-10-31">2026-10-31</time></p><h3><a href="https://note.com/prime_duck4944/n/n4d20dd57c20b" target="_blank" rel="noopener noreferrer">スタッフ同士の対立に、管理職はどこまで介入するべきか <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p class="d">「AさんとBさんが、また揉めています」と相談を受けたときに。</p><p class="made">関連する道具: <a href="../manager-starter/index.html">医療管理職スターター</a></p></li>
-      <li class="be-article" data-category="経営・管理"><p class="be-kicker">経営・管理 ／ Stories</p><h3><a href="../stories/index.html#s4">朝礼の沈黙</a></h3><p class="d">数字を読み上げると、目標未達のスタッフが下を向く。</p><p class="made">関連する道具: <a href="../rehaboard/index.html">RehaBoard</a></p></li>
-      <li class="be-article" data-category="臨床"><p class="be-kicker">臨床 ／ Stories</p><h3><a href="../stories/index.html#s1">三人の顔</a></h3><p class="d">正しいことを、届く順番で。</p></li>
-      <li class="be-article" data-category="制度"><p class="be-kicker">制度 ／ Stories</p><h3><a href="../stories/index.html#s2">門の長さ</a></h3><p class="d">必要な人に、必要なだけ。</p></li>
-      <li class="be-article" data-category="研究"><p class="be-kicker">研究 ／ Stories</p><h3><a href="../stories/index.html#s5">数字は冷たいから、使える</a></h3><p class="d">医科学修士を選び、評価の客観性と向き合った話。</p><p class="made">関連: <a href="../research/index.html">Research</a></p></li>
-      <li class="be-article" data-category="キャリア"><p class="be-kicker">キャリア ／ Stories</p><h3><a href="../stories/index.html#s3">科長の背中が消えた日</a></h3><p class="d">臨床を連れて、外へ。</p><p class="made">関連する道具: <a href="../compass/index.html">BRIDGE Compass</a></p></li>
-      <li class="be-article" data-category="キャリア"><p class="be-kicker">キャリア ／ Stories</p><h3><a href="../stories/index.html#s6">記録がキャリアの言葉になる</a></h3><p class="d">会議で飛び交う「BtoB」の意味から調べた転職の話。</p><p class="made">関連する道具: <a href="../tanaoroshi/index.html">経験の棚卸し</a>・<a href="../iikae/index.html">現場のことば 言いかえ帳</a></p></li>
-      <li class="be-article" data-category="キャリア"><p class="be-kicker">キャリア ／ note <time datetime="2026-11-01">2026-11-01</time></p><h3><a href="https://note.com/prime_duck4944/n/n768ea26d00e7" target="_blank" rel="noopener noreferrer">仕事で失敗した経験を、次の仕事に残す方法 <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p class="d">頭の中で何度も振り返ってしまうときに。</p><p class="made">関連する道具: <a href="../tanaoroshi/index.html">経験の棚卸し</a></p></li>
-      <li class="be-article" data-category="連載(創作)"><p class="be-kicker">連載(創作) ／ note</p><h3><a href="https://note.com/prime_duck4944/n/n8c87acb91367" target="_blank" rel="noopener noreferrer">名前のない日(全7話) <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p class="d">父が亡くなった後の家族の物語。第一話「牛乳」から。</p></li>
+      <li class="be-article" data-category="経営・管理" data-k="承継 PMI M&amp;A 分院 合併 とうごう しょうけい"><p class="be-kicker">経営・管理 ／ 医療管理実務ライブラリ</p><h3><a href="../medops/articles/clinic-integration-first-10/index.html">クリニック統合で最初に整理すべき10項目</a></h3><p class="d">作業の一覧を作る前に、決めておくこと。</p><p class="made">関連する道具: <a href="../medops/templates/integration-first-checklist/index.html">初動チェックリスト</a>　<a href="../pmi-quest/index.html">クリニックPMIクエスト</a></p></li>
+      <li class="be-article" data-category="経営・管理" data-k="着任 引き継ぎ 就任 じむちょう しんにん"><p class="be-kicker">経営・管理 ／ 医療管理実務ライブラリ</p><h3><a href="../medops/articles/new-jimucho-first-30days/index.html">新任事務長が最初の30日で確認すること</a></h3><p class="d">鍵と権限、お金の流れ、職員と契約、行政書類の所在から。</p><p class="made">関連する道具: <a href="../medops/templates/new-director-first-30days/index.html">30日チェックリスト</a></p></li>
+      <li class="be-article" data-category="経営・管理" data-k="KPI 指標 稼働率 目標 すうじ"><p class="be-kicker">経営・管理 ／ 医療管理職スターター</p><h3><a href="../manager-starter/articles/first-numbers/index.html">医療管理職が最初に見るべき数字</a></h3><p class="d">3つだけ選んで、変化を見る。</p><p class="made">関連する道具: <a href="../manager-starter/templates/boss-report-format/index.html">上司報告フォーマット</a></p></li>
+      <li class="be-article" data-category="経営・管理" data-k="面談 部下 面接 めんだん ぶか"><p class="be-kicker">経営・管理 ／ 医療管理職スターター</p><h3><a href="../manager-starter/articles/first-oneonone/index.html">初めての1on1で何を聞けばよいか</a></h3><p class="d">最初に伝えること、聞くこと、面談の後の3行の記録。</p><p class="made">関連する道具: <a href="../manager-starter/templates/first-oneonone-questions/index.html">1on1質問シート</a></p></li>
+      <li class="be-article" data-category="経営・管理" data-k="ChatGPT 生成AI 業務改善 個人情報"><p class="be-kicker">経営・管理 ／ 医療管理実務ライブラリ</p><h3><a href="../medops/articles/ai-for-medical-admin/index.html">AIで医療管理業務を効率化するときの注意点</a></h3><p class="d">効果が出る使いどころと、入力してはいけない情報の線引き。</p><p class="made">関連する道具: <a href="../manager-starter/templates/ai-rules-for-managers/index.html">医療管理職のAI利用ルール(1枚版)</a></p></li>
+      <li class="be-article" data-category="経営・管理" data-k="人間関係 トラブル もめごと 部下 たいりつ"><p class="be-kicker">経営・管理 ／ note <time datetime="2026-10-31">2026-10-31</time></p><h3><a href="https://note.com/prime_duck4944/n/n4d20dd57c20b" target="_blank" rel="noopener noreferrer">スタッフ同士の対立に、管理職はどこまで介入するべきか <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p class="d">「AさんとBさんが、また揉めています」と相談を受けたときに。</p><p class="made">関連する道具: <a href="../manager-starter/index.html">医療管理職スターター</a></p></li>
+      <li class="be-article" data-category="経営・管理" data-k="リハビリ KPI 目標 朝礼 ちょうれい"><p class="be-kicker">経営・管理 ／ Stories</p><h3><a href="../stories/index.html#s4">朝礼の沈黙</a></h3><p class="d">数字を読み上げると、目標未達のスタッフが下を向く。</p><p class="made">関連する道具: <a href="../rehaboard/index.html">RehaBoard</a></p></li>
+      <li class="be-article" data-category="臨床" data-k="患者 栄養 NST 伝え方 かんじゃ"><p class="be-kicker">臨床 ／ Stories</p><h3><a href="../stories/index.html#s1">三人の顔</a></h3><p class="d">正しいことを、届く順番で。</p></li>
+      <li class="be-article" data-category="制度" data-k="回復期 診療報酬 単位 せいど"><p class="be-kicker">制度 ／ Stories</p><h3><a href="../stories/index.html#s2">門の長さ</a></h3><p class="d">必要な人に、必要なだけ。</p></li>
+      <li class="be-article" data-category="研究" data-k="大学院 論文 統計 評価 けんきゅう"><p class="be-kicker">研究 ／ Stories</p><h3><a href="../stories/index.html#s5">数字は冷たいから、使える</a></h3><p class="d">医科学修士を選び、評価の客観性と向き合った話。</p><p class="made">関連: <a href="../research/index.html">Research</a></p></li>
+      <li class="be-article" data-category="キャリア" data-k="転職 退職 てんしょく"><p class="be-kicker">キャリア ／ Stories</p><h3><a href="../stories/index.html#s3">科長の背中が消えた日</a></h3><p class="d">臨床を連れて、外へ。</p><p class="made">関連する道具: <a href="../compass/index.html">BRIDGE Compass</a></p></li>
+      <li class="be-article" data-category="キャリア" data-k="職務経歴書 てんしょく 日報"><p class="be-kicker">キャリア ／ Stories</p><h3><a href="../stories/index.html#s6">記録がキャリアの言葉になる</a></h3><p class="d">会議で飛び交う「BtoB」の意味から調べた転職の話。</p><p class="made">関連する道具: <a href="../tanaoroshi/index.html">経験の棚卸し</a>　<a href="../iikae/index.html">現場のことば 言いかえ帳</a></p></li>
+      <li class="be-article" data-category="キャリア" data-k="振り返り 転職 ミス しっぱい"><p class="be-kicker">キャリア ／ note <time datetime="2026-11-01">2026-11-01</time></p><h3><a href="https://note.com/prime_duck4944/n/n768ea26d00e7" target="_blank" rel="noopener noreferrer">仕事で失敗した経験を、次の仕事に残す方法 <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p class="d">頭の中で何度も振り返ってしまうときに。</p><p class="made">関連する道具: <a href="../tanaoroshi/index.html">経験の棚卸し</a></p></li>
+      <li class="be-article" data-category="連載(創作)" data-k="小説 物語 しょうせつ"><p class="be-kicker">連載(創作) ／ note</p><h3><a href="https://note.com/prime_duck4944/n/n8c87acb91367" target="_blank" rel="noopener noreferrer">名前のない日(全7話) <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></h3><p class="d">父が亡くなった後の家族の物語。第一話「牛乳」から。</p></li>
     </ul>
     <p class="be-out"><a class="tx-link" href="../medops/articles/index.html">管理の実務記事をすべて見る <span class="ar" aria-hidden="true">→</span></a><a class="tx-link" href="https://note.com/prime_duck4944" target="_blank" rel="noopener noreferrer">noteの記事一覧 <span aria-hidden="true">↗</span><span class="sr-only">(別のサイトで開きます)</span></a></p>
   </div>
@@ -120,6 +123,10 @@
 (() => {
   const form = document.querySelector('.be-filter');
   const query = document.getElementById('be-q'), category = document.getElementById('be-cat'), count = document.getElementById('be-count');
+  const none = document.getElementById('be-none');
+  let mid = false;
+  query.addEventListener('compositionstart', () => { mid = true; });
+  query.addEventListener('compositionend', () => { mid = false; update(); });
   const items = [...document.querySelectorAll('.be-article')];
   /* BudouX が見出しに入れるゼロ幅スペースを外す(残すと「最初の30日」のような、文節をまたぐ語が一致しない) */
   const normalize = (v) => v.replace(/\u200b/g, '').normalize('NFKC').toLocaleLowerCase('ja').trim();
@@ -127,13 +134,16 @@
     const words = normalize(query.value).split(/\s+/).filter(Boolean);
     let found = 0;
     for (const item of items) {
-      const text = normalize([...item.childNodes].map(function txt(n) { return n.nodeType === 3 ? n.data : n.classList && n.classList.contains('sr-only') ? '' : [...n.childNodes].map(txt).join(''); }).join(''));
+      const text = normalize(item.dataset.k + ' ' + [...item.childNodes].map(function txt(n) { return n.nodeType === 3 ? n.data : n.classList && n.classList.contains('sr-only') ? '' : [...n.childNodes].map(txt).join(''); }).join(''));
       const match = (!category.value || category.value === item.dataset.category) && words.every((w) => text.includes(w));
       item.hidden = !match;
       if (match) found++;
     }
     const narrowed = category.value || words.length;
-    count.textContent = !found ? '該当する記事はありません。条件を変えるか、クリアを押してください。'
+    if (!found && mid) return;   // 変換の途中では「ありません」と言わない
+    none.hidden = !!found;
+    if (!found) none.querySelector('a').href = '../products/index.html' + (words.length ? '#find?' + new URLSearchParams({ q: query.value.trim() }) : '');
+    count.textContent = !found ? '合う記事はまだありません'
       : narrowed ? '一致 ' + found + '件(全' + items.length + '件)' : '全' + items.length + '件';
   };
   form.hidden = false;
