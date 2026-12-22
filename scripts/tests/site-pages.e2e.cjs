@@ -1,7 +1,8 @@
 /* 下層9ページを実際のブラウザで確かめる: 印刷で段が透明のまま残らない・JS なしで中身が読める・320px で横にはみ出さない・Insights の検索。
    node scripts/tests/site-pages.e2e.cjs(playwright が要る。CI の node --test では走らない) */
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict');
-const { chromium } = require('playwright');
+const NAME = process.env.BROWSER || 'chromium';   // chromium / firefox / webkit
+const engine = require('playwright')[NAME];
 const ROOT = path.join(__dirname, '..', '..');
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.mp4': 'video/mp4' };
 const server = http.createServer((q, r) => {
@@ -13,7 +14,7 @@ const PAGES = ['insights', 'projects', 'philosophy', 'about', 'community', 'rese
 const hidden = () => [...document.querySelectorAll('[data-reveal]')].filter(e => +getComputedStyle(e).opacity < 1).length;
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-  const base = `http://127.0.0.1:${server.address().port}/`, b = await chromium.launch(), bad = [];
+  const base = `http://127.0.0.1:${server.address().port}/`, b = await engine.launch(), bad = [];
   try {
     for (const n of PAGES) {
       const p = await b.newPage({ viewport: { width: 320, height: 640 } });
