@@ -2,7 +2,7 @@
  * 公開している daily-app/ の回帰テスト。外への通信はすべて止め、接続先の値は出力しない。
  * `node tests/public-build.e2e.cjs`。
  */
-const { chromium } = require('playwright');
+const engine = require('playwright')[process.env.BROWSER || 'chromium'];
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const fs = require('node:fs');
@@ -32,7 +32,7 @@ const server = http.createServer((req, res) => {
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch();
+  const browser = await engine.launch();
   const limit = 8000;
   const failures = [];
 
@@ -153,6 +153,15 @@ const server = http.createServer((req, res) => {
     await page.waitForTimeout(900);
     assert.equal(page.context().sent.length, 1);
     assert.equal(page.context().sent[0].kind, 'assetize');
+    const ai = await stored(page, 'log_insights');
+    assert.equal(ai[0].source, 'ai');
+    await page.context().unroute('**/*');
+    await page.context().setOffline(true);
+    await page.getByText('再分析する', { exact: true }).last().click();
+    await page.waitForTimeout(500);
+    await dialog(page).getByRole('button', { name: 'この内容を送る' }).click();
+    await page.waitForTimeout(900);
+    assert.deepEqual(await stored(page, 'log_insights'), ai, '送信の失敗で、前の AI の分析が消えた');
   });
 
   await run('週間レビューの提案: 目的と記録を日本語で見せ、「送らない」で通信もコインも減らない', async () => {
