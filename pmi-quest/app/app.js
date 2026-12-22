@@ -27,7 +27,8 @@
         // 設問リセット時のみクリア(トップ表示では保存データを残す)
         localStorage.removeItem(STORAGE_KEY);
       }
-    } catch (e) { /* プライベートモード等では保存しない */ }
+      return true;
+    } catch (e) { return false; }
   }
 
   function loadSaved() {
@@ -130,9 +131,10 @@
 
   function render() {
     setProgress();
-    saveState();
+    const saved = saveState();
     const screens = { top: renderTop, story: renderStory, quiz: renderQuiz, result: renderResult };
     appEl.innerHTML = screens[state.screen]();
+    if (!saved) appEl.insertAdjacentHTML('afterbegin', '<p class="save-warn" role="alert">この端末に進み具合を保存できていません。閉じると、ここまでの内容は残りません。</p>');
     appEl.classList.remove('enter');
     void appEl.offsetWidth; // アニメーション再生のためのreflow
     appEl.classList.add('enter');
