@@ -2,12 +2,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const NAME = process.env.BROWSER || 'chromium';   // chromium / firefox / webkit
+const engine = require('playwright')[NAME];
 
 const ROOT = path.resolve(__dirname, '../..');
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await engine.launch();
   const ctx = await browser.newContext({ viewport: { width: 402, height: 874 } });
   await ctx.route('**/*', (route) => {
     const u = new URL(route.request().url());
