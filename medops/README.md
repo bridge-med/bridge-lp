@@ -18,31 +18,42 @@ python3 -m http.server 8000   # リポジトリルートで実行
 
 ```
 medops/
-  data/            唯一の情報源(ES Modules。Node生成スクリプトとブラウザ両方が読む)
-    site.mjs       ブランド名・価格・プラン・ナビ・計測イベント名・絞り込み選択肢
-    categories.mjs 実務テーマ(7カテゴリ)
-    templates.mjs  テンプレート商品(公開9 + 下書き)
-    articles.mjs   記事(公開5 + 下書き)
+  data/            唯一の情報源(ES Modules)
+    site.mjs       名前・価格・プラン・ナビ・計測イベント名・使う人の選択肢
+    domains.mjs    用事の一覧(13 の領域と「いまの状況 → 書式」)。トップと一覧の入口
+    templates.mjs  書式の見出し・説明・検索の言葉・公開の状態(公開 21 + 下書き)
+    sheets.mjs     書式の中身(流れ・判断・記入欄・記入例・抜けやすいところ・確認先)。id は templates と同じ
+    sources.mjs    出典の台帳(法令・通知の URL と確認日)
+    categories.mjs 実務テーマ(7。以前からの URL)
+    articles.mjs   記事
   assets/
-    medops.css     サブサイト専用デザインシステム(BRIDGEトークン踏襲・ライト/ダーク)
-    medops.js      ランタイム(テーマ/ドロワー/絞り込み/検索/コピー/計測(端末内の記録。閲覧は shared/usage.js))
+    medops.css     この製品のトークンと部品(ライト/ダーク、A4 の印刷)
+    medops.js      共通の操作(テーマ/ドロワー/検索と絞り込み)
+    sheet.mjs      書式の画面(読み込み・保存・期限の計算・持ち出し)
+    sheet-core.mjs 日付・保存データ・CSV・検索の計算(画面に触れない。テストの対象)
+  tests/           回帰テスト(配信しない)
   index.html ほか  すべて生成物。手で編集しない
 
 scripts/medops/
-  build.mjs        全HTMLを静的生成し、ルート sitemap.xml のマーカー区間を更新
-  html.mjs         共通レイアウト・カード部品・JSON-LD
-
-scripts/articles/
-  validate.mjs     公開の門(build が呼ぶ。満たさなければ生成しない)
-  import.mjs       編集原本(Markdown)+ メタ(JSON)→ 記事オブジェクト
-  list.mjs         記事の一覧(制度の改定・種類・出典の有無で絞る)
+  build.mjs        全 HTML を生成し、sitemap.xml の medops の区間を更新
+  html.mjs         共通レイアウト・一覧の行・JSON-LD
+  sheet.mjs        書式の HTML と、中身の検査(鍵の重複・出典・記入例)
 ```
+
+## 書式の決まり
+
+- 端末の記録は `localStorage` の `medops-sheet:<書式の id>`(`{v, base, end, rows, fields, tables, updated}`)。`end`(旧の側の最後の日)と行の `n`(該当しない)は後から足した欄で、ない記録もそのまま読める。項目の `k` は公開後に変えない。項目をなくしたときは、記入が「前の版で記入した項目」に出る。形を変えるときは `parseState` に旧→新の読み込みを足し、`VERSION` を上げる。
+- 日数・月数を書くのは、出典で確かめた法定の期限か、`(目安)` と書いた段取りだけ。確かめられないものは「管轄に確認」。直したら `sources.mjs` の `checkedOn` を上げる。
+- 旧の側の届出(廃止・業務廃止・喪失)は `from: 'end'` を付け、基準日ではなく書式の `end` の日から数える。「速やかに」「遅滞なく」の行に日付は入れない。
+- 当てはまらない人がいる項目は `only: '〜とき'` を付ける(「該当しない」で畳め、済みの数から外れる)。
+- 点数・算定要件・収支モデルは書かない(運用の書式だけを扱う)。
+- 外へ送る計測はコピーのボタンだけ。印刷・CSV・記入には付けない(プライバシーポリシーの記載と合わせる)。
 
 ## コンテンツの追加・変更
 
 1. `medops/data/*.mjs` にオブジェクトを追加・編集する
 2. `node scripts/medops/build.mjs` を実行する(全ページ再生成 + sitemap更新)
-3. `node scripts/check-site.mjs` で機械検査
+3. `node --test medops/tests/*.test.mjs` と `node scripts/check-site.mjs`
 4. `ship` スキルに従って出荷
 
 - 専門記事(管理番号 `articleId` を持つ記事)は、承認済みの編集原本から `node scripts/articles/import.mjs` で作って `articles.mjs` に貼る。記事の一生・欄の定義・公開の門・制度改定のときの手順は `docs/articles.md`。未承認の下書きをこのリポジトリに置かない。
@@ -55,8 +66,7 @@ scripts/articles/
 
 - **生成方式** — コンテンツ量が多いため、データ駆動でHTMLを生成してコミットする。公開物は純粋な静的ファイルで、既存の「ビルドなし」方針を崩さない。
 - **正直さの担保** — 決済は未実装のため「決済準備中」を明示(準備中を販売中に見せない)。ダウンロード数・評価など実測していない数値は持たない。並び順は「人気順」ではなく「おすすめ順」(`priority`)。
-- **検索** — 独立した検索ページは作らず、ヘッダー検索 → `templates/index.html?q=` で
-  テンプレート絞り込み + 記事の横断表示。件数が増えたら専用ページ化を検討。
+- **検索** — ヘッダーとトップの検索 → `templates/index.html?q=`。書式と記事を同じ言葉で絞る。空白は AND、言いかえは `sheet-core.mjs` の `SYNONYMS`。順位は名前 → 用事・説明 → 中の項目(`rankOf`)。中の項目には言いかえを広げない。`?cat=`・`?free=1` は以前のリンクの受け口として残す。
 - **料金ページ** — ナビ・フッターに載せない(買えないプランを入口に置かない)。導線はテンプレート詳細と「初めての方へ」から。
 - **有料商品** — 現在はすべて非公開。代表パック「統合・閉院実務パック」はデータ完成済みだが、実ファイルの用意と裏付け確認まで公開保留(社長判断 2026-07-18)。公開時は `templates.mjs` の status を `published` に戻して再生成するだけ。残り9パックも同様にdraft。
 
@@ -70,7 +80,7 @@ scripts/articles/
 
 1. 統合・閉院実務パックの実ファイル20点の作成 → 公開再開(社長判断)
 2. 決済(Stripe Payment Links が最小)+ **特定商取引法に基づく表記**(決済開始の必須条件)+ 利用規約の専門家確認
-3. 無料テンプレートのExcel/Word実ファイル配布、残りdraft(有料9・記事12)の順次公開
+3. 残りの draft(有料9・記事12)の扱い。Excel へは CSV で持ち出せる
 4. 操作の計測の読み(訪問者数は 2026-12-10 から、無料テンプレートの取得 `medops-template-<id>` と関連する道具 `medops-to-<行き先>` は 2026-12-15 から GoatCounter で計測中。名前は HTML の `data-goatcounter-click` に書く固定の文字列だけ。`medops.js` の `window._moEvents` は端末内の記録で、外へ送らない。操作を足すときは `docs/analytics.md` の規則とプライバシーポリシーの改定が先)
 5. メール登録(発売告知)→ 会員プラン(Supabase/Clerk等) → AI実務アシスタント
 6. BRIDGE本体の products 配列・サムネイル掲載(社長判断)
@@ -79,4 +89,4 @@ scripts/articles/
 
 - `medops/legal/` の3枚(利用規約・プライバシー・免責)は**仮文面**。弁護士等の確認が必要
 - 決済開始時: 特定商取引法に基づく表記、返金条件の確定、価格表示(税込)の再確認
-- 記事・テンプレートの制度記述の最終確認(制度基準日 2026-07-01)
+- 記事・テンプレートの制度記述の最終確認(出典と確認日は `sources.mjs`)

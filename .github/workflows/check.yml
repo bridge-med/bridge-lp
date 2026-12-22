@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
+      - name: テスト(medops の書式)
+        run: node --test medops/tests/*.test.mjs
       - name: 機械検査(check-site + shiplog + sw.js の版名)
         env:
           CHECK_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

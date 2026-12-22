@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>閉院の工程表 | 医療管理実務ライブラリ</title>
+<meta name="description" content="診療所を閉じるときの、患者の引き継ぎ・カルテの保管・麻薬と機器・廃止後の届出を、廃止日の前後に並べた表です。 画面で記入して、印刷や CSV で持ち出せます。無料。">
+<link rel="canonical" href="https://bridge-med.github.io/bridge-lp/medops/templates/closing-schedule/">
+<meta property="og:title" content="閉院の工程表 | 医療管理実務ライブラリ">
+<meta property="og:description" content="診療所を閉じるときの、患者の引き継ぎ・カルテの保管・麻薬と機器・廃止後の届出を、廃止日の前後に並べた表です。 画面で記入して、印刷や CSV で持ち出せます。無料。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bridge-med.github.io/bridge-lp/medops/templates/closing-schedule/">
+<meta property="og:site_name" content="医療管理実務ライブラリ">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://bridge-med.github.io/bridge-lp/images/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();(function(){var s=location.search;window.__bridgeQuery=s;if(!s)return;try{var k=s.slice(1).split('&').filter(function(p){return /^utm_(source|medium|campaign)=[A-Za-z0-9_.-]{1,64}$/.test(p)});history.replaceState(history.state,'',location.pathname+(k.length?'?'+k.join('&'):'')+location.hash)}catch(e){window.__bridgeNoCount=1;window.goatcounter={no_onload:true,no_events:true}}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/medops.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Crect x='16' y='12' width='32' height='40' rx='5' fill='none' stroke='%2316233E' stroke-width='3.4'/%3E%3Cpath d='M23 26h12M23 34h18M23 42h9' stroke='%2316233E' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M38 24l4 4 7-8' stroke='%23A98F63' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"閉院の工程表","description":"診療所を閉じるときの、患者の引き継ぎ・カルテの保管・麻薬と機器・廃止後の届出を、廃止日の前後に並べた表です。","inLanguage":"ja","isAccessibleForFree":true,"datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Person","name":"橋本渉"},"url":"https://bridge-med.github.io/bridge-lp/medops/templates/closing-schedule/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://bridge-med.github.io/bridge-lp/medops/"},{"@type":"ListItem","position":2,"name":"書式","item":"https://bridge-med.github.io/bridge-lp/medops/templates/"},{"@type":"ListItem","position":3,"name":"閉院の工程表","item":"https://bridge-med.github.io/bridge-lp/medops/templates/closing-schedule/"}]}</script>
+</head>
+<body data-page="templates" data-event="view_template">
+<a class="skip" href="#main">本文へ</a>
+
+<header class="mo-header">
+  <div class="mo-header-in">
+    <a class="mo-brand" href="../../index.html" aria-label="医療管理実務ライブラリ トップへ">
+      <span class="name">医療管理実務ライブラリ</span>
+      <span class="by">by BRIDGE</span>
+    </a>
+    <nav class="mo-nav" aria-label="メインナビゲーション">
+      <a href="../../templates/index.html" aria-current="page">書式</a>
+      <a href="../../articles/index.html">記事</a>
+      <a href="../../guide/index.html">使い方</a>
+    </nav>
+    <form class="mo-search-form" data-search action="../../templates/index.html" method="get" role="search">
+    <input type="search" name="q" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="hSearch">
+    <button type="submit" aria-label="検索する"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  </form>
+    <button class="mo-theme" id="moTheme" aria-label="ライト/ダークモード切り替え"><svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button class="mo-burger" id="moBurger" aria-label="メニューを開く" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+  <nav class="mo-drawer" aria-label="モバイルメニュー">
+    <form class="mo-search-form" data-search action="../../templates/index.html" method="get" role="search">
+    <input type="search" name="q" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="dSearch">
+    <button type="submit" aria-label="検索する"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  </form>
+    <a href="../../templates/index.html">書式</a>
+    <a href="../../articles/index.html">記事</a>
+    <a href="../../guide/index.html">使い方</a>
+    <div class="sub">実務テーマ</div>
+    <a href="../../categories/integration/index.html">統合・承継・閉院</a>
+    <a href="../../categories/admin/index.html">行政手続き・施設基準</a>
+    <a href="../../categories/systems/index.html">電子カルテ・レセプト移行</a>
+    <a href="../../categories/safety/index.html">医療安全・薬剤・研修記録</a>
+    <a href="../../categories/recruiting/index.html">採用・面接</a>
+    <a href="../../categories/management/index.html">マネジメント・業務分担</a>
+    <a href="../../categories/writing/index.html">文例・AI活用</a>
+    <div class="sub">その他</div>
+    <a href="../../about/index.html">運営者について</a>
+    <a href="../../faq/index.html">よくある質問</a>
+    <a href="../../../index.html">BRIDGE(運営プロジェクト)</a>
+  </nav>
+</header>
+<main id="main">
+
+<nav class="crumbs wrap" aria-label="パンくず"><a href="../../index.html">ホーム</a><span class="sep" aria-hidden="true">/</span><a href="../../templates/index.html">書式</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">閉院の工程表</span></nav>
+<div class="wrap page-head flat">
+  <h1>閉院の工程表</h1>
+  <p class="lead">診療所を閉じるときの、患者の引き継ぎ・カルテの保管・麻薬と機器・廃止後の届出を、廃止日の前後に並べた表です。</p>
+  <nav class="jump" aria-label="このページの中"><ul><li><a href="#judge">最初に分けること</a></li><li><a href="#sheet">記入する</a></li><li><a href="#example">記入例</a></li><li><a href="#pitfalls">抜けやすいところ</a></li><li><a href="#contacts">確認先</a></li><li><a href="#sources">出典</a></li></ul></nav>
+</div>
+<div class="wrap doc">
+  
+<section id="flow"><h2>流れ</h2>
+  <ol class="flow">
+    <li><b>6〜4か月前</b><span class="fw">廃止日と最終診療日、カルテの保管者を決め、動かせない契約を洗い出す</span><span class="fo">理事長・院長、事務長</span></li>
+    <li><b>3〜1か月前</b><span class="fw">職員、在宅患者と連携先、外来患者の順に知らせ、転医先を決める</span><span class="fo">院長、医事、本部</span></li>
+    <li><b>廃止日まで</b><span class="fw">麻薬・薬剤・機器の行き先を決め、廃棄の立会いを済ませる</span><span class="fo">院長、薬剤の担当</span></li>
+    <li><b>廃止後 50日</b><span class="fw">5日・10日・15日・50日の期限の届出を順に出す</span><span class="fo">事務長</span></li>
+  </ol>
+</section>
+  
+<section id="judge"><h2>最初に分けること</h2>
+  <div class="tw" tabindex="0" role="region" aria-label="最初に分けること"><table class="jt">
+    <thead><tr><th scope="col">状況</th><th scope="col">進め方</th></tr></thead>
+    <tbody><tr><th scope="row">閉じるが、患者と職員を別の拠点へ移す</th><td data-h="">廃止の手続きに、受け入れ側の届出が加わります。「<a href="../merger-schedule/index.html">拠点統合の工程表</a>」を先に使い、この表は閉じる側の仕上げに使ってください。</td></tr>
+    <tr><th scope="row">別の人・法人が同じ場所で続ける</th><td data-h="">閉院ではなく承継です。廃止と新規の指定を切れ目なくつなぐ手続きがあるため、廃止届を出す前に「<a href="../succession-schedule/index.html">承継・開設者変更の工程表</a>」を見てください。</td></tr>
+    <tr><th scope="row">再開するかもしれない</th><td data-h="">廃止ではなく休止の届出(休止から10日以内)があります。1年を超える休止は原則できません(医師個人が開設した診療所を除く)。</td></tr>
+    <tr><th scope="row">開設者(個人)が亡くなった</th><td data-h="">死亡の届出の義務がある人が、10日以内に保健所へ届け出ます。血族や勤務する保険医が続けるなら承継なので、廃止の前に地方厚生局へ相談してください。</td></tr>
+    <tr><th scope="row">医療法人の唯一の診療所を閉じる</th><td data-h="">法人を残すか解散するかで手続きが変わります。社員総会の決議による解散には都道府県知事の認可が要るため、先に司法書士・税理士と都道府県へ相談します。</td></tr></tbody>
+  </table></div>
+  <p class="small">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第8条の2、第9条第2項、第55条</a>、<a href="https://www.mhlw.go.jp/content/12400000/001732372.pdf" target="_blank" rel="noopener noreferrer">遡及指定の通知 別添 1(2)①</a></p>
+</section>
+  
+<section class="sheet" id="sheet" aria-labelledby="sheet-h">
+  <h2 id="sheet-h">記入する</h2>
+  
+  <div class="sheet-bar">
+    <label class="sheet-base"><span>廃止日(閉院する日)</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付が入ります。期限の日が休みのときの扱いは窓口に確かめてください。</small></label>
+    
+    <p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>
+  </div>
+  <div class="sb sb-fields">
+    <h3>前提</h3>
+    <div class="sf">
+      <label class="sf-row"><span class="sf-l">最終診療日<small>廃止日と同じとは限りません。返戻や書類の対応期間を見て決めます</small></span><textarea class="in" rows="2" data-field="last"></textarea></label>
+      <label class="sf-row"><span class="sf-l">カルテの保管者・保管場所・開示の連絡先<small>廃止後5年は問い合わせが来る前提で決めます</small></span><textarea class="in" rows="2" data-field="keeper"></textarea></label>
+      <label class="sf-row"><span class="sf-l">この件を知っている人<small>職員に知らせる日まで、ここに書いた人に限ります</small></span><textarea class="in" rows="2" data-field="scope"></textarea></label>
+    </div>
+  </div>
+  <div class="sb sb-checks">
+    <h3>6〜4か月前 — 決める、止められないものを探す</h3>
+    <ul class="sc-list">
+      <li class="sc" data-k="decide">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">廃止日と最終診療日を決め、議事録か決裁の記録に残す</span></label>
+        
+        <p class="sc-meta"><b>6か月前(目安)</b><span>担当の目安 理事長・院長</span></p>
+        
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 廃止日と最終診療日を決め、議事録か決裁の記録に残す"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 廃止日と最終診療日を決め、議事録か決裁の記録に残す" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 廃止日と最終診療日を決め、議事録か決裁の記録に残す"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="teikan">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医療法人が診療所を1つ減らすとき、定款変更の認可の要否と所要期間を都道府県に確認する</span></label>
+        <p class="sc-only"><span>医療法人が開設しているときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 医療法人が診療所を1つ減らすとき、定款変更の認可の要否と所要期間を都道府県に確認する">該当しない</label></p>
+        <p class="sc-meta"><b>6か月前(目安)</b><span>担当の目安 法人本部</span></p>
+        <p class="sc-note">定款には開設する診療所の名称と場所を書くため、閉じると定款も変わります。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第44条第2項、第54条の9第3項</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療法人が診療所を1つ減らすとき、定款変更の認可の要否と所要期間を都道府県に確認する"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医療法人が診療所を1つ減らすとき、定款変更の認可の要否と所要期間を都道府県に確認する" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医療法人が診療所を1つ減らすとき、定款変更の認可の要否と所要期間を都道府県に確認する"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="contracts">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">賃貸借・リース・保守・委託の契約を一覧にし、解約の予告期限と原状回復の範囲を書き出す</span></label>
+        
+        <p class="sc-meta"><b>6か月前(目安)</b><span>担当の目安 事務長</span></p>
+        <p class="sc-note">予告期限が廃止日より前に来る契約から連絡します。</p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 賃貸借・リース・保守・委託の契約を一覧にし、解約の予告期限と原状回復の範囲を書き出す"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 賃貸借・リース・保守・委託の契約を一覧にし、解約の予告期限と原状回復の範囲を書き出す" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 賃貸借・リース・保守・委託の契約を一覧にし、解約の予告期限と原状回復の範囲を書き出す"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="karte">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">カルテ・画像・同意書の保管者、閲覧の方法、開示の窓口を決める</span></label>
+        
+        <p class="sc-meta"><b>4か月前(目安)</b><span>担当の目安 院長</span></p>
+        <p class="sc-note">保存は診療録5年、そのほかの療養の記録3年。廃止後は、廃止時の管理者が保存するのが適当とされています。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000201" target="_blank" rel="noopener noreferrer">医師法 第24条第2項</a>、<a href="https://laws.e-gov.go.jp/law/332M50000100015" target="_blank" rel="noopener noreferrer">療養担当規則 第9条</a>、<a href="https://www.pref.ishikawa.lg.jp/iryou/tsuchi/documents/250815_tuuti.pdf" target="_blank" rel="noopener noreferrer">医政局長通知 記の診療録の保存(3)</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: カルテ・画像・同意書の保管者、閲覧の方法、開示の窓口を決める"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: カルテ・画像・同意書の保管者、閲覧の方法、開示の窓口を決める" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: カルテ・画像・同意書の保管者、閲覧の方法、開示の窓口を決める"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="viewer">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">電子カルテを読める状態で残す方法(閲覧用の契約、PDF への書き出し)を決め、見積りを取る</span></label>
+        
+        <p class="sc-meta"><b>4か月前(目安)</b><span>担当の目安 事務長、ベンダー</span></p>
+        
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 電子カルテを読める状態で残す方法(閲覧用の契約、PDF への書き出し)を決め、見積りを取る"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 電子カルテを読める状態で残す方法(閲覧用の契約、PDF への書き出し)を決め、見積りを取る" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 電子カルテを読める状態で残す方法(閲覧用の契約、PDF への書き出し)を決め、見積りを取る"></textarea></label>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div class="sb sb-checks">
+    <h3>3〜1か月前 — 知らせる、引き継ぐ</h3>
+    <ul class="sc-list">
+      <li class="sc" data-k="staff">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">職員へ説明し、異動・退職の希望を一人ずつ聞く</span></label>
+        
+        <p class="sc-meta"><b>3か月前(目安)</b><span>担当の目安 院長、事務長</span></p>
+        <p class="sc-note">解雇するときは少なくとも30日前の予告か、30日分以上の平均賃金の支払いが要ります。解雇の有効・無効は別の問題なので、社会保険労務士に先に相談します。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/322AC0000000049" target="_blank" rel="noopener noreferrer">労働基準法 第20条</a>、<a href="https://laws.e-gov.go.jp/law/419AC0000000128" target="_blank" rel="noopener noreferrer">労働契約法 第16条</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 職員へ説明し、異動・退職の希望を一人ずつ聞く"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 職員へ説明し、異動・退職の希望を一人ずつ聞く" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 職員へ説明し、異動・退職の希望を一人ずつ聞く"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="home">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">在宅患者を一覧にし、転医先・訪問看護・薬局・ケアマネジャーとの引き継ぎ日を一人ずつ決める</span></label>
+        <p class="sc-only"><span>在宅患者がいるときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 在宅患者を一覧にし、転医先・訪問看護・薬局・ケアマネジャーとの引き継ぎ日を一人ずつ決める">該当しない</label></p>
+        <p class="sc-meta"><b>3か月前(目安)</b><span>担当の目安 院長、相談員</span></p>
+        <p class="sc-note">夜間の連絡先が切れる日を作らないことを優先します。</p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 在宅患者を一覧にし、転医先・訪問看護・薬局・ケアマネジャーとの引き継ぎ日を一人ずつ決める"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 在宅患者を一覧にし、転医先・訪問看護・薬局・ケアマネジャーとの引き継ぎ日を一人ずつ決める" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 在宅患者を一覧にし、転医先・訪問看護・薬局・ケアマネジャーとの引き継ぎ日を一人ずつ決める"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="kaigo">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">介護保険の指定(みなし指定を含む)と、休止・廃止の届出の要否を指定権者に確認する</span></label>
+        <p class="sc-only"><span>介護保険の指定があるときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 介護保険の指定(みなし指定を含む)と、休止・廃止の届出の要否を指定権者に確認する">該当しない</label></p>
+        <p class="sc-meta"><b>遅くとも2か月前(目安)</b><span>担当の目安 事務長</span></p>
+        <p class="sc-note">指定居宅サービスの事業を廃止するときの届出は、廃止日の1か月前までです。みなし指定の扱いは指定権者に確かめます。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/409AC0000000123" target="_blank" rel="noopener noreferrer">介護保険法 第71条、第75条第2項</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 介護保険の指定(みなし指定を含む)と、休止・廃止の届出の要否を指定権者に確認する"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 介護保険の指定(みなし指定を含む)と、休止・廃止の届出の要否を指定権者に確認する" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 介護保険の指定(みなし指定を含む)と、休止・廃止の届出の要否を指定権者に確認する"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="notice">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">外来の患者へ、最終診療日・転医先の探し方・カルテの問い合わせ先を掲示と文書で知らせる</span></label>
+        
+        <p class="sc-meta"><b>2か月前(目安)</b><span>担当の目安 医事</span></p>
+        
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 外来の患者へ、最終診療日・転医先の探し方・カルテの問い合わせ先を掲示と文書で知らせる"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 外来の患者へ、最終診療日・転医先の探し方・カルテの問い合わせ先を掲示と文書で知らせる" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 外来の患者へ、最終診療日・転医先の探し方・カルテの問い合わせ先を掲示と文書で知らせる"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="letters">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">診療情報提供書が要る患者を洗い出し、書く順番と締め切りを決める</span></label>
+        
+        <p class="sc-meta"><b>2か月前(目安)</b><span>担当の目安 院長、医事</span></p>
+        
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 診療情報提供書が要る患者を洗い出し、書く順番と締め切りを決める"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 診療情報提供書が要る患者を洗い出し、書く順番と締め切りを決める" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 診療情報提供書が要る患者を洗い出し、書く順番と締め切りを決める"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="bookings">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">予約・検査・処方の最終日を決め、新規の受付を止める日を職員へ伝える</span></label>
+        
+        <p class="sc-meta"><b>1か月前(目安)</b><span>担当の目安 医事</span></p>
+        
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 予約・検査・処方の最終日を決め、新規の受付を止める日を職員へ伝える"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 予約・検査・処方の最終日を決め、新規の受付を止める日を職員へ伝える" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 予約・検査・処方の最終日を決め、新規の受付を止める日を職員へ伝える"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="others">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">労災・難病・自立支援医療・公害・健診など、ほかの指定や契約を一覧にし、それぞれの届出先に期限を聞く</span></label>
+        
+        <p class="sc-meta"><b>1か月前(目安)</b><span>担当の目安 医事</span></p>
+        <p class="sc-note">期限と様式は制度と自治体で異なります。</p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 労災・難病・自立支援医療・公害・健診など、ほかの指定や契約を一覧にし、それぞれの届出先に期限を聞く"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 労災・難病・自立支援医療・公害・健診など、ほかの指定や契約を一覧にし、それぞれの届出先に期限を聞く" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 労災・難病・自立支援医療・公害・健診など、ほかの指定や契約を一覧にし、それぞれの届出先に期限を聞く"></textarea></label>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div class="sb sb-checks">
+    <h3>廃止日まで — 残せないものを片づける</h3>
+    <ul class="sc-list">
+      <li class="sc" data-k="mayaku1">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">麻薬の残りを数え、譲り渡すか廃棄するかを決める。廃棄は先に都道府県へ届け出る</span></label>
+        <p class="sc-only"><span>麻薬の免許があるときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 麻薬の残りを数え、譲り渡すか廃棄するかを決める。廃棄は先に都道府県へ届け出る">該当しない</label></p>
+        <p class="sc-meta"><b>1か月前(目安)</b><span>担当の目安 麻薬管理者</span></p>
+        <p class="sc-note">麻薬の廃棄は届け出たうえで、職員の立会いの下で行います(麻薬処方箋で調剤された麻薬には別の扱いがあります)。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/328AC0000000014" target="_blank" rel="noopener noreferrer">麻薬及び向精神薬取締法 第29条</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 麻薬の残りを数え、譲り渡すか廃棄するかを決める。廃棄は先に都道府県へ届け出る"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 麻薬の残りを数え、譲り渡すか廃棄するかを決める。廃棄は先に都道府県へ届け出る" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 麻薬の残りを数え、譲り渡すか廃棄するかを決める。廃棄は先に都道府県へ届け出る"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="drug">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">薬剤・ワクチン・医療ガス・検査試薬の返品と廃棄を手配する</span></label>
+        
+        <p class="sc-meta"><b>廃止日まで</b><span>担当の目安 薬剤の担当</span></p>
+        
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 薬剤・ワクチン・医療ガス・検査試薬の返品と廃棄を手配する"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 薬剤・ワクチン・医療ガス・検査試薬の返品と廃棄を手配する" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 薬剤・ワクチン・医療ガス・検査試薬の返品と廃棄を手配する"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="device">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医療機器の返却・譲渡・廃棄を決め、患者情報の消去の記録をもらう</span></label>
+        
+        <p class="sc-meta"><b>廃止日まで</b><span>担当の目安 事務長</span></p>
+        <p class="sc-note">画像装置、心電計、PC、複合機の記憶装置にも患者情報が残ります。</p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療機器の返却・譲渡・廃棄を決め、患者情報の消去の記録をもらう"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医療機器の返却・譲渡・廃棄を決め、患者情報の消去の記録をもらう" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医療機器の返却・譲渡・廃棄を決め、患者情報の消去の記録をもらう"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="waste">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医療廃棄物の最終回収日を決め、管理票(マニフェスト)の返送先を残す</span></label>
+        
+        <p class="sc-meta"><b>廃止日まで</b><span>担当の目安 事務長</span></p>
+        
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療廃棄物の最終回収日を決め、管理票(マニフェスト)の返送先を残す"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医療廃棄物の最終回収日を決め、管理票(マニフェスト)の返送先を残す" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医療廃棄物の最終回収日を決め、管理票(マニフェスト)の返送先を残す"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="phone">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">電話の転送、郵便の転居届、Web サイトと地図の表示を変える</span></label>
+        
+        <p class="sc-meta"><b>廃止日まで</b><span>担当の目安 事務長</span></p>
+        
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 電話の転送、郵便の転居届、Web サイトと地図の表示を変える"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 電話の転送、郵便の転居届、Web サイトと地図の表示を変える" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 電話の転送、郵便の転居届、Web サイトと地図の表示を変える"></textarea></label>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div class="sb sb-checks">
+    <h3>廃止した後 — 期限のある届出</h3>
+    <ul class="sc-list">
+      <li class="sc" data-k="nenkin">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">健康保険・厚生年金の適用事業所でなくなった届出と、被保険者の資格喪失届</span></label>
+        
+        <p class="sc-meta"><b>5日以内</b><span>担当の目安 事務長、社労士</span></p>
+        <p class="sc-note">同じ法人の別の事業所が続くときは、要否が変わります。年金事務所に確認してください。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/215M10000008036" target="_blank" rel="noopener noreferrer">健康保険法施行規則 第20条、第29条</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 健康保険・厚生年金の適用事業所でなくなった届出と、被保険者の資格喪失届"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 健康保険・厚生年金の適用事業所でなくなった届出と、被保険者の資格喪失届" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 健康保険・厚生年金の適用事業所でなくなった届出と、被保険者の資格喪失届"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="hokenjo">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">診療所の廃止の届出(保健所)</span></label>
+        
+        <p class="sc-meta"><b>10日以内</b><span>担当の目安 開設者</span></p>
+        <p class="sc-note">診療所の所在地の都道府県知事(保健所を設置する市・特別区は市長・区長)。窓口は管轄の保健所です。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第9条第1項</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 診療所の廃止の届出(保健所)"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 診療所の廃止の届出(保健所)" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 診療所の廃止の届出(保健所)"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="xray">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">エックス線装置を備えなくなった届出(保健所)</span></label>
+        <p class="sc-only"><span>エックス線装置があるときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: エックス線装置を備えなくなった届出(保健所)">該当しない</label></p>
+        <p class="sc-meta"><b>10日以内</b><span>担当の目安 開設者・管理者</span></p>
+        <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法 第15条第3項</a>、<a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第24条第12号、第29条第1項</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: エックス線装置を備えなくなった届出(保健所)"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: エックス線装置を備えなくなった届出(保健所)" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: エックス線装置を備えなくなった届出(保健所)"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="koseikyoku">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">保険医療機関の廃止の届出(地方厚生局の事務所)</span></label>
+        
+        <p class="sc-meta"><b>速やかに(期限は管轄に確認)</b><span>担当の目安 開設者</span></p>
+        <p class="sc-note">様式と添付書類も、管轄の事務所に確認してください。<span class="sc-src">根拠 <a href="https://kouseikyoku.mhlw.go.jp/kinki/shinsei/shido_kansa/hoken_shitei/index.html" target="_blank" rel="noopener noreferrer">近畿厚生局の案内 事業を廃止、休止又は再開したとき</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 保険医療機関の廃止の届出(地方厚生局の事務所)"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 保険医療機関の廃止の届出(地方厚生局の事務所)" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 保険医療機関の廃止の届出(地方厚生局の事務所)"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="seiho">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">生活保護の指定医療機関の廃止の届出</span></label>
+        
+        <p class="sc-meta"><b>10日以内</b><span>担当の目安 開設者</span></p>
+        <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/325AC0000000144" target="_blank" rel="noopener noreferrer">生活保護法 第50条の2</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 生活保護の指定医療機関の廃止の届出"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 生活保護の指定医療機関の廃止の届出" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 生活保護の指定医療機関の廃止の届出"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="hello">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">雇用保険の事業所廃止の届出と、被保険者の資格喪失届(離職票)</span></label>
+        <p class="sc-only"><span>雇用保険に入っている職員がいるときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 雇用保険の事業所廃止の届出と、被保険者の資格喪失届(離職票)">該当しない</label></p>
+        <p class="sc-meta"><b>翌日から10日以内</b><span>担当の目安 事務長、社労士</span></p>
+        <p class="sc-note">源泉徴収票や住民税など、一人ずつの手続きは「<a href="../leaving-handover/index.html">退職と引き継ぎの手続き表</a>」にあります。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/350M50002000003" target="_blank" rel="noopener noreferrer">雇用保険法施行規則 第7条、第141条</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 雇用保険の事業所廃止の届出と、被保険者の資格喪失届(離職票)"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 雇用保険の事業所廃止の届出と、被保険者の資格喪失届(離職票)" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 雇用保険の事業所廃止の届出と、被保険者の資格喪失届(離職票)"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="mayaku2">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">麻薬施用者・管理者の業務廃止の届出(免許証を添える)と、残っている麻薬の品名・数量の届出</span></label>
+        <p class="sc-only"><span>麻薬の免許があるときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 麻薬施用者・管理者の業務廃止の届出(免許証を添える)と、残っている麻薬の品名・数量の届出">該当しない</label></p>
+        <p class="sc-meta"><b>15日以内</b><span>担当の目安 麻薬管理者、開設者</span></p>
+        <p class="sc-note">残った麻薬は、廃止から50日以内に同じ都道府県内の麻薬診療施設などへ譲り渡せます。譲り渡したら15日以内に届け出ます。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/328AC0000000014" target="_blank" rel="noopener noreferrer">麻薬及び向精神薬取締法 第7条第1項、第36条</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 麻薬施用者・管理者の業務廃止の届出(免許証を添える)と、残っている麻薬の品名・数量の届出"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 麻薬施用者・管理者の業務廃止の届出(免許証を添える)と、残っている麻薬の品名・数量の届出" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 麻薬施用者・管理者の業務廃止の届出(免許証を添える)と、残っている麻薬の品名・数量の届出"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="zeimu">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">給与を支払う事務所の廃止の届出(税務署)</span></label>
+        
+        <p class="sc-meta"><b>1か月以内</b><span>担当の目安 税理士</span></p>
+        <p class="sc-note">個人の廃業の届出は、廃止した年の分の確定申告期限までです。法人の届出と消費税は税理士に確認してください。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/340AC0000000033" target="_blank" rel="noopener noreferrer">所得税法 第229条、第230条</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 給与を支払う事務所の廃止の届出(税務署)"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 給与を支払う事務所の廃止の届出(税務署)" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 給与を支払う事務所の廃止の届出(税務署)"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="roudou">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">労働保険の確定保険料の申告</span></label>
+        <p class="sc-only"><span>職員を雇っていたときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 労働保険の確定保険料の申告">該当しない</label></p>
+        <p class="sc-meta"><b>50日以内</b><span>担当の目安 社労士</span></p>
+        <p class="sc-note">保険関係が消えた日(廃止の翌日)から50日以内です。同じ法人で事業が続くときは労働局に確認します。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/344AC0000000084" target="_blank" rel="noopener noreferrer">労働保険徴収法 第5条、第19条第1項</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 労働保険の確定保険料の申告"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 労働保険の確定保険料の申告" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 労働保険の確定保険料の申告"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="receipt">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">最終月のレセプト、返戻・再審査の対応者と、入金口座を残す期間を決める</span></label>
+        
+        <p class="sc-meta"><b>2か月後まで(目安)</b><span>担当の目安 医事</span></p>
+        <p class="sc-note">口座を先に閉じると、後から入る診療報酬や還付を受け取れません。</p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 最終月のレセプト、返戻・再審査の対応者と、入金口座を残す期間を決める"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 最終月のレセプト、返戻・再審査の対応者と、入金口座を残す期間を決める" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 最終月のレセプト、返戻・再審査の対応者と、入金口座を残す期間を決める"></textarea></label>
+        </div>
+      </li>
+      <li class="sc" data-k="docs">
+        <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">労働者名簿・賃金台帳などの保存場所を決める</span></label>
+        
+        <p class="sc-meta"><b>2か月後まで(目安)</b><span>担当の目安 事務長</span></p>
+        <p class="sc-note">労働関係の重要書類は5年(当分の間3年)の保存です。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/322AC0000000049" target="_blank" rel="noopener noreferrer">労働基準法 第109条、第143条第1項</a></span></p>
+        <div class="sc-in">
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 労働者名簿・賃金台帳などの保存場所を決める"></label>
+          <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 労働者名簿・賃金台帳などの保存場所を決める" autocomplete="off"></label>
+          <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 労働者名簿・賃金台帳などの保存場所を決める"></textarea></label>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div class="sheet-old" data-old hidden><h3>前の版で記入した項目</h3><p>この書式が新しくなり、置き場所がなくなった記入です。要るものは上の欄へ写してください。</p><ul></ul></div>
+  <div class="sheet-out">
+    <button type="button" class="btn primary" data-print>印刷・PDF</button>
+    <button type="button" class="btn ghost" data-csv>CSV(Excel で開く)</button>
+    <button type="button" class="btn ghost" data-copy data-goatcounter-click="medops-template-closing-schedule" data-goatcounter-title="無料テンプレートの取得: 閉院の工程表">文字でコピー</button>
+    <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
+  </div>
+  <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
+  <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
+</section>
+<script type="application/json" id="sheetModel">{"id":"closing-schedule","title":"閉院の工程表","baseLabel":"廃止日(閉院する日)","blocks":[{"type":"fields","title":"前提","items":[{"k":"last","t":"最終診療日","note":"廃止日と同じとは限りません。返戻や書類の対応期間を見て決めます"},{"k":"keeper","t":"カルテの保管者・保管場所・開示の連絡先","note":"廃止後5年は問い合わせが来る前提で決めます"},{"k":"scope","t":"この件を知っている人","note":"職員に知らせる日まで、ここに書いた人に限ります"}]},{"type":"checks","title":"6〜4か月前 — 決める、止められないものを探す","items":[{"k":"decide","t":"廃止日と最終診療日を決め、議事録か決裁の記録に残す","when":"6か月前(目安)","m":-6,"who":"理事長・院長"},{"k":"teikan","t":"医療法人が診療所を1つ減らすとき、定款変更の認可の要否と所要期間を都道府県に確認する","when":"6か月前(目安)","m":-6,"only":"医療法人が開設しているとき","who":"法人本部","note":"定款には開設する診療所の名称と場所を書くため、閉じると定款も変わります。","src":"医療法 第44条第2項、第54条の9第3項"},{"k":"contracts","t":"賃貸借・リース・保守・委託の契約を一覧にし、解約の予告期限と原状回復の範囲を書き出す","when":"6か月前(目安)","m":-6,"who":"事務長","note":"予告期限が廃止日より前に来る契約から連絡します。"},{"k":"karte","t":"カルテ・画像・同意書の保管者、閲覧の方法、開示の窓口を決める","when":"4か月前(目安)","m":-4,"who":"院長","note":"保存は診療録5年、そのほかの療養の記録3年。廃止後は、廃止時の管理者が保存するのが適当とされています。","src":"医師法 第24条第2項、療養担当規則 第9条、医政局長通知 記の診療録の保存(3)"},{"k":"viewer","t":"電子カルテを読める状態で残す方法(閲覧用の契約、PDF への書き出し)を決め、見積りを取る","when":"4か月前(目安)","m":-4,"who":"事務長、ベンダー"}]},{"type":"checks","title":"3〜1か月前 — 知らせる、引き継ぐ","items":[{"k":"staff","t":"職員へ説明し、異動・退職の希望を一人ずつ聞く","when":"3か月前(目安)","m":-3,"who":"院長、事務長","note":"解雇するときは少なくとも30日前の予告か、30日分以上の平均賃金の支払いが要ります。解雇の有効・無効は別の問題なので、社会保険労務士に先に相談します。","src":"労働基準法 第20条、労働契約法 第16条"},{"k":"home","t":"在宅患者を一覧にし、転医先・訪問看護・薬局・ケアマネジャーとの引き継ぎ日を一人ずつ決める","when":"3か月前(目安)","m":-3,"only":"在宅患者がいるとき","who":"院長、相談員","note":"夜間の連絡先が切れる日を作らないことを優先します。"},{"k":"kaigo","t":"介護保険の指定(みなし指定を含む)と、休止・廃止の届出の要否を指定権者に確認する","when":"遅くとも2か月前(目安)","m":-2,"only":"介護保険の指定があるとき","who":"事務長","note":"指定居宅サービスの事業を廃止するときの届出は、廃止日の1か月前までです。みなし指定の扱いは指定権者に確かめます。","src":"介護保険法 第71条、第75条第2項"},{"k":"notice","t":"外来の患者へ、最終診療日・転医先の探し方・カルテの問い合わせ先を掲示と文書で知らせる","when":"2か月前(目安)","m":-2,"who":"医事"},{"k":"letters","t":"診療情報提供書が要る患者を洗い出し、書く順番と締め切りを決める","when":"2か月前(目安)","m":-2,"who":"院長、医事"},{"k":"bookings","t":"予約・検査・処方の最終日を決め、新規の受付を止める日を職員へ伝える","when":"1か月前(目安)","m":-1,"who":"医事"},{"k":"others","t":"労災・難病・自立支援医療・公害・健診など、ほかの指定や契約を一覧にし、それぞれの届出先に期限を聞く","when":"1か月前(目安)","m":-1,"who":"医事","note":"期限と様式は制度と自治体で異なります。"}]},{"type":"checks","title":"廃止日まで — 残せないものを片づける","items":[{"k":"mayaku1","t":"麻薬の残りを数え、譲り渡すか廃棄するかを決める。廃棄は先に都道府県へ届け出る","when":"1か月前(目安)","m":-1,"only":"麻薬の免許があるとき","who":"麻薬管理者","note":"麻薬の廃棄は届け出たうえで、職員の立会いの下で行います(麻薬処方箋で調剤された麻薬には別の扱いがあります)。","src":"麻薬及び向精神薬取締法 第29条"},{"k":"drug","t":"薬剤・ワクチン・医療ガス・検査試薬の返品と廃棄を手配する","when":"廃止日まで","d":0,"who":"薬剤の担当"},{"k":"device","t":"医療機器の返却・譲渡・廃棄を決め、患者情報の消去の記録をもらう","when":"廃止日まで","d":0,"who":"事務長","note":"画像装置、心電計、PC、複合機の記憶装置にも患者情報が残ります。"},{"k":"waste","t":"医療廃棄物の最終回収日を決め、管理票(マニフェスト)の返送先を残す","when":"廃止日まで","d":0,"who":"事務長"},{"k":"phone","t":"電話の転送、郵便の転居届、Web サイトと地図の表示を変える","when":"廃止日まで","d":0,"who":"事務長"}]},{"type":"checks","title":"廃止した後 — 期限のある届出","items":[{"k":"nenkin","t":"健康保険・厚生年金の適用事業所でなくなった届出と、被保険者の資格喪失届","when":"5日以内","d":5,"who":"事務長、社労士","note":"同じ法人の別の事業所が続くときは、要否が変わります。年金事務所に確認してください。","src":"健康保険法施行規則 第20条、第29条"},{"k":"hokenjo","t":"診療所の廃止の届出(保健所)","when":"10日以内","d":10,"who":"開設者","note":"診療所の所在地の都道府県知事(保健所を設置する市・特別区は市長・区長)。窓口は管轄の保健所です。","src":"医療法 第9条第1項"},{"k":"xray","t":"エックス線装置を備えなくなった届出(保健所)","when":"10日以内","d":10,"only":"エックス線装置があるとき","who":"開設者・管理者","src":"医療法 第15条第3項、医療法施行規則 第24条第12号、第29条第1項"},{"k":"koseikyoku","t":"保険医療機関の廃止の届出(地方厚生局の事務所)","when":"速やかに(期限は管轄に確認)","who":"開設者","note":"様式と添付書類も、管轄の事務所に確認してください。","src":"近畿厚生局の案内 事業を廃止、休止又は再開したとき"},{"k":"seiho","t":"生活保護の指定医療機関の廃止の届出","when":"10日以内","d":10,"who":"開設者","src":"生活保護法 第50条の2"},{"k":"hello","t":"雇用保険の事業所廃止の届出と、被保険者の資格喪失届(離職票)","when":"翌日から10日以内","d":10,"only":"雇用保険に入っている職員がいるとき","who":"事務長、社労士","note":"源泉徴収票や住民税など、一人ずつの手続きは「退職と引き継ぎの手続き表」にあります。","src":"雇用保険法施行規則 第7条、第141条"},{"k":"mayaku2","t":"麻薬施用者・管理者の業務廃止の届出(免許証を添える)と、残っている麻薬の品名・数量の届出","when":"15日以内","d":15,"only":"麻薬の免許があるとき","who":"麻薬管理者、開設者","note":"残った麻薬は、廃止から50日以内に同じ都道府県内の麻薬診療施設などへ譲り渡せます。譲り渡したら15日以内に届け出ます。","src":"麻薬及び向精神薬取締法 第7条第1項、第36条"},{"k":"zeimu","t":"給与を支払う事務所の廃止の届出(税務署)","when":"1か月以内","m":1,"who":"税理士","note":"個人の廃業の届出は、廃止した年の分の確定申告期限までです。法人の届出と消費税は税理士に確認してください。","src":"所得税法 第229条、第230条"},{"k":"roudou","t":"労働保険の確定保険料の申告","when":"50日以内","d":50,"only":"職員を雇っていたとき","who":"社労士","note":"保険関係が消えた日(廃止の翌日)から50日以内です。同じ法人で事業が続くときは労働局に確認します。","src":"労働保険徴収法 第5条、第19条第1項"},{"k":"receipt","t":"最終月のレセプト、返戻・再審査の対応者と、入金口座を残す期間を決める","when":"2か月後まで(目安)","m":2,"who":"医事","note":"口座を先に閉じると、後から入る診療報酬や還付を受け取れません。"},{"k":"docs","t":"労働者名簿・賃金台帳などの保存場所を決める","when":"2か月後まで(目安)","m":2,"who":"事務長","note":"労働関係の重要書類は5年(当分の間3年)の保存です。","src":"労働基準法 第109条、第143条第1項"}]}]}</script>
+  
+  
+<section id="example"><h2>記入例</h2>
+  <p class="small">架空の例。医療法人の分院(訪問診療と外来、職員7名)を3月末で閉じる場合。廃止日(閉院する日)は 2027/3/31(水)</p>
+  
+  <ul class="ex-r">
+    <li><span class="ex-c">済み</span><div><b>廃止日と最終診療日を決め、議事録か決裁の記録に残す</b><p>2026/9/30(水)・理事長</p><p class="ex-m">最終診療日は3/26。残り3日は書類と片付け</p></div></li>
+    <li><span class="ex-c">済み</span><div><b>賃貸借・リース・保守・委託の契約を一覧にし、解約の予告期限と原状回復の範囲を書き出す</b><p>2026/9/30(水)・事務長</p><p class="ex-m">賃貸借は6か月前予告。9/30に書面で通知済み</p></div></li>
+    <li><span class="ex-c">まだ</span><div><b>在宅患者を一覧にし、転医先・訪問看護・薬局・ケアマネジャーとの引き継ぎ日を一人ずつ決める</b><p>2026/12/31(木)・相談員</p><p class="ex-m">在宅24名のうち本院18名、近隣診療所6名。6名は面談待ち</p></div></li>
+    <li><span class="ex-c">まだ</span><div><b>麻薬の残りを数え、譲り渡すか廃棄するかを決める。廃棄は先に都道府県へ届け出る</b><p>2027/2/28(日)・院長</p><p class="ex-m">フェンタニル貼付剤の残あり。県の薬務へ廃棄の日程を相談中</p></div></li>
+    <li><span class="ex-c">まだ</span><div><b>診療所の廃止の届出(保健所)</b><p>2027/4/10(土)・本部</p><p class="ex-m">4/10が期限。様式は保健所のサイトから入手済み</p></div></li>
+    <li><span class="ex-c">まだ</span><div><b>最終月のレセプト、返戻・再審査の対応者と、入金口座を残す期間を決める</b><p>2027/5/31(月)・医事</p><p class="ex-m">3月分は4/10請求。口座は返戻の収束まで残す</p></div></li>
+  </ul>
+  
+</section>
+  
+<section id="pitfalls"><h2>抜けやすいところ</h2>
+  <ul class="plain"><li>廃止届だけが頭にあり、5日・15日・50日の届出が抜ける。期限の短い順に並べ、担当を先に決めておきます。</li><li>麻薬の廃棄を最終日に始め、立会いの日程が取れない。残数を数えるのは1か月前が目安です。</li><li>電子カルテを廃止日で解約し、開示の求めに応じられない。読める状態で残す方法を、解約の前に決めます。</li><li>振込口座を早く閉じ、返戻分の入金や還付が受け取れない。</li></ul>
+</section>
+  
+<section id="contacts"><h2>確認先と、聞くこと</h2>
+  <dl class="ct"><div><dt>管轄の保健所</dt><dd>廃止の届出の様式、エックス線装置、添付書類(免許証や許可書の返納の要否)</dd></div><div><dt>地方厚生局の都道府県事務所</dt><dd>保険医療機関の廃止、生活保護の届出を併せて出せるか</dd></div><div><dt>都道府県の薬務担当</dt><dd>麻薬の免許、残った麻薬の譲渡と廃棄</dd></div><div><dt>年金事務所・労働基準監督署・ハローワーク</dt><dd>事業所の廃止と資格喪失。法人の別の事業所へ異動する職員の扱い</dd></div><div><dt>社会保険労務士・税理士</dt><dd>解雇・退職金・異動の条件、廃業と清算の税務</dd></div></dl>
+</section>
+  
+<section id="sources"><h2>出典</h2>
+  <details><summary>法令・通知 16件と確認日</summary>
+  <ol class="src">
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/323AC0000000205" target="_blank" rel="noopener noreferrer">医療法</a>」<span>第8条の2、第9条第2項、第55条、第44条第2項、第54条の9第3項、第9条第1項、第15条第3項。確認日 2026/12/22</span></li>
+    <li>厚生労働省保険局医療課長通知「<a href="https://www.mhlw.go.jp/content/12400000/001732372.pdf" target="_blank" rel="noopener noreferrer">保険医療機関等の遡及指定及び機能移転の取扱いについて</a>」(令和8年6月5日 保医発0605第2号)<span>別添 1(2)①。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/323AC0000000201" target="_blank" rel="noopener noreferrer">医師法</a>」<span>第24条第2項。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/332M50000100015" target="_blank" rel="noopener noreferrer">保険医療機関及び保険医療養担当規則</a>」<span>第9条。確認日 2026/12/22</span></li>
+    <li>厚生労働省医政局長通知(石川県の掲載)「<a href="https://www.pref.ishikawa.lg.jp/iryou/tsuchi/documents/250815_tuuti.pdf" target="_blank" rel="noopener noreferrer">美容医療に関する取扱いについて</a>」(令和7年8月15日 医政発0815第21号)<span>記の診療録の保存(3)。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/322AC0000000049" target="_blank" rel="noopener noreferrer">労働基準法</a>」<span>第20条、第109条、第143条第1項。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/419AC0000000128" target="_blank" rel="noopener noreferrer">労働契約法</a>」<span>第16条。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/409AC0000000123" target="_blank" rel="noopener noreferrer">介護保険法</a>」<span>第71条、第75条第2項。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/328AC0000000014" target="_blank" rel="noopener noreferrer">麻薬及び向精神薬取締法</a>」<span>第29条、第7条第1項、第36条。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/215M10000008036" target="_blank" rel="noopener noreferrer">健康保険法施行規則</a>」<span>第20条、第29条。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則</a>」<span>第24条第12号、第29条第1項。確認日 2026/12/22</span></li>
+    <li>近畿厚生局「<a href="https://kouseikyoku.mhlw.go.jp/kinki/shinsei/shido_kansa/hoken_shitei/index.html" target="_blank" rel="noopener noreferrer">保険医療機関・保険薬局の指定等に関する申請・届出</a>」<span>事業を廃止、休止又は再開したとき。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/325AC0000000144" target="_blank" rel="noopener noreferrer">生活保護法</a>」<span>第50条の2。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/350M50002000003" target="_blank" rel="noopener noreferrer">雇用保険法施行規則</a>」<span>第7条、第141条。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/340AC0000000033" target="_blank" rel="noopener noreferrer">所得税法</a>」<span>第229条、第230条。確認日 2026/12/22</span></li>
+    <li>e-Gov 法令検索「<a href="https://laws.e-gov.go.jp/law/344AC0000000084" target="_blank" rel="noopener noreferrer">労働保険の保険料の徴収等に関する法律</a>」<span>第5条、第19条第1項。確認日 2026/12/22</span></li>
+  </ol></details>
+</section>
+  <p class="doc-note">届出の要否・期限・様式は、開設の形と自治体・地方厚生局で変わります。書いてある期限は確認日の条文と通知によるものです。着手するときに窓口へ確認してください。</p>
+  
+  <div class="meta-bar">
+    <span>版 <b>1.0</b></span>
+    <span>公開 <b>2026/12/22</b></span>
+    <span>更新 <b>2026/12/22</b></span>
+    <span>制度基準日 <b>2026/12/22</b></span>
+  </div>
+</div>
+
+  <section class="related wrap">
+    <h2 class="h">次に使う書式</h2><div class="li"><a class="li-row" href="../../templates/merger-schedule/index.html"
+   data-cat="integration" data-free="1" data-dom="merger"
+   data-roles="jimucho honbu incho" data-text="拠点統合の工程表 二つの拠点を一つにするときの、届出・施設基準・カルテ・職員・患者の段取りを、統合日から逆算して並べた表です。 合併 分院 集約 移転 機能移転 予定届出書 電子カルテ 施設基準 届出 閉院 PMI 統合・承継・閉院 チェックリスト WBS 拠点統合 統合日が決まり、工程を組む テンプレート 書式">
+    <span class="t">拠点統合の工程表</span>
+    <span class="d">二つの拠点を一つにするときの、届出・施設基準・カルテ・職員・患者の段取りを、統合日から逆算して並べた表です。</span>
+  </a><a class="li-row" href="../../templates/succession-schedule/index.html"
+   data-cat="integration" data-free="1" data-dom="succession"
+   data-roles="jimucho honbu incho" data-text="承継・開設者変更の工程表 承継の型を見分け、保険診療を切らさずに開設者を替えるための、相談・届出・職員・患者の段取り表です。 事業承継 譲渡 M&amp;A 法人化 個人から法人 遡及指定 予定届出書 廃止 新規 施設基準 届出 閉院 統合・承継・閉院 チェックリスト WBS 事業承継 開設者が替わる、個人から法人へ切り替える テンプレート 書式">
+    <span class="t">承継・開設者変更の工程表</span>
+    <span class="d">承継の型を見分け、保険診療を切らさずに開設者を替えるための、相談・届出・職員・患者の段取り表です。</span>
+  </a></div>
+    
+  </section>
+</main>
+
+<footer class="mo-footer">
+  <div class="wrap">
+    <div class="mo-footer-grid">
+      <div class="fb">
+        <div class="name">医療管理実務ライブラリ</div>
+        <p>診療所の開業・承継・統合・閉院、採用と退職、経営会議、医療安全、在宅医療、リハビリ。医療管理の用事ごとに、期限・担当・確認先まで画面で記入できる書式をまとめています。</p>
+        <p class="parent">BRIDGE(理学療法士・橋本渉の個人プロジェクト)が公開している道具のひとつです。<a href="../../../products/index.html">ほかの道具の一覧 →</a></p>
+      </div>
+      <div>
+        <div class="fh">コンテンツ</div>
+        <a href="../../templates/index.html">書式の一覧</a>
+        <a href="../../articles/index.html">記事一覧</a>
+        <a href="../../guide/index.html">使い方</a>
+        <a href="../../faq/index.html">よくある質問</a>
+      </div>
+      <div>
+        <div class="fh">実務テーマ</div>
+        <a href="../../categories/integration/index.html">統合・承継</a>
+        <a href="../../categories/admin/index.html">行政・施設基準</a>
+        <a href="../../categories/systems/index.html">カルテ・レセプト</a>
+        <a href="../../categories/safety/index.html">安全・研修記録</a>
+        <a href="../../categories/recruiting/index.html">採用・面接</a>
+        <a href="../../categories/management/index.html">マネジメント</a>
+        <a href="../../categories/writing/index.html">文例・AI</a>
+      </div>
+      <div>
+        <div class="fh">サイトについて</div>
+        <a href="../../about/index.html">運営者について</a>
+        <a href="../../../index.html">BRIDGE(運営プロジェクト)</a>
+        <a href="../../../manager-starter/index.html">医療管理職スターター(新任管理職向け)</a>
+        <a href="../../../community/index.html">お問い合わせ</a>
+        <a href="../../legal/terms.html">利用規約</a>
+        <a href="../../legal/privacy.html">プライバシーポリシー</a>
+        <a href="../../legal/disclaimer.html">免責事項</a>
+      </div>
+    </div>
+    <div class="base">
+      <span>© 2026 BRIDGE. All rights reserved.</span>
+      <span>本サイトの資料は編集して利用する前提のひな形です。個別の判断は所管窓口・専門家へご確認ください。</span>
+    </div>
+  </div>
+</footer>
+<script src="../../../shared/usage.js" defer></script>
+<script src="../../assets/medops.js" type="module"></script>
+<script src="../../assets/sheet.mjs" type="module"></script>
+</body>
+</html>

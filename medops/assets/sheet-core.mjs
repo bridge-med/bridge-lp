@@ -1,0 +1,255 @@
+/* ================================================================
+   医療管理実務ライブラリ — 書式の計算と入出力(画面に触れない部分)
+   ブラウザ(sheet.mjs)・生成(scripts/medops)・テスト(medops/tests)が同じものを使う。
+   ここは外部へ何も送らない。
+   ================================================================ */
+
+export const STORE_PREFIX = 'medops-sheet:';
+export const VERSION = 1;
+
+/* ---- 日付(時差の影響を受けないよう、UTC の年月日だけで計算する) ---- */
+const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
+export const parseDate = (s) => {
+  const m = ISO.exec(String(s || ''));
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? d : null;
+};
+const iso = (d) => d.toISOString().slice(0, 10);
+export const addDays = (s, n) => {
+  const d = parseDate(s);
+  if (!d) return '';
+  d.setUTCDate(d.getUTCDate() + n);
+  return iso(d);
+};
+/* 月の足し算。その月にない日は月末にそろえる(1/31 の 1か月後は 2/28 か 2/29) */
+export const addMonths = (s, n) => {
+  const d = parseDate(s);
+  if (!d) return '';
+  const y = d.getUTCFullYear(); const m = d.getUTCMonth() + n;
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return iso(new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last))));
+};
+/* 基準日から期限の日を出す。「10日以内」は基準日の翌日から数えて10日目 */
+export const dueOf = (item, base) => {
+  if (!parseDate(base)) return '';
+  if (Number.isInteger(item.nextMonth)) {
+    const first = addMonths(base.slice(0, 8) + '01', 1);
+    return first.slice(0, 8) + String(item.nextMonth).padStart(2, '0');
+  }
+  if (Number.isInteger(item.m)) return addMonths(base, item.m);
+  if (Number.isInteger(item.d)) return addDays(base, item.d);
+  return '';
+};
+/* 基準日の書式に「旧の側の最後の日」があるとき(model.end)、その日。自分で直していなければ基準日から計算する */
+export const endOf = (model, state) => (model.end ? state.end || addDays(state.base, model.end.off) : '');
+/* 行の期限。from:'end' の行(旧の側の届出)は、最後の日から数える */
+export const dueIn = (model, state, item) => dueOf(item, item.from === 'end' ? endOf(model, state) : state.base);
+export const dateLabel = (s) => {
+  const d = parseDate(s);
+  return d ? `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}(${'日月火水木金土'[d.getUTCDay()]})` : '';
+};
+
+/* ---- 端末に置くデータ ----
+   { v, base, end 自分で直した「旧の側の最後の日」,
+     rows:{ 項目の k:{ c 済み, d 自分で直した期限, o 担当, m メモ, n 該当しない(付けた行だけ) } },
+     fields:{ k:文字 }, tables:{ id:[{列の k:文字}] }, updated }
+   end と n は後から足した欄。ない記録もそのまま読める */
+const str = (x) => (typeof x === 'string' ? x : '');
+const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+export const emptyState = () => ({ v: VERSION, base: '', end: '', rows: {}, fields: {}, tables: {}, updated: '' });
+
+/* 読めないときは ok:false を返す。呼ぶ側は、元の文字列を残したまま新しく始める */
+export function parseState(raw) {
+  if (raw === null || raw === undefined || raw === '') return { ok: true, state: emptyState() };
+  let j;
+  try { j = JSON.parse(raw); } catch { return { ok: false, state: emptyState() }; }
+  if (!isObj(j) || !(j.v >= 1 && j.v <= VERSION)) return { ok: false, state: emptyState() };
+  const s = emptyState();
+  s.base = parseDate(j.base) ? j.base : '';
+  s.end = parseDate(j.end) ? j.end : '';
+  s.updated = str(j.updated);
+  for (const [k, r] of Object.entries(isObj(j.rows) ? j.rows : {})) {
+    if (isObj(r)) s.rows[k] = { c: r.c ? 1 : 0, d: parseDate(r.d) ? r.d : '', o: str(r.o), m: str(r.m), ...(r.n ? { n: 1 } : {}) };
+  }
+  for (const [k, v] of Object.entries(isObj(j.fields) ? j.fields : {})) if (typeof v === 'string') s.fields[k] = v;
+  for (const [k, v] of Object.entries(isObj(j.tables) ? j.tables : {})) {
+    if (Array.isArray(v)) s.tables[k] = v.filter(isObj).map((r) => Object.fromEntries(Object.entries(r).map(([a, b]) => [a, str(b)])));
+  }
+  return { ok: true, state: s };
+}
+
+export const rowFilled = (r) => !!r && !!(r.c || r.d || r.o || r.m || r.n);
+export const isEmptyState = (s) => !s.base && !s.end && !Object.values(s.rows).some(rowFilled)
+  && !Object.values(s.fields).some(Boolean) && !Object.keys(s.tables).length;
+
+/* 二つのタブで同時に直したとき: was(最後に読み書きした内容)から自分が直した欄だけ mine を取り、ほかは theirs を残す */
+export function mergeState(was, mine, theirs) {
+  const pick = (a, b, c) => (JSON.stringify(b) === JSON.stringify(a) ? c : b);
+  const keys = (...o) => [...new Set(o.flatMap((x) => Object.keys(x || {})))];
+  const out = { ...emptyState(), base: pick(was.base, mine.base, theirs.base), end: pick(was.end, mine.end, theirs.end), updated: theirs.updated || mine.updated };
+  for (const k of keys(was.rows, mine.rows, theirs.rows)) {
+    const [a, b, c] = [was, mine, theirs].map((s) => ({ c: 0, d: '', o: '', m: '', n: 0, ...s.rows[k] }));
+    const { n, ...r } = Object.fromEntries(Object.keys(a).map((f) => [f, pick(a[f], b[f], c[f])]));
+    if (n) r.n = 1;
+    if (rowFilled(r)) out.rows[k] = r;
+  }
+  for (const k of keys(was.fields, mine.fields, theirs.fields)) {
+    const v = pick(was.fields[k], mine.fields[k], theirs.fields[k]);
+    if (v !== undefined) out.fields[k] = v;
+  }
+  for (const k of keys(was.tables, mine.tables, theirs.tables)) {
+    const [a, b, c] = [was.tables[k], mine.tables[k], theirs.tables[k]];
+    const same = a && b && c && a.length === b.length && b.length === c.length;
+    const v = same ? b.map((r, i) => Object.fromEntries(keys(r, c[i]).map((f) => [f, pick(a[i][f], r[f], c[i][f]) ?? '']))) : pick(a, b, c);
+    if (v) out.tables[k] = v;
+  }
+  return out;
+}
+
+const itemsOf = (model, type) => model.blocks.filter((b) => b.type === type).flatMap((b) => b.items);
+
+/* 書式が新しくなって項目がなくなっても、書いた内容は消さずに返す */
+export function orphans(model, state) {
+  const checks = new Set(itemsOf(model, 'checks').map((i) => i.k));
+  const fields = new Set(itemsOf(model, 'fields').concat(itemsOf(model, 'letters')).map((i) => i.k));
+  const tables = new Set(model.blocks.filter((b) => b.type === 'table').map((b) => b.id));
+  const out = [];
+  for (const [k, r] of Object.entries(state.rows)) {
+    if (!checks.has(k) && rowFilled(r)) out.push([k, [r.n ? '該当なし' : r.c ? '済み' : '', dateLabel(r.d), r.o, r.m].filter(Boolean).join(' / ')]);
+  }
+  for (const [k, v] of Object.entries(state.fields)) if (!fields.has(k) && v) out.push([k, v]);
+  for (const [k, rows] of Object.entries(state.tables)) {
+    if (!tables.has(k)) rows.forEach((r) => { const v = Object.values(r).filter(Boolean).join(' / '); if (v) out.push([k, v]); });
+  }
+  return out;
+}
+
+export const progress = (model, state) => {
+  const all = itemsOf(model, 'checks').map((i) => state.rows[i.k] || {});
+  const items = all.filter((r) => !r.n);
+  return { done: items.filter((r) => r.c).length, total: items.length, na: all.length - items.length };
+};
+
+export const defaultRows = (b) => {
+  const blank = () => Object.fromEntries(b.cols.map((c) => [c.k, '']));
+  return (b.seeds || []).map((s) => ({ ...blank(), ...s })).concat(Array.from({ length: b.rows || 0 }, blank));
+};
+export const tableRows = (b, state) => state.tables[b.id] || defaultRows(b);
+const hasText = (r) => Object.values(r).some(Boolean);
+
+/* ---- 持ち出し ---- */
+/* 表計算ソフトで式として動く先頭の文字(= + - @ タブ 改行)は、' を付けて文字にする。
+   ただの数(-1200 など)はそのまま */
+export const csvCell = (v) => {
+  let s = String(v ?? '').replace(/\r\n?/g, '\n');
+  if (/^[=+\-@\t\n＝＋－＠]/.test(s) && !/^[+-]?\d[\d,]*(\.\d+)?%?$/.test(s)) s = "'" + s;
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+};
+const line = (cells) => cells.map(csvCell).join(',');
+
+export function toCsv(model, state) {
+  const out = [[model.title]];
+  if (model.baseLabel) out.push([model.baseLabel, state.base]);
+  if (model.end) out.push([model.end.label, endOf(model, state)]);
+  for (const b of model.blocks) {
+    if (b.type === 'letters') continue;
+    out.push([], [b.title]);
+    if (b.type === 'checks') {
+      out.push(['済', '項目', '期限', '期限の目安', '担当', '担当の目安', 'メモ', '補足', '根拠']);
+      for (const i of b.items) {
+        const r = state.rows[i.k] || {};
+        out.push([r.n ? '該当なし' : r.c ? '済' : '', i.t, r.n ? '' : r.d || dueIn(model, state, i), i.when || '', r.o, i.who || '', r.m, [i.only && `${i.only}だけ。`, i.note].filter(Boolean).join(''), i.src || '']);
+      }
+    } else if (b.type === 'fields') {
+      out.push(['項目', '記入']);
+      for (const i of b.items) out.push([i.t, state.fields[i.k] || '']);
+    } else if (b.type === 'table') {
+      out.push(b.cols.map((c) => c.label));
+      for (const r of tableRows(b, state)) out.push(b.cols.map((c) => r[c.k] || ''));
+    }
+  }
+  const old = orphans(model, state);
+  if (old.length) out.push([], ['前の版で記入した項目'], ...old);
+  return '﻿' + out.map(line).join('\r\n') + '\r\n';
+}
+
+export function toText(model, state) {
+  const out = [model.title];
+  if (model.baseLabel) out.push(`${model.baseLabel}: ${dateLabel(state.base)}`);
+  if (model.end) out.push(`${model.end.label}: ${dateLabel(endOf(model, state))}`);
+  for (const b of model.blocks) {
+    if (b.type === 'letters') continue;
+    out.push('', `■ ${b.title}`);
+    if (b.type === 'checks') {
+      for (const i of b.items) {
+        const r = state.rows[i.k] || {};
+        if (r.n) { out.push(`－ ${i.t} (該当なし)`, ...(r.m ? r.m.split('\n').map((l) => `   ${l}`) : [])); continue; }
+        const due = dateLabel(r.d || dueIn(model, state, i));
+        const tail = [due || i.when, r.o || (i.who ? `担当の目安: ${i.who}` : '')].filter(Boolean).join('・');
+        out.push(`${r.c ? '☑' : '□'} ${i.t}${tail ? ` (${tail})` : ''}`);
+        if (r.m) out.push(...r.m.split('\n').map((l) => `   ${l}`));
+      }
+    } else if (b.type === 'fields') {
+      for (const i of b.items) out.push(`・${i.t}: ${state.fields[i.k] || ''}`);
+    } else if (b.type === 'table') {
+      out.push(b.cols.map((c) => c.label).join('\t'));
+      for (const r of tableRows(b, state).filter(hasText)) out.push(b.cols.map((c) => (r[c.k] || '').replace(/\s*\n\s*/g, ' ')).join('\t'));
+    }
+  }
+  const old = orphans(model, state);
+  if (old.length) out.push('', '■ 前の版で記入した項目', ...old.map(([k, v]) => `・${k}: ${v}`));
+  return out.join('\n') + '\n';
+}
+
+/* ---- 検索 ----
+   全角・半角と大文字・小文字をそろえ、空白で区切った語をすべて含むものを返す。
+   言いかえは、語がまるごと一致したときだけ広げる。 */
+const SYNONYMS = [
+  ['開業', '開設', '新規開業', 'クリニック開業', '立ち上げ'],
+  ['承継', '事業承継', '継承', 'm&a', '譲渡', '買収', '法人化', '開設者変更'],
+  ['閉院', '廃院', '廃止', '閉鎖', '閉める', '休止'],
+  ['統合', '合併', '集約', '拠点統合'],
+  ['pmi', '引き継いだ後', '買収後', '統合後'],
+  ['採用', '求人', '募集', '入職', '雇用', '雇い入れ'],
+  ['退職', '離職', '辞める', '辞めた', '退社', '退職者'],
+  ['引き継ぎ', '引継ぎ', '引継', '属人化'],
+  ['管理医師', '管理医師変更', '管理者変更', '院長交代', '院長変更'],
+  ['リハビリテーション', 'リハビリ', 'リハ', '理学療法', '療法士'],
+  ['在宅医療', '在宅', '訪問診療', '往診'],
+  ['医療安全', '安全管理', 'インシデント', 'ヒヤリハット', '事故'],
+  ['感染対策', '院内感染', '感染症対策', '感染'],
+  ['サイバーセキュリティ', 'セキュリティ', 'サイバー攻撃', 'ランサムウェア'],
+  ['業務改善', '改善', '効率化', 'カイゼン'],
+  ['経営管理', '経営', '経営会議', '数字', '収支', 'kpi'],
+  ['労務', '社会保険', '雇用保険', '社保'],
+  ['人事', '評価', '人材'],
+  ['1on1', '面談', '1対1'],
+  ['電子カルテ', 'カルテ', 'レセコン', 'システム移行'],
+  ['36協定', '三六協定', 'サブロク協定', '時間外労働'],
+  ['レセプト', '診療報酬請求', '返戻'],
+  ['源泉徴収票', '住民税', '退職金'],
+  ['施設基準', '届出', '厚生局'],
+  ['文例', '例文', 'メール', '問い合わせ文'],
+  ['チェックリスト', '点検表', 'チェック表'],
+  ['テンプレート', '書式', 'ひな形', '雛形', 'フォーマット'],
+];
+export const norm = (s) => String(s ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+const GROUPS = SYNONYMS.map((g) => g.map(norm));
+export const termsOf = (q) => norm(q).split(' ').filter(Boolean).map((t) => {
+  const g = GROUPS.filter((x) => x.includes(t)).flat();
+  return [...new Set([t, ...g])];
+});
+export const matches = (text, q) => { const t = norm(text); return termsOf(q).every((alts) => alts.some((a) => t.includes(a))); };
+/* 一覧の順位: 0 名前にある / 1 用事・説明にある / 2 中の項目にある / -1 ない。
+   項目の文字は、言いかえを広げずに当てる(広げると、どの言葉でもほとんどの書式が残る) */
+const inItems = (items, alts) => items.find((i) => norm(i).includes(alts[0]));
+export function rankOf({ title = '', text = '', items = [] }, q) {
+  const terms = termsOf(q); const t = norm(text);
+  if (!terms.length) return { rank: 0, hit: '' };
+  const main = terms.map((alts) => alts.some((a) => t.includes(a)));
+  const sub = terms.map((alts, n) => (main[n] ? '' : inItems(items, alts)));
+  if (sub.some((x) => x === undefined)) return { rank: -1, hit: '' };
+  if (main.every(Boolean)) return { rank: terms.some((alts) => norm(title).includes(alts[0])) ? 0 : 1, hit: '' };
+  return { rank: 2, hit: sub.find(Boolean) };
+}

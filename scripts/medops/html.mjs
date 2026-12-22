@@ -5,6 +5,8 @@
    ================================================================ */
 import { SITE, NAV, FOOTER_LINKS, FORMATS, fmtPrice } from '../../medops/data/site.mjs';
 import { CATEGORIES } from '../../medops/data/categories.mjs';
+import { domainsOf } from '../../medops/data/domains.mjs';
+import { SHEETS } from '../../medops/data/sheets.mjs';
 import { isEventName } from '../articles/validate.mjs';
 
 export const esc = (s) => String(s ?? '')
@@ -21,15 +23,10 @@ export const tplEvent = (t) => `medops-template-${t.eventKey || t.id}`;
 const tplGc = (t) => gcClick(tplEvent(t), `無料テンプレートの取得: ${t.shortTitle || t.title}`);
 
 export const formatLabel = (id) => (FORMATS.find((f) => f.id === id) || {}).label || id;
-/* ファイルの形式(Word・Excel)は配布していないので、無料テンプレの面には出さない(第15条・biz 2026-10-11)。
-   データの formats には旗として残し、ファイルができたらここを外す */
+/* 書式は画面で記入して、印刷・CSV・文字で持ち出す。Word・Excel のファイルは配布していないので、
+   データの formats にある excel・word は画面に出さない(第15条) */
 export const FILE_FORMATS = new Set(['excel', 'word']);
 export const typeFormats = (t) => (t.formats || []).filter((f) => !FILE_FORMATS.has(f));
-export const filterFormats = () => FORMATS.filter((f) => !FILE_FORMATS.has(f.id));
-export const hasCopy = (t) => !!(t.content && (t.content.groups || t.content.letters));
-export const formatChips = (t) =>
-  typeFormats(t).slice(0, 2).map((f) => `<span class="chip">${esc(formatLabel(f))}</span>`).join('') +
-  (hasCopy(t) ? '<span class="chip">コピーして使える</span>' : '');
 export const catName = (id) => (CATEGORIES.find((c) => c.id === id) || {}).name || '';
 export const dateJp = (iso) => iso ? iso.replace(/-/g, '/') : '';
 export const dateNum = (iso) => iso ? Number(iso.replace(/-/g, '')) : 0;
@@ -51,7 +48,7 @@ const ICON_SUN = '<svg class="icon-sun" width="17" height="17" viewBox="0 0 24 2
 
 const searchForm = (root, id) =>
   `<form class="mo-search-form" data-search action="${root}templates/index.html" method="get" role="search">
-    <input type="search" name="q" placeholder="困りごとで検索" aria-label="サイト内検索" id="${id}">
+    <input type="search" name="q" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="${id}">
     <button type="submit" aria-label="検索する">${ICON_SEARCH}</button>
   </form>`;
 
@@ -134,7 +131,7 @@ const jsonld = (objs) => objs.filter(Boolean).map((o) =>
 
 /* ---- ページ全体のシェル ----
    path は medops/ からの相対パス。root は自動計算。 */
-export function page({ path, title, description, pageId, event, body, ld = [], hasSticky = false, isHome = false, ogType }) {
+export function page({ path, title, description, pageId, event, body, ld = [], hasSticky = false, sheet = false, isHome = false, ogType }) {
   const depth = path.split('/').length - 1;
   const root = '../'.repeat(depth);
   const url = SITE.baseUrl + path.replace(/index\.html$/, '');
@@ -165,13 +162,15 @@ ${FONTS}
 ${jsonld(ld)}
 </head>
 <body${pageId ? ` data-page="${pageId}"` : ''}${event ? ` data-event="${event}"` : ''}${hasSticky ? ' class="has-sticky"' : ''}>
+<a class="skip" href="#main">本文へ</a>
 ${header(root, pageId)}
-<main>
+<main id="main">
 ${body}
 </main>
 ${footer(root)}
 <script src="${root}../shared/usage.js" defer></script>
-<script src="${root}assets/medops.js" defer></script>
+<script src="${root}assets/medops.js" type="module"></script>${sheet ? `
+<script src="${root}assets/sheet.mjs" type="module"></script>` : ''}
 </body>
 </html>
 `;
@@ -188,67 +187,23 @@ export const priceHtml = (t) => {
   return '<span class="price">価格未定</span>';
 };
 
-export const tplCard = (t, root) => {
-  const text = [t.title, t.summary, catName(t.categoryId), typeFormats(t).map(formatLabel).join(' ')].join(' ').toLowerCase();
-  return `<a class="tpl-card" href="${root}templates/${t.slug}/index.html"
-   data-cat="${t.categoryId}" data-free="${t.isFree ? 1 : 0}"
-   data-roles="${(t.targetRoles || []).join(' ')}" data-formats="${typeFormats(t).join(' ')}"
-   data-phases="${(t.phases || []).join(' ')}" data-text="${esc(text)}"
-   data-priority="${t.priority || 99}" data-pub="${dateNum(t.publishedAt)}" data-upd="${dateNum(t.updatedAt)}"
-   data-price="${t.isFree ? 0 : SITE.pricing.flagship.launch}">
-    <span class="top">
-      ${t.isFree ? '<span class="badge free">無料</span>' : '<span class="badge paid">有料</span><span class="badge prep">決済準備中</span>'}
-      <span class="badge cat">${esc(catName(t.categoryId))}</span>
-    </span>
-    <span class="t">${esc(t.title)}</span>
-    <span class="d">${esc(t.summary)}</span>
-    <span class="meta">
-      ${formatChips(t)}
-      <span>更新 ${dateJp(t.updatedAt)}</span>
-      ${t.isFree ? '<span class="price">無料</span>' : priceHtml(t)}
-    </span>
-  </a>`;
-};
+/* 検索の対象になる文字(画面には出さない)。言いかえは sheet-core.mjs の SYNONYMS が受け持つ */
+export const tplText = (t) => [t.title, t.summary, t.keywords, catName(t.categoryId), typeFormats(t).map(formatLabel).join(' '),
+  domainsOf(t.id).map((d) => d.label + ' ' + d.rows.filter((r) => r.tpl === t.id).map((r) => r.say).join(' ')).join(' '), 'テンプレート 書式'].filter(Boolean).join(' ');
+/* 書式の中の項目。名前や用事で当たらない言葉(36協定・定款など)を拾う */
+export const tplItems = (t) => ((SHEETS[t.id] || {}).blocks || []).flatMap((b) => [b.title, ...(b.items || []).map((i) => i.t)]).filter(Boolean).map((s) => s.replace(/\|/g, ' '));
+export const artText = (a) => [a.title, a.description, (a.tags || []).join(' '), catName(a.categoryId), '記事'].join(' ');
 
-export const artCard = (a, root) => `<a class="art-card" href="${root}articles/${a.slug}/index.html" data-cat="${a.categoryId}">
-    <span class="meta"><span class="badge cat">${esc(catName(a.categoryId))}</span></span>
+/* 書式の1行。無料のものに「無料」は付けない(すべて無料のうちは区別にならない)。有料のものだけ値段と状態を書く */
+export const tplCard = (t, root, items = false) => `<a class="li-row" href="${root}templates/${t.slug}/index.html"
+   data-cat="${t.categoryId}" data-free="${t.isFree ? 1 : 0}" data-dom="${domainsOf(t.id).map((d) => d.id).join(' ')}"
+   data-roles="${(t.targetRoles || []).join(' ')}" data-text="${esc(tplText(t))}"${items ? ` data-items="${esc(tplItems(t).join('|'))}"` : ''}>
+    <span class="t">${esc(t.title)}</span>
+    <span class="d">${esc(t.summary)}</span>${items ? '<span class="hit" hidden></span>' : ''}${t.isFree ? '' : `
+    <span class="meta"><span class="badge paid">有料</span><span class="badge prep">決済準備中</span>${priceHtml(t)}</span>`}
+  </a>`;
+
+export const artCard = (a, root) => `<a class="li-row" href="${root}articles/${a.slug}/index.html" data-cat="${a.categoryId}" data-text="${esc(artText(a))}">
     <span class="t">${esc(a.title)}</span>
     <span class="d">${esc(a.description)}</span>
-    <span class="meta"><span>更新 ${dateJp(a.updatedAt)}</span>${a.effectiveDate ? `<span>制度基準日 ${dateJp(a.effectiveDate)}</span>` : ''}</span>
   </a>`;
-
-const CAT_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
-
-export const catCard = (c, root, count) => `<a class="cat-card" href="${root}categories/${c.slug}/index.html">
-    <span class="t">${CAT_ICON}${esc(c.name)}</span>
-    <span class="d">${esc(c.description)}</span>
-    <span class="n">公開中 ${count}件</span>
-  </a>`;
-
-/* ---- 無料テンプレ本文(チェックリスト/文例)の描画 ---- */
-export const contentHtml = (t) => {
-  const c = t.content;
-  if (!c) return '';
-  let html = c.intro ? `<p>${esc(c.intro)}</p>` : '';
-  if (c.groups) {
-    html += `<div id="tpl-body-${t.id}">` + c.groups.map((g) => `
-      <div class="cl-group">
-        <div class="h">${esc(g.title)}</div>
-        <ul class="cl">
-          ${g.items.map((it) => {
-            const item = typeof it === 'string' ? { t: it } : it;
-            return `<li><span class="box" aria-hidden="true"></span><span>${esc(item.t)}${item.note ? `<span class="note">${esc(item.note)}</span>` : ''}</span></li>`;
-          }).join('\n          ')}
-        </ul>
-      </div>`).join('') + '</div>';
-    html += `<p style="margin-top:18px"><button class="btn ghost small" data-copy-target="tpl-body-${t.id}"${tplGc(t)}>この内容をテキストでコピー</button></p>`;
-  }
-  if (c.letters) {
-    html += c.letters.map((l, i) => `
-      <div class="letter">
-        <div class="lh"><span>${esc(l.title)}</span><button class="btn ghost small" data-copy-target="letter-${t.id}-${i}"${tplGc(t)}>コピー</button></div>
-        <pre id="letter-${t.id}-${i}">${esc(l.body)}</pre>
-      </div>`).join('');
-  }
-  return html;
-};
