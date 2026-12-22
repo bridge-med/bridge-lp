@@ -21,7 +21,7 @@
 <style>
 /* ================================================================
    Products v5 — 最初の画面で、探す窓と道具が見える(2026-12-22 経営者指示・第三者レビュー)
-   上から: 見出し → 探す(検索窓・用途・職種・費用・表で比べる)→ 立場から選ぶ4点 → 用途ごとの行の一覧 → 操作例 → 映像 → Where to next
+   上から: 見出し → 探す(検索窓・用途・職種・費用・表で比べる)→ はじめに見る4点 → 用途ごとの行の一覧 → 操作例 → 映像 → Where to next
    探しているあいだは、窓のすぐ下に結果だけを出す(立場の4点・操作例・映像はしまう)
    行き先の種類はラベルにせず、ボタンの文言で分ける(本体=動詞 / 紹介=「紹介とデモを見る」/ 外部=「配布ページへ ↗」)。状態は例外(更新休止)のときだけ .chip で出す(designer 2026-10-11)
    写しは Edge(1px --line・角 2〜4px・影なし)。hover は縁の色だけ(拡大しない)
@@ -46,11 +46,11 @@
 .find-q .clr:hover{color:var(--ink)}
 .find-q .clr:focus-visible{outline:2px solid var(--blue);outline-offset:-4px}
 .find-more{display:flex;flex-wrap:wrap;gap:10px}
-.find-more[hidden],.find-bar[hidden]{display:none!important}
+.find-q[hidden],.find-more[hidden],.find-bar[hidden]{display:none!important}
 .find-s{position:relative;display:inline-flex}
-.find-s select{appearance:none;-webkit-appearance:none;min-height:48px;max-width:100%;padding:0 36px 0 14px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:500 13.5px/1.4 var(--sans);cursor:pointer}
+.find-s select{appearance:none;-webkit-appearance:none;min-height:48px;max-width:100%;padding:0 36px 0 14px;border:1px solid var(--ink-3);border-radius:4px;background:var(--card);color:var(--ink);font:500 13.5px/1.4 var(--sans);cursor:pointer}
 .find-s::after{content:'';position:absolute;right:15px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:rotate(45deg);pointer-events:none}
-.find-s select:hover{border-color:var(--ink-3)}
+.find-s select:hover{border-color:var(--ink)}
 .find-s select.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
 .find-s select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .find .tag-row{grid-column:1/-1;gap:16px 8px}
@@ -70,9 +70,9 @@
   .find-s select{width:100%;padding-left:12px;font-size:13px}
 }
 
-/* ===== 立場から選ぶ(4点。写しの下に、誰向け・名前・できること・費用) ===== */
+/* ===== はじめに見る4点(写しの下に、誰向け・名前・できること・費用) ===== */
 .pick-sec{padding:clamp(12px,2vh,20px) var(--pad-x) clamp(48px,7vh,72px)}
-.pick-sec h2,.guides-sec h2,.res-head h2{font-family:var(--sans);font-weight:900;font-size:clamp(20px,2.2vw,26px);line-height:1.4;letter-spacing:-0.005em}
+.pick-sec h2,.guides-sec h2{font-family:var(--sans);font-weight:900;font-size:clamp(20px,2.2vw,26px);line-height:1.4;letter-spacing:-0.005em}
 .picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(16px,2vw,28px);margin-top:18px}
 .pick{display:block}
 .pick img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:3px;background:var(--bg-3);transition:border-color .3s}
@@ -81,6 +81,7 @@
 .pick .who{display:block;margin-top:12px;font:600 12px/1.6 var(--sans);color:var(--ink-3)}
 .pick .nm{display:block;margin-top:2px;font:700 17px/1.5 var(--sans);color:var(--ink)}
 .pick:hover .nm{color:var(--blue)}
+.pick .nm,.pick .d{text-wrap:pretty}
 .pick .d{display:block;margin-top:4px;font-size:13.5px;line-height:1.8;color:var(--ink-2)}
 .pick .fee{display:block;margin-top:6px;font:500 12px/1.6 var(--sans);color:var(--ink-3)}
 @media(max-width:860px){.picks{grid-template-columns:1fr 1fr}}
@@ -96,15 +97,24 @@
 .res-in{max-width:var(--max);margin:0 auto}
 .res-rel{margin-top:22px;font-size:13.5px;line-height:1.9;color:var(--ink-2)}
 .res-rel a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px;color:var(--blue);text-decoration:underline;text-underline-offset:4px}
-.cmp-wrap{overflow-x:auto;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.cmp-wrap{overflow:auto;max-height:min(78vh,820px);border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
 .cmp-wrap:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .cmp{width:100%;min-width:900px;border-collapse:collapse;font:400 13px/1.75 var(--sans);color:var(--ink-2)}
 .cmp th,.cmp td{padding:14px 18px 14px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.cmp thead th{padding:10px 18px 10px 0;font-weight:600;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.cmp thead th{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 18px 10px 0;font-weight:600;font-size:12px;color:var(--ink-3);white-space:nowrap}
 .cmp tbody th{position:sticky;left:0;z-index:1;width:190px;background:var(--bg);font-weight:700;color:var(--ink)}
 .cmp tbody th a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;color:var(--blue);text-decoration:underline;text-underline-offset:4px}
 .cmp tbody th a:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
-@media(max-width:600px){.cmp tbody th{width:128px;min-width:128px;padding-right:12px;box-shadow:1px 0 0 var(--line)}}
+@media(max-width:600px){ /* 1点ずつの縦組み。列の見出しは各行の頭に出す */
+  .cmp-wrap{overflow:visible;max-height:none}
+  .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto;min-width:0}
+  .cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cmp tr{padding:14px 0;border-bottom:1px solid var(--line)}
+  .cmp tbody th{position:static;width:auto;padding:0;border:0;font-size:15px}
+  .cmp td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:0 12px;padding:3px 0;border:0}
+  .cmp td:empty{display:none}
+  .cmp td::before{content:attr(data-l);color:var(--ink-3);font-size:12px;line-height:1.9}
+}
 
 /* ===== 用途ごとの一覧(行型・密度のある一覧) ===== */
 .cat-sec{padding-top:clamp(40px,6vh,64px);padding-bottom:clamp(28px,4vh,48px)}
@@ -159,34 +169,35 @@
     <h1 class="ph-h">現場の悩みに、使える道具を</h1>
     <p class="lead">医療の現場で働く人のための道具、全28点。ほとんどが無料・登録不要で、ブラウザからすぐ使えます。</p>
     <div class="find" id="find">
-      <label class="find-q" for="findQ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="findQ" placeholder="例: 臨時休診、承継、面接" aria-label="道具を言葉で探す" autocomplete="off"><button type="button" class="clr" id="findClr" aria-label="検索語を消す"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></label>
+      <label class="find-q" for="findQ" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="findQ" placeholder="例: 臨時休診、承継、面接" aria-label="道具を言葉で探す" autocomplete="off"><button type="button" class="clr" id="findClr" aria-label="検索語を消す"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></label>
       <div class="find-more" id="findMore" hidden>
         <span class="find-s"><select id="findWho" aria-label="職種で絞る"></select></span>
         <span class="find-s"><select id="findFee" aria-label="費用と登録で絞る"></select></span>
       </div>
       <div class="tag-row" id="useTags" role="group" aria-label="用途で絞る"></div>
-      <div class="find-bar" id="findBar" hidden><p class="find-n" id="findN" role="status"></p><button type="button" id="findAll" hidden>条件を外す</button><button type="button" id="findView" aria-pressed="false">表で比べる</button></div>
+      <div class="find-bar" id="findBar" hidden><p class="find-n" id="findN"></p><button type="button" id="findAll" hidden>条件を外す</button><button type="button" id="findView" aria-pressed="false">表で比べる</button></div>
+      <p class="sr-only" id="findSay" role="status"></p>
       <noscript><p class="find-n">言葉と用途での絞り込みには JavaScript が必要です。下の一覧は、そのまま使えます。</p></noscript>
     </div>
   </div>
 </header>
 
 <main>
-<!-- 立場から選ぶ(4点)。中身は PRODUCTS の行にある事実だけで書く。探しているあいだは出さない -->
+<!-- はじめに見る4点。中身は PRODUCTS の行にある事実だけで書く。探しているあいだは出さない -->
 <section class="sec pick-sec" id="first" aria-labelledby="firstTitle">
   <div class="sec-inner">
-    <h2 id="firstTitle">立場から選ぶ</h2>
+    <h2 id="firstTitle">はじめに見る4点</h2>
     <div class="picks">
       <a class="pick" href="../keiji/index.html"><img src="../images/products/thumbs/keiji.webp" alt="掲示じたくの画面" width="880" height="550" decoding="async"><span class="who">受付・事務の方に</span><span class="nm">掲示じたく</span><span class="d">臨時休診や担当医の変更を、選んで埋めるだけで A4 の掲示に。</span><span class="fee">無料・登録不要</span></a>
       <a class="pick" href="../medops/index.html"><img src="../images/products/thumbs/medops.webp" alt="医療管理実務ライブラリの画面" width="880" height="550" decoding="async"><span class="who">事務長・医療管理職に</span><span class="nm">医療管理実務ライブラリ</span><span class="d">統合や採用、管理医師の変更の手順と、書き込んで使う表。</span><span class="fee">無料・登録不要</span></a>
-      <a class="pick" href="../rehaboard/index.html"><img src="../images/products/thumbs/rehaboard.webp" alt="RehaBoardの画面" width="880" height="550" decoding="async"><span class="who">リハ部門の責任者に</span><span class="nm">RehaBoard</span><span class="d">単位数の進み具合から、院長への月次報告まで。</span><span class="fee">デモは無料・本体は買い切り ¥1,980</span></a>
-      <a class="pick" href="../compass/index.html"><img src="../images/products/thumbs/compass.webp" alt="BRIDGE Compassの画面" width="880" height="550" decoding="async"><span class="who">経験を整理したい医療専門職に</span><span class="nm">BRIDGE Compass</span><span class="d">10の質問で、これまでの経験を別の言葉に。約3分。</span><span class="fee">無料・登録不要</span></a>
+      <a class="pick" href="../rehaboard/index.html"><img src="../images/products/thumbs/rehaboard.webp" alt="RehaBoardの画面" width="880" height="550" decoding="async"><span class="who">リハ部門の責任者に</span><span class="nm">RehaBoard</span><span class="d">単位数の集計から月次報告まで。</span><span class="fee">デモは無料・本体は買い切り ¥1,980</span></a>
+      <a class="pick" href="../compass/index.html"><img src="../images/products/thumbs/compass.webp" alt="BRIDGE Compassの画面" width="880" height="550" decoding="async"><span class="who">経験を整理したい医療専門職に</span><span class="nm">BRIDGE Compass</span><span class="d">10の質問で、経験を別の言葉に。</span><span class="fee">無料・登録不要</span></a>
     </div>
   </div>
 </section>
 
 <!-- 探した結果。JavaScript が、窓・用途・職種・費用の条件に合う道具をここに描く -->
-<section class="results" id="results" aria-label="探した結果" hidden><div class="res-in" id="resIn"></div></section>
+<section class="results" id="results" aria-labelledby="resTitle" hidden><h2 class="sr-only" id="resTitle">探した結果</h2><div class="res-in" id="resIn"></div></section>
 
 <!-- 用途ごとのセクションと行は PRODUCTS 配列から作る。下の印の間は、JavaScript なしでも名前と行き先が読めるようにする静的な写し
      (node scripts/products-static.mjs が PRODUCTS から書く。check-site が同期を見る)。JavaScript は読み込んだら描き直し、絞り込みを付ける -->
@@ -204,7 +215,7 @@
 <div class="it" data-id="round-note"><a class="item" href="../round-note/index.html" data-use="manage"><img class="item-shot" src="../images/products/thumbs/round-note.webp" alt="本部長の巡回手帖の画面" loading="lazy" width="880" height="550" decoding="async"><span class="item-main"><span class="item-name">本部長の巡回手帖<small>RoundNote</small></span><span class="item-t">複数施設の巡回を、1冊の手帖に</span><span class="item-for">複数施設を統括する本部長・エリアマネージャーに</span><ul class="facts" aria-label="利用条件"><li>無料</li><li>登録不要</li><li>端末内保存</li></ul></span><span class="item-cta">手帖を開く <span class="ar" aria-hidden="true">→</span></span></a><a class="item-guide" href="guide/round-note/index.html" aria-label="本部長の巡回手帖の使い方を見る">使い方を見る</a></div>
 <div class="it" data-id="manager-starter"><a class="item" href="../manager-starter/index.html" data-use="manage"><img class="item-shot" src="../images/products/thumbs/manager-starter.webp" alt="医療管理職スターターの画面" loading="lazy" width="880" height="550" decoding="async"><span class="item-main"><span class="item-name">医療管理職スターター</span><span class="item-t">初めて管理職になった人の、チェックリストと記入式シート</span><span class="item-for">医療専門職から初めて管理職になった人に</span><ul class="facts" aria-label="利用条件"><li>無料のチェックリストとセルフチェック</li><li>登録不要</li></ul></span><span class="item-cta">チェックリストを見る <span class="ar" aria-hidden="true">→</span></span></a><a class="item-guide" href="guide/manager-starter/index.html" aria-label="医療管理職スターターの使い方を見る">使い方を見る</a></div>
 <div class="it" data-id="medops"><a class="item" href="../medops/index.html" data-use="manage"><img class="item-shot" src="../images/products/thumbs/medops.webp" alt="医療管理実務ライブラリの画面" loading="lazy" width="880" height="550" decoding="async"><span class="item-main"><span class="item-name">医療管理実務ライブラリ</span><span class="item-t">医療管理の実務手順と、無料テンプレート</span><span class="item-for">新任の事務長・医療管理職に</span><ul class="facts" aria-label="利用条件"><li>テンプレートは無料</li><li>登録不要</li></ul></span><span class="item-cta">記事とテンプレートを見る <span class="ar" aria-hidden="true">→</span></span></a><a class="item-guide" href="guide/medops/index.html" aria-label="医療管理実務ライブラリの使い方を見る">使い方を見る</a></div>
-<div class="it" data-id="reha-checklist"><a class="item" href="https://bridge-med.github.io/reha-checklist-lp/" data-use="manage" target="_blank" rel="noopener noreferrer"><img class="item-shot" src="../images/products/thumbs/reha-checklist.webp" alt="Reha Checklistの画面" loading="lazy" width="880" height="550" decoding="async"><span class="item-main"><span class="item-name">Reha Checklist<small>外部サイト</small></span><span class="item-t">リハ部門KPIのチェックリスト(PDF・スプレッドシート)</span><span class="item-for">整形外科クリニックの院長・事務長・リハ責任者に</span><ul class="facts" aria-label="利用条件"><li>無料</li><li>メールアドレスの登録が必要</li><li>PDF+スプレッドシート</li></ul></span><span class="item-cta">配布ページへ ↗ <span class="ar" aria-hidden="true">→</span></span></a><a class="item-guide" href="guide/reha-checklist/index.html" aria-label="Reha Checklistの使い方を見る">使い方を見る</a></div>
+<div class="it" data-id="reha-checklist"><a class="item" href="https://bridge-med.github.io/reha-checklist-lp/" data-use="manage" target="_blank" rel="noopener noreferrer"><img class="item-shot" src="../images/products/thumbs/reha-checklist.webp" alt="Reha Checklistの画面" loading="lazy" width="880" height="550" decoding="async"><span class="item-main"><span class="item-name">Reha Checklist<small>外部サイト</small></span><span class="item-t">リハ部門KPIのチェックリスト(PDF・スプレッドシート)</span><span class="item-for">整形外科クリニックの院長・事務長・リハ責任者に</span><ul class="facts" aria-label="利用条件"><li>無料</li><li>メールアドレスの登録が必要</li><li>PDF+スプレッドシート</li></ul></span><span class="item-cta">配布ページへ ↗</span></a><a class="item-guide" href="guide/reha-checklist/index.html" aria-label="Reha Checklistの使い方を見る">使い方を見る</a></div>
 </div></section>
 <section class="sec cat-sec" id="learn" data-use="learn" aria-labelledby="cat-learn"><div class="cat-head"><div><span class="n">3点</span><h2 id="cat-learn">医療経営を学ぶ</h2></div><p>診療科を選び、1日ずつ回して、点数表を手触りに。</p></div><div class="items">
 <div class="it" data-id="clinic-flow-3d"><a class="item" href="../clinic-flow-3d/index.html" data-use="learn"><img class="item-shot" src="../images/products/thumbs/clinic-flow-3d.webp" alt="クリニックタウン3Dの画面" loading="lazy" width="880" height="550" decoding="async"><span class="item-main"><span class="item-name">クリニックタウン3D<small>Clinic Town 3D</small></span><span class="item-t">クリニック経営を、1日ずつ動かして学ぶ</span><span class="item-for">経営を体験してみたい医療職に</span><ul class="facts" aria-label="利用条件"><li>無料</li><li>登録不要</li><li>端末内保存</li><li>ホーム画面に追加できる</li></ul></span><span class="item-cta">ゲームを始める <span class="ar" aria-hidden="true">→</span></span></a><a class="item-guide" href="guide/clinic-flow-3d/index.html" aria-label="クリニックタウン3Dの使い方を見る">使い方を見る</a></div>
@@ -232,7 +243,7 @@
 <div class="it" data-id="futatsume"><a class="item" href="../futatsume/index.html" data-use="play"><img class="item-shot" src="../images/products/thumbs/futatsume.webp" alt="ふたつめの波の画面" loading="lazy" width="880" height="550" decoding="async"><span class="item-main"><span class="item-name">ふたつめの波<small>Futatsume</small></span><span class="item-t">二つの波が重なる、水面のパズル</span><span class="item-for">点数も時間制限もないパズルで、一息つきたい人に</span><ul class="facts" aria-label="利用条件"><li>無料</li><li>登録不要</li><li>端末内保存</li><li>ホーム画面に追加できる</li></ul></span><span class="item-cta">遊ぶ <span class="ar" aria-hidden="true">→</span></span></a><a class="item-guide" href="guide/futatsume/index.html" aria-label="ふたつめの波の使い方を見る">使い方を見る</a></div>
 </div></section>
 <!-- products:static:end --></div>
-<p class="find-empty" id="findEmpty" hidden>条件に合う道具がありません。別の言葉を試すか、<a href="#find" id="findReset">条件を外して全28点に戻る</a>。<a href="../community/index.html">欲しい道具を伝える</a>こともできます。</p>
+<p class="find-empty" id="findEmpty" hidden>別の言葉か、上の用途からも探せます。<br><a href="#find" id="findReset">条件を外して全28点に戻る</a><br><a href="../community/index.html">欲しい道具を伝える</a></p>
 
 <section class="sec guides-sec" id="guides" aria-labelledby="guidesTitle">
   <div class="sec-inner">
@@ -383,7 +394,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // 使い方の案内(products/guide/<id>/)。紹介 LP を持つ2点は、LP の中の操作例へ
   const GUIDE_AT = { rehaboard: '../rehaboard/index.html#screen-walk', 'consult-simulator': '../consult-simulator/index.html#queue-guide' };
   const guideOf = p => GUIDE_AT[p.id] || 'guide/' + p.id + '/index.html';
-  const ctaOf = p => esc(p.cta) + (p.ext ? ' ↗' : '') + ' <span class="ar" aria-hidden="true">→</span>';
+  const ctaOf = p => esc(p.cta) + (p.ext ? ' ↗' : ' <span class="ar" aria-hidden="true">→</span>');
 
   // 1行(一覧でも、探した結果でも同じ形。scripts/products-static.mjs の写しも同じ形)
   function row(p) {
@@ -430,18 +441,22 @@ window.addEventListener('DOMContentLoaded', () => {
   const q = $('findQ'), qWrap = q.closest('.find-q'), tags = $('useTags'), n = $('findN'), who = $('findWho'), fee = $('findFee'), view = $('findView'), all = $('findAll');
   const results = $('results'), resIn = $('resIn'), empty = $('findEmpty');
   const aside = [$('first'), $('guides'), $('reelSec')];
-  const FEES = [{ id: 'free', s: '無料・登録なし' }, { id: 'demo', s: 'デモが無料' }, { id: 'mail', s: 'メール登録で無料' }];
+  const FEES = [{ id: 'free', s: '無料・登録なし' }, { id: 'demo', s: 'デモが無料' }, { id: 'paid', s: 'デモは無料・本体は有料' }, { id: 'mail', s: 'メール登録で無料' }];
   let use = 'all', table = false;
   const byId = id => PRODUCTS.find(p => p.id === id);
   const option = (sel, label, list) => { sel.append(new Option(label, '')); list.forEach(o => sel.append(new Option(o.s, o.id))); };
   option(who, 'すべての職種', F.WHO);
-  option(fee, '費用と登録', FEES);
-  $('findMore').hidden = false; $('findBar').hidden = false;
+  option(fee, 'すべての費用', FEES);
+  qWrap.hidden = false; $('findMore').hidden = false; $('findBar').hidden = false;
 
   const feeFacts = p => (p.facts || []).filter(f => /無料|¥|登録/.test(f)), otherFacts = p => (p.facts || []).filter(f => !/無料|¥|登録/.test(f));
-  const tableOf = list => '<div class="cmp-wrap" tabindex="0" role="region" aria-label="道具を比べる表"><table class="cmp"><thead><tr><th scope="col">道具</th><th scope="col">できること</th><th scope="col">向いている人</th><th scope="col">手元に残るもの</th><th scope="col">費用と登録</th><th scope="col">保存・時間など</th></tr></thead><tbody>' +
-    list.map(p => '<tr><th scope="row"><a href="' + esc(p.href) + '"' + (p.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(p.name) + (p.ext ? ' ↗' : '') + '</a>' + (p.status ? ' <span class="chip">' + esc(STATUS[p.status]) + '</span>' : '') + '</th><td>' + esc(p.t) + '</td><td>' + esc(p.for) + '</td><td>' + esc(F.META[p.id].make) + '</td><td>' + esc(feeFacts(p).join('、')) + '</td><td>' + esc(otherFacts(p).join('、')) + '</td></tr>').join('') +
+  const tableOf = list => '<div class="cmp-wrap" tabindex="0" role="region" aria-label="道具を比べる表"><table class="cmp"><thead><tr><th scope="col">道具</th><th scope="col">できること</th><th scope="col">向いている人</th><th scope="col">分かること・できるもの</th><th scope="col">費用と登録</th><th scope="col">保存・時間など</th></tr></thead><tbody>' +
+    list.map(p => '<tr><th scope="row"><a href="' + esc(p.href) + '"' + (p.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(p.name) + (p.ext ? ' ↗' : '') + '</a>' + (p.status ? ' <span class="chip">' + esc(STATUS[p.status]) + '</span>' : '') + '</th><td data-l="できること">' + esc(p.t) + '</td><td data-l="向いている人">' + esc(p.for) + '</td><td data-l="できるもの">' + esc(F.META[p.id].make) + '</td><td data-l="費用と登録">' + esc(feeFacts(p).join('、')) + '</td><td data-l="保存・時間">' + esc(otherFacts(p).join('、')) + '</td></tr>').join('') +
     '</tbody></table></div>';
+
+  // 読み上げは、打ち終わってから一度だけ(1字ごとに読ませない)
+  let sayT = 0, first = true;
+  const say = t => { clearTimeout(sayT); if (first) { first = false; return; } sayT = setTimeout(() => { if ($('findSay').textContent !== t) $('findSay').textContent = t; }, 600); };
 
   function apply() {
     const typed = F.words(q.value).length > 0;
@@ -472,7 +487,8 @@ window.addEventListener('DOMContentLoaded', () => {
     empty.hidden = list.length > 0;
     all.hidden = !filtering;
     view.setAttribute('aria-pressed', String(table)); view.textContent = table ? '一覧に戻す' : '表で比べる'; view.hidden = !list.length;
-    n.textContent = !filtering ? '全' + PRODUCTS.length + '点' : !list.length ? '0点' : (found.partial ? 'すべての語に合う道具はありません。一部が合うもの ' : '条件に合う道具 ') + list.length + '点';
+    n.textContent = !filtering ? '全' + PRODUCTS.length + '点' : !list.length ? '条件に合う道具はありません' : (found.partial ? 'すべての語に合う道具はありません。一部が合うもの ' : '条件に合う道具 ') + list.length + '点';
+    say(n.textContent);
   }
 
   // 条件は URL の # に持つ(戻る・再読み込みで同じ状態。# は、アクセス解析にも配信元にも送られない)
@@ -504,7 +520,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let composing = false;   // 変換の途中(かなのまま)では探さない
   q.addEventListener('compositionstart', () => { composing = true; });
   q.addEventListener('compositionend', () => { composing = false; apply(); save(); });
-  q.addEventListener('input', () => { if (!composing) { apply(); save(); } });
+  q.addEventListener('input', () => { qWrap.classList.toggle('has', q.value !== ''); if (!composing) { apply(); save(); } });
   q.addEventListener('keydown', e => { if (e.key === 'Escape' && q.value) { e.preventDefault(); q.value = ''; apply(); save(); } });
   $('findClr').addEventListener('click', () => { q.value = ''; apply(); save(); q.focus(); });
   [who, fee].forEach(el => el.addEventListener('change', () => { apply(); save(); }));
@@ -512,7 +528,7 @@ window.addEventListener('DOMContentLoaded', () => {
   all.addEventListener('click', () => { reset(); q.focus(); });
   $('findReset').addEventListener('click', e => { e.preventDefault(); reset(); q.focus(); });
   load();
-  window.addEventListener('hashchange', load);
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (!h || h.startsWith('find?') || USES.some(u => u.id === h)) load(); }); // ほかの見出しへ移っても、条件は残す
   if (window.BRIDGE) window.BRIDGE.applyBudoux();
 });
 </script>

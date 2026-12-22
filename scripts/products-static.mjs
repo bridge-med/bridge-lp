@@ -53,7 +53,7 @@ export function renderCatalog({ PRODUCTS, USES, STATUS }) {
         (p.for ? `<span class="item-for">${esc(p.for)}</span>` : '') +
         `<ul class="facts" aria-label="利用条件">${(p.facts || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` +
         '</span>' +
-        `<span class="item-cta">${esc(p.cta)}${p.ext ? ' ↗' : ''} <span class="ar" aria-hidden="true">→</span></span></a>` +
+        `<span class="item-cta">${esc(p.cta)}${p.ext ? ' ↗' : ' <span class="ar" aria-hidden="true">→</span>'}</span></a>` +
         `<a class="item-guide" href="${esc(guideOf(p))}" aria-label="${esc(p.name)}の使い方を見る">使い方を見る</a></div>`);
     }
     out.push('</div></section>');

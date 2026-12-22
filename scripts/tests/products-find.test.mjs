@@ -57,7 +57,30 @@ test('探す: 関係のない語は0件、空なら全件が元の並び', () =>
 
 test('費用の区分: 有料の本体があるもの・メール登録が要るものを、無料・登録なしに混ぜない', () => {
   const by = Object.fromEntries(PRODUCTS.map((p) => [p.id, F.feeOf(p)]));
-  assert.equal(by.rehaboard, 'demo');
+  assert.equal(by.rehaboard, 'paid');
+  assert.equal(by.medboard, 'demo');
+  assert.equal(by.karte, '', '費用の表示がないものは、無料と言い切らない');
   assert.equal(by['reha-checklist'], 'mail');
   assert.equal(by.keiji, 'free');
+});
+
+test('探す: 長い語の途中の短い語・一般的すぎる語・打ちかけの1字では当てない', () => {
+  for (const q of ['ヒヤリハット', 'ヒヤリハ']) assert.ok(!ids(q).includes('rehaboard') && !ids(q).includes('compass'), q);
+  assert.equal(ids('受付').join(), 'keiji,nidodema');
+  assert.ok(!ids('看護師長').includes('compass'));
+  assert.equal(ids('クリニック開業').join(), 'clinic-flow-3d');
+  assert.equal(ids('クリニックを閉める').join(), 'medops');
+  for (const q of ['ー', '・', 'の', 'a']) assert.equal(ids(q).length, PRODUCTS.length, q);
+});
+
+test('探す: 立場の語は「誰向け」を先に。同じ点なら仕事の道具を先に。英語名は打ちかけでも当てる', () => {
+  assert.equal(Array.from(ids('院長')).slice(0, 2).sort().join(), 'consult-simulator,medboard');
+  assert.notEqual(ids('PMI')[0], 'pmi-quest');
+  assert.equal(ids('経営')[0], 'medboard');
+  for (const q of ['in', 'int', 'interview']) assert.equal(ids(q)[0], 'interview-kit', q);
+  assert.equal(ids('院長に報告')[0], 'rehaboard');
+});
+
+test('探す: 医療管理実務ライブラリのテーマと書式は、どの語でも当たる', () => {
+  for (const q of ['統合', '承継', '閉院', '採用', '人事', '労務', '業務改善', '医療安全', '感染対策', '研修記録', '電子カルテ', 'レセプト', '施設基準', '業務分担', '届け出', 'ひな型', 'AI']) assert.ok(ids(q).includes('medops'), q);
 });
