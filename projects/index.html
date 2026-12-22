@@ -27,10 +27,8 @@
 .road-t{font-family:var(--mincho);font-weight:600;font-size:clamp(15px,1.8vw,20px);margin-bottom:4px}
 .road-en{font:500 9px/1 var(--en);letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:10px}
 .road-p{font-size:11.5px;line-height:2;color:var(--ink-2)}
-/* DOM は 題 → 状態 → 説明 の順(スマホは題の横に状態)。PC は状態を右端の列へ */
-.row .chip{grid-column:4;grid-row:1}
-.row .row-p{grid-column:3;grid-row:1}
-@media(max-width:860px){.row .chip{grid-column:2}.row .row-p{grid-column:1/-1;grid-row:auto}}
+.row .row-p{grid-column:3/-1;grid-row:1}
+@media(max-width:860px){.row .row-p{grid-column:1/-1;grid-row:auto}}
 /* 説明の下に、公開しているもの(実在のリンクだけ)。このページの主役なので .made より一段大きい */
 .row-made{grid-column:3/-1;margin-top:-8px;display:flex;flex-wrap:wrap;gap:0 22px;font-size:13px}
 .row-made a{display:inline-flex;align-items:center;min-height:44px;white-space:normal;border-bottom:0;text-decoration:underline;text-decoration-color:var(--ink-4);text-underline-offset:.35em}
@@ -135,22 +133,22 @@
 // ================================================================
 window.addEventListener('DOMContentLoaded', () => {
   const ACTIVITIES = [
-    { t: 'PMI', en: 'Post Merger Integration', status: '実務', run: false,
+    { t: 'PMI', en: 'Post Merger Integration',
       p: '医療機関の承継・統合後の立て直し。私は、組織へのリハビリテーションだと考えています。最初に決めておくことを記事とチェックリストに、着任直後の判断を10問のゲームにしました。',
       made: [['../medops/articles/clinic-integration-first-10/index.html', '統合で最初に整理すべき10項目(記事)'], ['../medops/templates/integration-first-checklist/index.html', '統合の初動チェックリスト'], ['../pmi-quest/index.html', 'クリニックPMIクエスト']] },
-    { t: 'AI活用', en: 'AI in Practice', status: '実践中', run: false,
+    { t: 'AI活用', en: 'AI in Practice',
       p: '医療と経営の現場でAIを使い、対話と思考のための時間を取り戻す。入力してよい情報の線引きから始めます。',
       made: [['../manager-starter/templates/ai-rules-for-managers/index.html', '医療管理職のAI利用ルール(1枚版)'], ['../medops/articles/ai-for-medical-admin/index.html', 'AIで管理業務を効率化するときの注意点(記事)']] },
-    { t: '教育', en: 'Education', status: '実践中', run: false,
+    { t: '教育', en: 'Education',
       p: '経営と臨床の両方が分かる人を増やす。体験するゲームと、初めて管理職になった人の教材、資格の問題集。',
       made: [['../clinic-flow-3d/index.html', 'クリニックタウン3D'], ['../turnaround12/index.html', 'ターンアラウンド12'], ['../manager-starter/index.html', '医療管理職スターター'], ['../him-quiz/index.html', 'HIM Quiz']] },
-    { t: '研究', en: 'Research', status: '継続中', run: false,
+    { t: '研究', en: 'Research',
       p: '大学院で学んだ「検証する目」を持ち続ける。いま確かめたい3つの問いと、まだ分かっていないことを公開しています。',
       made: [['../research/index.html', '研究の問いと公開の状況'], ['../stories/index.html#s5', '数字は冷たいから、使える(実話)']] },
-    { t: 'アプリ開発', en: 'Product Development', status: '稼働中', run: true,
+    { t: 'アプリ開発', en: 'Product Development',
       p: '部門の運営、院内の掲示、経験の整理。ひとつの仕事を軽くする、小さな道具を作っています。',
       made: [['../rehaboard/index.html', 'RehaBoard'], ['../keiji/index.html', '掲示じたく'], ['../compass/index.html', 'BRIDGE Compass'], ['../products/index.html', 'すべての道具']] },
-    { t: '発信', en: 'Writing', status: '継続中', run: true,
+    { t: '発信', en: 'Writing',
       p: '開発の過程、現場で考えたこと、キャリアの探求。',
       made: [['../insights/index.html', 'Insights(記事を探す)'], ['../stories/index.html', 'Stories(実話6篇)'], ['../journal/index.html', 'Journal(noteの新着)']] },
   ];
@@ -162,7 +160,6 @@ window.addEventListener('DOMContentLoaded', () => {
     el.innerHTML =
       '<span class="row-num">' + String(i + 1).padStart(2, '0') + '</span>' +
       '<h2 class="row-t">' + a.t + '<span class="en">' + a.en + '</span></h2>' +
-      '<span class="chip' + (a.run ? ' run' : '') + '" style="justify-self:end">' + a.status + '</span>' +
       '<p class="row-p">' + a.p + '</p>' +
       '<p class="row-made made">' + a.made.map(m => '<a href="' + m[0] + '">' + m[1] + '</a>').join('') + '</p>';
     wrap.appendChild(el);

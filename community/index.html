@@ -22,8 +22,8 @@
 .contact-list{list-style:none;max-width:var(--text-max);margin-top:24px;border-top:1px solid var(--line)}
 .contact-list li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line)}
 .contact-list .k{font:600 11px/1.6 var(--sans);letter-spacing:0.08em;color:var(--ink-3)}
-.contact-list a{display:inline-flex;align-items:center;justify-self:start;min-height:44px;font:600 14.5px/1.5 var(--sans);color:var(--ink);border-bottom:1px solid var(--ink-4);transition:border-color .3s var(--ease)}
-.contact-list a:hover{border-color:var(--ink)}
+.contact-list a{display:inline-flex;align-items:center;justify-self:start;min-height:44px;font:600 14.5px/1.5 var(--sans);color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink-4);text-underline-offset:.4em}
+.contact-list a:hover{text-decoration-color:var(--ink)}
 /* 目的の例(項目=件名入りのメール)。連絡先の一覧と同じ行 */
 .topics li{grid-template-columns:172px minmax(0,1fr)}
 .topics .d{font-size:12.5px;line-height:1.8;color:var(--ink-2)}
