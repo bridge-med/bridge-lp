@@ -56,7 +56,7 @@
   --max:880px;
   --pad:clamp(18px,4.5vw,56px);
 }
-@media (prefers-color-scheme: dark){
+@media screen and (prefers-color-scheme: dark){
   :root{
     --bg:#111521; --bg-2:#161B2B; --bg-3:#1D2436; --card:#181E2E;
     --ink:#EDEAE2; --ink-2:#C2BFB6; --ink-3:#8A8D98; --ink-4:#565A68;
@@ -224,6 +224,9 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .outro-note{font:500 12px/2.1 var(--sans);color:var(--ink-2);max-width:480px;margin:0 auto 10px}
 .outro-h{font:900 clamp(20px,3.6vw,30px)/1.7 var(--serif);margin:6px auto 30px;max-width:640px}
 .outro-h .em{color:var(--stamp)}
+.outro-support{font:500 12px/2 var(--sans);color:var(--ink-2);max-width:520px;margin:-10px auto 30px}
+.outro-support a{display:inline-block;min-height:44px;line-height:44px;margin:0 10px;text-decoration:underline;text-underline-offset:3px}
+.outro-support span{font-size:11px;color:var(--ink-3)}
 .outro-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .o-btn{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border:1px solid var(--ink);border-radius:2px;font:700 12.5px/1 var(--sans);color:var(--ink);transition:all .2s;background:transparent;cursor:pointer;font-family:var(--sans)}
 .o-btn:hover{background:var(--ink);color:var(--sheet)}
@@ -420,6 +423,11 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 <section class="outro">
   <p class="outro-note" data-r>※ 本カルテはフィクションです。診断名は実在しません。<br>ただし——</p>
   <h2 class="outro-h" data-r>処方箋は、<span class="em">すべて実在します。</span><br>今日から使えます。</h2>
+  <p class="outro-support" data-r>眠れない、食べられないなど、心や体に影響が出ているときは、医療機関や公的な窓口に相談してください。<br>
+    <a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener">まもろうよ こころ(厚生労働省。切迫した気持ちのときの窓口)</a>
+    <a href="https://kokoro.mhlw.go.jp/agency/" target="_blank" rel="noopener">こころの耳の相談窓口一覧(厚生労働省)</a>
+    <a href="https://www.mhlw.go.jp/general/seido/chihou/kaiketu/soudan.html" target="_blank" rel="noopener">総合労働相談コーナー(厚生労働省)</a><br>
+    <span>リンク先の確認日 2026-12-22</span></p>
   <div class="outro-btns" data-r>
     <a class="o-btn fill" href="../products/index.html">処方された道具を見る<span class="arr">→</span></a>
     <a class="o-btn" href="../community/index.html">感想を送る<span class="arr">→</span></a>
@@ -498,7 +506,7 @@ const ROLES = {
     prog: '<b>予後:</b>集計と記録を道具に移管できれば良好。「頑張りで回す」期間が長引くほど、臨床への意欲から先に削れていく点に注意。',
     plan: '「頑張る」を減らし、「仕組みに任せる」へ。まず集計から。',
     rp: [
-      { name: 'RehaBoard', jp: 'リハ運営ダッシュボード', dose: '単位・稼働の集計を自動に。月末2時間→10分。', href: '../rehaboard/index.html' },
+      { name: 'RehaBoard', jp: 'リハ運営ダッシュボード', dose: '単位数を入れると、月の集計と院長報告ができます。', href: '../rehaboard/index.html' },
       { name: 'InterviewKit', jp: '面接官の手帖', dose: '面談前に5分。観点を持って人と向き合う。', href: '../interview-kit/index.html' },
       { name: 'Moyamoya Check', jp: '職場モヤモヤ診断', dose: '部下にそっと渡す。“なんとなく” が言語化される。', href: '../moyamoya/index.html' },
       { name: 'RoundNote', jp: '巡回手帖', dose: '気づきをためて、上と話すときの材料に。', href: '../round-note/index.html' },
@@ -554,7 +562,7 @@ const ROLES = {
       '“なんとなく” は、原因がないのではなく<b>解像度の問題</b>。',
       '名前がつけば、対処できる。つくまでは、ぜんぶ自分のせいに見える。',
     ],
-    prog: '<b>予後:</b>良好。まず言語化から。しんどさに名前がつくだけで、荷物は半分になる。',
+    prog: '<b>予後:</b>良好。まず言語化から。名前がつくと、何から手をつけるかを考えやすくなります。',
     plan: '大きな決断の前に、小さな道具から。ぜんぶ登録不要・数分です。',
     rp: [
       { name: 'Moyamoya Check', jp: '職場モヤモヤ診断', dose: '10問・約3分。しんどさの出どころを言語化する。', href: '../moyamoya/index.html' },
