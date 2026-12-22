@@ -68,7 +68,7 @@ test('探す: 長い語の途中の短い語・一般的すぎる語・打ちか
   for (const q of ['ヒヤリハット', 'ヒヤリハ']) assert.ok(!ids(q).includes('rehaboard') && !ids(q).includes('compass'), q);
   assert.equal(ids('受付').join(), 'keiji,nidodema');
   assert.ok(!ids('看護師長').includes('compass'));
-  assert.equal(ids('クリニック開業').join(), 'clinic-flow-3d');
+  for (const q of ['開業', 'クリニック開業', 'クリニック 開業']) assert.equal(ids(q).join(), 'medops,clinic-flow-3d', q);
   assert.equal(ids('クリニックを閉める').join(), 'medops');
   for (const q of ['ー', '・', 'の', 'a']) assert.equal(ids(q).length, PRODUCTS.length, q);
 });
@@ -94,12 +94,17 @@ const TABLE = {
     '人が辞める': 'manager-starter|medops', '辞めたい': 'moyamoya', '仕事を辞めたい': 'moyamoya', 'しんどい': 'moyamoya', '疲れた': 'moyamoya|gokigen-gacha', '人間関係': 'moyamoya', '残業を減らしたい': 'nidodema', '残業が多い': 'nidodema', '人手不足': 'interview-kit|medops|nidodema', '待ち時間が長い': 'consult-simulator', '待ち時間を減らしたい': 'consult-simulator', '患者が減った': 'medboard', 'クレーム対応': 'yawagaeshi', '患者からの苦情': 'yawagaeshi', '赤字': 'turnaround12|medboard', '引き継ぎ': 'manager-starter|pmi-quest|medops', '引継': 'manager-starter|pmi-quest|medops', '何から始めればいい': 'manager-starter|medops', '部下との面談': 'manager-starter', '衝動買い': 'ittan-horyu', '続かない': 'study-board', '断り方': 'yawagaeshi', 'キャンセルが多い': 'rehaboard', '会議が長い': 'manager-starter|medops|round-note',
   },
   目的: {
-    '掲示を作る': 'keiji', '休診のお知らせを作りたい': 'keiji', '貼り紙': 'keiji', '転職したい': 'tanaoroshi|compass|iikae', '職務経歴書の書き方': 'tanaoroshi', '面接の質問': 'interview-kit', '採用面接': 'interview-kit', '院長への報告': 'rehaboard', '院長に報告': 'rehaboard', 'クリニックを開業したい': 'clinic-flow-3d', '開業': 'clinic-flow-3d', '経営を学びたい': 'clinic-flow-3d|turnaround12', '経営の勉強': 'clinic-flow-3d|turnaround12', '英語を勉強したい': 'english-trainer', '資格の勉強': 'him-quiz|study-board', 'メールの返信': 'yawagaeshi', '自己分析': 'compass', '目標管理': 'rehaboard', 'ゲーム': 'clinic-flow-3d', '暇つぶし': 'futatsume', '無料': 'keiji',
+    '掲示を作る': 'keiji', '休診のお知らせを作りたい': 'keiji', '貼り紙': 'keiji', '転職したい': 'tanaoroshi|compass|iikae', '職務経歴書の書き方': 'tanaoroshi', '面接の質問': 'interview-kit', '採用面接': 'interview-kit', '院長への報告': 'rehaboard', '院長に報告': 'rehaboard', 'クリニックを開業したい': 'medops', '開業': 'medops', '経営を学びたい': 'clinic-flow-3d|turnaround12', '経営の勉強': 'clinic-flow-3d|turnaround12', '英語を勉強したい': 'english-trainer', '資格の勉強': 'him-quiz|study-board', 'メールの返信': 'yawagaeshi', '自己分析': 'compass', '目標管理': 'rehaboard', 'ゲーム': 'clinic-flow-3d', '暇つぶし': 'futatsume', '無料': 'keiji',
   },
   実務: {
     '休診': 'keiji', '臨時休診': 'keiji', '代診': 'keiji', '年末年始': 'keiji', '届出': 'medops', '施設基準': 'medops', '診療報酬': 'medops|clinic-flow-3d', '算定日数': 'rehaboard', '標準的算定日数': 'rehaboard', '単位数': 'rehaboard', '稼働率': 'rehaboard|reha-checklist', '予実管理': 'rehaboard|medboard', 'KPI': 'rehaboard', 'ＫＰＩ': 'rehaboard', '事業承継': 'medops|pmi-quest', 'M&A': 'medops|pmi-quest', 'Ｍ＆Ａ': 'medops|pmi-quest', 'PMI': 'medops|pmi-quest', '閉院': 'medops', '廃院': 'medops', '医療安全': 'medops', 'ヒヤリハット': 'medops', '感染対策': 'medops', '就業規則': 'medops', '労務': 'medops', '退職手続き': 'medops', '入職': 'medops|manager-starter', 'オリエンテーション': 'medops|manager-starter', 'レセプト': 'medops', '返戻': 'medops', 'ICD-10': 'him-quiz', 'DPC': 'him-quiz', '二重入力': 'nidodema', '転記': 'nidodema', 'FAX': 'nidodema', '1on1': 'manager-starter', '巡回': 'round-note', 'ラウンド': 'round-note', '分院': 'round-note', '多店舗': 'round-note', '議事録': 'round-note|manager-starter|medops', '朝礼': 'rehaboard', '日報': 'daily-app',
   },
+  独立レビュー: {
+    '患者さんへの案内': 'keiji', 'マスク着用のお願い': 'keiji', 'おぼん': 'keiji', 'ふぁっくす': 'nidodema', 'へんれい': 'medops', 'つらい': 'moyamoya', '辛い': 'moyamoya', '夜勤 つらい': 'moyamoya', 'ヒアリハット': 'medops', '看護部長': 'manager-starter', '1 on 1': 'manager-starter', 'ワンオンワン': 'manager-starter', 'スタッフ 定着': 'manager-starter', 'エムアンドエー': 'medops', '事業承継 手続き': 'medops', '保健所 変更届': 'medops', '院長 変更': 'medops', '電カル': 'medops', 'ChatGPT': 'medops|manager-starter', 'じこPR': 'tanaoroshi', '自分に向いている仕事': 'compass', 'えいたんご': 'english-trainer', 'むだづかい': 'ittan-horyu', 'めん': 'interview-kit', '医師 採用': 'interview-kit', '事務長 採用': 'interview-kit', '事務長 転職': 'tanaoroshi', '看護師 採用 面接': 'interview-kit', 'レハボード': 'rehaboard', 'rehabord': 'rehaboard', 'コンパズ': 'compass',
+  },
   ない道具: {
+    // 中身に扱いがないものは、似た道具に当てずに0件のまま。0件の案内(例の語・全件・連絡)で受ける
+    '適時調査': '', 'パワハラ': '', 'バーンアウト': '', '集患': '', 'プリセプター': '', 'TOEIC': '', '補助金': '', '勤務表': '', '給与計算': '', '事務長 天気': '',
     'シフト作成': '', '予約システム': '',
   },
   表記: {
@@ -130,4 +135,14 @@ test('探す: 言い回しだけの語に引かれて、関係のない道具を
   assert.ok(!ids('仕事を辞めたい').includes('madoakari'));
   assert.equal(find('待ち時間を減らしたい').partial, false);
   assert.equal(ids('りんじきゅうしん').join(), 'keiji');
+});
+
+test('探す: 用件と並べた立場の語は並び順にだけ使い、用件に当たらない道具を出さない', () => {
+  for (const q of ['事務長 転職', '院長 転職', '看護部長 転職']) for (const id of ['medboard', 'consult-simulator', 'medops', 'manager-starter']) assert.ok(!ids(q).includes(id), q + ' に ' + id);
+  assert.deepEqual(Array.from(ids('事業承継')).sort(), Array.from(ids('承継')).sort());
+  assert.equal(ids('むだづかい').join(), 'ittan-horyu');
+});
+
+test('探す: 広い語だけなら全部を見せる(病院 で作品1点だけ、にしない)', () => {
+  for (const q of ['病院', '仕事', '職場']) assert.equal(ids(q).length, PRODUCTS.length, q);
 });
