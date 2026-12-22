@@ -31,6 +31,10 @@ export function readData(html) {
   return { PRODUCTS: lit('PRODUCTS', '[', ']'), USES: lit('USES', '[', ']'), STATUS: lit('STATUS', '{', '}') };
 }
 
+/* 使い方の案内。紹介 LP を持つ2点は LP の中の操作例(ページの GUIDE_AT と同じ) */
+const GUIDE_AT = { rehaboard: '../rehaboard/index.html#screen-walk', 'consult-simulator': '../consult-simulator/index.html#queue-guide' };
+const guideOf = (p) => GUIDE_AT[p.id] || `guide/${p.id}/index.html`;
+
 /* ページの JavaScript が描くのと同じ並び・同じクラス */
 export function renderCatalog({ PRODUCTS, USES, STATUS }) {
   const out = [];
@@ -41,7 +45,7 @@ export function renderCatalog({ PRODUCTS, USES, STATUS }) {
       `<div class="cat-head"><div><span class="n">${items.length}点</span><h2 id="cat-${esc(u.id)}">${esc(u.t)}</h2></div><p>${esc(u.p)}</p></div>` +
       '<div class="items">');
     for (const p of items) {
-      out.push(`<a class="item" href="${esc(p.href)}" data-use="${esc(p.use)}"${p.ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>` +
+      out.push(`<div class="it" data-id="${esc(p.id)}"><a class="item" href="${esc(p.href)}" data-use="${esc(p.use)}"${p.ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>` +
         `<img class="item-shot" src="../images/products/thumbs/${esc(p.img.replace('.png', '.webp'))}" alt="${esc(p.name)}の画面" loading="lazy" width="880" height="550" decoding="async">` +
         '<span class="item-main">' +
         `<span class="item-name">${esc(p.name)}${p.en ? `<small>${esc(p.en)}</small>` : ''}${p.ext ? '<small>外部サイト</small>' : ''}${p.status ? `<span class="chip">${esc(STATUS[p.status] || p.status)}</span>` : ''}</span>` +
@@ -49,7 +53,8 @@ export function renderCatalog({ PRODUCTS, USES, STATUS }) {
         (p.for ? `<span class="item-for">${esc(p.for)}</span>` : '') +
         `<ul class="facts" aria-label="利用条件">${(p.facts || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` +
         '</span>' +
-        `<span class="item-cta">${esc(p.cta)}${p.ext ? ' ↗' : ''} <span class="ar" aria-hidden="true">→</span></span></a>`);
+        `<span class="item-cta">${esc(p.cta)}${p.ext ? ' ↗' : ''} <span class="ar" aria-hidden="true">→</span></span></a>` +
+        `<a class="item-guide" href="${esc(guideOf(p))}" aria-label="${esc(p.name)}の使い方を見る">使い方を見る</a></div>`);
     }
     out.push('</div></section>');
   }
