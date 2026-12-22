@@ -67,6 +67,43 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
     await page.evaluate(() => localStorage.setItem('nidodema_v1', '{broken'));
     await page.reload();
     assert.equal(await page.evaluate(() => localStorage.getItem('nidodema_v1_bak')), '{broken', '読めない内容は控える');
+    // 2タブ(同じ部署): こちらの失敗 → 別のタブの保存 → こちらの回復。どちらの変更も残る
+    const fresh = await browser.newContext({ serviceWorkers: 'block' });
+    await fresh.route(/^https:\/\//, (r) => r.abort());
+    await fresh.addInitScript(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (window.__full) throw new DOMException('full', 'QuotaExceededError');
+        return set.call(this, k, v);
+      };
+    });
+    const a = await fresh.newPage();
+    const b = await fresh.newPage();
+    await a.goto(url);
+    await a.click('#intro-start');
+    await a.click('.dept-item >> nth=0');
+    const row = (p, i) => p.click(`#task-list [data-toggle] >> nth=${i}`);
+    await row(a, 0); // 外す項目
+    await b.goto(url);
+    await b.click('#intro-continue');
+    await a.evaluate(() => { window.__full = true; });
+    await row(a, 0);
+    await row(a, 1);
+    await row(b, 2);
+    await row(b, 3);
+    await b.fill('#custom-label', '別のタブで足した作業');
+    await b.click('#custom-cls .chip >> nth=0');
+    await b.click('#custom-add');
+    await a.waitForFunction(() => JSON.parse(localStorage.getItem('nidodema_v1')).custom.length === 1);
+    await a.evaluate(() => { window.__full = false; });
+    await a.fill('#custom-label', 'こちらで足した作業');
+    await a.click('#custom-cls .chip >> nth=1');
+    await a.click('#custom-add');
+    const got = await a.evaluate(() => JSON.parse(localStorage.getItem('nidodema_v1')));
+    const ids = await a.$$eval('#task-list [data-toggle]', (els) => els.map((e) => e.dataset.toggle));
+    assert.deepEqual(Object.keys(got.sel).sort(), [ids[1], ids[2], ids[3]].sort(), '外した項目は外れ、両方の印が残る');
+    assert.deepEqual(got.custom.map((c) => c.label).sort(), ['こちらで足した作業', '別のタブで足した作業'].sort());
+    await fresh.close();
     assert.deepEqual(errors, []);
     console.log('ok: nidodema');
   } finally {
