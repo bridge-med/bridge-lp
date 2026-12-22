@@ -131,13 +131,16 @@ async function fillAndPress(page, rounds = 28) {
   return seen.size;
 }
 
+// 文字が出るまで5秒は待つ。描くのに時間のかかる製品を、真っ白と取り違えない
+const blank = (page) => page.waitForFunction(() => document.body.innerText.trim().length >= 40, null, { timeout: 5000 }).then(() => false, () => true);
+
 const CHECKS = {
   async load(t) {
     const { page, log, close } = await open(t);
     log.errors.forEach((e) => fail(t, 'load', `JavaScript のエラー: ${e}`));
     log.missing.forEach((e) => fail(t, 'load', `読み込めないファイル: ${e}`));
     [...log.hosts].filter((h) => !HOSTS.includes(h)).forEach((h) => fail(t, 'load', `一覧にない外部の送り先: ${h}`));
-    if ((await page.evaluate(() => document.body.innerText.trim().length)) < 40) fail(t, 'load', '画面に文字がほとんどない');
+    if (await blank(page)) fail(t, 'load', '画面に文字がほとんどない');
     await close();
   },
   async fault(t) {
@@ -145,7 +148,7 @@ const CHECKS = {
     for (const [what, init] of [['保存先に触れない', DENIED], ['保存データが壊れている', BROKEN]]) {
       const { page, log, close } = await open(t, { init });
       log.errors.forEach((e) => fail(t, 'fault', `${what}とき、JavaScript のエラー: ${e}`));
-      if ((await page.evaluate(() => document.body.innerText.trim().length)) < 40) fail(t, 'fault', `${what}とき、画面が出ない`);
+      if (await blank(page)) fail(t, 'fault', `${what}とき、画面が出ない`);
       await close();
     }
     const { page, log, close } = await open(t, { init: FULL });
