@@ -10,7 +10,7 @@
 /* 題と説明は products/index.html の PRODUCTS の daily-app の行(name・t・for・facts)にある事実だけで書く。行を変えたらここも直す */
 export const DAILY_APP_HOME = {
   title: 'キャリアログ — 日々の仕事と学びを記録して、キャリアの言葉に / BRIDGE',
-  description: '日々の仕事を記録して、面接や1on1に使いたい人に。登録不要の Web版(スマホ向けアプリのプレビュー)。記録は端末内。AI機能は、選んだときだけ文章を外部へ送ります。',
+  description: '日々の仕事を記録して、面接や1on1に使いたい人に。登録不要の Web版(スマホ向けアプリのプレビュー)。記録は端末内、AI機能は入力した文章を外部へ送信します。',
   canonical: 'https://bridge-med.github.io/bridge-lp/daily-app/',
 };
 
