@@ -131,6 +131,7 @@
                 '<div class="d meta"><span class="k">場面</span>' + esc(cat.name) +
                   (e.roles ? '<span class="k k2">職種</span>' + e.roles.map((r) => esc(roleOf(r).name)).join('・') : '') +
                 '</div>' +
+                '<button type="button" class="btn ghost word-copy">文例をコピー</button>' +
               '</div>'
             : '') +
         '</div>'
@@ -156,10 +157,15 @@
       focusRowEl(key, '.word-star');
     }));
 
+    listEl.querySelectorAll('.word-copy').forEach((b) => b.addEventListener('click', () => {
+      const e = ENTRIES.find((x) => x.genba === b.closest('.word-row').dataset.key);
+      copyText(e.rei + '。');
+    }));
+
     const n = saved.length;
     const savedBtn = document.getElementById('to-saved');
     savedBtn.textContent = n ? 'あつめた言葉を見る(' + n + ') →' : 'あつめた言葉を見る →';
-    savedBtn.hidden = false;
+    savedBtn.hidden = false; // 古い index.html は hidden のまま
   }
 
   document.getElementById('to-saved').addEventListener('click', () => { renderSaved(); show('saved'); });
@@ -192,6 +198,8 @@
     }
     document.getElementById('saved-copy').disabled = !items.length;
     document.getElementById('saved-save').disabled = !items.length;
+    const printBtn = document.getElementById('saved-print'); // 古い index.html にはない
+    if (printBtn) printBtn.disabled = !items.length;
 
     listEl.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
       saved = saved.filter((k) => k !== b.dataset.del);
@@ -219,15 +227,16 @@
     return parts.join('\n').trim();
   }
 
-  document.getElementById('saved-copy').addEventListener('click', () => {
-    const text = formatSaved();
+  function copyText(text) {
     const done = () => toast('コピーしました');
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
     } else {
       fallbackCopy(text, done);
     }
-  });
+  }
+  document.getElementById('saved-copy').addEventListener('click', () => copyText(formatSaved()));
+  document.getElementById('saved-print')?.addEventListener('click', () => window.print());
   function fallbackCopy(text, done) {
     const ta = document.createElement('textarea');
     ta.value = text;

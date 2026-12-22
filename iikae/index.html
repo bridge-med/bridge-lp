@@ -69,10 +69,12 @@
       </div>
       <div class="chips" id="chips-cat" role="group" aria-label="場面で絞り込む"></div>
       <div class="chips" id="chips-role" role="group" aria-label="職種で絞り込む"></div>
-      <span class="list-count" id="list-count" aria-live="polite"></span>
+      <div class="list-head">
+        <span class="list-count" id="list-count" aria-live="polite"></span>
+        <button type="button" class="btn quiet" id="to-saved"></button>
+      </div>
       <div class="word-list" id="word-list"></div>
       <div class="list-actions">
-        <button type="button" class="btn quiet" id="to-saved" hidden></button>
         <button type="button" class="btn quiet" id="list-back">← 最初にもどる</button>
       </div>
     </section>
@@ -86,6 +88,7 @@
       <div class="saved-actions">
         <button type="button" class="btn primary" id="saved-copy">コピーする</button>
         <button type="button" class="btn ghost" id="saved-save">テキストで保存</button>
+        <button type="button" class="btn ghost" id="saved-print">印刷する</button>
       </div>
       <p class="saved-note">コピーした言葉には、自分が実際にやった場面をひとつ添えてから使ってください。丸写しは、面接で深く聞かれるとすぐに剥がれます。</p>
       <div class="back-line">

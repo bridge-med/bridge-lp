@@ -289,6 +289,8 @@ a { color: inherit; text-decoration: none; }
 .word-detail .d .k { color: var(--ink-3); font-size: 11px; margin-right: 8px; }
 .word-detail .d .k2 { margin-left: 14px; }
 .word-detail .meta { color: var(--ink-3); }
+.word-detail .word-copy { min-height: 44px; margin-top: 8px; padding: 8px 20px; font-size: 13px; }
+.list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
 .word-empty { padding: 40px 0; color: var(--ink-3); font-size: 13.5px; line-height: 2.1; }
 
@@ -364,3 +366,15 @@ a { color: inherit; text-decoration: none; }
 }
 [data-theme="dark"] .toast { color: #111521; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 印刷:あつめた言葉だけを紙に載せる ---------- */
+@media print {
+  @page { margin: 16mm; }
+  :root, [data-theme="dark"] { --bg: #fff; --ink: #1B1B1E; --ink-2: #45464C; --ink-3: #63646B; --ink-4: #B6B3AB; --line: #d8d4ca; }
+  body { min-height: 0; transition: none; }
+  .wrap { max-width: none; padding: 0; }
+  .view.on { animation: none; }
+  .bar, .saved-actions, .saved-note, .back-line, .mat-row .ops, .toast { display: none !important; }
+  .view-head { padding: 0; }
+  .mat-row { break-inside: avoid; }
+}
