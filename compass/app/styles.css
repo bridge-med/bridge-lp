@@ -253,3 +253,21 @@ html.cp-from-town #cpIntro{visibility:hidden} /* 導入を一瞬も描かない(
   .cp-map-svg .ln-origin-ring{display:none}
   .cp-opt,.cp-mark,.cp-mark svg,.cp-seg span{transition:none}
 }
+
+/* ---- 印刷(結果を手元に残す)。色はライトに固定し、操作と案内は載せない ---- */
+@media print{
+  @page{margin:14mm}
+  :root,[data-theme="dark"]{--bg:#fff;--bg-2:#fff;--bg-3:#f4f1ea;--card:#fff;--ink:#16181d;--ink-2:#3b3d44;--ink-3:#5c5f68;--ink-4:#9a9ca3;--line:#d8d4ca;--navy:#16233E;--blue:#1f3560}
+  body.cp{background:#fff}
+  .cp .site-nav,.cp .site-footer,.cp-walk,.cp-r-act,.cp-r-cue,.cp-toast,.cp-head,.cp-links,.cp-more summary{display:none !important}
+  .cp [data-reveal]{opacity:1 !important;transform:none !important}
+  body.cp,.cp *{animation:none !important;transition:none !important}
+  .cp-map-svg path{stroke-dashoffset:0 !important}
+  .cp-r-h span,.cp-r-tags,.cp-map-svg .ln-end,.cp-map-svg .ln-self,.cp-map-svg .ln-self-end,.cp-map-list li{opacity:1 !important;transform:none !important}
+  .cp-map-svg .ln-travel,.cp-map-svg .ln-origin-ring{display:none}
+  .cp-main,.cp-result,.cp-r-hero{min-height:0 !important;padding-top:0 !important}
+  .cp-r-sec{padding-block:20px !important}
+  .cp-r-close{padding-block:20px !important}
+  .cp-bridge,.cp-tr li,.cp-quote,.cp-self-q,.cp-map{break-inside:avoid}
+  .cp-r-sub{break-after:avoid}
+}
