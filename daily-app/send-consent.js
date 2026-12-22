@@ -70,8 +70,8 @@
 
   var style = add(document.head, 'style', CSS);
 
-  function note() {
-    var el = add(document.body, 'div', '送っていません。文章はこの端末に残っています', 'sc-note');
+  function note(text) {
+    var el = add(document.body, 'div', text || '送っていません。文章はこの端末に残っています', 'sc-note');
     el.setAttribute('role', 'status');
     setTimeout(function () { el.remove(); }, 3500);
   }
@@ -138,7 +138,15 @@
         throw new TypeError('送信しませんでした');
       }
       window.__consentDeclined = false;
-      return window.fetch(url, options);
+      /* 本体の知らせは Web では出ないので、失敗はここで伝える */
+      var failed = 'AI の結果を受け取れませんでした。時間をおいて、もう一度お試しください';
+      return window.fetch(url, options).then(function (res) {
+        if (!res.ok) note(failed);
+        return res;
+      }, function (e) {
+        note(failed);
+        throw e;
+      });
     });
   };
 })();

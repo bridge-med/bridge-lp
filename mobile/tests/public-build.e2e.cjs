@@ -250,6 +250,7 @@ const server = http.createServer((req, res) => {
     await page.context().setOffline(true);
     await box.getByRole('button', { name: 'この内容を送る' }).click();
     await page.waitForTimeout(900);
+    assert.ok(await page.getByText('AI の結果を受け取れませんでした').isVisible(), '失敗が画面に出ていない');
     assert.equal(await field.inputValue(), '架空のメモ一行');
     assert.equal(await coins(page), '3');
   });
