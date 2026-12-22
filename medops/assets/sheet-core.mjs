@@ -43,6 +43,8 @@ export const dueOf = (item, base) => {
 };
 /* 基準日の書式に「旧の側の最後の日」があるとき(model.end)、その日。自分で直していなければ基準日から計算する */
 export const endOf = (model, state) => (model.end ? state.end || addDays(state.base, model.end.off) : '');
+/* 旧の側の最後の日が、基準日の前日でも同日でもないとき true(基準日だけを動かして、古い日付が残った場合を知らせる) */
+export const endOdd = (model, state) => !!model.end && !!parseDate(state.base) && ![addDays(state.base, -1), state.base].includes(endOf(model, state));
 /* 行の期限。from:'end' の行(旧の側の届出)は、最後の日から数える */
 export const dueIn = (model, state, item) => dueOf(item, item.from === 'end' ? endOf(model, state) : state.base);
 export const dateLabel = (s) => {

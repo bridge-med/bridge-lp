@@ -361,6 +361,9 @@ h1,h2,h3{word-break:auto-phrase}
 .sheet-base{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 12px;align-items:center;font-weight:700;font-size:14.5px;max-width:34em}
 .sheet-base small{grid-column:1/-1;font-weight:400;font-size:12.5px;color:var(--ink-3);line-height:1.7}
 .sheet-base .in{width:11.5em}
+.sheet-odd{grid-column:1/-1;font-size:13px;line-height:1.7;color:var(--sand-ink)}
+.sheet-odd:empty{display:none}
+.sheet h3[id^="step-"]{scroll-margin-top:76px}
 .sheet-count{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;font-size:13.5px;color:var(--ink-2)}
 .sheet-count label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .sheet input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue);flex:none}
@@ -385,7 +388,7 @@ textarea.in{resize:vertical;display:block;overflow:hidden}
 .sc.is-done .sc-t{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--ink-4)}
 .only-open .sc.is-done,.only-open .sc.is-na{display:none}
 .sc.is-na .sc-t{color:var(--ink-3)}
-.sc.is-na .sc-meta,.sc.is-na .sc-note,.sc.is-na .sc-in{display:none}
+.sc.is-na .sc-meta,.sc.is-na .sc-note,.sc.is-na .sc-in label:not(.memo){display:none}
 @media(max-width:860px){.sc{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.sc-in{grid-column:1;grid-row:auto;margin:8px 0 0 32px}.in,.sheet-base .in{font-size:16px}}
 @media(max-width:480px){.sc-in{margin-left:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:360px){.sc-in{grid-template-columns:minmax(0,1fr)}}

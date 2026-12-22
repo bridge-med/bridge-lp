@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addDays, addMonths, dueOf, dateLabel, parseState, emptyState, isEmptyState, orphans, progress, csvCell, toCsv, toText, tableRows, matches, dueIn, mergeState, rankOf,
+  addDays, addMonths, dueOf, dateLabel, parseState, emptyState, isEmptyState, orphans, progress, csvCell, toCsv, toText, tableRows, matches, dueIn, endOdd, mergeState, rankOf,
 } from '../assets/sheet-core.mjs';
 import { SHEETS } from '../data/sheets.mjs';
 import { SOURCES } from '../data/sources.mjs';
@@ -118,7 +118,7 @@ test('検索: 使う人の言葉で、目当ての書式が出る', () => {
   assert.equal(hit('').length, tpls.length);
   assert.ok(publishedArticles().some((a) => matches(artText(a), 'カルテ 移行')));
   assert.ok(found('閉院').filter((x) => x[1].rank < 2).length <= 6, '広がりすぎ');
-  for (const [q, id] of [['院内感染', 'safety-system-check'], ['36協定', 'opening-schedule'], ['３６協定', 'succession-schedule'], ['定款', 'closing-schedule'], ['レセプト', 'closing-schedule'], ['源泉徴収票', 'leaving-handover'], ['サイバーセキュリティ', 'safety-system-check']]) assert.ok(hit(q).includes(id), `「${q}」で ${id} が出ない: ${hit(q)}`);
+  for (const [q, id] of [['開業届', 'opening-schedule'], ['廃業届', 'closing-schedule'], ['院内感染', 'safety-system-check'], ['36協定', 'opening-schedule'], ['３６協定', 'succession-schedule'], ['定款', 'closing-schedule'], ['レセプト', 'closing-schedule'], ['源泉徴収票', 'leaving-handover'], ['サイバーセキュリティ', 'safety-system-check']]) assert.ok(hit(q).includes(id), `「${q}」で ${id} が出ない: ${hit(q)}`);
   const rank = (q, id) => found(q).find((x) => x[0] === id)[1].rank;
   assert.equal(rank('閉院', 'closing-schedule'), 0, '名前が先'); assert.equal(rank('麻薬', 'kanri-ishi-contacts'), 1); assert.equal(rank('定款', 'closing-schedule'), 2);
   assert.match(found('定款').find((x) => x[0] === 'closing-schedule')[1].hit, /定款/);
@@ -167,4 +167,13 @@ test('二つのタブ: 自分が直した欄だけを重ね、相手の記入を
   assert.equal(r.base, '2027-05-01'); assert.deepEqual(r.rows, { a: row({ c: 1, o: '事務長', m: '私のメモ' }), b: row({ c: 1 }) });
   assert.deepEqual(r.fields, { f: '相手', g: '新' }); assert.deepEqual(r.tables, { t: [{ x: '相手', y: '私' }] });
   assert.ok(isEmptyState(mergeState(was, was, emptyState())), '相手が消したら消える');
+});
+
+test('旧の側の日が基準日の前日でも同日でもないとき、3つの書式とも知らせる', () => {
+  for (const id of ['succession-schedule', 'merger-schedule', 'kanri-ishi-contacts']) {
+    const m = modelOf(id); const odd = (base, end) => endOdd(m, { ...emptyState(), base, end });
+    assert.equal(odd('2027-04-01', ''), false); assert.equal(odd('2027-04-01', '2027-04-01'), false); assert.equal(odd('', '2027-04-01'), false);
+    assert.equal(odd('2027-03-01', '2027-04-01'), true, `${id} 前倒し`); assert.equal(odd('2027-05-01', '2027-04-01'), true, `${id} 後ろ倒し`);
+  }
+  assert.equal(endOdd(modelOf('closing-schedule'), { ...emptyState(), base: '2027-04-01' }), false);
 });
