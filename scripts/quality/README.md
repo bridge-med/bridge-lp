@@ -9,6 +9,8 @@
 | `node scripts/quality/e2e.mjs` | 製品ごとの通しのテスト `<製品>/tests/*.e2e.cjs` |
 | `node scripts/quality/shots.mjs --before A --after B --out C` | 画面の前と後。変わった画面だけ残す |
 
+- `run.mjs` は、公開されるものそのものを見るために、先に `node scripts/prepare-pages.mjs https://bridge-med.jp <新しいフォルダ>` を通し、`--root <そのフォルダ>` で走らせます(CI も同じ)。リポジトリの中身のままだと、キャリアログは置き場所が違うため「見つかりません」の画面になります
+- いま直せない問題は、`products.mjs` の `known` に理由つきで書きます。合否からは外れますが、結果には毎回出ます
 - playwright と、a11y には axe-core が要ります。リポジトリには入れず、CI では毎回用意します(版は `.github/workflows/quality.yml`)
 - 製品の一覧は `products.mjs`。製品を足したり引いたりしたら直します(`products/index.html` と食い違うとテストが落ちます)
 - fault は、保存をすべて失敗させてボタンを順に押し、「記録しました」のような知らせが出たら不合格にします。どの画面にも届くわけではないので、製品の大事な操作は e2e で確かめます
