@@ -1,41 +1,46 @@
 /* 最初の90日 — 画面の操作。項目の HTML は build.mjs が作ってある。
    記録は端末の localStorage だけ。この頁から外へ送る操作はない */
-import { KEY, BACKUP_KEY, emptyState, load, toISO, dayNumber, phaseOf, statusText, nextThree, leftBefore, summary, summaryText } from './ninety-core.mjs';
+import { KEY, BACKUP_KEY, emptyState, load, writeState, isEmpty, toBackup, readBackup, toISO, dayNumber, phaseOf, statusText, nextThree, leftBefore, summary, summaryText } from './ninety-core.mjs';
 import { ITEMS, PHASES } from '../data/ninety.mjs';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const app = $('#d90');
 const notice = $('#dNotice');
-const say = (t) => { notice.textContent = t; notice.hidden = !t; };
+const say = (t) => { notice.textContent = t; notice.hidden = !t; $('#dDataMsg').textContent = t; };
 
+const FAILED = 'この端末に保存できていません。閉じる前に、控えを書き出すか、面談メモをコピーしてください。';
 let state = emptyState();
-let canSave = true;
-try {
-  const raw = localStorage.getItem(KEY);
-  const r = load(raw);
-  state = r.state;
-  if (r.unreadable) {
-    localStorage.setItem(BACKUP_KEY, raw);
-    say('前の記録を読み取れなかったため、控えを端末に残して、空の状態で開いています。');
-  }
-} catch (e) {
-  canSave = false;
-  say('この端末のブラウザでは記録を保存できません。閉じる前に、下の要約をコピーしてください。');
-}
+let last = null;    /* 最後に読み書きした原文。保存できたときだけ進める */
+let unkept = null;  /* 読めない記録のうち、控えにまだ写せていないもの。写せるまで上書きしない */
+let dirty = false;  /* 画面の記録が、端末にまだ保存できていない */
+
+const setDirty = (v) => { dirty = v; $('#dSave').hidden = !v; $('#dSaveText').textContent = v ? FAILED : ''; };
+const keep = (raw) => { try { localStorage.setItem(BACKUP_KEY, raw); unkept = null; } catch (e) { unkept = raw; } return unkept === null; };
+
+/* 読み込みを戻せるのは、次に何かが変わるまで(記入、消去、別のタブの更新) */
+let beforeImport = null;
+const dropUndo = () => { beforeImport = null; $('#dUndo').hidden = true; };
+
+/* 保存できたら true。失敗しても次の操作でまた試す */
 const save = () => {
-  if (!canSave) return;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {
-    canSave = false;
-    say('記録を保存できませんでした。下の要約をコピーして残してください。');
-  }
+  dropUndo();
+  let ok = false;
+  try {
+    if (unkept === null || keep(unkept)) {
+      const r = writeState(localStorage, last, state, keep);
+      const moved = r.state !== state;
+      state = r.state; last = r.last; ok = r.ok;
+      if (moved) { fill(); paint(); }
+    }
+  } catch (e) { /* localStorage に触れない端末 */ }
+  setDirty(!ok);
+  return ok;
 };
 
 const today = () => toISO(new Date());
-let shown = null;   /* 開いている時期 */
 
 const select = (phase, focus) => {
-  shown = phase;
   $$('[role="tab"]').forEach((t) => {
     const on = t.dataset.phase === phase;
     t.setAttribute('aria-selected', String(on));
@@ -62,6 +67,7 @@ const paintSummary = () => {
     s.rows.forEach((r) => ul.append(el('li', r)));
     box.append(ul);
   });
+  $('#dCopyMsg').textContent = '';
 };
 
 const paint = () => {
@@ -112,9 +118,6 @@ const fill = () => {
 app.classList.add('js');
 $$('.d-item input[type="checkbox"]').forEach((c) => { c.disabled = false; });
 $$('.d-need-js').forEach((n) => { n.hidden = false; });
-fill();
-paint();
-select(phaseOf(dayNumber(state.start, today())));
 
 $('#dStart').addEventListener('change', (e) => {
   state.start = e.target.value;
@@ -188,16 +191,81 @@ $('#dCopy').addEventListener('click', async (e) => {
   b.focus();
 });
 $('#dPrint').addEventListener('click', () => window.print());
+
+/* ---- 控え ---- */
+const unreadNow = () => { try { return localStorage.getItem(BACKUP_KEY) || unkept; } catch (e) { return unkept; } };
+const exportFile = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([toBackup(state, unreadNow())], { type: 'application/json' }));
+  a.download = `最初の90日_控え_${today()}.json`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  say('控えを書き出しました。別の端末では、この頁の「控えを読み込む」で開きます。');
+};
+$('#dExport').addEventListener('click', exportFile);
+$('#dSaveExport').addEventListener('click', exportFile);
+$('#dRetry').addEventListener('click', () => {
+  if (save()) say('この端末に保存しました。');
+  else $('#dSaveText').textContent = `もう一度試しましたが、保存できませんでした。${FAILED}`;
+});
+$('#dUndo').addEventListener('click', () => {
+  if (!beforeImport) return;
+  state = beforeImport;
+  fill(); paint(); select(phaseOf(dayNumber(state.start, today())));
+  say(save() ? '読み込む前の記録に戻しました。' : '読み込む前の内容に戻しましたが、この端末には保存できていません。');
+});
+$('#dImport').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  let r;
+  try { r = file.size > 2e6 ? { ok: false, why: '「最初の90日」の控えではありません' } : readBackup(await file.text()); } catch (err) { r = { ok: false, why: 'ファイルを読めませんでした' }; }
+  if (!r.ok) { say(`${r.why}。いまの記録は変えていません。`); return; }
+  if (!isEmpty(state) && !confirm('いまの記録を、控えの内容に置き換えますか。すぐ後なら「元に戻す」で戻せます。')) return;
+  const before = state;
+  state = r.state;
+  try { last = localStorage.getItem(KEY); } catch (err) { /* 下の save が伝える */ }
+  fill(); paint(); select(phaseOf(dayNumber(state.start, today())));
+  say(save() ? '控えを読み込みました。' : '控えを読み込みましたが、この端末には保存できていません。');
+  beforeImport = before;
+  $('#dUndo').hidden = false;
+});
 $('#dClear').addEventListener('click', () => {
-  if (!confirm('着任日、チェック、メモをこの端末から消します。元に戻せません。')) return;
-  state = emptyState();
-  try { localStorage.removeItem(KEY); localStorage.removeItem(BACKUP_KEY); } catch (e) {}
+  if (!confirm('着任日、チェック、メモをこの端末から消します。消した後は、書き出した控えからしか戻せません。')) return;
+  try { localStorage.removeItem(KEY); localStorage.removeItem(BACKUP_KEY); } catch (e) {
+    say('この端末の記録を消せませんでした。画面の内容もそのままです。');
+    return;
+  }
+  state = emptyState(); last = null; unkept = null; setDirty(false); dropUndo();
   fill(); paint(); select('p30');
   say('記録を消しました。');
 });
-/* 同じ頁を2つのタブで開いたとき、古いほうで上書きしない */
+window.addEventListener('beforeunload', (e) => { if (dirty && !isEmpty(state)) { e.preventDefault(); e.returnValue = ''; } });
+/* 同じ頁を2つのタブで開いたとき、古いほうで上書きしない。保存できていない自分の記入は残す */
 window.addEventListener('storage', (e) => {
-  if (e.key !== KEY) return;
-  state = load(e.newValue).state;
+  if (e.key !== KEY && e.key !== null) return;
+  dropUndo();
+  if (dirty) { save(); return; }
+  const r = load(e.key === null ? null : e.newValue);
+  if (r.unreadable) return;
+  state = r.state; last = e.newValue;
   fill(); paint();
 });
+/* 日付をまたいで開いたままでも、何日目かを今日に合わせる */
+document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); });
+
+/* ---- 読み込み ---- */
+try {
+  const raw = localStorage.getItem(KEY);
+  const r = load(raw);
+  state = r.state;
+  last = raw;
+  if (r.unreadable) {
+    if (keep(raw)) say('前の記録を読み取れなかったため、控えを端末に残して、空の状態で開いています。');
+    else { setDirty(true); say('前の記録を読み取れず、控えを作る空きもありません。元の記録は変えていません。'); }
+  }
+} catch (e) {
+  setDirty(true);
+}
+fill();
+paint();
+select(phaseOf(dayNumber(state.start, today())));
