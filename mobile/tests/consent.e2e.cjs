@@ -189,6 +189,21 @@ const SEED = { 'bridge-daily:prefs': JSON.stringify({ onboardingDone: true, prof
     assert.equal(JSON.parse(await item(page, 'quick_memos')).filter((m) => m.content === '消えては困るメモ').length, 1);
   });
 
+  await run('ストレージに触れない環境でも画面が開く', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } }); });
+    const page = await ctx.newPage();
+    const alerts = [];
+    const errors = [];
+    page.on('dialog', (d) => { alerts.push(d.message()); d.accept(); });
+    page.on('pageerror', (e) => errors.push(e.message.slice(0, 80)));
+    await page.goto(origin + BASE);
+    await page.waitForTimeout(1200);
+    assert.ok((await page.locator('body').innerText()).length > 20, '画面が出ない');
+    console.log(`     (ストレージ不可で出た例外: ${errors.length}件)`);
+    await ctx.close();
+  });
+
   await run('壊れた保存データは、上書きの前に別の名前で残す', async () => {
     const { page } = await memo('新しいメモ', { ...SEED, 'bridge-daily:quick_memos': '{こわれた' });
     await tap(page, '保存');

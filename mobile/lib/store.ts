@@ -38,7 +38,8 @@ export class Collection<T extends BaseRecord> {
 
   async load(): Promise<void> {
     if (this.loadPromise) return this.loadPromise;
-    this.loadPromise = readCollection<T>(this.name).then((items) => {
+    // 読めないときは空で開く。書き込みは読み直すので、失敗して知らせる(上書きしない)
+    this.loadPromise = readCollection<T>(this.name).catch(() => []).then((items) => {
       this.items = items;
       this.loaded = true;
       this.emit();
