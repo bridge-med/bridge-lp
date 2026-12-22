@@ -78,6 +78,7 @@ async function open(t, { init, js = true, size = [390, 844], ctx = {} } = {}) {
     if (r.status() >= 400 && (u.host === own || u.host === host)) log.missing.push(`${r.status()} ${u.pathname}`);
     if (suites.includes('weight')) { try { log.bytes += (await r.body()).length; } catch { /* 転送の途中で閉じた */ } }
   });
+  await page.addInitScript(() => { window.print = () => {}; });   // 印刷の窓は、画面のない Firefox で検査を止める
   if (init) await page.addInitScript(init);
   await page.goto(t.url, { waitUntil: 'load', timeout: 30000 });
   await page.waitForTimeout(t.webgl ? 900 : 350);
