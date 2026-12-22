@@ -1,7 +1,8 @@
 /* トップ(町)を実際のブラウザで確かめる: JS なし・WebGL なし・動きを減らす設定で、言葉とボタンが重ならず、見えている建物を押すとその建物がひらく。
    node scripts/tests/town.e2e.cjs(playwright が要る。CI の node --test では走らない) */
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict');
-const { chromium } = require('playwright');
+const NAME = process.env.BROWSER || 'chromium';   // chromium / firefox / webkit
+const engine = require('playwright')[NAME];
 const ROOT = path.join(__dirname, '..', '..');
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const server = http.createServer((q, r) => {
@@ -14,11 +15,13 @@ const PARTS = ['.logo', '#h1', '.mobile-deck', '.lead', '.copy .eyebrow', '.cta'
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const url = `http://127.0.0.1:${server.address().port}/index.html?tod=day`;
-  const b = await chromium.launch({ args: ['--disable-gpu', '--disable-3d-apis'] });
+  const b = await engine.launch(NAME === 'chromium' ? { args: ['--disable-gpu', '--disable-3d-apis'] } : {});
   const bad = [];
   try {
     for (const mode of ['JSなし', 'WebGLなし', '動きを減らす']) for (const [width, height] of SIZES) {
       const c = await b.newContext({ viewport: { width, height }, javaScriptEnabled: mode !== 'JSなし', reducedMotion: mode === '動きを減らす' ? 'reduce' : 'no-preference', hasTouch: true });
+      // Chromium の外では、起動の設定で立体を止められないので、画面の側で使えなくする
+      if (NAME !== 'chromium') await c.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; });
       const p = await c.newPage(); await p.goto(url); await p.waitForTimeout(500);
       const box = [];
       for (const s of PARTS) { const r = await p.locator(s).first().boundingBox(); if (r && r.width && r.height && await p.locator(s).first().isVisible()) box.push([s, r]); }
