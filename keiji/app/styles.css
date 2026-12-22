@@ -202,6 +202,7 @@ a { color: inherit; text-decoration: none; }
   white-space: nowrap;
 }
 .link-btn:hover { color: var(--ink); }
+h1:focus, h2:focus { outline: none; }
 
 .form-note { color: var(--ink-3); font-size: 12.5px; margin-bottom: 18px; }
 
@@ -264,7 +265,9 @@ a { color: inherit; text-decoration: none; }
   margin: 26px 0 14px;
 }
 
-.form-actions { margin-top: 26px; }
+.form-actions { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.form-actions .link-btn { margin: 0; }
+.warn { font-size: 12.5px; line-height: 1.7; color: var(--dawn-deep); margin: 6px 0; }
 
 .btn {
   display: inline-flex;
@@ -325,14 +328,17 @@ a { color: inherit; text-decoration: none; }
   color: #1B1B1E;
   aspect-ratio: 210 / 297;
   width: 100%;
-  padding: 8.5% 9%;
+  /* 印刷の余白 24mm / 20mm と同じ比率(% は紙幅が基準) */
+  padding: 11.43% 9.52%;
   box-shadow: 0 1px 3px rgba(22, 35, 62, 0.12), 0 12px 32px rgba(22, 35, 62, 0.14);
   display: flex;
   flex-direction: column;
   /* 印刷は 15pt / 幅210mm = 紙幅の2.5%。プレビューも同じ比率にして、
      画面で見た大きさのまま刷られるようにする */
-  font-size: 2.5cqw;
+  font-size: calc(2.52cqw * var(--fit, 1));
   line-height: 2;
+  line-break: strict;
+  word-break: auto-phrase;
 }
 .poster-head {
   display: flex;
@@ -349,6 +355,7 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: 0.06em;
   text-align: center;
   color: #16233E;
+  text-wrap: balance;
   /* 余った高さは題字の上と差出の上で半分ずつ引き受ける。
      題字と本文のかたまりが紙の中央に立ち、日付と差出が上下の隅を押さえる */
   margin: auto 0 0.5em;
@@ -363,7 +370,9 @@ a { color: inherit; text-decoration: none; }
   margin: 0.55em auto 0;
 }
 .poster-body { flex: 0 0 auto; }
-.poster-body p { margin: 0 0 0.9em; }
+.poster-body p { margin: 0 0 0.9em; text-wrap: pretty; }
+.poster-body .poster-keep { white-space: pre-line; }
+.poster-big span { display: inline-block; }
 .poster-body > :last-child { margin-bottom: 0; }
 .poster-big {
   font-family: var(--mincho);
@@ -405,6 +414,7 @@ a { color: inherit; text-decoration: none; }
 .poster-pre-line { display: block; font-weight: 700; font-size: 1.3em; }
 .poster-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   align-items: baseline;
   gap: 1em;
@@ -412,7 +422,7 @@ a { color: inherit; text-decoration: none; }
   margin-top: auto;
   padding-top: 1.2em;
 }
-.poster-signer { font-weight: 400; }
+.poster-signer { font-weight: 400; white-space: nowrap; }
 
 /* --- HP・SNS用 --- */
 
@@ -482,7 +492,7 @@ a { color: inherit; text-decoration: none; }
   body { background: #fff; }
   /* 掲示より上の要素は畳み、掲示だけを通常フローでA4いっぱいに広げる
      (position:fixed は印刷でページ分割・基準ずれを起こすため使わない) */
-  .bar, .view-head, .tabs, .out-actions, .out-note, .toast, .foot { display: none; }
+  .bar, .view-head, .tabs, .out-actions, .out-note, .warn, .toast, .foot { display: none; }
   #pane-web { display: none; }
   #pane-poster[hidden] { display: block !important; }
   .wrap { max-width: none; margin: 0; padding: 0; }
@@ -496,6 +506,6 @@ a { color: inherit; text-decoration: none; }
     aspect-ratio: auto;
     padding: 24mm 20mm;
     box-shadow: none;
-    font-size: 15pt;
+    font-size: calc(15pt * var(--fit, 1));
   }
 }

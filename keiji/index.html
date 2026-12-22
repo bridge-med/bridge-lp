@@ -41,11 +41,10 @@
     <section class="view" id="view-select" aria-label="お知らせの種類を選ぶ">
       <div class="intro-hero">
         <h1>院内の貼り紙を、<br class="sp">毎回ゼロから書かない</h1>
-        <p class="intro-lead">臨時休診、診療時間の変更、担当医の交代。受付や事務の方が書くことになる掲示は、たいてい急に決まります。前に作ったファイルを探して、日付と曜日を直して、敬語に迷って——そのたびに、時間が取られていきます。</p>
-        <p class="intro-lead">種類を選んで、日付など数カ所を埋めると、そのまま貼れるA4の掲示と、ホームページやSNSに載せる文面が同時にできあがります。印刷もコピーも、この画面からできます。</p>
+        <p class="intro-lead">種類を選んで日付などを埋めると、A4の掲示と、ホームページやSNSに載せる文面ができます。</p>
         <ul class="intro-notes">
           <li>登録は要りません。入力した内容は、この端末の中にだけ残ります</li>
-          <li>決まった型に流し込むだけです。AIは使っていません</li>
+          <li>決まった型の文面です。AIは使っていません。貼る前に、日付と曜日を確かめてください</li>
         </ul>
       </div>
       <h2 class="type-head">どのお知らせをつくりますか</h2>
@@ -63,11 +62,12 @@
         <h2 id="form-title">お知らせ</h2>
         <button type="button" class="link-btn" id="form-back">← 種類を選び直す</button>
       </div>
-      <p class="form-note">埋めた内容は、この端末の中にだけ残ります。次に開いたときも、施設名などはそのまま使えます。</p>
+      <p class="form-note">入力はこの端末に残り、次に開いたときもそのまま使えます。</p>
       <form id="form-el">
         <div id="form-fields"></div>
         <div class="form-actions">
           <button type="submit" class="btn primary">文面をつくる</button>
+          <button type="button" class="link-btn" id="form-clear" hidden>この種類の入力を消す</button>
         </div>
       </form>
     </section>
@@ -83,19 +83,20 @@
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="web">載せる(HP・SNS)</button>
       </div>
       <div id="pane-poster">
+        <p class="warn" id="fit-warn" role="status" hidden>この長さはA4一枚に入りません。2枚に分かれるので、文を短くしてください。</p>
         <div class="poster-box"><div class="poster" id="poster"></div></div>
         <div class="out-actions">
           <button type="button" class="btn primary" id="btn-print">印刷する</button>
           <button type="button" class="btn quiet" id="btn-copy-poster">文面をテキストでコピー</button>
         </div>
-        <p class="out-note">印刷すると、画面のボタンなどは入らず、この掲示だけがA4いっぱいに刷られます。テキストのコピーは、メールや院内の連絡に貼るときに使えます。</p>
+        <p class="out-note">文字の大きさは、A4一枚に合わせて自動で変わります。PDFにするときは、印刷画面の送信先で「PDFに保存」を選んでください。</p>
       </div>
       <div id="pane-web" hidden>
         <div class="web-box" id="web-text"></div>
         <div class="out-actions">
           <button type="button" class="btn primary" id="btn-copy-web">文面をコピー</button>
         </div>
-        <p class="out-note">ホームページのお知らせ欄や、SNS・LINEの投稿にそのまま貼れる長さにしてあります。</p>
+        <p class="out-note">ホームページのお知らせ欄や、SNS・LINEの投稿に使えます。<span id="web-count"></span>。投稿先の字数の上限を確かめてください。</p>
       </div>
       <div class="out-actions">
         <button type="button" class="link-btn" id="out-restart">← ほかのお知らせもつくる</button>
