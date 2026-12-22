@@ -20,18 +20,59 @@
   let filterRole = 'all';
   let openKey = null;
 
-  function persist() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved })); } catch (e) {}
+  /* 別のタブの星を消さないように、書く前に保存済みを読み、ここで付け外しした分だけを重ねる。
+     保存できなかった分は pending に残し、知らせて、次の操作でもう一度書く */
+  const BROKEN_KEY = STORAGE_KEY + '_broken';
+  const pending = new Map(); // genba → true(付けた) / false(外した)
+
+  // 保存済みの一覧。なければ null。読めない中身は控えを取る(控えられなければ投げる)
+  function readStored() {
+    let raw;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+    if (!raw) return null;
+    let data = null;
+    try { data = JSON.parse(raw); } catch (e) {}
+    if (data && Array.isArray(data.saved)) return data.saved.filter((k) => typeof k === 'string');
+    if (localStorage.getItem(BROKEN_KEY) !== raw) {
+      localStorage.setItem(localStorage.getItem(BROKEN_KEY) === null ? BROKEN_KEY : BROKEN_KEY + '.2', raw);
+    }
+    return null;
   }
-  function load() {
+  // この版にない言葉の星は消さずに持ち、表示からだけ外す
+  function merge(list) {
+    const set = new Set(list);
+    pending.forEach((on, k) => { if (on) set.add(k); else set.delete(k); });
+    return Array.from(set);
+  }
+
+  function setStar(key, on) {
+    pending.set(key, on);
+    let ok = false;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      if (data && Array.isArray(data.saved)) {
-        saved = data.saved.filter((k) => ENTRIES.some((e) => e.genba === k));
-      }
-    } catch (e) { /* 壊れた保存データは無視 */ }
+      saved = merge(readStored() || saved);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved }));
+      pending.clear();
+      ok = true;
+    } catch (e) { saved = merge(saved); }
+    notice(!ok);
+    return ok;
+  }
+
+  function load() {
+    try { saved = readStored() || []; } catch (e) { saved = []; }
+  }
+
+  let noticeEl = null;
+  function notice(failed) {
+    if (!noticeEl) {
+      if (!failed) return;
+      noticeEl = document.createElement('p');
+      noticeEl.className = 'save-note';
+      noticeEl.setAttribute('role', 'alert');
+      noticeEl.textContent = '星をこの端末に保存できていません。閉じると消えます。残すときは「あつめた言葉」からコピーかテキスト保存をしてください。';
+      document.querySelector('main').prepend(noticeEl);
+    }
+    noticeEl.hidden = !failed;
   }
 
   function esc(s) {
@@ -146,13 +187,9 @@
     }));
     listEl.querySelectorAll('.word-star').forEach((b) => b.addEventListener('click', () => {
       const key = b.closest('.word-row').dataset.key;
-      if (saved.includes(key)) {
-        saved = saved.filter((k) => k !== key);
-      } else {
-        saved.push(key);
-        toast('あつめた言葉に入れました');
-      }
-      persist();
+      const on = !saved.includes(key);
+      if (!setStar(key, on)) toast('保存できませんでした');
+      else if (on) toast('あつめた言葉に入れました');
       renderList();
       focusRowEl(key, '.word-star');
     }));
@@ -162,7 +199,7 @@
       copyText(e.rei + '。');
     }));
 
-    const n = saved.length;
+    const n = savedEntries().length;
     const savedBtn = document.getElementById('to-saved');
     savedBtn.textContent = n ? 'あつめた言葉を見る(' + n + ') →' : 'あつめた言葉を見る →';
     savedBtn.hidden = false; // 古い index.html は hidden のまま
@@ -202,8 +239,7 @@
     if (printBtn) printBtn.disabled = !items.length;
 
     listEl.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
-      saved = saved.filter((k) => k !== b.dataset.del);
-      persist();
+      if (!setStar(b.dataset.del, false)) toast('保存できませんでした');
       renderSaved();
       const next = document.querySelector('#saved-list [data-del]') || document.getElementById('saved-back');
       if (next) next.focus();
@@ -244,7 +280,7 @@
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
+    try { if (!document.execCommand('copy')) throw new Error('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
     document.body.removeChild(ta);
   }
 
@@ -256,7 +292,7 @@
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(a.href);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast('テキストで保存しました');
   });
 
@@ -271,6 +307,14 @@
   });
 
   /* ---------- 起動 ---------- */
+
+  // 別のタブで付けた星を取り込む
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORAGE_KEY && e.key !== null) return;
+    try { saved = merge(readStored() || []); } catch (err) { return; }
+    if (views.list.classList.contains('on')) renderList();
+    else if (views.saved.classList.contains('on')) renderSaved();
+  });
 
   load();
   show('intro');
