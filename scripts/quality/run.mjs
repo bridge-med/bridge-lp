@@ -47,9 +47,14 @@ for (const p of PRODUCTS) {
 const held = PRODUCTS.filter((p) => p.frozen).map((p) => p.intro);   // 統合中の製品の紹介は、別の担当が直す
 for (const p of PAGES) if (!only || only.includes(p)) targets.push({ id: p, name: p, url: base + p, webgl: p === '/', frozen: held.includes(p) });
 
-const problems = []; const notes = []; const weights = {};
+const problems = []; const notes = []; const knowns = new Set(); const weights = {};
 // 統合中(frozen)の製品は、合否に入れずに参考へ書く
-const fail = (t, suite, msg) => (t.frozen ? notes.push(`${t.id}(統合中): ${suite} ${msg}`) : problems.push({ id: t.id, suite, msg }));
+// known は、いま直せない問題を理由つきで分けておくもの。保存の偽の成功は、known に書いても合格にしない
+const fail = (t, suite, msg) => {
+  const k = (t.known?.items || []).find((x) => x.suite === suite && x.has.test(msg));
+  if (k && !isFalseSuccess(msg) && !msg.includes('成功の知らせ')) return void knowns.add(`${t.id}: ${suite} ${msg.slice(0, 120)}(${t.known.why})`);
+  return (t.frozen ? notes.push(`${t.id}(統合中): ${suite} ${msg}`) : problems.push({ id: t.id, suite, msg }));
+};
 const browser = await require('playwright')[NAME].launch();
 
 async function open(t, { init, js = true, size = [390, 844], ctx = {} } = {}) {
@@ -154,8 +159,14 @@ const CHECKS = {
     const { page, close } = await open(t);
     for (const [w, h] of WIDTHS) {
       await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(60);
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      if (over > 1) fail(t, 'layout', `${w}×${h} で横に ${over}px はみ出す`);
+      const [over, at] = await page.evaluate(() => {
+        const d = document.documentElement, w = d.clientWidth, over = d.scrollWidth - w;
+        // はみ出しを作っている一番内側の要素。横に送れる枠の中身は除く
+        const inBox = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true; return false; };
+        const e = over > 1 && [...document.querySelectorAll('body *')].reverse().find((x) => x.getBoundingClientRect().right > w + 1 && getComputedStyle(x).position !== 'fixed' && !inBox(x));
+        return [over, e ? `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : ''}「${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)}」` : ''];
+      });
+      if (over > 1) fail(t, 'layout', `${w}×${h} で横に ${over}px はみ出す ${at}`);
     }
     await close();
   },
@@ -203,6 +214,7 @@ await browser.close(); server?.close();
 
 const lines = [`# 横断検査(${NAME}、${LIVE ? '公開中のサイト' : 'リポジトリの中身'})`, '', `対象 ${targets.length}、検査 ${suites.join('・')}、${Math.round((Date.now() - t0) / 1000)} 秒。問題 ${problems.length} 件。`, ''];
 if (problems.length) lines.push('| 対象 | 検査 | 内容 |', '|---|---|---|', ...problems.map((p) => `| ${p.id} | ${p.suite} | ${p.msg.replace(/\|/g, '\\|').replace(/\s+/g, ' ')} |`), '');
+if (knowns.size) lines.push('## 既知の問題(理由つきで合否から外したもの)', '', ...[...knowns].map((n) => `- ${n}`), '');
 if (notes.length) lines.push('## 参考', '', ...[...new Set(notes)].map((n) => `- ${n}`), '');
 if (Object.keys(weights).length) lines.push('## 最初の読み込み(KB)', '', Object.entries(weights).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' / '), '');
 const report = lines.join('\n');

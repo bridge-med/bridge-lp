@@ -47,8 +47,11 @@ jobs:
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps "$BROWSER"
           sudo apt-get install -y -q fonts-noto-cjk
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: 公開されるものを作る(公開のときと同じ手順。どこにも出さない)
+        if: ${{ !inputs.live }}
+        run: node scripts/prepare-pages.mjs https://bridge-med.jp "$RUNNER_TEMP/pages"
       - name: 横断検査
-        run: node scripts/quality/run.mjs --out quality-report ${{ inputs.live && '--live --suite load,layout,claims' || '' }}
+        run: node scripts/quality/run.mjs --out quality-report ${{ inputs.live && '--live --suite load,layout,claims' || format('--root {0}/pages', runner.temp) }}
       - name: 製品ごとの通しのテスト(*.e2e.cjs)
         if: ${{ !cancelled() && !inputs.live }}
         run: node scripts/quality/e2e.mjs

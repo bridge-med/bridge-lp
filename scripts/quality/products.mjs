@@ -1,6 +1,7 @@
 // 公開している製品の一覧。横断検査(run.mjs)と、手で確かめるときの入口に使う。
 // repo: 本体の置き場所 / path: このリポジトリの中の本体 / live: 公開先 / intro: 紹介ページ
 // saves: 端末に記録を残すか / backup: 記録を書き出して戻せるか / frozen: 別の担当が統合中(表示の検査だけ)
+// known: いま直せない問題と、その理由(結果には必ず出る。直したら消す)
 // 紹介と実際の食い違いは claims(紹介に書いてある語 → 本体にもあるはずの語)で見る。
 const own = (id, name, o = {}) => ({ id, name, repo: 'bridge-lp', path: `/${o.dir || id}/`, live: `https://bridge-med.jp/${o.dir || id}/`, saves: true, backup: false, ...o });
 const ext = (id, name, repo, o = {}) => ({ id, name, repo, path: null, live: `https://bridge-med.github.io/${repo}/`, intro: `/${id}/`, saves: true, backup: false, ...o });
@@ -19,7 +20,16 @@ export const PRODUCTS = [
   own('iikae', '現場のことば 言いかえ帳'),
   own('moyamoya', '職場モヤモヤ診断'),
   own('karte', '現場のカルテ', { saves: false }),
-  own('daily-app', 'キャリアログ', { ownTests: 'mobile/' }),
+  own('daily-app', 'キャリアログ', {
+    ownTests: 'mobile/',
+    known: {
+      why: '更新を休止中。公開版はビルド済みで、作り直しの可否は経営者の判断待ち',
+      items: [
+        { suite: 'weight', has: /./ }, { suite: 'a11y', has: /^color-contrast/ },
+        { suite: 'load', has: /React error #418/ }, { suite: 'fault', has: /React error #418|エラー: quota/ },
+      ],
+    },
+  }),
   own('growth-76a805', 'Growth OS', { backup: true }),
   own('gokigen-gacha', 'ごきげん回復ガチャ'),
   own('ittan-horyu', 'いったん保留'),
