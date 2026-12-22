@@ -37,6 +37,11 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   });
   await page.click('[data-act=share]');
   assert.match(await page.textContent('#cpToast'), /コピーできませんでした/);
+  // やり直しは確かめてから。やめれば結果は残る
+  page.once('dialog', (d) => d.dismiss());
+  await page.click('[data-act=restart]');
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('.cp-result').count(), 1);
   assert.deepEqual(errors, []);
   await browser.close();
   console.log('ok: compass copy');
