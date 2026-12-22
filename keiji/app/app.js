@@ -21,8 +21,26 @@
 
   /* ---------- 保存と復元 ---------- */
 
+  /* 保存できないときは成功と言わず、画面の上に出し続ける。入力は画面に残り、掲示は作れる */
+  /* このタブで変えて、まだ保存できていない項目。読み直した内容には、これだけを重ねる */
+  const changed = new Map();
+  function touch(path, apply) {
+    changed.delete(path);
+    changed.set(path, apply);
+    apply(state);
+  }
+  function setField(typeId, key, value) {
+    touch(typeId + '.' + key, (s) => { (s.data[typeId] || (s.data[typeId] = {}))[key] = value; });
+  }
+  function setCommon(key, value) { touch('common.' + key, (s) => { s.common[key] = value; }); }
+
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* プライベートモード等では保存しない */ }
+    let ok = true;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { ok = false; }
+    if (ok) changed.clear();
+    document.getElementById('save-warn').hidden = ok;
+    document.querySelector('.form-note').hidden = !ok;
+    return ok;
   }
 
   function load() {
@@ -131,7 +149,7 @@
     const data = fieldsOf(t.id);
     const formEl = document.getElementById('form-fields');
     /* 前回の「掲示する日」が過ぎていたら今日にする。古い日付のまま貼らないため */
-    if (state.common.issueDate && state.common.issueDate < today()) { state.common.issueDate = today(); save(); }
+    if (state.common.issueDate && state.common.issueDate < today()) { setCommon('issueDate', today()); save(); }
 
     const common = [
       { key: '_facility', label: '医院・施設の名前', type: 'text', required: true, placeholder: '例: ブリッジ内科クリニック' },
@@ -170,9 +188,13 @@
     });
   }
 
+  const taken = new WeakMap(); // 欄 → 最後に受け取った値
   function onFieldInput(t, el) {
+    // 打った後に欄を離れただけなら、変えたことにしない。別のタブで直した欄を古い値で戻さないため
+    if (taken.get(el) === el.value) { save(); return; }
+    taken.set(el, el.value);
     if (el.dataset.customFor) {
-      fieldsOf(t.id)[el.dataset.customFor] = el.value.trim();
+      setField(t.id, el.dataset.customFor, el.value.trim());
       document.getElementById('form-clear').hidden = false;
       save();
       return;
@@ -180,7 +202,7 @@
     const key = el.dataset.key;
     if (!key) return;
     if (key.startsWith('_')) {
-      state.common[key.slice(1)] = el.value.trim();
+      setCommon(key.slice(1), el.value.trim());
       save();
       return;
     }
@@ -190,14 +212,14 @@
         customInput.hidden = false;
         customInput.required = true;
         customInput.focus();
-        fieldsOf(t.id)[key] = customInput.value.trim();
+        setField(t.id, key, customInput.value.trim());
       } else {
         customInput.hidden = true;
         customInput.required = false;
-        fieldsOf(t.id)[key] = el.value;
+        setField(t.id, key, el.value);
       }
     } else {
-      fieldsOf(t.id)[key] = el.value.trim();
+      setField(t.id, key, el.value.trim());
     }
     applyShowIf(t);
     markDates(t);
@@ -343,10 +365,21 @@
     });
     document.getElementById('form-back').addEventListener('click', () => show('select'));
     document.getElementById('form-clear').addEventListener('click', () => {
-      state.data[state.typeId] = {};
-      save();
+      const cleared = state.typeId;
+      [...changed.keys()].filter((k) => k.startsWith(cleared + '.')).forEach((k) => changed.delete(k));
+      touch(cleared + '.*', (s) => { s.data[cleared] = {}; });
+      const ok = save();
       renderForm();
-      toast('この種類の入力を消しました');
+      toast(ok ? 'この種類の入力を消しました' : '画面の入力は消しましたが、端末の保存は消せていません');
+    });
+    /* 別のタブで書いた内容を、古い内容で上書きしない */
+    /* 別のタブの内容を読み直し、このタブで保存できていない項目だけを重ねる。開いている種類はこのタブのものを保つ */
+    window.addEventListener('storage', (e) => {
+      if (e.key !== STORAGE_KEY) return;
+      const typeId = state.typeId;
+      load();
+      changed.forEach((apply) => apply(state));
+      state.typeId = typeId;
     });
     window.addEventListener('popstate', (e) => {
       const name = (e.state && e.state.keijiView) || 'select';
