@@ -22,8 +22,34 @@
 
   /* ---------- 保存と復元 ---------- */
 
+  /* 保存できないときは成功と言わず、画面の上に出し続ける。チェックは画面に残り、結果は渡せる */
+  /* このタブで変えて、まだ保存できていない項目。読み直した同じ部署の内容には、これだけを重ねる */
+  const changed = new Map();
+  function touch(path, apply) {
+    changed.delete(path);
+    changed.set(path, apply);
+    apply(state);
+  }
+  function setSel(id, value) {
+    touch('sel.' + id, (s) => { if (value) s.sel[id] = { f: value.f, m: value.m }; else delete s.sel[id]; });
+  }
+  /* 自分で足した項目は、名前と分類で同じものとみなす */
+  function setCustom(item, removed) {
+    const same = (c) => c.label === item.label && c.cls === item.cls;
+    touch('custom.' + item.cls + '.' + item.label, (s) => {
+      const i = s.custom.findIndex(same);
+      if (removed) { if (i >= 0) s.custom.splice(i, 1); }
+      else if (i >= 0) s.custom[i] = Object.assign({}, item);
+      else s.custom.push(Object.assign({}, item));
+    });
+  }
+
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* プライベートモード等では保存しない */ }
+    let ok = true;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { ok = false; }
+    if (ok) changed.clear();
+    document.getElementById('save-warn').hidden = ok;
+    return ok;
   }
 
   function load() {
@@ -48,7 +74,10 @@
       const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
       const memo = { author: text(d.memo && d.memo.author, 40), ask: text(d.memo && d.memo.ask, 200) };
       state = { dept, sel, custom, memo };
-    } catch (e) { /* 壊れた保存データは無視して最初から */ }
+    } catch (e) {
+      /* 読めない保存データは最初から始める。上書きする前に控えを残す */
+      try { localStorage.setItem(STORAGE_KEY + '_bak', localStorage.getItem(STORAGE_KEY)); } catch (x) { /* 控えも残せない端末では何もしない */ }
+    }
   }
 
   function hasAnyInput() {
@@ -116,7 +145,9 @@
   document.getElementById('intro-restart').addEventListener('click', () => {
     if (!confirm('チェックをすべて消して、最初からやり直します。よろしいですか。')) return;
     state = { dept: null, sel: {}, custom: [], memo: { author: '', ask: '' } };
-    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    changed.clear();
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(STORAGE_KEY + '_bak'); document.getElementById('save-warn').hidden = true; }
+    catch (e) { toast('端末の保存は消せていません'); }
     show('dept');
   });
 
@@ -137,6 +168,7 @@
           state.sel = {};
           state.custom = [];
         }
+        if (state.dept !== next) changed.clear();
         state.dept = next;
         save();
         enterCheck();
@@ -197,8 +229,7 @@
       btn.addEventListener('click', () => {
         const id = btn.dataset.toggle;
         if (id.startsWith('c')) return; // 自由追加の行は消すボタンでのみ外す
-        if (state.sel[id]) delete state.sel[id];
-        else state.sel[id] = { f: 'wfew', m: 'm15' };
+        setSel(id, state.sel[id] ? null : { f: 'wfew', m: 'm15' });
         save();
         renderCheck();
       });
@@ -209,15 +240,18 @@
         const id = chip.dataset.task;
         const target = id.startsWith('c') ? state.custom[Number(id.slice(1))] : state.sel[id];
         if (!target) return;
-        if (chip.dataset.f) target.f = chip.dataset.f;
-        if (chip.dataset.m) target.m = chip.dataset.m;
+        const next = Object.assign({}, target);
+        if (chip.dataset.f) next.f = chip.dataset.f;
+        if (chip.dataset.m) next.m = chip.dataset.m;
+        if (id.startsWith('c')) setCustom(next); else setSel(id, next);
         save();
         renderCheck();
       });
     });
     listEl.querySelectorAll('[data-del]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.custom.splice(Number(btn.dataset.del.slice(1)), 1);
+        const item = state.custom[Number(btn.dataset.del.slice(1))];
+        if (item) setCustom(item, true);
         save();
         renderCheck();
       });
@@ -258,7 +292,7 @@
     const label = input.value.trim().slice(0, 80);
     if (!label) { toast('手作業をひとことで書いてください'); input.focus(); return; }
     if (!customCls) { toast('三つの分けかたから、近いものを選んでください'); return; }
-    state.custom.push({ label, cls: customCls, f: 'wfew', m: 'm15' });
+    setCustom({ label, cls: customCls, f: 'wfew', m: 'm15' });
     input.value = '';
     customCls = null;
     renderCustomCls();
@@ -394,9 +428,22 @@
     document.body.removeChild(ta);
   }
 
+  /* 別のタブで付けたチェックを、古い内容で上書きしない */
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORAGE_KEY || !e.newValue) return;
+    /* 別のタブが違う部署を開いたときは、このタブの画面と中身を変えない */
+    try { if (state.dept && JSON.parse(e.newValue).dept !== state.dept) return; } catch (x) { return; }
+    load();
+    changed.forEach((apply) => apply(state));
+    if (!state.dept) return;
+    if (views.check.classList.contains('on')) renderCheck();
+    if (views.result.classList.contains('on')) renderResult();
+  });
+
   ['author', 'ask'].forEach((k) => {
     document.getElementById('memo-' + k).addEventListener('input', (ev) => {
-      state.memo[k] = ev.target.value.trim();
+      const value = ev.target.value.trim();
+      touch('memo.' + k, (s) => { s.memo[k] = value; });
       save();
       renderSheet(entriesByCls());
     });
