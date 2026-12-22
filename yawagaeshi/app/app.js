@@ -49,10 +49,6 @@
     return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
   }
 
-  function relIcon(r) { return Store.REL_ICONS[r] || '✉️'; }
-  function chIcon(c) { return Store.CHANNEL_ICONS[c] || '🗨️'; }
-  function toneIcon(t) { return Store.TONE_ICONS[t] || '🌿'; }
-
   /** 相棒キャラ「やわちゃん」：ふわっとした雲/クッション。face で表情変化 */
   function mascot(size, face, sway) {
     size = size || 56;
@@ -130,10 +126,10 @@
   ];
 
   var QUICK = [
-    { key: 'soft', emoji: '☁️', title: 'やわらかく返す', sub: '角を立てずに', tones: ['やわらかく', '丁寧に'] },
-    { key: 'decline', emoji: '🙏', title: '断り文をつくる', sub: '丁寧にお断り', tones: ['断る', '丁寧に'] },
-    { key: 'remind', emoji: '⏰', title: '催促文をつくる', sub: 'やさしく確認', tones: ['催促', 'やわらかく'] },
-    { key: 'apology', emoji: '🍵', title: '謝罪文を整える', sub: '誠実にお詫び', tones: ['謝る', '丁寧に'] }
+    { key: 'soft', title: 'やわらかく返す', sub: '角を立てずに', tones: ['やわらかく', '丁寧に'] },
+    { key: 'decline', title: '断り文をつくる', sub: '丁寧にお断り', tones: ['断る', '丁寧に'] },
+    { key: 'remind', title: '催促文をつくる', sub: 'やさしく確認', tones: ['催促', 'やわらかく'] },
+    { key: 'apology', title: '謝罪文を整える', sub: '誠実にお詫び', tones: ['謝る', '丁寧に'] }
   ];
 
   function viewHome() {
@@ -153,7 +149,6 @@
       '<div class="quick-grid">' +
         QUICK.map(function (q) {
           return '<button class="quick" data-quick="' + q.key + '">' +
-            '<span class="q-emoji">' + q.emoji + '</span>' +
             '<span class="q-title">' + q.title + '</span>' +
             '<span class="q-sub">' + q.sub + '</span>' +
           '</button>';
@@ -182,16 +177,15 @@
     var title = Store.deriveTitle(h);
     var fav = (h.suggestions || []).some(function (s) { return s.isFavorite; });
     return '<button class="hist" data-open="' + h.id + '">' +
-      '<div class="hist-ico">' + chIcon(h.channel) + '</div>' +
       '<div class="hist-body">' +
         '<div class="hist-title">' + esc(title) + (fav ? ' <span class="star-mini">★</span>' : '') + '</div>' +
         '<div class="hist-ex">' + esc(Store.excerptOf(h) || '（本文なし）') + '</div>' +
         '<div class="hist-meta">' +
-          '<span>' + chIcon(h.channel) + ' ' + esc(h.channel) + '</span>' +
-          (h.relationship ? '<span>' + relIcon(h.relationship) + ' ' + esc(h.relationship) + '</span>' : '') +
+          '<span>' + esc(h.channel) + '</span>' +
+          (h.relationship ? '<span>' + esc(h.relationship) + '</span>' : '') +
           '<span>' + fmtDateTime(h.createdAt) + '</span>' +
         '</div>' +
-        ((h.tones || []).length ? '<div class="hist-tones">' + h.tones.map(function (t) { return '<i class="tone-chip">' + toneIcon(t) + esc(t) + '</i>'; }).join('') + '</div>' : '') +
+        ((h.tones || []).length ? '<div class="hist-tones">' + h.tones.map(function (t) { return '<i class="tone-chip">' + esc(t) + '</i>'; }).join('') + '</div>' : '') +
       '</div>' +
     '</button>';
   }
@@ -207,7 +201,7 @@
         '<div class="logo-dot">' + mascot(30, 'think') + '</div></header>' +
 
       '<div class="field"><label for="f-orig">相手から来た文 <span class="opt">任意</span>' +
-        '<button type="button" class="paste-btn" id="paste-orig">📋 貼り付け</button></label>' +
+        '<button type="button" class="paste-btn" id="paste-orig">貼り付け</button></label>' +
         '<textarea id="f-orig" class="textarea" placeholder="例：まだですか？">' + esc(draft.originalMessage) + '</textarea></div>' +
 
       '<div class="field"><label for="f-intent">返したい内容 <span class="req">必須</span></label>' +
@@ -215,12 +209,12 @@
 
       '<div class="field"><label>相手との関係</label><div class="seg wrap" id="seg-rel">' +
         Store.RELATIONSHIPS.map(function (r) {
-          return '<button type="button" data-rel="' + r + '" class="' + (draft.relationship === r ? 'active' : '') + '"><span class="ico">' + relIcon(r) + '</span>' + r + '</button>';
+          return '<button type="button" data-rel="' + r + '" class="' + (draft.relationship === r ? 'active' : '') + '">' + r + '</button>';
         }).join('') + '</div></div>' +
 
       '<div class="field"><label>利用するチャネル</label><div class="seg wrap blue" id="seg-ch">' +
         Store.CHANNELS.map(function (c) {
-          return '<button type="button" data-ch="' + c + '" class="' + (draft.channel === c ? 'active' : '') + '"><span class="ico">' + chIcon(c) + '</span>' + c + '</button>';
+          return '<button type="button" data-ch="' + c + '" class="' + (draft.channel === c ? 'active' : '') + '">' + c + '</button>';
         }).join('') + '</div></div>' +
 
       '<button class="btn btn-primary" id="to-tone">トーンを選ぶ</button>' +
@@ -249,9 +243,16 @@
     return wrap;
   }
 
+  /* 通信の有無は、実際の設定に合わせて表示する */
+  function sendingNote() {
+    if (Service.usingRemote) return '<b>この端末は外部API連携が有効です。入力した文は ' + esc(Service.endpoint) + ' へ送信されます。</b>';
+    return '入力した文は外へ送りません。作った返信は、この端末の履歴に残ります(履歴画面から消せます)。';
+  }
+
   function privacyNote() {
-    return '<div class="privacy"><span class="pico">🔒</span><div>' +
-      '個人情報や機密情報は入力しないでください。<br>' +
+    return '<div class="privacy"><div>' +
+      sendingNote() + '<br>' +
+      '患者さんや職員が特定できる情報、機密情報は入力しないでください。<br>' +
       '生成された文章は、送信前に必ずご自身で確認してください。<br>' +
       '医療・法律・人事・契約など重要な判断は、専門家や責任者にご確認ください。' +
       '</div></div>';
@@ -272,7 +273,7 @@
       '<div class="tone-grid" id="tone-grid">' +
         Store.TONES.map(function (t) {
           return '<button type="button" class="tone' + (draft.tones.indexOf(t) >= 0 ? ' on' : '') + '" data-tone="' + t + '">' +
-            '<span class="t-ico">' + toneIcon(t) + '</span>' + t + '</button>';
+            t + '</button>';
         }).join('') +
       '</div>' +
 
@@ -283,7 +284,7 @@
         }).join('') + '</div>' +
 
       '<div class="preview" id="preview"></div>' +
-      '<button class="btn btn-primary" id="gen">✍️ 返信案を作成</button>';
+      '<button class="btn btn-primary" id="gen">返信案を作成</button>';
 
     var grid = wrap.querySelector('#tone-grid');
     grid.addEventListener('click', function (e) {
@@ -307,10 +308,10 @@
     var p = wrap.querySelector('#preview');
     if (!p) return;
     var bits = [];
-    if (draft.relationship) bits.push(relIcon(draft.relationship) + ' ' + draft.relationship);
-    bits.push(chIcon(draft.channel) + ' ' + draft.channel);
+    if (draft.relationship) bits.push(draft.relationship);
+    bits.push(draft.channel);
     bits.push(draft.length);
-    var tones = draft.tones.length ? draft.tones.map(function (t) { return toneIcon(t) + t; }).join(' ・ ') : '（トーン未選択）';
+    var tones = draft.tones.length ? draft.tones.map(function (t) { return t; }).join(' ・ ') : '（トーン未選択）';
     p.innerHTML = '<div class="pv-label">いまの設定</div>' +
       '<div class="pv-line">' + esc(bits.join(' / ')) + '</div>' +
       '<div class="pv-tones">' + esc(tones) + '</div>';
@@ -361,7 +362,19 @@
         '<div class="logo-dot">' + mascot(30, 'cheer') + '</div></header>' +
       '<div class="buddy-wrap">' + buddyBubble('伝えたいことはそのままで、やさしく整えよう。', 'cheer') + '</div>' +
       h.suggestions.map(function (s) { return suggestionCard(h, s); }).join('') +
-      '<p class="center faint mini-note">気に入った案を選ぶと、送信前チェックに進めます。</p>';
+      (h.relationship === '患者・ご家族' ? '<div class="privacy"><div>病状や診療の内容に触れる返信は、担当者と院内の決まりを確認してから送ってください。</div></div>' : '') +
+      (Service.plainEnding(h) ? '<p class="center mini-note" role="status">「伝えたいこと」の文末はそのままです。「です・ます」にするか確かめてください。</p>' : '') +
+      '<p class="center faint mini-note">文面は決まった型に当てはめて作っています。意図どおりか読み返してください。</p>' +
+      '<p class="center"><button type="button" class="text-btn" id="del-item">この下書きを削除</button></p>';
+    wrap.querySelector('#del-item').addEventListener('click', function () {
+      if (!global.confirm('この下書きを削除します。よろしいですか。')) return;
+      var id = h.id;
+      currentId = null;
+      route = { name: 'history', params: {} };
+      Store.removeHistory(id);
+      render();
+      toast('削除しました');
+    });
 
     bindSuggestionCards(wrap, h);
     return wrap;
@@ -389,7 +402,7 @@
       '<div class="sug-text">' + nl2br(s.text) + '</div>' +
       (s.note ? '<div class="sug-note">' + esc(s.note) + '</div>' : '') +
       '<div class="sug-actions">' +
-        '<button class="mini" data-copy="' + s.id + '">📋 コピー</button>' +
+        '<button class="mini" data-copy="' + s.id + '">コピー</button>' +
         '<button class="mini" data-refine="polite" data-sid2="' + s.id + '">＋丁寧に</button>' +
         '<button class="mini" data-refine="short" data-sid2="' + s.id + '">＋短く</button>' +
       '</div>' +
@@ -475,10 +488,10 @@
       '<div class="final card">' + nl2br(text) + '</div>' +
 
       '<div class="btn-row">' +
-        '<button class="btn btn-ghost" id="copy-final">📋 コピー</button>' +
-        '<button class="btn btn-primary" id="send-final">送信する</button>' +
+        '<button class="btn btn-ghost" id="copy-final">コピー</button>' +
+        '<button class="btn btn-primary" id="send-final">共有する</button>' +
       '</div>' +
-      '<p class="center faint mini-note">「送信する」は共有シートを開きます（送信先アプリはお使いの環境に依存します）。</p>' +
+      '<p class="center faint mini-note">「共有する」は端末の共有メニューを開きます。宛先を確かめて送ってください。</p>' +
       privacyNote();
 
     wrap.querySelector('#copy-final').addEventListener('click', function () {
@@ -516,7 +529,7 @@
         '<div class="sub">過去に整えた返信を見返せます。</div></div>' +
         '<div class="logo-dot">' + mascot(30, 'smile') + '</div></header>' +
 
-      '<div class="search"><span class="s-ico">🔍</span>' +
+      '<div class="search">' +
         '<input id="hist-q" class="s-input" type="search" aria-label="履歴を検索" placeholder="本文・相手・チャネルで検索" value="' + esc(historyQuery) + '"></div>' +
 
       '<div class="filters">' +
@@ -534,6 +547,14 @@
         ? list.map(historyRow).join('')
         : emptyBox(historyQuery ? '見つかりませんでした。' : '履歴はまだありません。', historyQuery ? 'ほかのことばで探してみてね。' : '返信案をつくると、ここに残ります。');
     }
+    if (Store.history().length) wrap.querySelector('.filters').insertAdjacentHTML('beforeend', '<button type="button" class="text-btn" id="clear-all">すべて消す</button>');
+    var clear = wrap.querySelector('#clear-all');
+    if (clear) clear.addEventListener('click', function () {
+      if (!global.confirm('履歴とお気に入りをすべて消します。元に戻せません。よろしいですか。')) return;
+      currentId = null;
+      Store.clearAll();
+      render();
+    });
 
     var q = wrap.querySelector('#hist-q');
     if (q) q.addEventListener('input', function (e) {
@@ -582,7 +603,7 @@
     return '<button class="hist fav" data-open="' + f.historyId + '">' +
       '<div class="hist-ico star">★</div>' +
       '<div class="hist-body">' +
-        '<div class="hist-title">' + esc(s.label) + '<span class="tone-chip mini">' + chIcon(f.channel) + esc(f.channel) + '</span></div>' +
+        '<div class="hist-title">' + esc(s.label) + '<span class="tone-chip mini">' + esc(f.channel) + '</span></div>' +
         '<div class="hist-ex two">' + esc((s.text || '').replace(/\s+/g, ' ').slice(0, 60)) + '…</div>' +
         '<div class="hist-meta"><span>' + fmtDateTime(f.createdAt) + '</span></div>' +
       '</div></button>';
@@ -611,10 +632,10 @@
   // 下部ナビ
   // =========================================================================
   var TABS = [
-    { name: 'home', label: 'ホーム', ic: '🏠' },
-    { name: 'input', label: '入力', ic: '✍️' },
-    { name: 'result', label: '作成', ic: '✨', center: true },
-    { name: 'history', label: '履歴', ic: '🕘' }
+    { name: 'home', label: 'ホーム', ic: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' },
+    { name: 'input', label: '入力', ic: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3' },
+    { name: 'result', label: '作成', ic: 'M4 5h16v11H9l-5 4z', center: true },
+    { name: 'history', label: '履歴', ic: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2' }
   ];
 
   function renderTabs() {
@@ -622,7 +643,7 @@
     var active = map[route.name] || route.name;
     tabbarEl.innerHTML = TABS.map(function (t) {
       return '<button class="tab' + (t.center ? ' add' : '') + (active === t.name ? ' active' : '') + '" data-tab="' + t.name + '">' +
-        '<span class="ic">' + t.ic + '</span><span>' + t.label + '</span></button>';
+        '<span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + t.ic + '"/></svg></span><span>' + t.label + '</span></button>';
     }).join('');
   }
 
