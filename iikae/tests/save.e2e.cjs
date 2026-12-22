@@ -2,14 +2,15 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const NAME = process.env.BROWSER || 'chromium';   // chromium / firefox / webkit
+const engine = require('playwright')[NAME];
 
 const ROOT = path.resolve(__dirname, '../..');
 const KEY = 'kotoba_v1';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await engine.launch();
   const ctx = await browser.newContext();
   await ctx.route('**/*', (route) => {
     const u = new URL(route.request().url());
