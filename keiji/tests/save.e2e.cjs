@@ -68,6 +68,25 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
     await page.fill('#f-_facility', 'てすと医院4');
     const mine = await page.textContent('#form-title');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('keiji_v1')).typeId), await page.evaluate((n) => KEIJI_TYPES.find((t) => t.name === n).id, mine));
+    // 2タブ: こちらの失敗 → 別のタブの保存 → こちらの回復。どちらの欄も残る
+    const b = await context.newPage();
+    await b.goto(url);
+    await b.click('.type-card >> nth=0');
+    await page.goto(url);
+    await page.click('.type-card >> nth=0');
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('keiji_v1')));
+    await full(true);
+    await page.fill('#f-_signer', '未保存の肩書');
+    await b.fill('#f-_facility', '別のタブの医院');
+    await b.locator('#form-fields input[type="date"]').first().fill('2027-01-05');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('keiji_v1')).common.facility === '別のタブの医院');
+    const theirs = await stored();
+    await full(false);
+    await page.fill('#f-_signer', '回復後の肩書');
+    const after = await stored();
+    assert.equal(after.common.signer, '回復後の肩書');
+    assert.equal(after.common.facility, '別のタブの医院');
+    assert.deepEqual(after.data, theirs.data, '別のタブの日付を消さない');
     assert.deepEqual(errors, []);
     console.log('ok: keiji');
   } finally {
