@@ -233,7 +233,7 @@
           (w.reusableInsight ? '<div class="excerpt">知見: ' + esc(shorten(w.reusableInsight, 70)) + '</div>' : '') +
           '<div class="row-actions">' +
             '<button data-log-edit="' + esc(w.id) + '">編集</button>' +
-            '<button data-log-convert="' + esc(w.id) + '">AI変換</button>' +
+            '<button data-log-convert="' + esc(w.id) + '">下書きに変換</button>' +
           '</div>' +
         '</div>' +
         '<div class="side">' + esc(fmtDate(w.date)) + '</div>' +
@@ -352,7 +352,7 @@
         '</div>' +
         '<div class="row-actions">' +
           '<button data-project-edit="' + esc(p.id) + '">編集</button>' +
-          '<button data-project-convert="' + esc(p.id) + '">次アクションをAIで出す</button>' +
+          '<button data-project-convert="' + esc(p.id) + '">次の行動を下書き</button>' +
         '</div>' +
       '</article>';
     }).join('') + '</div>' : empty('プロジェクトはまだありません');
@@ -463,7 +463,7 @@
           '<td style="max-width:200px">' + esc(shorten(i.nextValidationAction || '—', 40)) + '</td>' +
           '<td><div class="row-actions" style="margin:0">' +
             '<button data-idea-edit="' + esc(i.id) + '">編集</button>' +
-            '<button data-idea-convert="' + esc(i.id) + '">AI変換</button>' +
+            '<button data-idea-convert="' + esc(i.id) + '">下書きに変換</button>' +
           '</div></td>' +
         '</tr>').join('') +
       '</tbody></table></div>' +
@@ -557,7 +557,7 @@
   function renderContent() {
     const board = $('#content-board');
     const all = S.contentItems();
-    if (!all.length) { board.innerHTML = empty('コンテンツはまだありません。WorklogのAI変換からも作れます'); return; }
+    if (!all.length) { board.innerHTML = empty('コンテンツはまだありません。Worklogの「下書きに変換」からも作れます'); return; }
     board.innerHTML = S.CONTENT_STATUSES.map((st) => {
       const items = all.filter((c) => c.status === st);
       if (!items.length) return '';
@@ -960,6 +960,10 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
+      if (!confirm('いまの記録を、読み込むファイルの内容に置き換えます。よろしいですか。')) {
+        $('#s-import-file').value = '';
+        return;
+      }
       try {
         S.importJson(String(reader.result));
         toast('インポートしました');
@@ -970,6 +974,27 @@
     };
     reader.readAsText(file);
   });
+  const clearAll = () => {
+    if (!confirm('表示中の記録をすべて消して、空の状態にします。残したいものは先にエクスポートしてください。よろしいですか。')) return;
+    S.clearAll();
+    $('#cv-result').innerHTML = '';
+    renderConvertSetup();
+    toast('空にしました');
+  };
+  $('#s-clear').addEventListener('click', clearAll);
+  $('#demo-clear').addEventListener('click', () => {
+    if (!confirm('手を加えていないサンプルだけを消します。自分で書いた記録は残ります。よろしいですか。')) return;
+    S.removeSamples();
+    toast('サンプルを消しました');
+  });
+  $('#broken-save').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([S.brokenData()], { type: 'application/json' }));
+    a.download = 'growth-os-broken.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
   $('#s-reset').addEventListener('click', () => {
     if (confirm('いまのデータをすべて消して、デモデータに戻します。よろしいですか。')) {
       S.resetAll();
@@ -1026,6 +1051,10 @@
     renderSettings();
     renderSidePanel();
     fillContentSourceSelect();
+    const samples = S.sampleCount();
+    $('#demo-note').hidden = !samples;
+    $('#demo-count').textContent = samples;
+    $('#broken-note').hidden = !S.brokenData();
   }
 
   S.init();

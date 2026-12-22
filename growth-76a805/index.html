@@ -32,7 +32,7 @@
       <a href="#ideas" data-view="ideas"><span class="en">Ideas</span><span class="jp">収益化アイデア</span></a>
       <a href="#content" data-view="content"><span class="en">Content</span><span class="jp">コンテンツ</span></a>
       <a href="#revenue" data-view="revenue"><span class="en">Revenue</span><span class="jp">収益</span></a>
-      <a href="#convert" data-view="convert"><span class="en">AI Convert</span><span class="jp">AI変換</span></a>
+      <a href="#convert" data-view="convert"><span class="en">Convert</span><span class="jp">下書きに変換</span></a>
       <a href="#settings" data-view="settings"><span class="en">Settings</span><span class="jp">設定</span></a>
     </nav>
     <div class="nav-foot">
@@ -46,6 +46,14 @@
 
   <!-- 中央 -->
   <main class="main" id="main">
+    <div class="demo-note" id="demo-note" hidden>
+      <p>使い方を見せるための架空のサンプルが<span id="demo-count">0</span>件入っています。</p>
+      <button type="button" class="btn quiet" id="demo-clear">サンプルを消す</button>
+    </div>
+    <div class="demo-note" id="broken-note" hidden>
+      <p>保存されていたデータを読めませんでした。元のデータは消さずに残しています。</p>
+      <button type="button" class="btn quiet" id="broken-save">元のデータを書き出す</button>
+    </div>
     <noscript><p class="noscript-note">この台帳の表示と保存にはJavaScriptが必要です。データはこの端末のブラウザの中にだけ保存されます。</p></noscript>
 
     <!-- Dashboard -->
@@ -195,7 +203,7 @@
     <section class="view" id="view-content" aria-label="コンテンツ">
       <header class="view-head">
         <h2>Content Pipeline</h2>
-        <p class="sub">ネタから公開・販売までの流れを1本で見ます。WorklogやアイデアからのAI変換で下書きを作れます。</p>
+        <p class="sub">ネタから公開・販売までの流れを1本で見ます。Worklogやアイデアから下書きを作れます。</p>
       </header>
 
       <details class="form-fold" id="fold-content">
@@ -267,9 +275,9 @@
     </section>
 
     <!-- AI Convert -->
-    <section class="view" id="view-convert" aria-label="AI変換">
+    <section class="view" id="view-convert" aria-label="下書きに変換">
       <header class="view-head">
-        <h2>AI Convert</h2>
+        <h2>Convert</h2>
         <p class="sub">記録やアイデアを、note・商品・タスクなどの形に変換します。結果は下書きです。直してから使ってください。</p>
       </header>
 
@@ -338,6 +346,7 @@
           <button type="button" class="btn quiet" id="s-export">JSONでエクスポート</button>
           <button type="button" class="btn quiet" id="s-import">JSONをインポート</button>
           <button type="button" class="btn danger" id="s-reset">デモデータに戻す</button>
+          <button type="button" class="btn danger" id="s-clear">すべて消して空にする</button>
           <input type="file" id="s-import-file" accept="application/json" hidden>
         </div>
       </section>
@@ -355,7 +364,7 @@
       <div id="side-next"></div>
     </section>
     <section class="side-sec">
-      <h4>AIからの提案</h4>
+      <h4>次の提案</h4>
       <div id="side-ai"></div>
     </section>
     <section class="side-sec">
