@@ -186,7 +186,9 @@ const CHECKS = {
     let src; try { src = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch { notes.push('axe-core がないので a11y を飛ばした'); return; }
     const { page, close } = await open(t, { ctx: { reducedMotion: 'reduce' } });
     await page.evaluate(src);
-    const v = await page.evaluate(() => window.axe.run({ resultTypes: ['violations'], runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }).then((r) => r.violations.filter((x) => /critical|serious/.test(x.impact)).map((x) => `${x.id} ${x.nodes.length}か所 ${x.nodes[0].target.join(' ')}`.slice(0, 160))));
+    const look = () => page.evaluate(() => window.axe.run({ resultTypes: ['violations'], runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }).then((r) => r.violations.filter((x) => /critical|serious/.test(x.impact)).map((x) => `${x.id} ${x.nodes.length}か所 ${x.nodes[0].target.join(' ')}`.slice(0, 160))));
+    let v = await look();
+    if (v.length) { await page.waitForTimeout(1200); v = await look(); }   // 現れる途中の薄い文字を、読みにくい文字と取り違えない
     v.forEach((x) => fail(t, 'a11y', x));
     await close();
   },
