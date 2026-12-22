@@ -29,7 +29,7 @@
 
 <header class="mo-header">
   <div class="mo-header-in">
-    <a class="mo-brand" href="../../index.html" aria-label="医療管理実務ライブラリ トップへ">
+    <a class="mo-brand" href="../../index.html">
       <span class="name">医療管理実務ライブラリ</span>
       <span class="by">by BRIDGE</span>
     </a>
@@ -91,10 +91,11 @@
   <h2 id="sheet-h">記入する</h2>
   
   <div class="sheet-bar">
-    <label class="sheet-base"><span>引き継いだ日(経営が移った日)</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付が入ります。期限の日が休みのときの扱いは窓口に確かめてください。</small></label>
+    <label class="sheet-base"><span>引き継いだ日(経営が移った日)</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付と曜日が入ります。祝日は判定していません。期限の日が土日祝のときの扱いは窓口に確かめてください。</small></label>
     
     <p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>
   </div>
+  
   
   <div class="sb sb-fields">
     <h3>前提</h3>
@@ -111,8 +112,9 @@
         
         <p class="sc-meta"><b>初日</b><span>担当の目安 責任者</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 初日に全員へ、変わること・変わらないこと・相談先を口頭と紙で伝える"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 初日に全員へ、変わること・変わらないこと・相談先を口頭と紙で伝える"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 初日に全員へ、変わること・変わらないこと・相談先を口頭と紙で伝える" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 初日に全員へ、変わること・変わらないこと・相談先を口頭と紙で伝える"></textarea></label>
         </div>
@@ -122,8 +124,9 @@
         
         <p class="sc-meta"><b>3日以内(目安)</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 次の給与と支払いの日、振込の権限者、残高を確かめる"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 次の給与と支払いの日、振込の権限者、残高を確かめる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 次の給与と支払いの日、振込の権限者、残高を確かめる" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 次の給与と支払いの日、振込の権限者、残高を確かめる"></textarea></label>
         </div>
@@ -133,8 +136,9 @@
         
         <p class="sc-meta"><b>3日以内(目安)</b><span>担当の目安 責任者</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 夜間・休日の電話が誰につながるか、実際にかけて確かめる"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 夜間・休日の電話が誰につながるか、実際にかけて確かめる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 夜間・休日の電話が誰につながるか、実際にかけて確かめる" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 夜間・休日の電話が誰につながるか、実際にかけて確かめる"></textarea></label>
         </div>
@@ -144,8 +148,9 @@
         
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 鍵、薬品庫、カルテと銀行の管理者の権限を一覧にする"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 鍵、薬品庫、カルテと銀行の管理者の権限を一覧にする"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 鍵、薬品庫、カルテと銀行の管理者の権限を一覧にする" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 鍵、薬品庫、カルテと銀行の管理者の権限を一覧にする"></textarea></label>
         </div>
@@ -154,9 +159,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">開設・管理者・指定・社会保険の届出が出ているか、控えの現物で確かめる</span></label>
         
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 本部</span></p>
+        
         <p class="sc-note">「出したはず」ではなく、受付印や受付番号を見ます。期限は「<a href="../succession-schedule/index.html">承継・開設者変更の工程表</a>」に。</p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 開設・管理者・指定・社会保険の届出が出ているか、控えの現物で確かめる"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 開設・管理者・指定・社会保険の届出が出ているか、控えの現物で確かめる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 開設・管理者・指定・社会保険の届出が出ているか、控えの現物で確かめる" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 開設・管理者・指定・社会保険の届出が出ているか、控えの現物で確かめる"></textarea></label>
         </div>
@@ -170,9 +176,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">全員と30分ずつ話す。困っていること、辞めたいと思ったこと、残してほしいことを聞く</span></label>
         
         <p class="sc-meta"><b>30日(目安)</b><span>担当の目安 責任者</span></p>
+        
         <p class="sc-note">「<a href="../site-hearing-sheet/index.html">現場ヒアリングシート</a>」を使えます。評価の場にしないと先に伝えます。</p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 全員と30分ずつ話す。困っていること、辞めたいと思ったこと、残してほしいことを聞く"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 全員と30分ずつ話す。困っていること、辞めたいと思ったこと、残してほしいことを聞く"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 全員と30分ずつ話す。困っていること、辞めたいと思ったこと、残してほしいことを聞く" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 全員と30分ずつ話す。困っていること、辞めたいと思ったこと、残してほしいことを聞く"></textarea></label>
         </div>
@@ -181,9 +188,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">その人が休むと止まる業務に印を付け、2人目を決める</span></label>
         
         <p class="sc-meta"><b>30日(目安)</b><span>担当の目安 責任者</span></p>
+        
         <p class="sc-note">「<a href="../role-assignment-sheet/index.html">業務分担整理シート</a>」に書き出します。</p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: その人が休むと止まる業務に印を付け、2人目を決める"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: その人が休むと止まる業務に印を付け、2人目を決める"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: その人が休むと止まる業務に印を付け、2人目を決める" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: その人が休むと止まる業務に印を付け、2人目を決める"></textarea></label>
         </div>
@@ -193,8 +201,9 @@
         
         <p class="sc-meta"><b>30日(目安)</b><span>担当の目安 医事</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 直近3か月の返戻・査定と、届出済みの施設基準の要件を照らし合わせる"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 直近3か月の返戻・査定と、届出済みの施設基準の要件を照らし合わせる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 直近3か月の返戻・査定と、届出済みの施設基準の要件を照らし合わせる" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 直近3か月の返戻・査定と、届出済みの施設基準の要件を照らし合わせる"></textarea></label>
         </div>
@@ -204,8 +213,9 @@
         
         <p class="sc-meta"><b>30日(目安)</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 契約を一覧にし、名義変更の漏れと自動更新の日を確かめる"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 契約を一覧にし、名義変更の漏れと自動更新の日を確かめる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 契約を一覧にし、名義変更の漏れと自動更新の日を確かめる" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 契約を一覧にし、名義変更の漏れと自動更新の日を確かめる"></textarea></label>
         </div>
@@ -215,8 +225,9 @@
         
         <p class="sc-meta"><b>30日(目安)</b><span>担当の目安 事務長、税理士</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 入金と支払いを週ごとに13週先まで並べる"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 入金と支払いを週ごとに13週先まで並べる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 入金と支払いを週ごとに13週先まで並べる" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 入金と支払いを週ごとに13週先まで並べる"></textarea></label>
         </div>
@@ -226,8 +237,9 @@
         
         <p class="sc-meta"><b>2週間(目安)</b><span>担当の目安 責任者</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 口頭の約束を一覧にし、守る・見直すの返事をする日を決める"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 口頭の約束を一覧にし、守る・見直すの返事をする日を決める"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 口頭の約束を一覧にし、守る・見直すの返事をする日を決める" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 口頭の約束を一覧にし、守る・見直すの返事をする日を決める"></textarea></label>
         </div>
@@ -242,8 +254,9 @@
         
         <p class="sc-meta"><b>45日(目安)</b><span>担当の目安 責任者、現場の代表</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 変えることを3つまで選び、担当・期限・やめることを決める"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 変えることを3つまで選び、担当・期限・やめることを決める"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 変えることを3つまで選び、担当・期限・やめることを決める" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 変えることを3つまで選び、担当・期限・やめることを決める"></textarea></label>
         </div>
@@ -253,8 +266,9 @@
         
         <p class="sc-meta"><b>45日(目安)</b><span>担当の目安 責任者</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 選んだ理由と、選ばなかったことを全員に説明する"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 選んだ理由と、選ばなかったことを全員に説明する"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 選んだ理由と、選ばなかったことを全員に説明する" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 選んだ理由と、選ばなかったことを全員に説明する"></textarea></label>
         </div>
@@ -263,9 +277,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">月1回の会議の出席者・議題・数字を決める</span></label>
         
         <p class="sc-meta"><b>60日(目安)</b><span>担当の目安 責任者</span></p>
+        
         <p class="sc-note">「<a href="../monthly-management/index.html">月次の経営会議シート</a>」を使えます。</p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 月1回の会議の出席者・議題・数字を決める"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 月1回の会議の出席者・議題・数字を決める"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 月1回の会議の出席者・議題・数字を決める" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 月1回の会議の出席者・議題・数字を決める"></textarea></label>
         </div>
@@ -280,8 +295,9 @@
         
         <p class="sc-meta"><b>90日(目安)</b><span>担当の目安 責任者</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 3つの変更が続いているか、記録と現場で確かめる"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 3つの変更が続いているか、記録と現場で確かめる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 3つの変更が続いているか、記録と現場で確かめる" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 3つの変更が続いているか、記録と現場で確かめる"></textarea></label>
         </div>
@@ -291,8 +307,9 @@
         
         <p class="sc-meta"><b>90日(目安)</b><span>担当の目安 責任者</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 全員と2回目の面談をする。初回の宿題の結果を先に返す"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 全員と2回目の面談をする。初回の宿題の結果を先に返す"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 全員と2回目の面談をする。初回の宿題の結果を先に返す" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 全員と2回目の面談をする。初回の宿題の結果を先に返す"></textarea></label>
         </div>
@@ -302,8 +319,9 @@
         
         <p class="sc-meta"><b>100日(目安)</b><span>担当の目安 責任者、本部</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 残した課題を、担当・期限・必要な支援を付けて本部へ渡す"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 残した課題を、担当・期限・必要な支援を付けて本部へ渡す"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 残した課題を、担当・期限・必要な支援を付けて本部へ渡す" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 残した課題を、担当・期限・必要な支援を付けて本部へ渡す"></textarea></label>
         </div>
@@ -329,8 +347,9 @@
     <button type="button" class="btn primary" data-print>印刷・PDF</button>
     <button type="button" class="btn ghost" data-csv>CSV(Excel で開く)</button>
     <button type="button" class="btn ghost" data-copy data-goatcounter-click="medops-template-pmi-100days" data-goatcounter-title="無料テンプレートの取得: 引き継いだ後の100日シート">文字でコピー</button>
-    <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
+    <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-retry hidden>もう一度保存する</button><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
   </div>
+  <p class="sheet-move"><button type="button" class="btn-text" data-export>控えを書き出す</button><label class="btn-text sheet-file">控えを読み込む<input type="file" accept=".json,application/json" data-import></label><span>別の端末へ移すときや、手元に残すときに使います</span></p>
   <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>

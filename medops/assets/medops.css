@@ -421,7 +421,18 @@ textarea.in{resize:vertical;display:block;overflow:hidden}
 .sl-act{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;align-items:center}
 .sheet-out{position:sticky;bottom:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:var(--bg);border-top:1px solid var(--line);padding:10px 0;margin-top:26px}
 .sheet-out .btn{padding:10px 16px}
-.sheet-say{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);line-height:1.6}
+.sc-file{font-size:13px;line-height:1.7;color:var(--ink-2);margin:4px 0 0}
+.sc-file div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:0 8px}
+.sc-file dt{color:var(--ink-3)}
+.sc-file dd{margin:0}
+.sc.is-na .sc-file{display:none}
+.sc-dow{display:block;font-size:11px;color:var(--ink-3);line-height:1.6}
+.sheet-move{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:6px;font-size:12px;color:var(--ink-3)}
+.sheet-move .btn-text{cursor:pointer;display:inline-flex;align-items:center}
+.sheet-file{position:relative}
+.sheet-file input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:0}
+.sheet-file:focus-within{outline:2px solid currentColor;outline-offset:2px}
+.sheet-say{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);line-height:1.6}
 .sheet-privacy{font-size:13px;color:var(--ink-3);line-height:1.8;margin-top:8px;max-width:var(--text-max)}
 .sheet-old{border-left:3px solid var(--warn);padding-left:14px;margin-top:20px;font-size:14px}
 .sheet-old h3{margin-top:0}
@@ -457,7 +468,7 @@ textarea.in{resize:vertical;display:block;overflow:hidden}
   @page{size:A4 portrait;margin:13mm 12mm}
   :root,[data-theme="dark"]{--bg:#fff;--bg-2:#fff;--card:#fff;--ink:#000;--ink-2:#222;--ink-3:#444;--ink-4:#888;--line:#777;--line-soft:#bbb;--sand-ink:#333;--navy:#000;--field:#888}
   body{font-size:9.5pt;line-height:1.55}
-  .mo-header,.mo-footer,.crumbs,.jump,.skip,.sheet-out,.sheet-privacy,.sheet-base small,.sheet-count,.related,.tools-note,.st-del,.st-add,.sl-act,.use,.toc,.doc>section:not(.sheet):not(#judge),.meta-bar,noscript{display:none!important}
+  .mo-header,.mo-footer,.crumbs,.jump,.skip,.sheet-out,.sheet-move,.sc-dow,.sheet-privacy,.sheet-base small,.sheet-count,.related,.tools-note,.st-del,.st-add,.sl-act,.use,.toc,.doc>section:not(.sheet):not(#judge),.meta-bar,noscript{display:none!important}
   .wrap{max-width:none;padding:0}
   .page-head{padding:0}.page-head h1{font-size:15pt;margin:0}.page-head .lead{font-size:9pt;margin:2pt 0 0}
   .doc h2,.sheet h3{font-size:11pt;margin:10pt 0 3pt;break-after:avoid}

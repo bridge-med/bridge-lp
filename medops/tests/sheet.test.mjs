@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addDays, addMonths, dueOf, dateLabel, parseState, emptyState, isEmptyState, orphans, progress, csvCell, toCsv, toText, tableRows, matches, dueIn, endOdd, mergeState, rankOf,
+  addDays, addMonths, monthsWithin, toBackup, readBackup, dueOf, dateLabel, parseState, emptyState, isEmptyState, orphans, progress, csvCell, toCsv, toText, tableRows, matches, dueIn, endOdd, mergeState, rankOf,
 } from '../assets/sheet-core.mjs';
 import { SHEETS } from '../data/sheets.mjs';
 import { SOURCES } from '../data/sources.mjs';
@@ -176,4 +176,37 @@ test('旧の側の日が基準日の前日でも同日でもないとき、3つ�
     assert.equal(odd('2027-03-01', '2027-04-01'), true, `${id} 前倒し`); assert.equal(odd('2027-05-01', '2027-04-01'), true, `${id} 後ろ倒し`);
   }
   assert.equal(endOdd(modelOf('closing-schedule'), { ...emptyState(), base: '2027-04-01' }), false);
+});
+
+test('「n か月以内」は初日を数えず、暦で数える(民法140条・143条)', () => {
+  assert.equal(monthsWithin('2027-02-28', 1), '2027-03-31');
+  assert.equal(monthsWithin('2027-04-30', 1), '2027-05-31');
+  assert.equal(monthsWithin('2028-02-29', 1), '2028-03-31');
+  assert.equal(monthsWithin('2028-02-28', 1), '2028-03-28');
+  assert.equal(monthsWithin('2027-01-31', 1), '2027-02-28');
+  assert.equal(monthsWithin('2027-01-29', 1), '2027-02-28');
+  assert.equal(monthsWithin('2026-12-31', 2), '2027-02-28');
+  assert.equal(monthsWithin('2027-03-15', 1), '2027-04-15');
+  assert.equal(dueOf({ m: 1, when: '1か月以内' }, '2027-02-28'), '2027-03-31');
+  assert.equal(dueOf({ m: -1, when: '1か月前(目安)' }, '2027-03-31'), '2027-02-28');
+});
+
+test('控えは同じ書式にだけ戻る', () => {
+  const model = { id: 'a', title: 'A' };
+  const state = { ...emptyState(), base: '2027-01-01' };
+  assert.equal(readBackup(toBackup(model, state), model).state.base, '2027-01-01');
+  assert.equal(readBackup(toBackup(model, state), { id: 'b', title: 'B' }).ok, false);
+  assert.equal(readBackup(toBackup(model, emptyState()), model).ok, false);
+  for (const bad of ['', '{', 'null', '[]', '{"app":"x","state":{}}']) assert.equal(readBackup(bad, model).ok, false, bad);
+});
+
+test('提出先の台帳は、実在する書式と行だけを指し、届出の行に抜けがない', async () => {
+  const { FILINGS } = await import('../data/filings.mjs');
+  const { SHEETS } = await import('../data/sheets.mjs');
+  for (const [id, rows] of Object.entries(FILINGS)) {
+    const keys = SHEETS[id].blocks.flatMap((b) => (b.type === 'checks' ? b.items.map((i) => i.k) : []));
+    for (const [k, v] of Object.entries(rows)) { assert.ok(keys.includes(k), `${id}.${k}`); assert.equal(v.length, 2); }
+    /* 期限が法令の日数で決まる行は、提出先が要る */
+    for (const i of SHEETS[id].blocks.flatMap((b) => b.items || [])) if (/以内|翌月10日まで/.test(i.when || '') && !/目安/.test(i.when)) assert.ok(rows[i.k], `${id}.${i.k} の提出先がない`);
+  }
 });

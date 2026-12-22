@@ -29,7 +29,7 @@
 
 <header class="mo-header">
   <div class="mo-header-in">
-    <a class="mo-brand" href="../../index.html" aria-label="医療管理実務ライブラリ トップへ">
+    <a class="mo-brand" href="../../index.html">
       <span class="name">医療管理実務ライブラリ</span>
       <span class="by">by BRIDGE</span>
     </a>
@@ -83,10 +83,11 @@
   <h2 id="sheet-h">記入する</h2>
   <p class="sheet-intro">「分からない」と分かったことも結果です。空欄が、そのまま次に確かめる項目になります。</p>
   <div class="sheet-bar">
-    <label class="sheet-base"><span>統合を任された日</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付が入ります。期限の日が休みのときの扱いは窓口に確かめてください。</small></label>
+    <label class="sheet-base"><span>統合を任された日</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付と曜日が入ります。祝日は判定していません。期限の日が土日祝のときの扱いは窓口に確かめてください。</small></label>
     
     <p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>
   </div>
+  
   
   <div class="sb sb-checks">
     <h3>まず確かめる(院長・理事長へ)</h3>
@@ -96,8 +97,9 @@
         
         <p class="sc-meta"><b>3日以内(目安)</b><span>担当の目安 院長・理事長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 統合する日(仮でも日付で持つ)"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 統合する日(仮でも日付で持つ)"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 統合する日(仮でも日付で持つ)" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 統合する日(仮でも日付で持つ)"></textarea></label>
         </div>
@@ -107,8 +109,9 @@
         
         <p class="sc-meta"><b>3日以内(目安)</b><span>担当の目安 院長・理事長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: どちらの施設・医療機関コードを残すか"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: どちらの施設・医療機関コードを残すか"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: どちらの施設・医療機関コードを残すか" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: どちらの施設・医療機関コードを残すか"></textarea></label>
         </div>
@@ -118,8 +121,9 @@
         
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 院長・理事長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 統合後の診療体制(医師・診療日・訪問エリア)の方針"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 統合後の診療体制(医師・診療日・訪問エリア)の方針"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 統合後の診療体制(医師・診療日・訪問エリア)の方針" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 統合後の診療体制(医師・診療日・訪問エリア)の方針"></textarea></label>
         </div>
@@ -129,8 +133,9 @@
         
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 院長・理事長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 職員は全員引き継ぐ前提か。条件は変わるか"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 職員は全員引き継ぐ前提か。条件は変わるか"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 職員は全員引き継ぐ前提か。条件は変わるか" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 職員は全員引き継ぐ前提か。条件は変わるか"></textarea></label>
         </div>
@@ -140,8 +145,9 @@
         
         <p class="sc-meta"><b>3日以内(目安)</b><span>担当の目安 院長・理事長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: この件を知っている人の範囲と、職員へ知らせる日"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: この件を知っている人の範囲と、職員へ知らせる日"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: この件を知っている人の範囲と、職員へ知らせる日" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: この件を知っている人の範囲と、職員へ知らせる日"></textarea></label>
         </div>
@@ -151,8 +157,9 @@
         
         <p class="sc-meta"><b>3日以内(目安)</b><span>担当の目安 院長・理事長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 誰が決めれば「決まり」になるか"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 誰が決めれば「決まり」になるか"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 誰が決めれば「決まり」になるか" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 誰が決めれば「決まり」になるか"></textarea></label>
         </div>
@@ -167,8 +174,9 @@
         
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 開設の許可書・届出の控え、保険医療機関の指定通知書"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 開設の許可書・届出の控え、保険医療機関の指定通知書"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 開設の許可書・届出の控え、保険医療機関の指定通知書" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 開設の許可書・届出の控え、保険医療機関の指定通知書"></textarea></label>
         </div>
@@ -178,8 +186,9 @@
         
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 医事</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 施設基準の届出の控え"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 施設基準の届出の控え"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 施設基準の届出の控え" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 施設基準の届出の控え"></textarea></label>
         </div>
@@ -189,8 +198,9 @@
         
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 職員名簿(職種・雇用形態・勤務時間)"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 職員名簿(職種・雇用形態・勤務時間)"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 職員名簿(職種・雇用形態・勤務時間)" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 職員名簿(職種・雇用形態・勤務時間)"></textarea></label>
         </div>
@@ -200,8 +210,9 @@
         
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 賃貸借・リース・保守・委託の契約と、解約の予告期限"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 賃貸借・リース・保守・委託の契約と、解約の予告期限"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 賃貸借・リース・保守・委託の契約と、解約の予告期限" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 賃貸借・リース・保守・委託の契約と、解約の予告期限"></textarea></label>
         </div>
@@ -211,8 +222,9 @@
         
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 電子カルテ・レセコンの会社名、契約書、更新日"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 電子カルテ・レセコンの会社名、契約書、更新日"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 電子カルテ・レセコンの会社名、契約書、更新日" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 電子カルテ・レセコンの会社名、契約書、更新日"></textarea></label>
         </div>
@@ -222,8 +234,9 @@
         
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 薬剤の担当</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 麻薬の有無と、施用者・管理者の免許証"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 麻薬の有無と、施用者・管理者の免許証"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 麻薬の有無と、施用者・管理者の免許証" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 麻薬の有無と、施用者・管理者の免許証"></textarea></label>
         </div>
@@ -238,8 +251,9 @@
         
         <p class="sc-meta"><b>2週間(目安)</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 保健所: 廃止・開設・変更のどれが要るか、日程"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 保健所: 廃止・開設・変更のどれが要るか、日程"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 保健所: 廃止・開設・変更のどれが要るか、日程" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 保健所: 廃止・開設・変更のどれが要るか、日程"></textarea></label>
         </div>
@@ -248,9 +262,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">地方厚生局: 指定の日、施設基準、機能移転や遡及指定の相談が要るか</span></label>
         
         <p class="sc-meta"><b>2週間(目安)</b><span>担当の目安 事務長</span></p>
+        
         <p class="sc-note">予定届出書が要る型は、希望日の3か月前が締切です。<span class="sc-src">根拠 <a href="https://www.mhlw.go.jp/content/12400000/001732372.pdf" target="_blank" rel="noopener noreferrer">遡及指定の通知 別添 1(2)③、2(2)</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 地方厚生局: 指定の日、施設基準、機能移転や遡及指定の相談が要るか"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 地方厚生局: 指定の日、施設基準、機能移転や遡及指定の相談が要るか"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 地方厚生局: 指定の日、施設基準、機能移転や遡及指定の相談が要るか" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 地方厚生局: 指定の日、施設基準、機能移転や遡及指定の相談が要るか"></textarea></label>
         </div>
@@ -260,8 +275,9 @@
         
         <p class="sc-meta"><b>2週間(目安)</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 電子カルテの会社: 移せるデータ、費用、期間"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 電子カルテの会社: 移せるデータ、費用、期間"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 電子カルテの会社: 移せるデータ、費用、期間" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 電子カルテの会社: 移せるデータ、費用、期間"></textarea></label>
         </div>
@@ -271,8 +287,9 @@
         
         <p class="sc-meta"><b>2週間(目安)</b><span>担当の目安 本部</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 社会保険労務士: 勤務地・条件の変更、退職する人の扱い"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 社会保険労務士: 勤務地・条件の変更、退職する人の扱い"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 社会保険労務士: 勤務地・条件の変更、退職する人の扱い" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 社会保険労務士: 勤務地・条件の変更、退職する人の扱い"></textarea></label>
         </div>
@@ -287,8 +304,9 @@
         
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 本部</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 週1回の確認の曜日と時刻"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 週1回の確認の曜日と時刻"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 週1回の確認の曜日と時刻" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 週1回の確認の曜日と時刻"></textarea></label>
         </div>
@@ -298,8 +316,9 @@
         
         <p class="sc-meta"><b>1週間(目安)</b><span>担当の目安 本部</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 決まったことと課題を書く場所(1か所)"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 決まったことと課題を書く場所(1か所)"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 決まったことと課題を書く場所(1か所)" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 決まったことと課題を書く場所(1か所)"></textarea></label>
         </div>
@@ -309,8 +328,9 @@
         
         <p class="sc-meta"><b>2週間(目安)</b><span>担当の目安 本部</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 日付が決まったら「拠点統合の工程表」へ移る"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 日付が決まったら「拠点統合の工程表」へ移る"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 日付が決まったら「拠点統合の工程表」へ移る" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 日付が決まったら「拠点統合の工程表」へ移る"></textarea></label>
         </div>
@@ -322,8 +342,9 @@
     <button type="button" class="btn primary" data-print>印刷・PDF</button>
     <button type="button" class="btn ghost" data-csv>CSV(Excel で開く)</button>
     <button type="button" class="btn ghost" data-copy data-goatcounter-click="medops-template-integration-first" data-goatcounter-title="無料テンプレートの取得: 統合の初動チェックリスト">文字でコピー</button>
-    <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
+    <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-retry hidden>もう一度保存する</button><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
   </div>
+  <p class="sheet-move"><button type="button" class="btn-text" data-export>控えを書き出す</button><label class="btn-text sheet-file">控えを読み込む<input type="file" accept=".json,application/json" data-import></label><span>別の端末へ移すときや、手元に残すときに使います</span></p>
   <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>

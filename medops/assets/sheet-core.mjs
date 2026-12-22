@@ -30,6 +30,16 @@ export const addMonths = (s, n) => {
   const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   return iso(new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last))));
 };
+/* 「n か月以内」の末日。初日は数えず(民法140条)、翌日から暦で数える(民法143条)。
+   起算日に応当する日の前日まで。応当する日がない月は、その月の末日。
+   例: 2/28 の出来事の1か月以内は、3/1 から数えて 3/31。4/30 なら 5/31 */
+export const monthsWithin = (s, n) => {
+  const start = parseDate(addDays(s, 1));
+  if (!start) return '';
+  const y = start.getUTCFullYear(); const m = start.getUTCMonth() + n; const day = start.getUTCDate();
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return iso(new Date(Date.UTC(y, m, day > last ? last : day - 1)));
+};
 /* 基準日から期限の日を出す。「10日以内」は基準日の翌日から数えて10日目 */
 export const dueOf = (item, base) => {
   if (!parseDate(base)) return '';
@@ -37,7 +47,8 @@ export const dueOf = (item, base) => {
     const first = addMonths(base.slice(0, 8) + '01', 1);
     return first.slice(0, 8) + String(item.nextMonth).padStart(2, '0');
   }
-  if (Number.isInteger(item.m)) return addMonths(base, item.m);
+  /* 「以内」の期限は民法の数え方。前もって済ませる目安(負の月)と「3か月後」は暦の同じ日 */
+  if (Number.isInteger(item.m)) return item.m > 0 && /以内/.test(item.when || '') ? monthsWithin(base, item.m) : addMonths(base, item.m);
   if (Number.isInteger(item.d)) return addDays(base, item.d);
   return '';
 };
@@ -50,6 +61,14 @@ export const dueIn = (model, state, item) => dueOf(item, item.from === 'end' ? e
 export const dateLabel = (s) => {
   const d = parseDate(s);
   return d ? `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}(${'日月火水木金土'[d.getUTCDay()]})` : '';
+};
+
+/* 画面の期限に添える曜日。祝日は判定しない */
+export const dowLabel = (s) => {
+  const d = parseDate(s);
+  if (!d) return '';
+  const w = d.getUTCDay();
+  return `(${'日月火水木金土'[w]})${w === 0 || w === 6 ? ' 土日です。窓口の扱いを確認' : ''}`;
 };
 
 /* ---- 端末に置くデータ ----
@@ -158,10 +177,10 @@ export function toCsv(model, state) {
     if (b.type === 'letters') continue;
     out.push([], [b.title]);
     if (b.type === 'checks') {
-      out.push(['済', '項目', '期限', '期限の目安', '担当', '担当の目安', 'メモ', '補足', '根拠']);
+      out.push(['済', '項目', '期限', '期限の目安', '担当', '担当の目安', '提出先', '持っていくもの', 'メモ', '補足', '根拠']);
       for (const i of b.items) {
         const r = state.rows[i.k] || {};
-        out.push([r.n ? '該当なし' : r.c ? '済' : '', i.t, r.n ? '' : r.d || dueIn(model, state, i), i.when || '', r.o, i.who || '', r.m, [i.only && `${i.only}だけ。`, i.note].filter(Boolean).join(''), i.src || '']);
+        out.push([r.n ? '該当なし' : r.c ? '済' : '', i.t, r.n ? '' : r.d || dueIn(model, state, i), i.when || '', r.o, i.who || '', i.to || '', i.doc || '', r.m, [i.only && `${i.only}だけ。`, i.note].filter(Boolean).join(''), i.src || '']);
       }
     } else if (b.type === 'fields') {
       out.push(['項目', '記入']);
@@ -190,6 +209,7 @@ export function toText(model, state) {
         const due = dateLabel(r.d || dueIn(model, state, i));
         const tail = [due || i.when, r.o || (i.who ? `担当の目安: ${i.who}` : '')].filter(Boolean).join('・');
         out.push(`${r.c ? '☑' : '□'} ${i.t}${tail ? ` (${tail})` : ''}`);
+        if (i.to) out.push(`   提出先: ${i.to} / 持っていくもの: ${i.doc}`);
         if (r.m) out.push(...r.m.split('\n').map((l) => `   ${l}`));
       }
     } else if (b.type === 'fields') {
@@ -202,6 +222,19 @@ export function toText(model, state) {
   const old = orphans(model, state);
   if (old.length) out.push('', '■ 前の版で記入した項目', ...old.map(([k, v]) => `・${k}: ${v}`));
   return out.join('\n') + '\n';
+}
+
+/* ---- 控え(別の端末へ移す・手元に残す) ---- */
+export const BACKUP_APP = 'bridge-medops';
+export const toBackup = (model, state, unread) => JSON.stringify({ app: BACKUP_APP, sheet: model.id, title: model.title, exported: new Date().toISOString(), state, ...(unread ? { unread } : {}) }, null, 1);
+export function readBackup(text, model) {
+  let j;
+  try { j = JSON.parse(String(text).replace(/^\uFEFF/, '')); } catch { return { ok: false, why: 'この書式の控えではありません' }; }
+  if (!isObj(j) || j.app !== BACKUP_APP || !isObj(j.state)) return { ok: false, why: 'この書式の控えではありません' };
+  if (j.sheet !== model.id) return { ok: false, why: `これは「${str(j.title) || '別の書式'}」の控えです。その書式を開いて読み込んでください` };
+  const r = parseState(JSON.stringify(j.state));
+  if (!r.ok || isEmptyState(r.state)) return { ok: false, why: r.ok ? '控えに記入がありません' : '控えの形式を読み取れません(新しい版で書き出した可能性があります)' };
+  return { ok: true, state: r.state };
 }
 
 /* ---- 検索 ----

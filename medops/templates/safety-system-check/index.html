@@ -29,7 +29,7 @@
 
 <header class="mo-header">
   <div class="mo-header-in">
-    <a class="mo-brand" href="../../index.html" aria-label="医療管理実務ライブラリ トップへ">
+    <a class="mo-brand" href="../../index.html">
       <span class="name">医療管理実務ライブラリ</span>
       <span class="by">by BRIDGE</span>
     </a>
@@ -103,10 +103,11 @@
   <h2 id="sheet-h">記入する</h2>
   
   <div class="sheet-bar">
-    <label class="sheet-base"><span>点検した日</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付が入ります。期限の日が休みのときの扱いは窓口に確かめてください。</small></label>
+    <label class="sheet-base"><span>点検した日</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付と曜日が入ります。祝日は判定していません。期限の日が土日祝のときの扱いは窓口に確かめてください。</small></label>
     
     <p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>
   </div>
+  
   
   <div class="sb sb-checks">
     <h3>指針と責任者</h3>
@@ -115,9 +116,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医療安全の指針がある。いまの体制・責任者の名前と合っている</span></label>
         
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 院長</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第1条の11第1項第1号</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療安全の指針がある。いまの体制・責任者の名前と合っている"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療安全の指針がある。いまの体制・責任者の名前と合っている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医療安全の指針がある。いまの体制・責任者の名前と合っている" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医療安全の指針がある。いまの体制・責任者の名前と合っている"></textarea></label>
         </div>
@@ -126,9 +128,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">院内感染対策の指針がある</span></label>
         
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 院長</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第1条の11第2項第1号イ</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 院内感染対策の指針がある"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 院内感染対策の指針がある"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 院内感染対策の指針がある" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 院内感染対策の指針がある"></textarea></label>
         </div>
@@ -137,9 +140,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医薬品安全管理責任者を決め、名前を書面に残している</span></label>
         
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 院長</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第1条の11第2項第2号</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医薬品安全管理責任者を決め、名前を書面に残している"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医薬品安全管理責任者を決め、名前を書面に残している"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医薬品安全管理責任者を決め、名前を書面に残している" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医薬品安全管理責任者を決め、名前を書面に残している"></textarea></label>
         </div>
@@ -148,9 +152,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医療機器安全管理責任者を決め、名前を書面に残している</span></label>
         
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 院長</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第1条の11第2項第3号</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療機器安全管理責任者を決め、名前を書面に残している"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療機器安全管理責任者を決め、名前を書面に残している"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医療機器安全管理責任者を決め、名前を書面に残している" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医療機器安全管理責任者を決め、名前を書面に残している"></textarea></label>
         </div>
@@ -159,9 +164,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">診療用放射線の責任者と指針がある</span></label>
         <p class="sc-only"><span>エックス線装置などがあるときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 診療用放射線の責任者と指針がある">該当しない</label></p>
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 院長</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第1条の11第2項第3号の2</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 診療用放射線の責任者と指針がある"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 診療用放射線の責任者と指針がある"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 診療用放射線の責任者と指針がある" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 診療用放射線の責任者と指針がある"></textarea></label>
         </div>
@@ -170,9 +176,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">カルテや検査機器のサイバーセキュリティの担当を決め、更新・バックアップ・止まったときの連絡先を書いている</span></label>
         
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 院長</span></p>
+        
         <p class="sc-note">医療の提供に著しい支障が出ないように措置を講じることが、管理者の義務です。立入検査で見る項目は、管轄の保健所に確認してください。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第14条第2項</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: カルテや検査機器のサイバーセキュリティの担当を決め、更新・バックアップ・止まったときの連絡先を書いている"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: カルテや検査機器のサイバーセキュリティの担当を決め、更新・バックアップ・止まったときの連絡先を書いている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: カルテや検査機器のサイバーセキュリティの担当を決め、更新・バックアップ・止まったときの連絡先を書いている" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: カルテや検査機器のサイバーセキュリティの担当を決め、更新・バックアップ・止まったときの連絡先を書いている"></textarea></label>
         </div>
@@ -181,9 +188,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医療安全と感染対策の委員会の議事録がある</span></label>
         <p class="sc-only"><span>病院・有床診療所のときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 医療安全と感染対策の委員会の議事録がある">該当しない</label></p>
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 事務長</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第1条の11第1項第2号、第2項第1号ロ</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療安全と感染対策の委員会の議事録がある"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療安全と感染対策の委員会の議事録がある"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医療安全と感染対策の委員会の議事録がある" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医療安全と感染対策の委員会の議事録がある"></textarea></label>
         </div>
@@ -197,9 +205,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医療安全と感染対策の研修を行い、日付・内容・出席者・欠席者への伝達を残している</span></label>
         
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 看護</span></p>
+        
         <p class="sc-note">「<a href="../safety-training-record/index.html">医療安全研修記録テンプレート</a>」をそのまま使えます。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第1条の11第1項第3号・第6号、第2項第1号ハ</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療安全と感染対策の研修を行い、日付・内容・出席者・欠席者への伝達を残している"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医療安全と感染対策の研修を行い、日付・内容・出席者・欠席者への伝達を残している"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医療安全と感染対策の研修を行い、日付・内容・出席者・欠席者への伝達を残している" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医療安全と感染対策の研修を行い、日付・内容・出席者・欠席者への伝達を残している"></textarea></label>
         </div>
@@ -208,9 +217,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医薬品と医療機器の研修の記録がある</span></label>
         
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 各責任者</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第1条の11第2項第2号イ、第3号イ</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医薬品と医療機器の研修の記録がある"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医薬品と医療機器の研修の記録がある"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医薬品と医療機器の研修の記録がある" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医薬品と医療機器の研修の記録がある"></textarea></label>
         </div>
@@ -220,8 +230,9 @@
         
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 事務長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 非常勤・委託・入職したばかりの人にも、内容が届いている"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 非常勤・委託・入職したばかりの人にも、内容が届いている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 非常勤・委託・入職したばかりの人にも、内容が届いている" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 非常勤・委託・入職したばかりの人にも、内容が届いている"></textarea></label>
         </div>
@@ -235,9 +246,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">ヒヤリとしたことを書く用紙があり、直近3か月に出ている</span></label>
         
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 看護</span></p>
+        
         <p class="sc-note">0件なら、起きていないのではなく書きにくいのかもしれません。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第1条の11第1項第4号</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: ヒヤリとしたことを書く用紙があり、直近3か月に出ている"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: ヒヤリとしたことを書く用紙があり、直近3か月に出ている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: ヒヤリとしたことを書く用紙があり、直近3か月に出ている" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: ヒヤリとしたことを書く用紙があり、直近3か月に出ている"></textarea></label>
         </div>
@@ -247,8 +259,9 @@
         
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 院長</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 出た報告に、決めたことと結果が書かれている"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 出た報告に、決めたことと結果が書かれている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 出た報告に、決めたことと結果が書かれている" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 出た報告に、決めたことと結果が書かれている"></textarea></label>
         </div>
@@ -257,9 +270,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">医薬品の手順書が、いまの採用薬・保管場所と合っている</span></label>
         
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 薬剤の担当</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第1条の11第2項第2号ロ</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医薬品の手順書が、いまの採用薬・保管場所と合っている"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医薬品の手順書が、いまの採用薬・保管場所と合っている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医薬品の手順書が、いまの採用薬・保管場所と合っている" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 医薬品の手順書が、いまの採用薬・保管場所と合っている"></textarea></label>
         </div>
@@ -268,9 +282,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">保守点検の計画と記録がある(AED、除細動器、酸素、輸液ポンプ、訪問で使う機器を含む)</span></label>
         
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 機器の担当</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/323M40000100050" target="_blank" rel="noopener noreferrer">医療法施行規則 第1条の11第2項第3号ロ</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 保守点検の計画と記録がある(AED、除細動器、酸素、輸液ポンプ、訪問で使う機器を含む)"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 保守点検の計画と記録がある(AED、除細動器、酸素、輸液ポンプ、訪問で使う機器を含む)"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 保守点検の計画と記録がある(AED、除細動器、酸素、輸液ポンプ、訪問で使う機器を含む)" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 保守点検の計画と記録がある(AED、除細動器、酸素、輸液ポンプ、訪問で使う機器を含む)"></textarea></label>
         </div>
@@ -280,8 +295,9 @@
         
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 看護</span></p>
         
+        
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 急変のとき、誰が何を持って動くかを、この3か月以内に実際にやってみた"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 急変のとき、誰が何を持って動くかを、この3か月以内に実際にやってみた"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 急変のとき、誰が何を持って動くかを、この3か月以内に実際にやってみた" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 急変のとき、誰が何を持って動くかを、この3か月以内に実際にやってみた"></textarea></label>
         </div>
@@ -290,9 +306,10 @@
         <label class="sc-main"><input type="checkbox" data-f="c"><span class="sc-t">麻薬の帳簿と残数が合い、年1回(11月30日まで)の届出の控えがある</span></label>
         <p class="sc-only"><span>麻薬があるときだけ</span><label><input type="checkbox" data-f="n" aria-label="該当しない: 麻薬の帳簿と残数が合い、年1回(11月30日まで)の届出の控えがある">該当しない</label></p>
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 麻薬管理者</span></p>
+        
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/328AC0000000014" target="_blank" rel="noopener noreferrer">麻薬及び向精神薬取締法 第39条、第48条</a></span></p>
         <div class="sc-in">
-          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 麻薬の帳簿と残数が合い、年1回(11月30日まで)の届出の控えがある"></label>
+          <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 麻薬の帳簿と残数が合い、年1回(11月30日まで)の届出の控えがある"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 麻薬の帳簿と残数が合い、年1回(11月30日まで)の届出の控えがある" autocomplete="off"></label>
           <label class="memo"><span>メモ</span><textarea class="in" rows="1" data-f="m" aria-label="メモ: 麻薬の帳簿と残数が合い、年1回(11月30日まで)の届出の控えがある"></textarea></label>
         </div>
@@ -318,8 +335,9 @@
     <button type="button" class="btn primary" data-print>印刷・PDF</button>
     <button type="button" class="btn ghost" data-csv>CSV(Excel で開く)</button>
     <button type="button" class="btn ghost" data-copy data-goatcounter-click="medops-template-safety-system-check" data-goatcounter-title="無料テンプレートの取得: 医療安全の体制点検表">文字でコピー</button>
-    <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
+    <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-retry hidden>もう一度保存する</button><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
   </div>
+  <p class="sheet-move"><button type="button" class="btn-text" data-export>控えを書き出す</button><label class="btn-text sheet-file">控えを読み込む<input type="file" accept=".json,application/json" data-import></label><span>別の端末へ移すときや、手元に残すときに使います</span></p>
   <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>
