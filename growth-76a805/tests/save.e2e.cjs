@@ -2,7 +2,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const NAME = process.env.BROWSER || 'chromium';   // chromium / firefox / webkit
+const engine = require('playwright')[NAME];
 
 const ROOT = path.resolve(__dirname, '../..');
 const URL_ = 'http://app.test/growth-76a805/';
@@ -34,7 +35,7 @@ async function writeLog(page, title) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await engine.launch();
   const ctx = await browser.newContext();
   await serve(ctx);
   const errors = [];
