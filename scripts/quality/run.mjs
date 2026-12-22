@@ -210,7 +210,15 @@ const CHECKS = {
 const jobs = targets.flatMap((t) => suites.map((s) => [t, s]));
 const t0 = Date.now();
 await Promise.all(Array.from({ length: Number(arg('--jobs') || 3) }, async () => {
-  for (let j; (j = jobs.shift());) { const [t, s] = j; try { await CHECKS[s](t); } catch (e) { fail(t, s, `検査が終わらなかった: ${e.message.split('\n')[0]}`); } }
+  for (let j; (j = jobs.shift());) {
+    const [t, s] = j, from = Date.now(); let timer;
+    // 1つの検査が止まっても全体を止めない。遅いものは途中でも名前を出す
+    const limit = new Promise((_, no) => { timer = setTimeout(() => no(new Error('90秒で打ち切り')), 90000); });
+    try { await Promise.race([CHECKS[s](t), limit]); } catch (e) { fail(t, s, `検査が終わらなかった: ${e.message.split('\n')[0]}`); }
+    clearTimeout(timer);
+    const sec = Math.round((Date.now() - from) / 1000);
+    if (sec >= 15) console.error(`遅い検査: ${t.id} ${s} ${sec} 秒(残り ${jobs.length})`);
+  }
 }));
 await browser.close(); server?.close();
 
