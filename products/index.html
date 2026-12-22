@@ -68,6 +68,9 @@
   .find .tag{font-size:12px;padding:9px 11px}
   .find-more{display:grid;grid-template-columns:1fr 1fr}
   .find-s select{width:100%;padding-left:12px;font-size:13px}
+  .find.typed .find-bar{order:1}   /* 打っているあいだは、件数を窓のすぐ下に(画面のキーボードで隠れない) */
+  .find.typed .find-more{order:2}
+  .find.typed .tag-row{order:3}
 }
 
 /* ===== はじめに見る4点(写しの下に、誰向け・名前・できること・費用) ===== */
@@ -152,9 +155,13 @@
   .item-cta{grid-column:2;min-height:0;padding-top:4px;margin-bottom:0}
 }
 /* 0件(§4 Empty: 一文+別の行き先) */
-.find-empty{max-width:var(--max);margin:0 auto;padding:clamp(40px,6vh,64px) var(--pad-x);box-sizing:content-box;font-size:14px;line-height:2;color:var(--ink-2)} /* 左右は --pad-x(0件の文が画面の端に触れていた。pm 2026-10-11) */
+.find-empty{max-width:var(--max);margin:0 auto;padding:0 var(--pad-x) clamp(40px,6vh,64px);box-sizing:content-box;font-size:14px;line-height:2;color:var(--ink-2)} /* 左右は --pad-x(0件の文が画面の端に触れていた。pm 2026-10-11) */
 .find-empty[hidden]{display:none}
-.find-empty a{color:var(--blue);border-bottom:1px solid var(--blue-soft)}
+.find-empty p+p{margin-top:10px}
+.find-empty a,.find-empty button{display:inline-flex;align-items:center;min-height:44px;margin-right:20px;font:600 13.5px/1.6 var(--sans);color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.find-empty .ex{display:inline-flex;flex-wrap:wrap}
+.find-empty button[hidden],.find-empty p[hidden]{display:none}
+.find-empty a:focus-visible,.find-empty button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 /* 一覧の末尾: 一文だけ */
 .walk-note{max-width:34em}
 </style>
@@ -169,7 +176,7 @@
     <h1 class="ph-h">現場の悩みに、使える道具を</h1>
     <p class="lead">医療の現場で働く人のための道具、全28点。ほとんどが無料・登録不要で、ブラウザからすぐ使えます。</p>
     <div class="find" id="find">
-      <label class="find-q" for="findQ" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="findQ" placeholder="例: 臨時休診、承継、面接" aria-label="道具を言葉で探す" autocomplete="off"><button type="button" class="clr" id="findClr" aria-label="検索語を消す"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></label>
+      <label class="find-q" for="findQ" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="findQ" placeholder="例: 臨時休診、承継、面接" aria-label="道具を言葉で探す" autocomplete="off" enterkeyhint="search"><button type="button" class="clr" id="findClr" aria-label="検索語を消す"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></label>
       <div class="find-more" id="findMore" hidden>
         <span class="find-s"><select id="findWho" aria-label="職種で絞る"></select></span>
         <span class="find-s"><select id="findFee" aria-label="費用と登録で絞る"></select></span>
@@ -243,7 +250,9 @@
 <div class="it" data-id="futatsume"><a class="item" href="../futatsume/index.html" data-use="play"><img class="item-shot" src="../images/products/thumbs/futatsume.webp" alt="ふたつめの波の画面" loading="lazy" width="880" height="550" decoding="async"><span class="item-main"><span class="item-name">ふたつめの波<small>Futatsume</small></span><span class="item-t">二つの波が重なる、水面のパズル</span><span class="item-for">点数も時間制限もないパズルで、一息つきたい人に</span><ul class="facts" aria-label="利用条件"><li>無料</li><li>登録不要</li><li>端末内保存</li><li>ホーム画面に追加できる</li></ul></span><span class="item-cta">遊ぶ <span class="ar" aria-hidden="true">→</span></span></a><a class="item-guide" href="guide/futatsume/index.html" aria-label="ふたつめの波の使い方を見る">使い方を見る</a></div>
 </div></section>
 <!-- products:static:end --></div>
-<p class="find-empty" id="findEmpty" hidden>別の言葉か、上の用途からも探せます。<br><a href="#find" id="findReset">条件を外して全28点に戻る</a><br><a href="../community/index.html">欲しい道具を伝える</a></p>
+<div class="find-empty" id="findEmpty" hidden><p id="emptyT"></p>
+  <p id="emptyEx">場面の言葉だと見つかりやすくなります <span class="ex"><button type="button">休診</button><button type="button">面接</button><button type="button">届出</button><button type="button">待ち時間</button><button type="button">転職</button></span></p>
+  <p><button type="button" id="emptyFree" hidden>言葉はそのままで、ほかの条件を外す</button><a href="#find" id="findReset">条件を外して全28点に戻る</a><a href="../community/index.html">欲しい道具を伝える</a></p></div>
 
 <section class="sec guides-sec" id="guides" aria-labelledby="guidesTitle">
   <div class="sec-inner">
@@ -458,11 +467,15 @@ window.addEventListener('DOMContentLoaded', () => {
   let sayT = 0, first = true;
   const say = t => { clearTimeout(sayT); if (first) { first = false; return; } sayT = setTimeout(() => { if ($('findSay').textContent !== t) $('findSay').textContent = t; }, 600); };
 
+  let mid = false;   // 変換の途中(まだ確定していない)か
   function apply() {
-    const typed = F.words(q.value).length > 0;
+    const text = mid ? q.value.replace(/[a-zａ-ｚ]+$/i, '') : q.value;   // 途中のローマ字(きゅうsh)は数えない
+    const typed = F.words(text).length > 0;
     const pass = p => (use === 'all' || p.use === use) && (!who.value || F.META[p.id].who.includes(who.value)) && (!fee.value || F.feeOf(p) === fee.value);
-    const found = F.search(PRODUCTS, USES, q.value);
+    const found = F.search(PRODUCTS, USES, text);
     const list = found.ids.map(byId).filter(pass);
+    if (mid && typed && !list.length) return;   // 途中では「ありません」と言わない
+    q.closest('.find').classList.toggle('typed', typed);
     const filtering = typed || use !== 'all' || !!who.value || !!fee.value;
     const flat = (typed || table) && list.length > 0;
     qWrap.classList.toggle('has', q.value !== '');
@@ -485,6 +498,12 @@ window.addEventListener('DOMContentLoaded', () => {
     });
     aside.forEach(el => { el.hidden = filtering || table; });
     empty.hidden = list.length > 0;
+    if (!list.length) {   // 言葉には合うのに、ほかの条件で0件になったときは、そう伝える
+      const more = typed ? found.ids.length : 0;
+      $('emptyT').textContent = more ? '「' + text.trim() + '」に合う道具は' + more + '点ありますが、いまの用途・職種・費用の条件には合いません。'
+        : typed ? '「' + text.trim() + '」に合う道具は、まだありません。' : 'この組み合わせに合う道具は、まだありません。';
+      $('emptyFree').hidden = !more; $('emptyEx').hidden = !typed || !!more;
+    }
     all.hidden = !filtering;
     view.setAttribute('aria-pressed', String(table)); view.textContent = table ? '一覧に戻す' : '表で比べる'; view.hidden = !list.length;
     n.textContent = !filtering ? '全' + PRODUCTS.length + '点' : !list.length ? '条件に合う道具はありません' : (found.partial ? 'すべての語に合う道具はありません。一部が合うもの ' : '条件に合う道具 ') + list.length + '点';
@@ -517,16 +536,24 @@ window.addEventListener('DOMContentLoaded', () => {
     b.addEventListener('click', () => { use = u.id; press(); apply(); save(); });
     tags.appendChild(b);
   });
-  let composing = false;   // 変換の途中(かなのまま)では探さない
-  q.addEventListener('compositionstart', () => { composing = true; });
-  q.addEventListener('compositionend', () => { composing = false; apply(); save(); });
-  q.addEventListener('input', () => { qWrap.classList.toggle('has', q.value !== ''); if (!composing) { apply(); save(); } });
-  q.addEventListener('keydown', e => { if (e.key === 'Escape' && q.value) { e.preventDefault(); q.value = ''; apply(); save(); } });
+  // 変換の途中(かなのまま)でも、読みで当たれば出す。URL へ写すのは確定してから
+  q.addEventListener('compositionstart', () => { mid = true; });
+  q.addEventListener('compositionend', () => { mid = false; apply(); save(); });
+  q.addEventListener('input', () => { qWrap.classList.toggle('has', q.value !== ''); apply(); if (!mid) save(); });
+  q.addEventListener('keydown', e => {   // 検索キー(Enter)で、画面のキーボードを閉じて結果へ
+    if (e.key !== 'Enter' || e.isComposing || mid || !q.value.trim()) return;
+    if (matchMedia('(pointer:coarse)').matches) q.blur();
+    const to = results.hidden ? empty : results, r = to.getBoundingClientRect();
+    if (!to.hidden && r.top > innerHeight * .5) window.scrollTo({ top: scrollY + r.top - 96, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  q.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing && q.value) { e.preventDefault(); q.value = ''; apply(); save(); } });
   $('findClr').addEventListener('click', () => { q.value = ''; apply(); save(); q.focus(); });
   [who, fee].forEach(el => el.addEventListener('change', () => { apply(); save(); }));
   view.addEventListener('click', () => { table = !table; apply(); save(); });
   all.addEventListener('click', () => { reset(); q.focus(); });
   $('findReset').addEventListener('click', e => { e.preventDefault(); reset(); q.focus(); });
+  $('emptyEx').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') { use = 'all'; who.value = fee.value = ''; q.value = e.target.textContent; press(); apply(); save(); q.focus(); } });
+  $('emptyFree').addEventListener('click', () => { use = 'all'; who.value = fee.value = ''; press(); apply(); save(); q.focus(); });
   load();
   window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (!h || h.startsWith('find?') || USES.some(u => u.id === h)) load(); }); // ほかの見出しへ移っても、条件は残す
   if (window.BRIDGE) window.BRIDGE.applyBudoux();
