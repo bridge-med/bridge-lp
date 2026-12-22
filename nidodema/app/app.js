@@ -22,8 +22,12 @@
 
   /* ---------- 保存と復元 ---------- */
 
+  /* 保存できないときは成功と言わず、画面の上に出し続ける。チェックは画面に残り、結果は渡せる */
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* プライベートモード等では保存しない */ }
+    let ok = true;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { ok = false; }
+    document.getElementById('save-warn').hidden = ok;
+    return ok;
   }
 
   function load() {
@@ -48,7 +52,10 @@
       const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
       const memo = { author: text(d.memo && d.memo.author, 40), ask: text(d.memo && d.memo.ask, 200) };
       state = { dept, sel, custom, memo };
-    } catch (e) { /* 壊れた保存データは無視して最初から */ }
+    } catch (e) {
+      /* 読めない保存データは最初から始める。上書きする前に控えを残す */
+      try { localStorage.setItem(STORAGE_KEY + '_bak', localStorage.getItem(STORAGE_KEY)); } catch (x) { /* 控えも残せない端末では何もしない */ }
+    }
   }
 
   function hasAnyInput() {
@@ -116,7 +123,8 @@
   document.getElementById('intro-restart').addEventListener('click', () => {
     if (!confirm('チェックをすべて消して、最初からやり直します。よろしいですか。')) return;
     state = { dept: null, sel: {}, custom: [], memo: { author: '', ask: '' } };
-    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(STORAGE_KEY + '_bak'); document.getElementById('save-warn').hidden = true; }
+    catch (e) { toast('端末の保存は消せていません'); }
     show('dept');
   });
 
@@ -393,6 +401,13 @@
     try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
     document.body.removeChild(ta);
   }
+
+  /* 別のタブで付けたチェックを、古い内容で上書きしない */
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORAGE_KEY || !e.newValue) return;
+    load();
+    if (state.dept && views.check.classList.contains('on')) renderCheck();
+  });
 
   ['author', 'ask'].forEach((k) => {
     document.getElementById('memo-' + k).addEventListener('input', (ev) => {
