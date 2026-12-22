@@ -40,6 +40,8 @@ export const monthsWithin = (s, n) => {
   const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   return iso(new Date(Date.UTC(y, m, day > last ? last : day - 1)));
 };
+/* 「n か月前まで」: 期限の日と基準日の間を丸 n か月空ける早いほう。同じ日の前日(4/1 の6か月前までは 9/30) */
+export const monthsBefore = (s, n) => addDays(addMonths(s, -n), -1);
 /* 基準日から期限の日を出す。「10日以内」は基準日の翌日から数えて10日目 */
 export const dueOf = (item, base) => {
   if (!parseDate(base)) return '';
@@ -48,6 +50,7 @@ export const dueOf = (item, base) => {
     return first.slice(0, 8) + String(item.nextMonth).padStart(2, '0');
   }
   /* 「以内」の期限は民法の数え方。前もって済ませる目安(負の月)と「3か月後」は暦の同じ日 */
+  if (Number.isInteger(item.m) && item.m < 0 && /前まで|より前/.test(item.when || '')) return monthsBefore(base, -item.m);
   if (Number.isInteger(item.m)) return item.m > 0 && /以内/.test(item.when || '') ? monthsWithin(base, item.m) : addMonths(base, item.m);
   if (Number.isInteger(item.d)) return addDays(base, item.d);
   return '';
@@ -104,8 +107,27 @@ export const rowFilled = (r) => !!r && !!(r.c || r.d || r.o || r.m || r.n);
 export const isEmptyState = (s) => !s.base && !s.end && !Object.values(s.rows).some(rowFilled)
   && !Object.values(s.fields).some(Boolean) && !Object.keys(s.tables).length;
 
+/* 表を合わせる。片方だけが直していれば、その表。両方が同じ行数で別の欄を直していれば、欄ごと。
+   行の増減や同じ欄の直しがあって合わせきれないときは、自分の表の末尾に相手の行を足し、notes に表の id を残す(行は失わない) */
+function mergeTable(id, a, b, c, defs, notes) {
+  const eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  if (eq(a, b)) return c;
+  if (eq(a, c) || eq(b, c)) return b;
+  const def = defs.find((t) => t.id === id);
+  const [was, mine, theirs] = [a, b, c].map((x) => x || (def ? defaultRows(def) : []));
+  const cols = [...new Set([...was, ...mine, ...theirs].flatMap(Object.keys))];
+  const cell = (r, f) => (r && r[f]) || '';
+  const same = (x, y) => cols.every((f) => cell(x, f) === cell(y, f));
+  const clash = was.length !== mine.length || was.length !== theirs.length
+    || was.some((r, i) => cols.some((f) => cell(mine[i], f) !== cell(r, f) && cell(theirs[i], f) !== cell(r, f) && cell(mine[i], f) !== cell(theirs[i], f)));
+  if (!clash) return mine.map((r, i) => Object.fromEntries(cols.map((f) => [f, cell(r, f) === cell(was[i], f) ? cell(theirs[i], f) : cell(r, f)])));
+  const extra = theirs.filter((r) => cols.some((f) => cell(r, f)) && ![...was, ...mine].some((x) => same(x, r)));
+  if (extra.length) notes.push(id);
+  return [...mine, ...extra];
+}
+
 /* 二つのタブで同時に直したとき: was(最後に読み書きした内容)から自分が直した欄だけ mine を取り、ほかは theirs を残す */
-export function mergeState(was, mine, theirs) {
+export function mergeState(was, mine, theirs, defs = [], notes = []) {
   const pick = (a, b, c) => (JSON.stringify(b) === JSON.stringify(a) ? c : b);
   const keys = (...o) => [...new Set(o.flatMap((x) => Object.keys(x || {})))];
   const out = { ...emptyState(), base: pick(was.base, mine.base, theirs.base), end: pick(was.end, mine.end, theirs.end), updated: theirs.updated || mine.updated };
@@ -120,9 +142,7 @@ export function mergeState(was, mine, theirs) {
     if (v !== undefined) out.fields[k] = v;
   }
   for (const k of keys(was.tables, mine.tables, theirs.tables)) {
-    const [a, b, c] = [was.tables[k], mine.tables[k], theirs.tables[k]];
-    const same = a && b && c && a.length === b.length && b.length === c.length;
-    const v = same ? b.map((r, i) => Object.fromEntries(keys(r, c[i]).map((f) => [f, pick(a[i][f], r[f], c[i][f]) ?? '']))) : pick(a, b, c);
+    const v = mergeTable(k, was.tables[k], mine.tables[k], theirs.tables[k], defs, notes);
     if (v) out.tables[k] = v;
   }
   return out;

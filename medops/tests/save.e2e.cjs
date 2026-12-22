@@ -3,7 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const pw = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
@@ -126,12 +126,33 @@ const tests = {
     assert.equal(await li.locator('[data-f="d"]').inputValue(), '2027-03-31');
     assert.match(await li.locator('[data-dow]').textContent(), /水/);
   },
+  '二つのタブで表の行数が違っても、どちらの行も消えず、知らせる': async (ctx) => {
+    const go = async () => { const p = await open(ctx); await p.goto(base + '/medops/templates/merger-schedule/'); await p.waitForSelector('#sheet.is-ready'); return p; };
+    const a = await go(); const b = await go();
+    const box = '[data-table]';
+    await breakSet(b);
+    await b.locator(`${box} textarea`).first().fill('Bの記入'); await wait(b);
+    await a.locator(`${box} [data-add]`).first().click();
+    await a.locator(`${box}`).first().locator('.st-row').last().locator('textarea').first().fill('Aの新しい行'); await wait(a); await wait(b);
+    await fixSet(b); await b.click('[data-retry]');
+    const text = await b.evaluate(() => localStorage.getItem('medops-sheet:merger-schedule'));
+    assert.match(text, /Aの新しい行/); assert.match(text, /Bの記入/);
+    assert.match(await say(b), /確かめてください/);
+  },
+  '開設日 2027-04-01 の「6か月前まで」は 9/30 になり、窓口への確認を添える': async (ctx) => {
+    const page = await open(ctx);
+    await page.goto(base + '/medops/templates/opening-schedule/'); await page.waitForSelector('#sheet.is-ready');
+    await page.fill('[data-base]', '2027-04-01');
+    const li = page.locator('.sc[data-k="kata"]');
+    assert.equal(await li.locator('[data-f="d"]').inputValue(), '2026-09-30');
+    assert.match(await li.textContent(), /1日の違い/);
+  },
 };
 
 (async () => {
   await new Promise((r) => server.listen(Number(process.env.PORT) || 0, r));
   base = `http://localhost:${server.address().port}`;
-  const browser = await chromium.launch();
+  const browser = await pw[process.env.BROWSER || 'chromium'].launch();
   let bad = 0;
   for (const [name, fn] of Object.entries(tests)) {
     const ctx = await browser.newContext({ acceptDownloads: true });

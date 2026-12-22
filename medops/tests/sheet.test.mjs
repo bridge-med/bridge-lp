@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addDays, addMonths, monthsWithin, toBackup, readBackup, dueOf, dateLabel, parseState, emptyState, isEmptyState, orphans, progress, csvCell, toCsv, toText, tableRows, matches, dueIn, endOdd, mergeState, rankOf,
+  addDays, addMonths, monthsWithin, monthsBefore, toBackup, readBackup, dueOf, dateLabel, parseState, emptyState, isEmptyState, orphans, progress, csvCell, toCsv, toText, tableRows, matches, dueIn, endOdd, mergeState, rankOf,
 } from '../assets/sheet-core.mjs';
 import { SHEETS } from '../data/sheets.mjs';
 import { SOURCES } from '../data/sources.mjs';
@@ -209,4 +209,24 @@ test('提出先の台帳は、実在する書式と行だけを指し、届出�
     /* 期限が法令の日数で決まる行は、提出先が要る */
     for (const i of SHEETS[id].blocks.flatMap((b) => b.items || [])) if (/以内|翌月10日まで/.test(i.when || '') && !/目安/.test(i.when)) assert.ok(rows[i.k], `${id}.${i.k} の提出先がない`);
   }
+});
+
+test('「n か月前まで」は丸 n か月を空ける早いほうの日', () => {
+  assert.equal(monthsBefore('2027-04-01', 6), '2026-09-30');
+  assert.equal(monthsBefore('2027-04-15', 3), '2027-01-14');
+  assert.equal(monthsBefore('2028-03-01', 1), '2028-01-31');
+  assert.equal(dueOf({ m: -6, when: '6か月前まで' }, '2027-04-01'), '2026-09-30');
+  assert.equal(dueOf({ m: -6, when: '6か月前(目安)' }, '2027-04-01'), '2026-10-01');
+});
+
+test('表を合わせても行を失わない', () => {
+  const t = (rows) => ({ ...emptyState(), tables: { x: rows } });
+  const was = t([{ a: '1' }, { a: '2' }]);
+  const notes = [];
+  const v = mergeState(was, t([{ a: '自分' }, { a: '2' }]), t([{ a: '1' }, { a: '2' }, { a: '相手' }]), [], notes).tables.x;
+  assert.deepEqual(v.map((r) => r.a), ['自分', '2', '相手']);
+  assert.deepEqual(notes, ['x']);
+  const w = mergeState(was, t([{ a: '自分' }, { a: '2' }]), t([{ a: '相手' }, { a: '2' }])).tables.x;
+  assert.deepEqual(w.map((r) => r.a), ['自分', '2', '相手']);
+  assert.deepEqual(mergeState(was, t([{ a: '自分' }, { a: '2' }]), t([{ a: '1' }, { a: '相手' }])).tables.x.map((r) => r.a), ['自分', '相手']);
 });

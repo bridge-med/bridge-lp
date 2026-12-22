@@ -25,6 +25,7 @@ function start(el, model) {
   let undoUnread = null;
   let dirty = false; /* 画面の内容が、まだ端末に保存できていない */
   let unkept = null; /* 読めない記録のうち、別の名前にまだ写せていないもの。写せるまで上書きしない */
+  let merged = ''; /* 別のタブの行を足した知らせ。次の入力まで残す */
   let last = null; /* 最後に読み書きした記録(別のタブが間に書いていないかを見る)。保存できたときだけ進める */
 
   const retry = $('[data-retry]');
@@ -45,12 +46,14 @@ function start(el, model) {
     else { setDirty(true); tell('前の記録を読み取れず、控えを作る空きもありません。元の記録は変えていません。' + NOT_SAVED); }
   };
   const save = () => {
+    const clash = [];
     try {
       if (unkept !== null && !keep(unkept)) throw new Error('full');
       /* 知らせが届く前に別のタブが書いていたら、その内容に自分が直した欄を重ねる */
       const now = localStorage.getItem(key);
       if (now !== last) {
-        if (parseState(now).ok) { state = mergeState(parseState(last).state, state, parseState(now).state); paint(); }
+        if (parseState(now).ok) { state = mergeState(parseState(last).state, state, parseState(now).state, tables, clash); paint();
+          if (clash.length) merged = '別のタブの行を表の末尾に足して保存しました。重なりがないか確かめてください'; }
         else if (!keep(now)) throw new Error('full');
       }
       if (isEmptyState(state)) { localStorage.removeItem(key); last = null; }
@@ -61,7 +64,7 @@ function start(el, model) {
         last = next;
       }
       setDirty(false);
-      tell('この端末に保存しました');
+      tell(merged || 'この端末に保存しました');
       return true;
     } catch {
       setDirty(true);
@@ -176,7 +179,7 @@ function start(el, model) {
       state.tables[b.id] = tableRows(b, state);
       state.tables[b.id][+n.dataset.n][n.dataset.c] = n.value; grow(n);
     } else return;
-    setDirty(dirty);
+    merged = '';
     saveSoon();
   });
 

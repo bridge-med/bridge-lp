@@ -421,7 +421,7 @@ textarea.in{resize:vertical;display:block;overflow:hidden}
 .sl-act{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;align-items:center}
 .sheet-out{position:sticky;bottom:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:var(--bg);border-top:1px solid var(--line);padding:10px 0;margin-top:26px}
 .sheet-out .btn{padding:10px 16px}
-.sc-file{font-size:13px;line-height:1.7;color:var(--ink-2);margin:4px 0 0}
+.sc-file{grid-column:1;padding-left:32px;font-size:13px;line-height:1.7;color:var(--ink-2);margin:4px 0 0}
 .sc-file div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:0 8px}
 .sc-file dt{color:var(--ink-3)}
 .sc-file dd{margin:0}
@@ -489,6 +489,8 @@ textarea.in{resize:vertical;display:block;overflow:hidden}
   .in::-webkit-datetime-edit,.in::-webkit-calendar-picker-indicator{opacity:0}
   textarea.in{resize:none}
   .sc-src{font-size:7.5pt}
+  .sc-file{font-size:8pt;line-height:1.45;padding-left:17pt;margin:1pt 0}.sc-file div{grid-template-columns:22mm minmax(0,1fr)}
+  .sheet-intro{font-size:8.5pt;margin:2pt 0 6pt}
   .in:has(+.pv){display:none}
   .in+.pv{display:block;border-bottom:1px solid var(--field);min-height:15pt;font-size:9pt;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
   .sheet-base .in+.pv{min-width:36mm}
