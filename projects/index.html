@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Projects — 活動 / BRIDGE</title>
-<meta name="description" content="BRIDGEが現在進めている活動。PMI・AI・教育・研究・アプリ開発・発信。ひとつの思想が、いま動いている場所。">
+<meta name="description" content="BRIDGEが続けているPMI・AI・教育・研究・アプリ開発・発信の活動と、そこから生まれた道具・記事・研究への入口。">
 <link rel="canonical" href="https://bridge-med.github.io/bridge-lp/projects/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bridge-med.github.io/bridge-lp/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://bridge-med.github.io/bridge-lp/projects/"}]}</script>
 <meta property="og:title" content="Projects — 活動 / BRIDGE">
@@ -25,10 +25,16 @@
 .road-step:last-child::before{border-color:var(--dawn);background:var(--dawn)}
 .road-num{font:600 10px/1 var(--en);letter-spacing:0.18em;color:var(--ink-3);margin-bottom:12px}
 .road-t{font-family:var(--mincho);font-weight:600;font-size:clamp(15px,1.8vw,20px);margin-bottom:4px}
-.road-en{font:500 9px/1 var(--en);letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-4);display:block;margin-bottom:10px}
+.road-en{font:500 9px/1 var(--en);letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:10px}
 .road-p{font-size:11.5px;line-height:2;color:var(--ink-2)}
-/* 行の下に、作ったもの(実在のリンクだけ) */
-.row-made{grid-column:2/-1;margin-top:-6px} /* 文字と色は共通の .made */
+/* DOM は 題 → 状態 → 説明 の順(スマホは題の横に状態)。PC は状態を右端の列へ */
+.row .chip{grid-column:4;grid-row:1}
+.row .row-p{grid-column:3;grid-row:1}
+@media(max-width:860px){.row .chip{grid-column:2}.row .row-p{grid-column:1/-1;grid-row:auto}}
+/* 説明の下に、公開しているもの(実在のリンクだけ)。このページの主役なので .made より一段大きい */
+.row-made{grid-column:3/-1;margin-top:-8px;display:flex;flex-wrap:wrap;gap:0 22px;font-size:13px}
+.row-made a{display:inline-flex;align-items:center;min-height:44px;white-space:normal;border-bottom:0;text-decoration:underline;text-decoration-color:var(--ink-4);text-underline-offset:.35em}
+.row-made a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:860px){.row-made{grid-column:1/-1}}
 @media(max-width:900px){
   .road{grid-template-columns:1fr;padding-left:28px}
@@ -48,7 +54,7 @@
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Projects</span></div>
     <h1>思想が動いている場所</h1>
     <p class="lead">
-      経営、AI、教育、研究、道具づくり。現場で見つけた課題を、使える資料や体験に変える取り組みを、いま動いているものから紹介します。どれも同じ問い——「その人の選択肢は、増えたか」——から始まっていて、まず自分が最初のユーザーです。
+      現場で見つけた課題を、使える資料や体験に変えています。活動ごとに、いま公開しているものへ直接進めます。
     </p>
   </div>
 </header>
@@ -61,7 +67,7 @@
     <div class="eyebrow" data-reveal>Current Activities — 現在の活動</div>
   </div>
   <div class="rows" style="margin-top:clamp(44px,6vh,64px)" id="activityRows"></div>
-  <noscript><p style="max-width:660px;margin:40px auto;color:var(--ink-3);font-size:13px;line-height:2">一覧の表示にはJavaScriptが必要です。活動の中身は <a href="../products/index.html" style="text-decoration:underline">Products</a>(道具)、<a href="../research/index.html" style="text-decoration:underline">Research</a>(研究)、<a href="../journal/index.html" style="text-decoration:underline">Journal</a>(発信)から辿れます。</p></noscript>
+  <noscript><p style="max-width:660px;margin:40px auto;color:var(--ink-3);font-size:13px;line-height:2">一覧の表示にはJavaScriptが必要です。活動から生まれたものは <a href="../products/index.html" style="text-decoration:underline">Products</a>(道具)、<a href="../research/index.html" style="text-decoration:underline">Research</a>(研究)、<a href="../journal/index.html" style="text-decoration:underline">Journal</a>(発信)から辿れます。</p></noscript>
 </section>
 
 <!-- ============ 進み方(Roadmap) ============ -->
@@ -107,15 +113,15 @@
     <div class="walk-grid">
       <a class="walk-card" href="../products/index.html" data-reveal>
         <span class="en">Products</span><span class="t">道具に触れてみる</span>
-        <p class="p">すべて公開中。触るのが一番早い。</p>
+        <p class="p">用途や職種から選べます。</p>
       </a>
-      <a class="walk-card" href="../research/index.html" data-reveal data-reveal-delay="1">
-        <span class="en">Research</span><span class="t">検証の中身を見る</span>
-        <p class="p">実践を、感想で終わらせないために。</p>
+      <a class="walk-card" href="../philosophy/index.html" data-reveal data-reveal-delay="1">
+        <span class="en">Philosophy</span><span class="t">もとにある考え方を読む</span>
+        <p class="p">なぜ、この活動をしているのか。</p>
       </a>
-      <a class="walk-card" href="../journal/index.html" data-reveal data-reveal-delay="2">
-        <span class="en">Journal</span><span class="t">過程を読む</span>
-        <p class="p">完成品ではなく「途中」もそのまま。</p>
+      <a class="walk-card" href="../community/index.html" data-reveal data-reveal-delay="2">
+        <span class="en">Contact</span><span class="t">話をする</span>
+        <p class="p">使った感想も、直してほしいところも。</p>
       </a>
     </div>
   </div>
@@ -130,37 +136,35 @@
 window.addEventListener('DOMContentLoaded', () => {
   const ACTIVITIES = [
     { t: 'PMI', en: 'Post Merger Integration', status: '実務', run: false,
-      p: '医療機関の承継・統合後の立て直し。評価→課題抽出→介入→再評価という、組織へのリハビリテーションの実務。',
-      made: [['../medops/index.html', '医療管理実務ライブラリ(統合・承継のチェックリスト)'], ['../pmi-quest/index.html', 'クリニックPMIクエスト']] },
+      p: '医療機関の承継・統合後の立て直し。評価から始めて再評価に戻る進め方を、記事とチェックリスト、判断を試すゲームにしました。',
+      made: [['../medops/articles/clinic-integration-first-10/index.html', '統合で最初に整理すべき10項目(記事)'], ['../medops/templates/integration-first-checklist/index.html', '統合の初動チェックリスト'], ['../pmi-quest/index.html', 'クリニックPMIクエスト']] },
     { t: 'AI活用', en: 'AI in Practice', status: '実践中', run: false,
-      p: '医療と経営の現場にAIを実装し、対話と思考のための時間を取り戻す。過程も含めて公開する。',
-      made: [['../manager-starter/templates/ai-rules-for-managers/index.html', '医療管理職のAI利用ルール(1枚版)'], ['../medops/articles/ai-for-medical-admin/index.html', 'AIで医療管理業務を効率化するときの注意点(記事)']] },
+      p: '医療と経営の現場でAIを使い、対話と思考のための時間を取り戻す。入力してよい情報の線引きから始めます。',
+      made: [['../manager-starter/templates/ai-rules-for-managers/index.html', '医療管理職のAI利用ルール(1枚版)'], ['../medops/articles/ai-for-medical-admin/index.html', 'AIで管理業務を効率化するときの注意点(記事)']] },
     { t: '教育', en: 'Education', status: '実践中', run: false,
-      p: 'リハビリテーション思考を、次の世代へ。学べるゲームや教材で、経営と臨床の橋を渡せる人を増やす。', href: '../products/index.html#learn',
-      made: [['../clinic-flow-3d/index.html', 'クリニックタウン3D'], ['../turnaround12/index.html', 'ターンアラウンド12'], ['../him-quiz/index.html', 'HIM Quiz']] },
+      p: '経営と臨床の両方が分かる人を増やす。体験するゲームと、初めて管理職になった人の教材、資格の問題集。',
+      made: [['../clinic-flow-3d/index.html', 'クリニックタウン3D'], ['../turnaround12/index.html', 'ターンアラウンド12'], ['../manager-starter/index.html', '医療管理職スターター'], ['../him-quiz/index.html', 'HIM Quiz']] },
     { t: '研究', en: 'Research', status: '継続中', run: false,
-      p: '大学院で学んだ「検証する目」を持ち続ける。実践を感想で終わらせず、確かめてから届ける。', href: '../research/index.html' },
+      p: '大学院で学んだ「検証する目」を持ち続ける。いま確かめたい3つの問いと、まだ分かっていないことを公開しています。',
+      made: [['../research/index.html', '研究の問いと公開の状況'], ['../stories/index.html#s5', '数字は冷たいから、使える(実話)']] },
     { t: 'アプリ開発', en: 'Product Development', status: '稼働中', run: true,
-      p: 'BRIDGE Compass、RehaBoard、クリニックタウン3Dなど。人が前へ進める仕組みを、軽い道具の形で。', href: '../products/index.html' },
+      p: '部門の運営、院内の掲示、経験の整理。ひとつの仕事を軽くする、小さな道具を作っています。',
+      made: [['../rehaboard/index.html', 'RehaBoard'], ['../keiji/index.html', '掲示じたく'], ['../compass/index.html', 'BRIDGE Compass'], ['../products/index.html', 'すべての道具']] },
     { t: '発信', en: 'Writing', status: '継続中', run: true,
-      p: '開発の過程、現場で考えたこと、キャリアの探求。思想を、誰でも受け取れる言葉にして残す。', href: '../journal/index.html',
-      made: [['https://note.com/prime_duck4944', 'note(連載)'], ['../stories/index.html', 'Stories(実話6篇)']] },
-    { t: 'Next', en: 'まだ名前のない構想', status: '構想中', run: false,
-      p: '思想が先、形はあと。次の活動は、いつも現場の違和感から生まれます。' },
+      p: '開発の過程、現場で考えたこと、キャリアの探求。',
+      made: [['../insights/index.html', 'Insights(記事を探す)'], ['../stories/index.html', 'Stories(実話6篇)'], ['../journal/index.html', 'Journal(noteの新着)']] },
   ];
   const wrap = document.getElementById('activityRows');
   ACTIVITIES.forEach((a, i) => {
-    const el = document.createElement(a.href ? 'a' : 'div');
-    if (a.href && a.made) a.made = a.made.map(m => [null, m[1]]); // 行自体がリンクなので、中に別のリンクを置かない(名前だけ)
+    const el = document.createElement('div');
     el.className = 'row';
-    if (a.href) el.href = a.href;
     el.setAttribute('data-reveal', '');
     el.innerHTML =
       '<span class="row-num">' + String(i + 1).padStart(2, '0') + '</span>' +
-      '<span class="row-t">' + a.t + '<span class="en">' + a.en + '</span></span>' +
-      '<span class="row-p">' + a.p + '</span>' +
-      '<span style="display:flex;align-items:center;gap:14px;justify-self:end"><span class="chip' + (a.run ? ' run' : '') + '">' + a.status + '</span>' + (a.href ? '<span class="row-arr">→</span>' : '') + '</span>' +
-      (a.made ? '<span class="row-made made">作ったもの: ' + a.made.map(m => m[0] ? '<a href="' + m[0] + '"' + (m[0].startsWith('http') ? ' target="_blank" rel="noopener"' : '') + '>' + m[1] + '</a>' : m[1]).join('・') + '</span>' : '');
+      '<h2 class="row-t">' + a.t + '<span class="en">' + a.en + '</span></h2>' +
+      '<span class="chip' + (a.run ? ' run' : '') + '" style="justify-self:end">' + a.status + '</span>' +
+      '<p class="row-p">' + a.p + '</p>' +
+      '<p class="row-made made">' + a.made.map(m => '<a href="' + m[0] + '">' + m[1] + '</a>').join('') + '</p>';
     wrap.appendChild(el);
   });
   if (window.BRIDGE) window.BRIDGE.observeReveal();
