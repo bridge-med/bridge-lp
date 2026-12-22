@@ -15,11 +15,11 @@
 │   ├── guide/<id>/     使い方の案内   … 28点の案内(対象者・実際の画面・最初の3ステップ・使う前に知っておくこと・既存の起動リンク。9点は押したときだけ動く例。RehaBoard と ConsultSim は LP の中の #screen-walk・#queue-guide、クリニックタウン3D は guide/clinic-flow-3d/)
 │   ├── rehaboard/ 等   個別プロダクト … 紹介 LP(冒頭は「誰向け・何に使う・実際の画面・CTA」の型。ナビに「← 一覧へ」。v3.3)
 ├── stories/            Stories        … 選択肢が増える瞬間(患者/医療者/組織/キャリア/AI)
-├── insights/           Insights       … 知見の入口(おすすめ1本・キーワードと分類で絞る記事とStories・Journal/Storiesへ・実験のアーカイブ)
+├── insights/           Insights       … 知見の入口(おすすめ1本は一覧の外の案内。管理の実務記事・Stories・note をキーワードと分類で絞る。関連する道具つき。連載(創作)は1行)
 ├── journal/            Journal        … BRIDGE Journal(note記事+タグ探索+実験室)
-├── research/           Research       … 研究の姿勢 / 関心領域 / 業績
-├── about/              About          … 名前の由来 / 歩み / Founder / 概要
-├── community/          Community      … 参加の仕方(読む/話す/使う/作る)
+├── research/           Research       … 研究の姿勢 / いま確かめたい問い / 発表したことと測っていること
+├── about/              About          … Founder / 歩み / 名前の由来 / 概要
+├── community/          Community      … 連絡の目的の例 / 連絡先 / 参加の仕方(読む/使う)
 └── legal/              Privacy 等     … site-privacy = 公式サイトのポリシー(フッターの Privacy。v3.5)。ほかはアプリの文書で既存のまま
 ```
 
@@ -57,7 +57,7 @@
 | Stories | 感情が動く場所 | 3〜5分 | Philosophy / Community |
 | Journal | 過程の公開。継続的な再訪先 | 回遊 | note / Products |
 | Research | 信頼の担保 | 1〜3分 | Projects / Journal |
-| About | 名前の由来と人 | 1〜3分 | Philosophy / Community |
+| About | 人と名前の由来 | 1〜3分 | Philosophy / Community |
 | Community | 関係の始まり(非販売) | 1〜2分 | メール / X / note |
 
 **販売を役割とするページ** — いまは定めていない。定めるときは、この表の役割の列に「販売」と書く(憲法第29条 商品ページ・第16条の2第2項3号)。

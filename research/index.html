@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Research — 研究 / BRIDGE</title>
-<meta name="description" content="BRIDGEの研究。実践を感想で終わらせず、検証してから届ける。研究の姿勢、関心領域、業績。">
+<meta name="description" content="BRIDGEの研究の姿勢と、いま確かめたい3つの問い。発表したことと、まだ確かめていないことを分けて載せています。">
 <link rel="canonical" href="https://bridge-med.github.io/bridge-lp/research/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bridge-med.github.io/bridge-lp/"},{"@type":"ListItem","position":2,"name":"Research","item":"https://bridge-med.github.io/bridge-lp/research/"}]}</script>
 <meta property="og:title" content="Research — 研究 / BRIDGE">
@@ -18,6 +18,11 @@
 <link rel="stylesheet" href="../shared/bridge.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Cpath d='M8 40 C 22 18, 36 22, 50 42' stroke='%2316233E' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 47 C 34 36, 44 22, 58 17' stroke='%23A98F63' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
+/* 問いの行(題+説明の2列) */
+.row.q{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.row.q .made{margin-top:6px;font-size:12.5px}
+.row.q .made a{border-bottom:0;text-decoration:underline;text-decoration-color:var(--ink-4);text-underline-offset:.35em}
+@media(max-width:860px){.row.q{grid-template-columns:1fr;gap:10px}}
 .pub-list{max-width:var(--max);margin:clamp(40px,6vh,60px) auto 0;border-top:1px solid var(--line)}
 .pub{display:grid;grid-template-columns:120px 1fr;gap:16px 36px;padding:clamp(22px,3.5vh,34px) 0;border-bottom:1px solid var(--line);align-items:baseline}
 .pub-y{font:600 12px/1.8 var(--en);letter-spacing:0.12em;color:var(--dawn-deep)}
@@ -35,7 +40,7 @@
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Research</span></div>
     <h1>実践を感想で終わらせない</h1>
     <p class="lead">
-      臨床で行う評価と再評価を、経営や道具づくりにも。「効いた気がする」で止まらず、起きた変化と、まだ確かめていないことを分けて伝えます。大学院で身につけた検証する目が、BRIDGEのすべての活動の土台です。
+      臨床で行う評価と再評価を、経営や道具づくりにも。「効いた気がする」で止まらず、分かったことと、まだ確かめていないことを分けて伝えます。
     </p>
   </div>
 </header>
@@ -51,27 +56,8 @@
       いまのすべての設計に流れている
     </p>
     <p class="body-p" data-reveal data-reveal-delay="2">
-      大学院では「評価の客観性」と向き合い、英語論文として発表しました。データの解釈と現場応用のあいだにある距離の難しさ——それを知っていることが、BRIDGEが「検証」を進み方の一段に置く理由です。
+      大学院では「評価の客観性」と向き合い、英語論文として発表しました。データの解釈と現場での応用のあいだには距離があります。その難しさを知っていることが、「検証」を進み方の一段に置く理由です。
     </p>
-  </div>
-  <div class="sec-inner" style="margin-top:clamp(44px,6vh,64px)">
-    <div class="grid-3">
-      <div class="card" data-reveal>
-        <span class="card-tag">01</span>
-        <p class="card-t">測ってから語る</p>
-        <p class="card-p">ダッシュボードも教材も、まず測れる形にする。感想と事実を分けるのは、臨床評価と同じ作法。</p>
-      </div>
-      <div class="card" data-reveal data-reveal-delay="1">
-        <span class="card-tag">02</span>
-        <p class="card-t">エビデンスと現場の通訳をする</p>
-        <p class="card-p">論文の言葉を現場の言葉に、現場の実感を検証可能な問いに。橋を架けるのは、ここでも同じ。</p>
-      </div>
-      <div class="card" data-reveal data-reveal-delay="2">
-        <span class="card-tag">03</span>
-        <p class="card-t">結果は公開する</p>
-        <p class="card-p">うまくいったことも、いかなかったことも。過程の公開はJournalで、検証の結果はこのページで。</p>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -81,23 +67,21 @@
     <div class="eyebrow" data-reveal>Fields — 関心領域</div>
     <h2 class="sec-h" data-reveal data-reveal-delay="1">いま確かめたいこと</h2>
   </div>
-  <div class="sec-inner">
-    <div class="grid-3">
-      <div class="card" data-reveal>
-        <span class="card-tag d">Rehabilitation</span>
-        <p class="card-t">リハビリテーション評価の客観性</p>
-        <p class="card-p">臨床評価をどこまで客観化できるか。大学院時代からの、いちばん長い問い。</p>
-      </div>
-      <div class="card" data-reveal data-reveal-delay="1">
-        <span class="card-tag d">Management</span>
-        <p class="card-t">医療経営の「見える化」の効果</p>
-        <p class="card-p">数字の共有は本当に対話を生むのか。ダッシュボード導入の前後で、現場は何が変わるのか。</p>
-      </div>
-      <div class="card" data-reveal data-reveal-delay="2">
-        <span class="card-tag d">AI</span>
-        <p class="card-t">AI導入と、人の時間の再配分</p>
-        <p class="card-p">AIが生んだ時間は、どこへ行くのか。対話と思考に還す設計は、検証できるはず。</p>
-      </div>
+  <div class="rows">
+    <div class="row q" data-reveal>
+      <h3 class="row-t">リハビリテーション評価の客観性</h3>
+      <div><p class="row-p">臨床評価をどこまで客観化できるか。大学院時代からの、いちばん長い問い。</p>
+      <p class="made">背景: <a href="../stories/index.html#s5">数字は冷たいから、使える(実話)</a></p></div>
+    </div>
+    <div class="row q" data-reveal>
+      <h3 class="row-t">医療経営の「見える化」の効果</h3>
+      <div><p class="row-p">数字の共有は本当に対話を生むのか。ダッシュボードを入れる前と後で、現場は何が変わるのか。</p>
+      <p class="made">対象の道具: <a href="../rehaboard/index.html">RehaBoard</a>・<a href="../medboard/index.html">MedBoard</a></p></div>
+    </div>
+    <div class="row q" data-reveal>
+      <h3 class="row-t">AI導入と、人の時間の再配分</h3>
+      <div><p class="row-p">AIで空いた時間は、どこへ行くのか。対話と思考に戻せているかを、確かめたい。</p>
+      <p class="made">使うときの線引き: <a href="../manager-starter/templates/ai-rules-for-managers/index.html">医療管理職のAI利用ルール(1枚版)</a></p></div>
     </div>
   </div>
 </section>
@@ -106,26 +90,23 @@
 <section class="sec">
   <div class="sec-inner">
     <div class="eyebrow" data-reveal>Published / Measuring — 公開と計測</div>
-    <h2 class="sec-h" data-reveal data-reveal-delay="1">読めるものと測っているもの</h2>
+    <h2 class="sec-h" data-reveal data-reveal-delay="1">発表したことと測っていること</h2>
   </div>
   <div class="pub-list">
     <div class="pub" data-reveal>
-      <div class="pub-y"><span class="chip">継続中</span></div>
+      <div class="pub-y"><span class="chip">発表済み</span></div>
       <div>
-        <div class="pub-t">実践知の言語化(medical management / AI in practice)</div>
-        <p class="pub-m">PMI・AI導入の現場から得た知見は、<a href="../journal/index.html" style="border-bottom:1px solid var(--line)">Journal</a>と<a href="https://note.com/prime_duck4944" target="_blank" rel="noopener" style="border-bottom:1px solid var(--line)">note ↗</a>で随時公開しています。</p>
+        <h3 class="pub-t">リハビリテーション評価領域の査読付き英語論文</h3>
+        <p class="pub-m">大学院在籍時に発表しました。題・掲載誌・年は、まだこのページに載せていません。</p>
       </div>
     </div>
     <div class="pub" data-reveal>
       <div class="pub-y"><span class="chip">計測中</span></div>
       <div>
-        <div class="pub-t">道具の利用の記録</div>
-        <p class="pub-m">公開している道具は、自分で使い続けているかを台帳で確かめています。効いたかどうかは、測ってから書きます。</p>
+        <h3 class="pub-t">道具の利用の記録</h3>
+        <p class="pub-m">公開している道具を自分で使い続けているかを、台帳で確かめています。効果を確かめた結果は、まだありません。出たら、うまくいかなかったものも含めてここに載せます。</p>
       </div>
     </div>
-  </div>
-  <div class="sec-inner" style="margin-top:clamp(28px,4vh,40px)">
-    <p class="body-p" data-reveal style="font-size:13.5px">大学院在籍時に、リハビリテーション評価領域の査読付き英語論文を発表しています。書誌情報は整理してから載せます。</p>
   </div>
 </section>
 
@@ -137,16 +118,16 @@
     <h2 class="walk-h" id="walk-next" data-reveal>次は、どこへ歩きますか</h2>
     <div class="walk-grid">
       <a class="walk-card" href="../projects/index.html" data-reveal>
-        <span class="en">Projects</span><span class="t">検証の対象である活動を見る</span>
-        <p class="p">PMI・AI・教育・アプリ開発。</p>
+        <span class="en">Projects</span><span class="t">活動と公開しているものを見る</span>
+        <p class="p">PMI、AI、教育、アプリ開発。</p>
       </a>
-      <a class="walk-card" href="../journal/index.html" data-reveal data-reveal-delay="1">
-        <span class="en">Journal</span><span class="t">検証の過程を読む</span>
-        <p class="p">うまくいかなかったことも、そのまま。</p>
+      <a class="walk-card" href="../insights/index.html" data-reveal data-reveal-delay="1">
+        <span class="en">Insights</span><span class="t">実務の記事を読む</span>
+        <p class="p">管理、研究、キャリアの話を、テーマから。</p>
       </a>
-      <a class="walk-card" href="../philosophy/index.html" data-reveal data-reveal-delay="2">
-        <span class="en">Philosophy</span><span class="t">なぜ検証にこだわるのか</span>
-        <p class="p">Learn Forever — 5つの原則へ。</p>
+      <a class="walk-card" href="../community/index.html" data-reveal data-reveal-delay="2">
+        <span class="en">Contact</span><span class="t">質問や異論を送る</span>
+        <p class="p">違う見方も、教えてください。</p>
       </a>
     </div>
   </div>

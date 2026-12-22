@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>About — BRIDGEについて / BRIDGE</title>
-<meta name="description" content="BRIDGEという名前の由来と歩み、運営している理学療法士・橋本渉について。臨床・研究・経営の経験から、どの道具が生まれたかも添えています。">
+<meta name="description" content="BRIDGEを運営している理学療法士・橋本渉と、臨床・研究・経営の歩み。それぞれの経験から生まれた道具と、名前の由来。">
 <link rel="canonical" href="https://bridge-med.github.io/bridge-lp/about/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bridge-med.github.io/bridge-lp/"},{"@type":"ListItem","position":2,"name":"About","item":"https://bridge-med.github.io/bridge-lp/about/"}]}</script>
 <meta property="og:title" content="About — BRIDGEについて / BRIDGE">
@@ -26,7 +26,7 @@
 .tl-step{padding:30px 20px 0 0;position:relative}
 .tl-step::before{content:'';position:absolute;top:0;left:0;width:11px;height:11px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink-3)}
 .tl-step.now::before{border-color:var(--dawn);background:var(--dawn)}
-.tl-tag{font:600 9px/1 var(--en);letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-4);display:block;margin-bottom:10px}
+.tl-tag{font:600 9px/1 var(--en);letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:10px}
 .tl-t{font-family:var(--mincho);font-weight:600;font-size:clamp(17px,2vw,22px);margin-bottom:10px}
 .tl-p{font-size:12px;line-height:2.05;color:var(--ink-2);max-width:220px}
 .tl-step.now .tl-t{color:var(--dawn-deep)}
@@ -43,13 +43,12 @@
 .founder-photo{aspect-ratio:4/5;border-radius:16px;background:var(--dark-sec) url('../images/founder.jpg') center/cover;box-shadow:var(--shadow)}
 .founder-roles{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
 .founder-roles span{font:600 10.5px/1 var(--sans);padding:7px 13px;border:1px solid var(--line);border-radius:100px;color:var(--ink-2)}
-.founder-q{font-family:var(--mincho);font-weight:500;font-size:clamp(17px,2.4vw,22px);line-height:2;margin-top:26px;color:var(--ink)}
-.founder-q .cite{display:block;font:500 11px/1 var(--en);letter-spacing:0.12em;color:var(--ink-3);margin-top:14px}
 @media(max-width:760px){.founder-wrap{grid-template-columns:1fr}.founder-photo{max-width:220px}}
 .info-rows{max-width:660px;border-top:1px solid var(--line);margin-top:clamp(36px,5vh,52px)}
 .info-row{display:grid;grid-template-columns:140px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px}
 .info-row .k{font:600 10px/2.2 var(--en);letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-3)}
 .info-row .v{color:var(--ink-2);line-height:2.1}
+@media(max-width:920px){.info-row .v a{display:inline-flex;align-items:center;min-height:44px}}
 @media(max-width:520px){.info-row{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
@@ -62,38 +61,29 @@
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>About</span></div>
     <h1>BRIDGEについて</h1>
     <p class="lead">
-      BRIDGEは、リハビリテーションを起点に、医療現場の課題を研究・教材・道具として形にする活動です。名前の由来、運営している人間の歩み、臨床・研究・経営のどの経験からどの道具が生まれたか。
+      BRIDGEは、リハビリテーションを起点に、医療現場の課題を研究・教材・道具として形にする活動です。理学療法士の橋本渉が、ひとりで運営しています。
     </p>
   </div>
 </header>
 
 <main>
 
-<!-- ============ 名前の由来 ============ -->
-<section class="sec">
+<!-- ============ FOUNDER ============ -->
+<section class="sec" id="founder">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>The Name — 名前の由来</div>
-    <p class="stmt" style="font-size:clamp(24px,4.2vw,44px);margin:26px 0 30px" data-reveal data-reveal-delay="1">
-      分かれてしまったものの間に、<br>橋を架ける
-    </p>
-    <p class="body-p" data-reveal data-reveal-delay="2">
-      現場と経営。臨床と数字。エビデンスと実感。人と技術。いまの状態と、本来の可能性。——本当は繋がっているはずなのに、分かれてしまったものが、世の中にはたくさんあります。そのあいだに橋を架けて、行き来できるようにする。BRIDGEという名前は、その仕事の宣言です。
-    </p>
-  </div>
-  <!-- 映像「交差」(showreel/kousa/)。筆の軌跡がロゴの二本の線に収束する。交差するが接続しない=名前の由来そのもの。
-       橋の弧の図(2026-10-10 まで)を置き換えた(designer 2026-10-09: 1 セクションに図は 1 つ)。キャプションは図のときの文のまま。
-       再生の約束(一度だけ・無音・画面外で止める・停止ボタン・動きを減らす設定ではポスター)は shared/bridge.js の reel が担う。版は data-reel の中から選ぶ -->
-  <div class="name-fig" data-reveal>
-    <figure class="reel" data-reel="../showreel/kousa/">
-      <div class="reel-frame">
-        <video class="reel-v" muted playsinline preload="none" controls poster="../showreel/kousa/light-wide.webp" width="1920" height="1080">
-          <source src="../showreel/kousa/light-wide.mp4" type="video/mp4">
-        </video>
-        <button class="motion-toggle" type="button" aria-pressed="true" aria-label="映像を再生する" hidden><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z"/></svg></button>
+    <div class="eyebrow" data-reveal>Founder — 運営している人</div>
+    <div class="founder-wrap" style="margin-top:clamp(36px,5vh,52px)">
+      <div class="founder-photo" data-reveal role="img" aria-label="橋本渉のポートレート"></div>
+      <div>
+        <h2 class="sec-h" style="margin-top:0" data-reveal>橋本 渉<span style="display:block;font:500 11px/1 var(--en);letter-spacing:0.18em;color:var(--ink-3);margin-top:12px">WATARU HASHIMOTO</span></h2>
+        <p class="body-p" data-reveal data-reveal-delay="1">
+          理学療法士。現場で患者を診て、大学院で論文を書き、いまは事業会社で医療経営の数字に責任を持ちながら、BRIDGEで道具を作っています。ただし、このプロジェクトの主語は私でなくて構いません。この考え方が社会に届くなら、誰が届けてもいいと思っています。
+        </p>
+        <div class="founder-roles" data-reveal data-reveal-delay="2">
+          <span>理学療法士</span><span>医科学修士</span><span>医療経営支援・PMI</span><span>診療情報管理士(学習中)</span><span>Solo Builder</span>
+        </div>
       </div>
-      <figcaption class="sr-only">映像(15秒・音なし)。一点から生まれた筆の軌跡が束になって流れ、「分かれてしまったものの間に、橋を架ける」の文字が線の間から現れる。すべての軌跡が藍と砂の二本の線に集まり、交差するが接続しないBRIDGEのロゴになる。最後に BRIDGE / EXPAND CHOICES. の署名。</figcaption>
-    </figure>
-    <p class="name-cap">いちばん最初の橋は「現場と経営」。いまは「人と可能性」まで広がりました。</p>
+    </div>
   </div>
 </section>
 
@@ -125,32 +115,37 @@
     <div class="tl-step now" data-reveal data-reveal-delay="3">
       <span class="tl-tag">04 Now</span>
       <div class="tl-t">BRIDGE</div>
-      <p class="tl-p">4つの現場の交差点で、人と社会の選択肢を広げるプロジェクトを始めた。</p>
+      <p class="tl-p">臨床・研究・経営で見てきたことを持ち寄り、人と社会の選択肢を広げるプロジェクトを始めた。</p>
       <p class="tl-made made">いま: <a href="../products/index.html">Productsの道具</a>を、直しながら公開している</p>
     </div>
   </div>
 </section>
 
-<!-- ============ FOUNDER ============ -->
-<section class="sec" id="founder">
+<!-- ============ 名前の由来 ============ -->
+<section class="sec">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>Founder — 運営している人</div>
-    <div class="founder-wrap" style="margin-top:clamp(36px,5vh,52px)">
-      <div class="founder-photo" data-reveal role="img" aria-label="橋本渉のポートレート"></div>
-      <div>
-        <h2 class="sec-h" style="margin-top:0" data-reveal>橋本 渉<span style="display:block;font:500 11px/1 var(--en);letter-spacing:0.18em;color:var(--ink-3);margin-top:12px">WATARU HASHIMOTO</span></h2>
-        <p class="body-p" data-reveal data-reveal-delay="1">
-          理学療法士。現場で患者を診て、大学院で論文を書き、事業会社で医療経営の数字に責任を持ち、いまBRIDGEで道具を作る。ただし——このプロジェクトの主語は、私でなくていい。この思想が社会に届くなら、誰が届けても構いません。
-        </p>
-        <div class="founder-roles" data-reveal data-reveal-delay="2">
-          <span>理学療法士</span><span>医科学修士</span><span>医療経営支援・PMI</span><span>診療情報管理士(学習中)</span><span>Solo Builder</span>
-        </div>
-        <p class="founder-q" data-reveal data-reveal-delay="3">
-          「医療を持続可能にするには、経営の視点が要る。そう気づいた理学療法士が、いま道具を作っている。」
-          <span class="cite">— Wataru Hashimoto</span>
-        </p>
+    <div class="eyebrow" data-reveal>The Name — 名前の由来</div>
+    <p class="stmt" style="font-size:clamp(24px,4.2vw,44px);margin:26px 0 30px" data-reveal data-reveal-delay="1">
+      分かれてしまったものの間に、<br>橋を架ける
+    </p>
+    <p class="body-p" data-reveal data-reveal-delay="2">
+      現場と経営。臨床と数字。エビデンスと実感。人と技術。いまの状態と、本来の可能性。——本当は繋がっているはずなのに、分かれてしまったものが、世の中にはたくさんあります。そのあいだに橋を架けて、行き来できるようにする。BRIDGEという名前は、その仕事の宣言です。
+    </p>
+  </div>
+  <!-- 映像「交差」(showreel/kousa/)。筆の軌跡がロゴの二本の線に収束する。交差するが接続しない=名前の由来そのもの。
+       橋の弧の図(2026-10-10 まで)を置き換えた(designer 2026-10-09: 1 セクションに図は 1 つ)。キャプションは図のときの文のまま。
+       再生の約束(一度だけ・無音・画面外で止める・停止ボタン・動きを減らす設定ではポスター)は shared/bridge.js の reel が担う。版は data-reel の中から選ぶ -->
+  <div class="name-fig" data-reveal>
+    <figure class="reel" data-reel="../showreel/kousa/">
+      <div class="reel-frame">
+        <video class="reel-v" muted playsinline preload="none" controls poster="../showreel/kousa/light-wide.webp" width="1920" height="1080">
+          <source src="../showreel/kousa/light-wide.mp4" type="video/mp4">
+        </video>
+        <button class="motion-toggle" type="button" aria-pressed="true" aria-label="映像を再生する" hidden><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z"/></svg></button>
       </div>
-    </div>
+      <figcaption class="sr-only">映像(15秒・音なし)。一点から生まれた筆の軌跡が束になって流れ、「分かれてしまったものの間に、橋を架ける」の文字が線の間から現れる。すべての軌跡が藍と砂の二本の線に集まり、交差するが接続しないBRIDGEのロゴになる。最後に BRIDGE / EXPAND CHOICES. の署名。</figcaption>
+    </figure>
+    <p class="name-cap">いちばん最初の橋は「現場と経営」。いまは「人と可能性」まで広がりました。</p>
   </div>
 </section>
 
@@ -163,7 +158,6 @@
       <div class="info-row"><span class="k">Since</span><span class="v">2026年</span></div>
       <div class="info-row"><span class="k">Base</span><span class="v">東京 / リモート</span></div>
       <div class="info-row"><span class="k">Form</span><span class="v">個人プロジェクト(Solo Studio)</span></div>
-      <div class="info-row"><span class="k">Mission</span><span class="v">リハビリテーションという学問を通して、人と社会の選択肢を広げる</span></div>
       <div class="info-row"><span class="k">Contact</span><span class="v"><a href="mailto:h.w19961013@gmail.com" style="text-decoration:underline">h.w19961013@gmail.com</a> / <a href="https://x.com/WataruPT1013" target="_blank" rel="noopener" style="text-decoration:underline">X @WataruPT1013</a> / <a href="https://note.com/prime_duck4944" target="_blank" rel="noopener" style="text-decoration:underline">note</a></span></div>
     </div>
   </div>
@@ -182,11 +176,11 @@
       </a>
       <a class="walk-card" href="../projects/index.html" data-reveal data-reveal-delay="1">
         <span class="en">Projects</span><span class="t">いまの活動を見る</span>
-        <p class="p">PMI・AI・教育・研究・アプリ開発。</p>
+        <p class="p">活動ごとに、公開している道具と記事へ。</p>
       </a>
       <a class="walk-card" href="../community/index.html" data-reveal data-reveal-delay="2">
-        <span class="en">Community</span><span class="t">話しかけてみる</span>
-        <p class="p">共感も、異論も、歓迎します。</p>
+        <span class="en">Contact</span><span class="t">話をする</span>
+        <p class="p">共感も、異論も、感想も。</p>
       </a>
     </div>
   </div>
