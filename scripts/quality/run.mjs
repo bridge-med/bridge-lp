@@ -132,7 +132,13 @@ async function fillAndPress(page, rounds = 28) {
 }
 
 // 文字が出るまで5秒は待つ。描くのに時間のかかる製品を、真っ白と取り違えない
-const blank = (page) => page.waitForFunction(() => document.body.innerText.trim().length >= 40, null, { timeout: 5000 }).then(() => false, () => true);
+const blank = async (page) => {
+  for (const end = Date.now() + 5000; ;) {   // 描画の回数で待つ waitForFunction は、立体の重い面で進まない
+    if ((await page.evaluate(() => document.body.innerText.trim().length)) >= 40) return false;
+    if (Date.now() > end) return true;
+    await page.waitForTimeout(250);
+  }
+};
 
 const CHECKS = {
   async load(t) {
