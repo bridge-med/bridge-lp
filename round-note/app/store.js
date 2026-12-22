@@ -1,317 +1,334 @@
 /* =========================================================================
- * RoundNote — store.js
- * データモデル・ローカル永続化・集計ロジック・状態購読(pub/sub)。
- * UI(app.js)はこの層だけを通じてデータを読み書きする。
- *
- * 型(参考・JSDocで表現):
- *   FacilityKind : "クリニック" | "リハ部門" | "デイサービス" | "訪問看護" | "介護施設" | "その他"
- *   ItemType     : "task"(宿題) | "decision"(決定事項) | "note"(気づき)
- *   TaskOwner    : "site"(施設側) | "hq"(本部側)
- *   Facility     : { id, name, leader, kind, createdAt }
- *   Item         : { id, facilityId, type, text, owner?, due?, done, doneAt?, createdAt }
- *
- * 注: due は日付のみの文字列("YYYY-MM-DD")。期限判定はローカル日付で行う。
- *     owner / due / done は type === "task" のときのみ意味を持つ。
+ * 本部長の巡回手帖 — store.js
+ * 端末内の保存と、書き換えの操作。UI(app.js)はここを通してデータを扱う。
+ * キー:
+ *   round-note:v1          自分の記録(v1 から変えない)
+ *   round-note:v1:v1copy   v1 の形のまま残した控え(最初に書き換える前に一度だけ)
+ *   round-note:v1:before   読み込み・全削除の直前の控え(全体を戻すため)
+ *   round-note:v1:removed  1件ずつ・拠点ごとに削除した行(削除した分だけを戻すため。直近20回)
+ *   round-note:v1:broken-* 読めなかった保存内容の退避
+ *   round-note:sample      架空の見本(自分の記録とは混ざらない)
+ *   round-note:mode        'sample' の間は見本を表示する
  * ========================================================================= */
-(function (global) {
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./logic.js'));
+  else root.createStore = factory(root.RN);
+})(this, function (RN) {
   'use strict';
 
-  var STORAGE_KEY = 'round-note:v1';
+  var KEY = 'round-note:v1';
+  var V1COPY = KEY + ':v1copy';
+  var BEFORE = KEY + ':before';
+  var REMOVED = KEY + ':removed';
+  var SAMPLE = 'round-note:sample';
+  var MODE = 'round-note:mode';
 
-  /** 施設種別(追加フォームで共有) */
-  var KINDS = ['クリニック', 'リハ部門', 'デイサービス', '訪問看護', '介護施設', 'その他'];
+  return function createStore(storage, now) {
+    now = now || function () { return new Date(); };
+    var data = { facilities: [], items: [], reportNote: '', reportNotes: {} };
+    var saveError = ''; // 直前の保存が失敗している間の注意
+    var sample = false;
+    var problem = '';   // 画面に出し続ける注意(保存内容が読めない)
+    var locked = false; // 読めない内容を退避できないときは、上書きしない
 
-  /** アイテム種別の表示定義 */
-  var TYPES = {
-    task: { label: '宿題', icon: '📌' },
-    decision: { label: '決定事項', icon: '🤝' },
-    note: { label: '気づき', icon: '👀' }
-  };
+    function today() { return RN.dateStr(now()); }
+    function uid(p) { return p + '_' + now().getTime().toString(36) + Math.random().toString(36).slice(2, 8); }
+    function get(k) { try { return storage.getItem(k); } catch (e) { return null; } }
+    function set(k, v) { try { storage.setItem(k, v); return true; } catch (e) { return false; } }
+    function del(k) { try { storage.removeItem(k); } catch (e) {} }
+    function key() { return sample ? SAMPLE : KEY; }
+    function serialize() {
+      return JSON.stringify({ v: 2, facilities: data.facilities, items: data.items, reportNote: data.reportNote, reportNotes: data.reportNotes });
+    }
 
-  /** 宿題の担当 */
-  var OWNERS = {
-    site: { label: '施設側' },
-    hq: { label: '本部側' }
-  };
-
-  // ---- 内部状態 ------------------------------------------------------------
-  var state = { facilities: [], items: [] };
-  var listeners = [];
-
-  // ---- ユーティリティ ------------------------------------------------------
-  function uid(prefix) {
-    return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  }
-
-  /** ローカル日付を "YYYY-MM-DD" で返す */
-  function dateStr(d) {
-    var y = d.getFullYear();
-    var m = String(d.getMonth() + 1).padStart(2, '0');
-    var day = String(d.getDate()).padStart(2, '0');
-    return y + '-' + m + '-' + day;
-  }
-
-  function todayStr() { return dateStr(new Date()); }
-
-  /** 今日から n 日後の "YYYY-MM-DD" */
-  function daysFromToday(n) {
-    var d = new Date();
-    d.setDate(d.getDate() + n);
-    return dateStr(d);
-  }
-
-  /** "YYYY-MM-DD" → 表示用 "M/D(曜)" */
-  function dueLabel(due) {
-    if (!due) return '期限なし';
-    var parts = due.split('-');
-    var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
-    var youbi = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
-    return (+parts[1]) + '/' + (+parts[2]) + '(' + youbi + ')';
-  }
-
-  /** 期限超過か(日付のみ比較) */
-  function isOverdue(item) {
-    return item.type === 'task' && !item.done && !!item.due && item.due < todayStr();
-  }
-
-  /** 7日以内に期限が来るか(今日を含む) */
-  function isDueSoon(item) {
-    if (item.type !== 'task' || item.done || !item.due) return false;
-    return item.due >= todayStr() && item.due <= daysFromToday(7);
-  }
-
-  // ---- 永続化 --------------------------------------------------------------
-  function load() {
-    try {
-      var raw = global.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.facilities) && Array.isArray(parsed.items)) {
-          state.facilities = parsed.facilities;
-          state.items = parsed.items;
-          return true;
-        }
+    function load() {
+      data = { facilities: [], items: [], reportNote: '', reportNotes: {} };
+      problem = '';
+      locked = false;
+      sample = get(MODE) === 'sample';
+      var raw = get(key());
+      if (!raw) return;
+      var res = null;
+      try { res = RN.normalize(JSON.parse(raw)); } catch (e) {}
+      if (!res || res.skipped) {
+        // 同じ内容は1回だけ退避する
+        var kept = store.brokenCopies().some(function (b) { return b.raw === raw; }) ||
+          set(KEY + ':broken-' + now().getTime(), raw);
+        locked = !kept;
+        problem = (res ? '保存内容の一部(' + res.skipped + '件)を読み取れませんでした。' : '保存内容を読み取れませんでした。') +
+          (kept ? '元の内容は端末に退避してあります。「データ」から書き出せます。' : '退避する空きがないため、上書きを止めています。');
       }
-    } catch (e) {
-      /* 壊れていたら初期化にフォールバック */
+      if (res) data = res.data;
+      // 期間を持たない所見(以前の形)は、今月分として引き継ぐ
+      if (data.reportNote && !Object.keys(data.reportNotes).length) {
+        data.reportNotes[today().slice(0, 7)] = data.reportNote;
+        data.reportNote = '';
+      }
     }
-    return false;
-  }
 
-  function save() {
-    try {
-      global.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        facilities: state.facilities,
-        items: state.items,
-        v: 1
-      }));
-    } catch (e) {
-      /* ストレージ不可(プライベートモード等)でも UI は動かす */
+    function save() {
+      if (locked) return false;
+      var cur = get(key());
+      if (!sample && cur && !get(V1COPY) && !/^\{"v":2,/.test(cur)) set(V1COPY, cur);
+      if (set(key(), serialize())) { saveError = ''; return true; }
+      saveError = 'この端末に保存できていません。この画面を閉じると変更は消えます。「データ」から書き出してください。';
+      return false;
     }
-  }
 
-  function emit() {
-    save();
-    for (var i = 0; i < listeners.length; i++) listeners[i](state);
-  }
+    function find(list, id) {
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return null;
+    }
+    function text(v, max) { return String(v == null ? '' : v).trim().slice(0, max); }
 
-  // ---- 施設 ----------------------------------------------------------------
-  function addFacility(data) {
-    var f = {
-      id: uid('f'),
-      name: (data.name || '').trim(),
-      leader: (data.leader || '').trim(),
-      kind: KINDS.indexOf(data.kind) >= 0 ? data.kind : 'その他',
-      createdAt: new Date().toISOString()
+    /** 読み込み・全削除の前に、いまの内容を控える。控えられないときは実行しない */
+    function snapshot() {
+      if (sample) return true;
+      if (!data.facilities.length && !data.items.length) return true;
+      return set(BEFORE, JSON.stringify({ at: now().toISOString(), data: JSON.parse(serialize()) }));
+    }
+    function readBefore() {
+      try {
+        var b = JSON.parse(get(BEFORE));
+        var res = RN.normalize(b.data);
+        return res ? { at: b.at, data: res.data } : null;
+      } catch (e) { return null; }
+    }
+    function removedStack() {
+      try { var a = JSON.parse(get(REMOVED)); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    /** 消す行だけを控える。控えられないときは消さない */
+    function remember(facility, index, items) {
+      if (sample) return true;
+      var stack = removedStack().concat({ at: now().toISOString(), facility: facility, index: index, items: items });
+      return set(REMOVED, JSON.stringify(stack.slice(-20)));
+    }
+
+    var store = {
+      get data() { return data; },
+      get sample() { return sample; },
+      get problem() { return saveError || problem; },
+      get saveFailed() { return !!saveError || locked; },
+      today: today,
+      reload: load,
+
+      addFacility: function (d) {
+        var f = {
+          id: uid('f'), name: text(d.name, 40), leader: text(d.leader, 20),
+          kind: RN.KINDS.indexOf(d.kind) >= 0 ? d.kind : 'その他', createdAt: now().toISOString()
+        };
+        if (!f.name) return null;
+        data.facilities.push(f);
+        save();
+        return f;
+      },
+      updateFacility: function (id, d) {
+        var f = find(data.facilities, id);
+        if (!f) return;
+        if (text(d.name, 40)) f.name = text(d.name, 40);
+        f.leader = text(d.leader, 20);
+        if (d.kind) f.kind = d.kind;
+        save();
+      },
+      removeFacility: function (id) {
+        var f = find(data.facilities, id);
+        if (!f) return false;
+        var mine = data.items.filter(function (it) { return it.facilityId === id; });
+        if (!remember(f, data.facilities.indexOf(f), mine)) return false;
+        data.facilities = data.facilities.filter(function (f) { return f.id !== id; });
+        data.items = data.items.filter(function (it) { return it.facilityId !== id; });
+        save();
+        return true;
+      },
+
+      addItem: function (d) {
+        var type = RN.TYPES[d.type] ? d.type : 'note';
+        var it = {
+          id: uid('i'), facilityId: d.facilityId, type: type, text: text(d.text, 500),
+          date: RN.isDate(d.date) ? d.date : today(), createdAt: now().toISOString()
+        };
+        if (!it.text || !find(data.facilities, it.facilityId)) return null;
+        if (type === 'task') {
+          it.owner = d.owner === 'hq' ? 'hq' : 'site';
+          it.who = text(d.who, 30);
+          it.due = RN.isDate(d.due) ? d.due : null;
+          if (d.priority) it.priority = 'high';
+          it.done = false;
+        }
+        data.items.push(it);
+        save();
+        return it;
+      },
+      updateItem: function (id, d) {
+        var it = find(data.items, id);
+        if (!it) return false;
+        var oldDue = it.due || null;
+        if (text(d.text, 500)) it.text = text(d.text, 500);
+        if (RN.TYPES[d.type]) it.type = d.type;
+        if (RN.isDate(d.date)) it.date = d.date;
+        if (it.type === 'task') {
+          it.owner = d.owner === 'hq' ? 'hq' : 'site';
+          it.who = text(d.who, 30);
+          it.due = RN.isDate(d.due) ? d.due : null;
+          it.priority = d.priority ? 'high' : '';
+          it.done = !!it.done;
+          if (oldDue && it.due !== oldDue) {
+            it.log = RN.logs(it).concat({
+              date: today(),
+              text: '期限を ' + RN.label(oldDue) + ' から ' + (it.due ? RN.label(it.due) : 'なし') + ' に変更'
+            });
+          }
+        }
+        save();
+        return true;
+      },
+      removeItem: function (id) {
+        var it = find(data.items, id);
+        if (!it || !remember(null, 0, [it])) return false;
+        data.items = data.items.filter(function (it) { return it.id !== id; });
+        save();
+        return true;
+      },
+      toggleTask: function (id) {
+        var it = find(data.items, id);
+        if (!it || it.type !== 'task') return null;
+        it.done = !it.done;
+        it.doneAt = it.done ? now().toISOString() : null;
+        save();
+        return it;
+      },
+      addLog: function (id, t) {
+        var it = find(data.items, id);
+        t = text(t, 200);
+        if (!it || !t) return false;
+        it.log = RN.logs(it).concat({ date: today(), text: t });
+        save();
+        return true;
+      },
+      toggleGood: function (id) {
+        var it = find(data.items, id);
+        if (!it) return null;
+        it.good = !it.good; // 外しても展開の記録は残し、付け直せば戻る
+        save();
+        return it;
+      },
+      setSpread: function (itemId, facilityId, status) {
+        var it = find(data.items, itemId);
+        if (!it || !find(data.facilities, facilityId) || !RN.SPREAD[status]) return;
+        var sp = Object.assign({}, it.spread);
+        if (status === 'none') delete sp[facilityId];
+        else sp[facilityId] = { status: status, date: today() };
+        it.spread = sp;
+        save();
+      },
+      /** 所見・相談は月ごと("YYYY-MM"。報告の終了日の月) */
+      reportNote: function (month) { return data.reportNotes[month] || ''; },
+      setReportNote: function (month, t) {
+        t = String(t || '').slice(0, 2000);
+        if (t) data.reportNotes[month] = t; else delete data.reportNotes[month];
+        save();
+      },
+
+      /* ---------- 見本 ---------- */
+      startSample: function () {
+        var seed = RN.sampleData(today());
+        if (!set(SAMPLE, JSON.stringify({ v: 2, facilities: seed.facilities, items: seed.items, reportNote: '' }))) return false;
+        if (!set(MODE, 'sample')) return false;
+        load();
+        return true;
+      },
+      endSample: function () { del(MODE); del(SAMPLE); load(); },
+
+      /* ---------- 入出力 ---------- */
+      exportJSON: function () {
+        return JSON.stringify({
+          app: 'round-note', v: 2, exportedAt: now().toISOString(), sample: sample || undefined,
+          facilities: data.facilities, items: data.items, reportNotes: data.reportNotes
+        }, null, 1);
+      },
+      /** ファイルの中身を確かめる(まだ書き換えない) */
+      inspect: function (json) {
+        var parsed;
+        try { parsed = JSON.parse(String(json).replace(/^\uFEFF/, '')); } catch (e) { return { error: 'JSON として読めないファイルです' }; }
+        if (parsed && parsed.sample) return { error: '架空の見本の書き出しは読み込めません' };
+        var res = RN.normalize(parsed);
+        if (!res) return { error: '巡回手帖の書き出しファイルではありません' };
+        if (!res.data.facilities.length) return { error: '拠点が1件も入っていません' };
+        return res;
+      },
+      replaceAll: function (next) {
+        if (sample) return false;
+        if (!snapshot()) return false;
+        data = next;
+        return save();
+      },
+      clearAll: function () {
+        if (!snapshot()) return false;
+        data = { facilities: [], items: [], reportNote: '', reportNotes: {} };
+        save();
+        return true;
+      },
+      /** 控え・退避も含めて、この道具の保存内容をすべて消す。戻せない */
+      purgeAll: function () {
+        if (sample) return false;
+        [KEY, V1COPY, BEFORE, REMOVED].concat(store.brokenCopies().map(function (b) { return b.key; })).forEach(del);
+        load();
+        return ![KEY, V1COPY, BEFORE, REMOVED].some(function (k) { return get(k) !== null; });
+      },
+      hasCopies: function () {
+        return !sample && (!!get(V1COPY) || !!get(BEFORE) || !!get(REMOVED) || store.brokenCopies().length > 0);
+      },
+      /** 直前に削除した分 */
+      lastRemoved: function () {
+        var stack = sample ? [] : removedStack();
+        return stack[stack.length - 1] || null;
+      },
+      /** 削除した行だけを戻す。あとから書いた記録はそのまま */
+      undoRemove: function () {
+        var stack = removedStack(), e = stack.pop();
+        if (!e || sample) return false;
+        if (e.facility && !find(data.facilities, e.facility.id)) data.facilities.splice(e.index, 0, e.facility);
+        if ((e.items || []).some(function (it) { return !find(data.facilities, it.facilityId); })) return false;
+        e.items.forEach(function (it) { if (!find(data.items, it.id)) data.items.push(it); });
+        if (!save()) return false;
+        set(REMOVED, JSON.stringify(stack));
+        return true;
+      },
+      /** 控えの日時と、いまとの差。控えがなければ null */
+      beforeInfo: function () {
+        var b = sample ? null : readBefore();
+        if (!b) return null;
+        return {
+          at: b.at, facilities: b.data.facilities.length, items: b.data.items.length,
+          lost: data.items.filter(function (it) { return !find(b.data.items, it.id); }).length
+        };
+      },
+      /** 直前の控えと、いまの内容を入れ替える */
+      restoreBefore: function () {
+        var b = sample ? null : readBefore();
+        if (!b) return false;
+        var cur = JSON.stringify({ at: now().toISOString(), data: JSON.parse(serialize()) });
+        data = b.data;
+        if (!save()) return false;
+        set(BEFORE, cur);
+        return true;
+      },
+      brokenCopies: function () {
+        var out = [];
+        try {
+          for (var i = 0; i < storage.length; i++) {
+            var k = storage.key(i);
+            if (k && k.indexOf(KEY + ':broken-') === 0) out.push({ key: k, raw: get(k) });
+          }
+        } catch (e) {}
+        return out;
+      }
     };
-    if (!f.name) return null;
-    state.facilities.push(f);
-    emit();
-    return f;
-  }
 
-  function updateFacility(id, data) {
-    var f = facility(id);
-    if (!f) return;
-    if (data.name != null && data.name.trim()) f.name = data.name.trim();
-    if (data.leader != null) f.leader = data.leader.trim();
-    if (data.kind != null && KINDS.indexOf(data.kind) >= 0) f.kind = data.kind;
-    emit();
-  }
-
-  /** 施設削除(紐づくアイテムも削除) */
-  function removeFacility(id) {
-    state.facilities = state.facilities.filter(function (f) { return f.id !== id; });
-    state.items = state.items.filter(function (it) { return it.facilityId !== id; });
-    emit();
-  }
-
-  function facility(id) {
-    for (var i = 0; i < state.facilities.length; i++) {
-      if (state.facilities[i].id === id) return state.facilities[i];
-    }
-    return null;
-  }
-
-  function facilities() { return state.facilities.slice(); }
-
-  // ---- アイテム ------------------------------------------------------------
-  function addItem(data) {
-    var type = TYPES[data.type] ? data.type : 'note';
-    var it = {
-      id: uid('i'),
-      facilityId: data.facilityId,
-      type: type,
-      text: (data.text || '').trim(),
-      createdAt: new Date().toISOString()
-    };
-    if (!it.text || !facility(it.facilityId)) return null;
-    if (type === 'task') {
-      it.owner = data.owner === 'hq' ? 'hq' : 'site';
-      it.due = data.due || null;
-      it.done = false;
-    }
-    state.items.push(it);
-    emit();
-    return it;
-  }
-
-  function toggleTask(id) {
-    var it = item(id);
-    if (!it || it.type !== 'task') return;
-    it.done = !it.done;
-    it.doneAt = it.done ? new Date().toISOString() : null;
-    emit();
-  }
-
-  function removeItem(id) {
-    state.items = state.items.filter(function (it) { return it.id !== id; });
-    emit();
-  }
-
-  function item(id) {
-    for (var i = 0; i < state.items.length; i++) {
-      if (state.items[i].id === id) return state.items[i];
-    }
-    return null;
-  }
-
-  // ---- 集計・クエリ ----------------------------------------------------------
-  /** 施設のアイテム(新しい順) */
-  function itemsFor(facilityId, type) {
-    return state.items.filter(function (it) {
-      return it.facilityId === facilityId && (!type || it.type === type);
-    }).sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
-  }
-
-  /** 施設の未完了宿題(期限が近い順、期限なしは最後) */
-  function openTasks(facilityId) {
-    return state.items.filter(function (it) {
-      return it.type === 'task' && !it.done && (!facilityId || it.facilityId === facilityId);
-    }).sort(function (a, b) {
-      if (!a.due && !b.due) return a.createdAt < b.createdAt ? -1 : 1;
-      if (!a.due) return 1;
-      if (!b.due) return -1;
-      return a.due < b.due ? -1 : 1;
-    });
-  }
-
-  /** 全施設横断の「要フォロー」= 期限超過 + 7日以内 */
-  function followUps() {
-    return openTasks(null).filter(function (it) { return isOverdue(it) || isDueSoon(it); });
-  }
-
-  /** 施設の最終記録日時(ISO)。なければ null */
-  function lastActivity(facilityId) {
-    var latest = null;
-    state.items.forEach(function (it) {
-      if (it.facilityId !== facilityId) return;
-      var t = it.doneAt && it.doneAt > it.createdAt ? it.doneAt : it.createdAt;
-      if (!latest || t > latest) latest = t;
-    });
-    return latest;
-  }
-
-  function counts() {
-    var open = openTasks(null);
-    return {
-      facilities: state.facilities.length,
-      openTasks: open.length,
-      overdue: open.filter(isOverdue).length
-    };
-  }
-
-  function hasData() { return state.facilities.length > 0 || state.items.length > 0; }
-
-  // ---- サンプルデータ --------------------------------------------------------
-  function seedSamples() {
-    var f1 = addFacilityRaw('青葉台整形外科クリニック', '田中', 'クリニック');
-    var f2 = addFacilityRaw('みどりの丘デイサービス', '佐藤', 'デイサービス');
-    var f3 = addFacilityRaw('こかげ訪問看護ステーション', '山本', '訪問看護');
-
-    addItemRaw(f1, 'task', 'リハ室の予約枠見直し案を作る', 'site', daysFromToday(-3));
-    addItemRaw(f1, 'task', '新人PTの面談日程を調整する', 'hq', daysFromToday(2));
-    addItemRaw(f1, 'decision', '朝礼では単位数ではなく実施率を共有する');
-    addItemRaw(f1, 'note', '受付の掲示物が古いまま。次回、更新ルールを相談');
-
-    addItemRaw(f2, 'task', '送迎ルート再編の試算を出す', 'hq', daysFromToday(6));
-    addItemRaw(f2, 'task', '稼働率レポートのフォーマットを統一する', 'site', daysFromToday(10));
-    addItemRaw(f2, 'decision', '月次レビューは第2火曜 16時に固定する');
-    addItemRaw(f2, 'note', '佐藤さん、採用の相談をしたそうだった。次回30分とる');
-
-    addItemRaw(f3, 'task', 'オンコール手当の規程を確認して回答する', 'hq', daysFromToday(3));
-    addItemRaw(f3, 'decision', '新規依頼の受け入れ基準を明文化する');
-    addItemRaw(f3, 'note', '記録ソフトの入力に時間がかかっている、と現場から');
-
-    emit();
-
-    function addFacilityRaw(name, leader, kind) {
-      var f = { id: uid('f'), name: name, leader: leader, kind: kind, createdAt: new Date().toISOString() };
-      state.facilities.push(f);
-      return f.id;
-    }
-    function addItemRaw(facilityId, type, text, owner, due) {
-      var it = { id: uid('i'), facilityId: facilityId, type: type, text: text, createdAt: new Date().toISOString() };
-      if (type === 'task') { it.owner = owner; it.due = due || null; it.done = false; }
-      state.items.push(it);
-    }
-  }
-
-  function clearAll() {
-    state.facilities = [];
-    state.items = [];
-    emit();
-  }
-
-  // ---- 初期化・公開 API -------------------------------------------------------
-  load();
-
-  global.Store = {
-    KINDS: KINDS,
-    TYPES: TYPES,
-    OWNERS: OWNERS,
-    subscribe: function (fn) { listeners.push(fn); },
-    todayStr: todayStr,
-    daysFromToday: daysFromToday,
-    dueLabel: dueLabel,
-    isOverdue: isOverdue,
-    isDueSoon: isDueSoon,
-    addFacility: addFacility,
-    updateFacility: updateFacility,
-    removeFacility: removeFacility,
-    facility: facility,
-    facilities: facilities,
-    addItem: addItem,
-    toggleTask: toggleTask,
-    removeItem: removeItem,
-    item: item,
-    itemsFor: itemsFor,
-    openTasks: openTasks,
-    followUps: followUps,
-    lastActivity: lastActivity,
-    counts: counts,
-    hasData: hasData,
-    seedSamples: seedSamples,
-    clearAll: clearAll
+    load();
+    // 保存できない端末は、書き始める前に知らせる
+    if (set('round-note:probe', '1')) del('round-note:probe');
+    else saveError = 'この端末のブラウザには保存できません。書いた内容は画面を閉じると消えます。';
+    return store;
   };
-})(window);
+});
