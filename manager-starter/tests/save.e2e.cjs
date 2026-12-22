@@ -3,7 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const pw = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
@@ -103,12 +103,32 @@ const tests = {
     await fixSet(a); await a.click('#dRetry');
     assert.deepEqual(Object.keys((await stored(a)).done).sort(), ['expect', 'time']);
   },
+  '保存できない間に控えを読み込んでも、元に戻せる': async (ctx) => {
+    const page = await open(ctx);
+    await page.fill('#dAsk', '控えの内容');
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click('#dExport')]);
+    const text = fs.readFileSync(await d.path(), 'utf8');
+    await breakSet(page);
+    await page.fill('#dAsk', '未保存の入力');
+    await page.setInputFiles('#dImport', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+    await page.locator('#dUndo').click();
+    assert.equal(await page.inputValue('#dAsk'), '未保存の入力');
+    await fixSet(page); await page.click('#dRetry');
+    assert.equal((await stored(page)).ask, '未保存の入力');
+  },
+  'もう一度の保存も失敗したら、そう出る': async (ctx) => {
+    const page = await open(ctx);
+    await breakSet(page);
+    await check(page, 'expect');
+    await page.click('#dRetry');
+    assert.match(await page.textContent('#dSaveText'), /もう一度試しましたが/);
+  },
 };
 
 (async () => {
   await new Promise((r) => server.listen(Number(process.env.PORT) || 0, r));
   base = `http://localhost:${server.address().port}`;
-  const browser = await chromium.launch();
+  const browser = await pw[process.env.BROWSER || 'chromium'].launch();
   let bad = 0;
   for (const [name, fn] of Object.entries(tests)) {
     const ctx = await browser.newContext({ acceptDownloads: true });

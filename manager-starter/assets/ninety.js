@@ -20,6 +20,7 @@ const keep = (raw) => { try { localStorage.setItem(BACKUP_KEY, raw); unkept = nu
 
 /* 保存できたら true。失敗しても次の操作でまた試す */
 const save = () => {
+  $('#dUndo').hidden = true;
   try {
     if (unkept !== null && !keep(unkept)) throw new Error('full');
     const now = localStorage.getItem(KEY);
@@ -204,7 +205,18 @@ const exportFile = () => {
 };
 $('#dExport').addEventListener('click', exportFile);
 $('#dSaveExport').addEventListener('click', exportFile);
-$('#dRetry').addEventListener('click', () => { if (save()) say('この端末に保存しました。'); });
+$('#dRetry').addEventListener('click', () => {
+  if (save()) say('この端末に保存しました。');
+  else $('#dSaveText').textContent = `もう一度試しましたが、保存できませんでした。${FAILED}`;
+});
+/* 読み込みは1回だけ戻せる。次に何か記入すると、戻すボタンは消える */
+let beforeImport = null;
+$('#dUndo').addEventListener('click', () => {
+  if (!beforeImport) return;
+  state = beforeImport; beforeImport = null;
+  fill(); paint(); select(phaseOf(dayNumber(state.start, today())));
+  say(save() ? '読み込む前の記録に戻しました。' : '読み込む前の内容に戻しましたが、この端末には保存できていません。');
+});
 $('#dImport').addEventListener('change', async (e) => {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
@@ -212,11 +224,13 @@ $('#dImport').addEventListener('change', async (e) => {
   let r;
   try { r = file.size > 2e6 ? { ok: false, why: '「最初の90日」の控えではありません' } : readBackup(await file.text()); } catch (err) { r = { ok: false, why: 'ファイルを読めませんでした' }; }
   if (!r.ok) { say(`${r.why}。いまの記録は変えていません。`); return; }
-  if (!isEmpty(state) && !confirm('いまの記録を、控えの内容に置き換えますか。')) return;
+  if (!isEmpty(state) && !confirm('いまの記録を、控えの内容に置き換えますか。すぐ後なら「元に戻す」で戻せます。')) return;
+  beforeImport = state;
   state = r.state;
   try { last = localStorage.getItem(KEY); } catch (err) { /* 下の save が伝える */ }
   fill(); paint(); select(phaseOf(dayNumber(state.start, today())));
   say(save() ? '控えを読み込みました。' : '控えを読み込みましたが、この端末には保存できていません。');
+  $('#dUndo').hidden = false;
 });
 $('#dClear').addEventListener('click', () => {
   if (!confirm('着任日、チェック、メモをこの端末から消します。消した後は、書き出した控えからしか戻せません。')) return;
