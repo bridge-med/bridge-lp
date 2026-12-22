@@ -30,12 +30,25 @@
   const splitTags = (v) => String(v || '').split(/[,、]/).map((t) => t.trim()).filter(Boolean);
 
   let toastTimer = null;
-  function toast(msg) {
+  function toast(msg, ms) {
     const el = $('#toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2400);
+  }
+
+  /* 保存できなかったとき。入力は消さず、画面の上にも残して知らせる */
+  const FAIL = {
+    save: '保存できませんでした。入力は残しています。端末の空き容量を確かめて、もう一度試してください',
+    held: '保存していません。元のデータを守るため、この画面からは書き換えません',
+    missing: '対象が見つかりません。別の画面で削除された可能性があります'
+  };
+  function fail() {
+    const msg = FAIL[S.error()] || FAIL.save;
+    toast(msg, 6000);
+    $('#save-note-text').textContent = msg;
+    $('#save-note').hidden = false;
   }
 
   function copyText(text, doneMsg) {
@@ -107,6 +120,29 @@
 
   /* ---------- 共通: 編集状態 ---------- */
   const editing = { log: null, project: null, idea: null, content: null };
+  const opened = {}; // 編集を開いた時点の更新時刻
+
+  /* 追加と更新の共通処理。保存できたときだけ true(呼び出し側はそのとき入力を消す) */
+  function saveForm(kind, coll, data, addedMsg, updatedMsg) {
+    const id = editing[kind];
+    if (!id) {
+      if (!S.add(coll, data)) { fail(); return false; }
+      toast(addedMsg);
+      return true;
+    }
+    const now = S.get(coll, id);
+    if (now && now.updatedAt !== opened[kind] &&
+        !confirm('開いたあとに、別の画面で変更されています。いまの入力で上書きしますか。')) return false;
+    if (S.update(coll, id, data)) { toast(updatedMsg); return true; }
+    if (S.error() === 'missing') {
+      // 入力は残し、新しい項目として保存できるようにする
+      editing[kind] = null;
+      $('#' + (kind === 'log' ? 'log' : kind) + '-delete').hidden = true;
+      $('#' + (kind === 'log' ? 'log' : kind) + '-submit').textContent = kind === 'log' ? '記録する' : '追加する';
+    }
+    fail();
+    return false;
+  }
 
   function openFold(id) {
     const d = $(id);
@@ -196,8 +232,8 @@
     (w.revenuePotential && w.revenuePotential !== 'なし' ? '<span class="tag' + (w.revenuePotential === '高' ? ' hot' : '') + '">収益化 ' + esc(w.revenuePotential) + '</span>' : '');
 
   $('#d-focus').addEventListener('change', () => {
-    S.setSettings({ todayFocus: $('#d-focus').value.trim() });
-    toast('今日のFocusを保存しました');
+    if (S.setSettings({ todayFocus: $('#d-focus').value.trim() })) toast('今日のFocusを保存しました');
+    else fail();
   });
 
   document.addEventListener('click', (e) => {
@@ -259,6 +295,7 @@
     const w = S.get('worklogs', id);
     if (!w) return;
     editing.log = id;
+    opened.log = w.updatedAt;
     openFold('#fold-log');
     $('#l-date').value = w.date || S.todayStr();
     $('#l-title').value = w.title || '';
@@ -306,15 +343,14 @@
       revenuePotential: $('#l-revenue-pot').value,
       tags: splitTags($('#l-tags').value)
     };
-    if (editing.log) { S.update('worklogs', editing.log, data); toast('記録を更新しました'); }
-    else { S.add('worklogs', data); toast('記録しました'); }
+    if (!saveForm('log', 'worklogs', data, '記録しました', '記録を更新しました')) return;
     resetLogForm();
     $('#fold-log').open = false;
   });
   $('#log-cancel').addEventListener('click', resetLogForm);
   $('#log-delete').addEventListener('click', () => {
     if (editing.log && confirm('この記録を削除します。よろしいですか。')) {
-      S.remove('worklogs', editing.log);
+      if (!S.remove('worklogs', editing.log)) { fail(); return; }
       resetLogForm();
       toast('削除しました');
     }
@@ -324,6 +360,9 @@
    * Projects
    * ========================================================= */
   function renderProjects() {
+    // 書きかけのタスク名は、描き直しても残す
+    const typed = Array.from(document.querySelectorAll('[data-task-input]')).filter((el) => el.value)
+      .map((el) => [el.dataset.taskInput, el.value]);
     const list = S.projects();
     $('#project-list').innerHTML = list.length ? '<div class="project-grid">' + list.map((p) => {
       const tasks = S.tasks(p.id);
@@ -356,13 +395,20 @@
         '</div>' +
       '</article>';
     }).join('') + '</div>' : empty('プロジェクトはまだありません');
+    typed.forEach(([id, value]) => {
+      const el = document.querySelector('[data-task-input="' + id + '"]');
+      if (el) el.value = value;
+    });
   }
 
   $('#project-list').addEventListener('click', (e) => {
     const toggle = e.target.closest('[data-task-toggle]');
     if (toggle) {
       const t = S.get('tasks', toggle.dataset.taskToggle);
-      if (t) S.update('tasks', t.id, { status: toggle.checked ? '完了' : '未着手' });
+      if (t && !S.update('tasks', t.id, { status: toggle.checked ? '完了' : '未着手' })) {
+        toggle.checked = !toggle.checked;
+        fail();
+      }
       return;
     }
     const addBtn = e.target.closest('[data-task-add]');
@@ -370,8 +416,9 @@
       const input = document.querySelector('[data-task-input="' + addBtn.dataset.taskAdd + '"]');
       const title = input && input.value.trim();
       if (!title) return;
-      S.add('tasks', { title, description: '', status: '未着手', priority: '中', dueDate: '', projectId: addBtn.dataset.taskAdd, sourceType: '', sourceId: '' });
-      toast('タスクを追加しました');
+      input.value = ''; // 描き直しで残らないように。失敗したら戻す
+      if (S.add('tasks', { title, description: '', status: '未着手', priority: '中', dueDate: '', projectId: addBtn.dataset.taskAdd, sourceType: '', sourceId: '' })) toast('タスクを追加しました');
+      else { input.value = title; fail(); }
       return;
     }
     const edit = e.target.closest('[data-project-edit]');
@@ -392,6 +439,7 @@
     const p = S.get('projects', id);
     if (!p) return;
     editing.project = id;
+    opened.project = p.updatedAt;
     openFold('#fold-project');
     $('#p-title').value = p.title || '';
     $('#p-desc').value = p.description || '';
@@ -431,15 +479,14 @@
       revenuePotential: $('#p-revenue-pot').value,
       tags: splitTags($('#p-tags').value)
     };
-    if (editing.project) { S.update('projects', editing.project, data); toast('プロジェクトを更新しました'); }
-    else { S.add('projects', data); toast('プロジェクトを追加しました'); }
+    if (!saveForm('project', 'projects', data, 'プロジェクトを追加しました', 'プロジェクトを更新しました')) return;
     resetProjectForm();
     $('#fold-project').open = false;
   });
   $('#project-cancel').addEventListener('click', resetProjectForm);
   $('#project-delete').addEventListener('click', () => {
     if (editing.project && confirm('このプロジェクトを削除します。タスクの紐付けも外れます。よろしいですか。')) {
-      S.remove('projects', editing.project);
+      if (!S.remove('projects', editing.project)) { fail(); return; }
       resetProjectForm();
       toast('削除しました');
     }
@@ -454,7 +501,7 @@
       '<thead><tr><th class="jp">アイデア</th><th class="jp">状態</th><th class="jp num">作</th><th class="jp num">売</th><th class="jp num">続</th><th class="jp">チャネル</th><th class="jp">次の検証</th><th></th></tr></thead><tbody>' +
       list.map((i) =>
         '<tr>' +
-          '<td><b>' + esc(i.title) + '</b>' + (i.problem ? '<div class="excerpt" style="font-size:11.5px;color:var(--ink-3)">' + esc(shorten(i.problem, 60)) + '</div>' : '') + '</td>' +
+          '<td><b>' + esc(i.title) + '</b>' + (i.problem ? '<div class="excerpt" style="font-size:12px;color:var(--ink-3)">' + esc(shorten(i.problem, 60)) + '</div>' : '') + '</td>' +
           '<td><span class="tag status">' + esc(i.status) + '</span></td>' +
           '<td class="num">' + esc(i.easeScore || '-') + '</td>' +
           '<td class="num">' + esc(i.revenueScore || '-') + '</td>' +
@@ -482,6 +529,7 @@
     const i = S.get('ideas', id);
     if (!i) return;
     editing.idea = id;
+    opened.idea = i.updatedAt;
     openFold('#fold-idea');
     $('#i-title').value = i.title || '';
     $('#i-problem').value = i.problem || '';
@@ -530,15 +578,14 @@
       nextValidationAction: $('#i-next').value.trim(),
       status: $('#i-status').value
     };
-    if (editing.idea) { S.update('ideas', editing.idea, data); toast('アイデアを更新しました'); }
-    else { S.add('ideas', data); toast('アイデアを追加しました'); }
+    if (!saveForm('idea', 'ideas', data, 'アイデアを追加しました', 'アイデアを更新しました')) return;
     resetIdeaForm();
     $('#fold-idea').open = false;
   });
   $('#idea-cancel').addEventListener('click', resetIdeaForm);
   $('#idea-delete').addEventListener('click', () => {
     if (editing.idea && confirm('このアイデアを削除します。よろしいですか。')) {
-      S.remove('ideas', editing.idea);
+      if (!S.remove('ideas', editing.idea)) { fail(); return; }
       resetIdeaForm();
       toast('削除しました');
     }
@@ -569,8 +616,8 @@
             '<div class="t">' + esc(c.title) +
               '<div class="meta"><span class="tag">' + esc(c.type) + '</span>' +
                 (src ? '<span>' + esc(src) + '</span>' : '') +
-                (c.publishUrl ? '<a href="' + esc(c.publishUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:10.5px">公開先 ↗</a>' : '') +
-                (c.monetizationLink ? '<a href="' + esc(c.monetizationLink) + '" target="_blank" rel="noopener noreferrer" style="font-size:10.5px">販売 ↗</a>' : '') +
+                (c.publishUrl ? '<a href="' + esc(c.publishUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:12px">公開先 ↗</a>' : '') +
+                (c.monetizationLink ? '<a href="' + esc(c.monetizationLink) + '" target="_blank" rel="noopener noreferrer" style="font-size:12px">販売 ↗</a>' : '') +
               '</div>' +
               (c.mainMessage ? '<div class="excerpt">' + esc(shorten(c.mainMessage, 70)) + '</div>' : '') +
               '<div class="row-actions">' +
@@ -609,6 +656,7 @@
     const c = S.get('content', id);
     if (!c) return;
     editing.content = id;
+    opened.content = c.updatedAt;
     openFold('#fold-content');
     $('#c-title').value = c.title || '';
     $('#c-type').value = c.type || 'note';
@@ -652,15 +700,14 @@
       publishUrl: $('#c-url').value.trim(),
       monetizationLink: $('#c-monetize').value.trim()
     };
-    if (editing.content) { S.update('content', editing.content, data); toast('コンテンツを更新しました'); }
-    else { S.add('content', data); toast('コンテンツを追加しました'); }
+    if (!saveForm('content', 'content', data, 'コンテンツを追加しました', 'コンテンツを更新しました')) return;
     resetContentForm();
     $('#fold-content').open = false;
   });
   $('#content-cancel').addEventListener('click', resetContentForm);
   $('#content-delete').addEventListener('click', () => {
     if (editing.content && confirm('このコンテンツを削除します。よろしいですか。')) {
-      S.remove('content', editing.content);
+      if (!S.remove('content', editing.content)) { fail(); return; }
       resetContentForm();
       toast('削除しました');
     }
@@ -712,8 +759,8 @@
   $('#r-list').addEventListener('click', (e) => {
     const del = e.target.closest('[data-revenue-del]');
     if (del && confirm('この売上記録を削除します。よろしいですか。')) {
-      S.remove('revenue', del.dataset.revenueDel);
-      toast('削除しました');
+      if (S.remove('revenue', del.dataset.revenueDel)) toast('削除しました');
+      else fail();
     }
   });
 
@@ -721,14 +768,15 @@
     e.preventDefault();
     const product = $('#r-product').value.trim();
     const amount = Number($('#r-amount').value);
-    if (!product || !Number.isFinite(amount)) { toast('商品名と金額を入れてください'); return; }
-    S.add('revenue', {
+    if (!product || !$('#r-amount').value.trim() || !Number.isFinite(amount)) { toast('商品名と金額を入れてください'); return; }
+    const added = S.add('revenue', {
       date: $('#r-date').value || S.todayStr(),
       source: $('#r-source').value,
       productName: product,
       amount,
       memo: $('#r-memo').value.trim()
     });
+    if (!added) { fail(); return; }
     $('#form-revenue').reset();
     $('#r-date').value = S.todayStr();
     toast('売上を記録しました');
@@ -855,8 +903,10 @@
 
     const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
     on('#cv-copy', () => copyText(r.text, '結果をコピーしました'));
+    // 保存できたら同じ結果を二度取り込まないようにする
+    const once = (id, ok, msg) => { if (!ok) { fail(); return; } $(id).disabled = true; toast(msg); };
     on('#cv-save-content', () => {
-      S.add('content', {
+      once('#cv-save-content', S.add('content', {
         title: shorten(srcTitle, 24) + ' — ' + r.label,
         type: SAVE_TYPE_MAP[r.templateId] || 'note',
         status: '下書き',
@@ -865,21 +915,19 @@
         targetAudience: pickSection(r, ['想定読者', '誰向けか']),
         mainMessage: pickSection(r, ['1行まとめ', '見出しコピー', 'タイトル案']),
         draft: r.text, publishUrl: '', monetizationLink: ''
-      });
-      toast('Content Pipelineに下書きを保存しました');
+      }), 'Content Pipelineに下書きを保存しました');
     });
     on('#cv-save-tasks', () => {
       const body = (r.sections[0] && r.sections[0].body) || '';
       const lines = body.split('\n').map((l) => l.replace(/^[・\-\s]+/, '').trim()).filter(Boolean);
       const projectId = lastResult.kind === 'project' ? lastResult.recordId : (lastResult.source.projectId || '');
-      lines.forEach((title) => S.add('tasks', {
+      once('#cv-save-tasks', S.addMany('tasks', lines.map((title) => ({
         title, description: '', status: '未着手', priority: '中', dueDate: '',
         projectId, sourceType: lastResult.kind === 'week' ? '' : lastResult.kind, sourceId: lastResult.recordId
-      }));
-      toast(lines.length + '件のタスクを取り込みました');
+      }))), lines.length + '件のタスクを取り込みました');
     });
     on('#cv-save-project', () => {
-      S.add('projects', {
+      once('#cv-save-project', S.add('projects', {
         title: pickSection(r, ['プロジェクト名']) || shorten(srcTitle, 24),
         description: pickSection(r, ['目的']),
         status: '構想', priority: '中',
@@ -887,14 +935,12 @@
         nextAction: pickSection(r, ['次の1アクション']),
         revenuePotential: lastResult.source.revenuePotential || 'なし',
         tags: []
-      });
-      toast('プロジェクトとして追加しました');
+      }), 'プロジェクトとして追加しました');
     });
     on('#cv-save-next', () => {
       const next = pickSection(r, ['次の1アクション']);
       if (next && lastResult.recordId) {
-        S.update('projects', lastResult.recordId, { nextAction: next });
-        toast('次アクションを反映しました');
+        once('#cv-save-next', S.update('projects', lastResult.recordId, { nextAction: next }), '次アクションを反映しました');
       }
     });
   }
@@ -930,8 +976,8 @@
 
   $('#form-settings').addEventListener('submit', (e) => {
     e.preventDefault();
-    S.setSettings({ monthlyGoal: Number($('#s-goal').value) || 0 });
-    toast('目標を保存しました');
+    if (S.setSettings({ monthlyGoal: Number($('#s-goal').value) || 0 })) toast('目標を保存しました');
+    else fail();
   });
 
   $('#form-ai').addEventListener('submit', (e) => {
@@ -946,14 +992,16 @@
     }
   });
 
-  $('#s-export').addEventListener('click', () => {
-    const blob = new Blob([S.exportJson()], { type: 'application/json' });
+  function download(name, text) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'growth-os-' + S.todayStr() + '.json';
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.download = name;
     a.click();
-    URL.revokeObjectURL(a.href);
-  });
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const exportAll = () => download('growth-os-' + S.todayStr() + '.json', S.exportJson());
+  $('#s-export').addEventListener('click', exportAll);
+  $('#save-export').addEventListener('click', exportAll);
   $('#s-import').addEventListener('click', () => $('#s-import-file').click());
   $('#s-import-file').addEventListener('change', () => {
     const file = $('#s-import-file').files[0];
@@ -965,8 +1013,8 @@
         return;
       }
       try {
-        S.importJson(String(reader.result));
-        toast('インポートしました');
+        if (S.importJson(String(reader.result))) toast('インポートしました');
+        else fail();
       } catch (e) {
         toast('読み込めませんでした。Growth OSでエクスポートしたJSONか確認してください');
       }
@@ -976,7 +1024,7 @@
   });
   const clearAll = () => {
     if (!confirm('表示中の記録をすべて消して、空の状態にします。残したいものは先にエクスポートしてください。よろしいですか。')) return;
-    S.clearAll();
+    if (!S.clearAll()) { fail(); return; }
     $('#cv-result').innerHTML = '';
     renderConvertSetup();
     toast('空にしました');
@@ -984,21 +1032,15 @@
   $('#s-clear').addEventListener('click', clearAll);
   $('#demo-clear').addEventListener('click', () => {
     if (!confirm('手を加えていないサンプルだけを消します。自分で書いた記録は残ります。よろしいですか。')) return;
-    S.removeSamples();
-    toast('サンプルを消しました');
+    if (S.removeSamples()) toast('サンプルを消しました');
+    else fail();
   });
-  $('#broken-save').addEventListener('click', () => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([S.brokenData()], { type: 'application/json' }));
-    a.download = 'growth-os-broken.json';
-    a.click();
-    URL.revokeObjectURL(a.href);
-  });
+  $('#broken-save').addEventListener('click', () => download('growth-os-broken.json', S.brokenData()));
 
   $('#s-reset').addEventListener('click', () => {
     if (confirm('いまのデータをすべて消して、デモデータに戻します。よろしいですか。')) {
-      S.resetAll();
-      toast('デモデータに戻しました');
+      if (S.resetAll()) toast('デモデータに戻しました');
+      else fail();
     }
   });
 
@@ -1055,11 +1097,39 @@
     $('#demo-note').hidden = !samples;
     $('#demo-count').textContent = samples;
     $('#broken-note').hidden = !S.brokenData();
+    const st = S.status();
+    $('#broken-text').textContent = st === 'newer'
+      ? '新しい版で保存されたデータです。この画面では書き換えません。再読み込みしてください。'
+      : st === 'held'
+        ? '保存されていたデータを読めず、控えも作れませんでした。元のデータは書き換えません。'
+        : '保存されていたデータを読めませんでした。元のデータは消さずに残しています。';
+    $('#save-note').hidden = st !== 'nostorage';
+    if (st === 'nostorage') $('#save-note-text').textContent = 'このブラウザには保存できません。入力は、再読み込みすると消えます。';
   }
 
   S.init();
-  $('#l-date').value = S.todayStr();
-  $('#r-date').value = S.todayStr();
+  let today = S.todayStr();
+  $('#l-date').value = today;
+  $('#r-date').value = today;
+
+  /* 開いたまま日付が変わったら、手を付けていない日付欄を今日にする */
+  function rollDate() {
+    const now = S.todayStr();
+    if (now === today) return;
+    if (!editing.log && $('#l-date').value === today) $('#l-date').value = now;
+    if ($('#r-date').value === today) $('#r-date').value = now;
+    today = now;
+    renderAll();
+  }
+  document.addEventListener('visibilitychange', rollDate);
+  document.addEventListener('focusin', rollDate);
+
+  /* 書きかけがあるまま閉じる・再読み込みするときは確かめる */
+  window.addEventListener('beforeunload', (e) => {
+    const typing = ['#l-title', '#l-body', '#p-title', '#i-title', '#c-title', '#c-draft', '#r-product']
+      .some((sel) => $(sel).value.trim() !== '');
+    if (typing) { e.preventDefault(); e.returnValue = ''; }
+  });
   S.subscribe(renderAll);
   renderAll();
   renderConvertSetup();

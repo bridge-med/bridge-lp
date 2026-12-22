@@ -50,8 +50,12 @@
       <p>使い方を見せるための架空のサンプルが<span id="demo-count">0</span>件入っています。</p>
       <button type="button" class="btn quiet" id="demo-clear">サンプルを消す</button>
     </div>
+    <div class="demo-note" id="save-note" role="alert" hidden>
+      <p id="save-note-text"></p>
+      <button type="button" class="btn quiet" id="save-export">保存済みの記録を書き出す</button>
+    </div>
     <div class="demo-note" id="broken-note" hidden>
-      <p>保存されていたデータを読めませんでした。元のデータは消さずに残しています。</p>
+      <p id="broken-text">保存されていたデータを読めませんでした。元のデータは消さずに残しています。</p>
       <button type="button" class="btn quiet" id="broken-save">元のデータを書き出す</button>
     </div>
     <noscript><p class="noscript-note">この台帳の表示と保存にはJavaScriptが必要です。データはこの端末のブラウザの中にだけ保存されます。</p></noscript>
