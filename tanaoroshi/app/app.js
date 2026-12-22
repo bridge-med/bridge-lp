@@ -21,27 +21,124 @@
   // answers: 質問indexキーの { scene, action, change, later }
   let state = { role: null, idx: 0, answers: {} };
   let outputTab = 'resume'; // 'resume' | 'interview'
+  let dirty = false; // 質問の欄を手で変えたか。変えていなければ書き戻さない
 
-  /* ---------- 保存と復元 ---------- */
+  /* ---------- 保存と復元 ----------
+   * 別のタブの答えを消さないように、書く前に保存済みを読み、ここで変えた答えだけを重ねる。
+   * 保存できなかった答えは pending に残し、画面の上で知らせて、次の保存でもう一度書く */
+  const BROKEN_KEY = STORAGE_KEY + '_broken';
+  const pending = new Map(); // 質問index → 答え(消したものは null)
+  let failed = false;
+  let blocked = false; // 読めない元データの控えが作れないときは上書きしない
+
+  // 保存済みを読む。なければ null。読めない中身は控えを取ってから捨てる
+  function readStored() {
+    let raw;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+    if (!raw) return null;
+    let data = null;
+    try { data = JSON.parse(raw); } catch (e) {}
+    const answers = {};
+    let lost = !(data && typeof data === 'object' && data.answers && typeof data.answers === 'object');
+    if (!lost) {
+      Object.keys(data.answers).forEach((k) => {
+        const a = data.answers[k];
+        if (!a || typeof a !== 'object') { lost = true; return; }
+        const item = { later: !!a.later };
+        ['scene', 'action', 'change'].forEach((f) => { item[f] = typeof a[f] === 'string' ? a[f] : a[f] == null ? '' : String(a[f]); });
+        if (QUESTIONS[k]) answers[k] = item;
+      });
+    }
+    if (lost) {
+      try {
+        const kept = localStorage.getItem(BROKEN_KEY);
+        if (kept === null) localStorage.setItem(BROKEN_KEY, raw);
+        else if (kept !== raw && !localStorage.getItem(BROKEN_KEY + '.2')) localStorage.setItem(BROKEN_KEY + '.2', raw);
+        blocked = false;
+      } catch (e) { blocked = true; }
+      if (!(data && data.answers)) return null;
+    }
+    return { role: data.role, idx: data.idx, answers };
+  }
 
   function save() {
+    const stored = readStored();
+    if (stored) {
+      pending.forEach((a, k) => { if (a) stored.answers[k] = a; else delete stored.answers[k]; });
+      state.answers = stored.answers;
+    }
     try {
+      if (blocked) throw new Error('blocked');
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ role: state.role, idx: state.idx, answers: state.answers }));
-    } catch (e) { /* プライベートモード等では保存しない */ }
+      pending.clear();
+      failed = false;
+    } catch (e) { failed = true; }
+    notice();
+    return !failed;
+  }
+
+  function setAnswer(i, a) {
+    if (a) state.answers[i] = a; else delete state.answers[i];
+    pending.set(String(i), a);
+    return save();
+  }
+
+  function apply(data) {
+    state.role = ROLES.some((r) => r.id === data.role) ? data.role : null;
+    state.idx = Number.isInteger(data.idx) && data.idx >= 0 && data.idx < TOTAL ? data.idx : 0;
+    state.answers = data.answers;
   }
 
   function load() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      if (data && typeof data === 'object' && data.answers && typeof data.answers === 'object') {
-        state.role = ROLES.some((r) => r.id === data.role) ? data.role : null;
-        state.idx = Number.isInteger(data.idx) && data.idx >= 0 && data.idx < TOTAL ? data.idx : 0;
-        state.answers = data.answers;
-      }
-    } catch (e) { /* 壊れた保存データは無視して最初から */ }
+    const data = readStored();
+    if (data) apply(data);
+    try { if (localStorage.getItem(BROKEN_KEY) !== null) notice(); } catch (e) {}
   }
+
+  /* 知らせ。保存できないときと、読めない控えがあるとき */
+  let noticeEl = null;
+  function notice() {
+    let broken = null;
+    try { broken = localStorage.getItem(BROKEN_KEY); } catch (e) {}
+    if (!noticeEl) {
+      if (!failed && broken === null) return;
+      noticeEl = document.createElement('div');
+      noticeEl.className = 'save-note';
+      noticeEl.setAttribute('role', 'alert');
+      noticeEl.appendChild(document.createElement('p'));
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn ghost';
+      btn.addEventListener('click', () => {
+        if (failed) download('経験の棚卸し.txt', fullText());
+        else download('経験の棚卸し-元のデータ.txt', localStorage.getItem(BROKEN_KEY) || '');
+      });
+      noticeEl.appendChild(btn);
+      document.querySelector('main').prepend(noticeEl);
+    }
+    noticeEl.hidden = !failed && broken === null;
+    noticeEl.firstChild.textContent = failed
+      ? 'この端末に保存できていません。閉じたり再読み込みしたりすると、書いた内容が消えます。'
+      : '前に保存された内容の一部を読めませんでした。元のデータは残しています。';
+    noticeEl.lastChild.textContent = failed ? 'いまの内容をファイルに残す' : '元のデータを書き出す';
+  }
+
+  window.addEventListener('beforeunload', (e) => {
+    if (failed && hasAnyInput()) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  // 別のタブで書いた答えを取り込む。いま書いている欄は変えない
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORAGE_KEY) return;
+    if (e.newValue === null) { state = { role: null, idx: 0, answers: {} }; pending.clear(); renderIntro(); return; }
+    const data = readStored();
+    if (!data) return;
+    pending.forEach((a, k) => { if (a) data.answers[k] = a; else delete data.answers[k]; });
+    state.answers = data.answers;
+    if (views.quest.classList.contains('on') && !dirty) renderQuest();
+    else if (views.materials.classList.contains('on')) renderMaterials();
+    else if (views.output.classList.contains('on')) renderOutput();
+  });
 
   function hasAnyInput() {
     return Object.keys(state.answers).some((k) => {
@@ -99,8 +196,11 @@
   });
   document.getElementById('intro-restart').addEventListener('click', () => {
     if (!confirm('答えをすべて消して、最初からやり直します。よろしいですか。')) return;
-    state = { role: null, idx: 0, answers: {} };
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    state = { role: null, idx: 0, answers: {} };
+    pending.clear();
+    failed = false;
+    notice();
     show('role');
   });
 
@@ -142,15 +242,14 @@
   }
 
   function storeCurrent(extra) {
+    if (!dirty && !extra) { save(); return; }
+    dirty = false;
     const f = currentFields();
     const prev = state.answers[state.idx] || {};
     const later = extra && 'later' in extra ? extra.later : prev.later;
-    if (f.scene || f.action || f.change || later) {
-      state.answers[state.idx] = { scene: f.scene, action: f.action, change: f.change, later: !!later };
-    } else {
-      delete state.answers[state.idx];
-    }
-    save();
+    setAnswer(state.idx, f.scene || f.action || f.change || later
+      ? { scene: f.scene, action: f.action, change: f.change, later: !!later }
+      : null);
   }
 
   function renderQuest() {
@@ -180,6 +279,7 @@
     }
 
     const a = state.answers[state.idx] || {};
+    dirty = false;
     document.getElementById('f-scene').value = a.scene || '';
     document.getElementById('f-action').value = a.action || '';
     document.getElementById('f-change').value = a.change || '';
@@ -227,11 +327,12 @@
   ['f-scene', 'f-action', 'f-change'].forEach((id) => {
     let t = null;
     document.getElementById(id).addEventListener('input', () => {
+      dirty = true;
       clearTimeout(t);
       t = setTimeout(() => storeCurrent(), 400);
     });
   });
-  const flushIfQuest = () => { if (views.quest.classList.contains('on')) storeCurrent(); };
+  const flushIfQuest = () => { if (views.quest.classList.contains('on') && dirty) storeCurrent(); };
   window.addEventListener('pagehide', flushIfQuest);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flushIfQuest();
@@ -294,8 +395,7 @@
     listEl.querySelectorAll('[data-del]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (!confirm('この材料を消します。よろしいですか。')) return;
-        delete state.answers[btn.dataset.del];
-        save();
+        if (!setAnswer(btn.dataset.del, null)) toast('保存できていません。再読み込みすると元に戻ります');
         renderMaterials();
       });
     });
@@ -345,23 +445,27 @@
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
+    try { if (!document.execCommand('copy')) throw new Error('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
     document.body.removeChild(ta);
   }
 
   document.getElementById('out-print')?.addEventListener('click', () => window.print());
 
-  document.getElementById('out-save').addEventListener('click', () => {
-    const both = '経験の棚卸し\n\n◆ 職務経歴書のたね\n\n' + formatResume() +
-      '\n\n\n◆ 面接の想定問答\n\n' + formatInterview() + '\n';
-    const blob = new Blob([both], { type: 'text/plain;charset=utf-8' });
+  const fullText = () => '経験の棚卸し\n\n◆ 職務経歴書のたね\n\n' + formatResume() +
+    '\n\n\n◆ 面接の想定問答\n\n' + formatInterview() + '\n';
+
+  function download(name, text) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = '経験の棚卸し.txt';
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(a.href);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  document.getElementById('out-save').addEventListener('click', () => {
+    download('経験の棚卸し.txt', fullText());
     toast('テキストで保存しました');
   });
 
