@@ -45,11 +45,12 @@ const server = http.createServer((q, r) => {
     assert.equal(await p.$$eval('#emptyT img', l => l.length), 0);
     await p.click('#emptyEx button'); assert.deepEqual(await names(), ['掲示じたく']);
 
+    // 高さは 0.1px で丸めて比べる(Firefox は 44px の行を 43.99997px と返す)
     // 道具の中の書式まで案内する(訪問診療の事務長。前は「道具はありません」だった)。スマートフォンの最初の画面に、書式への入口が入る
     await p.evaluate(() => scrollTo(0, 0)); await p.fill('#findQ', '訪問診療');
     assert.equal(await zero(), false); assert.deepEqual(await names(), ['医療管理実務ライブラリ']);
     const link = p.locator('#results .it-in a').first(), box = await link.boundingBox();
-    assert.ok(box && box.y + box.height <= 844 && box.height >= 44, '書式への入口が最初の画面にあり、押せる大きさ ' + JSON.stringify(box));
+    assert.ok(box && box.y + box.height <= 844 && Math.round(box.height * 10) >= 440, '書式への入口が最初の画面にあり、押せる大きさ ' + JSON.stringify(box));
     assert.match(await p.textContent('#findN'), /道具 1点・中の書式 1件/);
     await Promise.all([p.waitForURL(/medops\/templates\/homecare-operation-check\//), link.tap()]);
     await p.goBack(); await p.waitForSelector('#results .it-in a'); assert.equal(await p.inputValue('#findQ'), '訪問診療', '戻ると、探した言葉が残っている');

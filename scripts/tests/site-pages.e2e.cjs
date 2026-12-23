@@ -22,9 +22,10 @@ const hidden = () => [...document.querySelectorAll('[data-reveal]')].filter(e =>
       await p.goto(base + n + '/index.html'); await p.waitForTimeout(300);
       if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push(n + ' 320px で横にはみ出す');
       await p.emulateMedia({ media: 'print' });
-      /* Firefox では、印刷への切り替えが少し遅れて頁に届き、届いた後も次の描画まで途中の値を返す。届いたのを確かめ、描画を2回待ってから測る。条件は変えない(1段でも透けていれば落とす) */
+      /* Firefox では、印刷への切り替えが頁に届いても、規則が当たるまで間が空くことがある(混んだ CI で、描画を2回待っても前の値が返った)。
+         当たるまで最大4秒待ってから数える。1段でも透けたままなら落とすのは同じ(画面に入っていない段は、印刷の規則がなければ何秒待っても透明のまま) */
       await p.waitForFunction(() => matchMedia('print').matches);
-      await p.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))));
+      for (let t = 0; t < 40 && await p.evaluate(hidden); t++) await p.waitForTimeout(100);
       const k = await p.evaluate(hidden); if (k) bad.push(`${n} 印刷で ${k} 段が透明のまま`);
       await p.close();
     }
