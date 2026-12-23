@@ -475,7 +475,8 @@
     var maxCat = cats.reduce(function (m, x) { return Math.max(m, x.v); }, 0);
 
     var diffText;
-    if (monthOffset !== 0) diffText = '';
+    // 先月の見送りがないときは比べない(使い始めの月に「先月より多い」と出さない)
+    if (monthOffset !== 0 || !sum.savedPrevMonth) diffText = '';
     else if (sum.diff > 0) diffText = '先月より ¥' + yen(sum.diff) + ' 多く見送れた。';
     else if (sum.diff < 0) diffText = '先月より ¥' + yen(-sum.diff) + ' 少なめ。マイペースでいこう。';
     else diffText = '先月と同じペース。';
