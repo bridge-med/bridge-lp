@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { scanText } from '../check-secrets.mjs';
-import { OFF, aiIsOff, build, differences } from '../../mobile/scripts/patch-web-build.mjs';
+import { OFF, PUBLISHED, aiIsOff, build, differences } from '../../mobile/scripts/patch-web-build.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = (p) => readFileSync(new URL(p.split('/').map(encodeURIComponent).join('/'), root), 'utf8');
@@ -43,9 +43,12 @@ test('どの画面も、関門を先に読み、版の印が中身と合って�
 });
 
 test('前に公開した本体の名前は、いまの版を読む入口になっている', () => {
-  const old = read(JS + 'entry-97f148486a945cd57083872e61e32de8.js');
-  assert.ok(old.length < 2000 && !/fetch\(/.test(old));
-  assert.ok(old.indexOf('send-consent.js?v=') > 0 && old.indexOf(made.entry) > old.indexOf('send-consent.js?v='), '関門を先に読んでいない');
+  assert.ok(PUBLISHED.length >= 2 && !PUBLISHED.includes(made.entry));
+  for (const name of PUBLISHED) {
+    const old = read(JS + name);
+    assert.ok(old.length < 2000 && !/fetch\(/.test(old), name);
+    assert.ok(old.indexOf('send-consent.js?v=') > 0 && old.indexOf(made.entry) > old.indexOf('send-consent.js?v='), `${name}: 関門を先に読んでいない`);
+  }
 });
 
 test('実際と違う説明が、画面の文に戻っていない', () => {
@@ -71,7 +74,7 @@ test('AI の関数を呼ぶ共有の合言葉が、公開するファイルに�
 test('外部の AI は止めてある。止めている間はボタンに札が付き、戻せば元の文になる', () => {
   // サーバーの側に、使う人の確認と回数の上限を足し、経営者が再開を決めたら、この行を変える
   assert.equal(aiIsOff(), true, 'AI_OFF が true でない');
-  const [off, on] = [true, false].map((x) => plain([...build(x).out].find(([p]) => /entry-(?!97f1)/.test(p))[1]));
+  const [off, on] = [true, false].map((x) => { const b = build(x); return plain([...b.out].find(([p]) => p.endsWith(b.entry))[1]); });
   assert.equal(off.split('停止中').length > 10 && !on.includes('停止中'), true);
   for (const [, to] of OFF) assert.ok(off.includes(to) && !on.includes(to), to);
   // 使えない間は、使うコインの数を出さない。先に表示される HTML も同じ

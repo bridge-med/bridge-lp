@@ -6,11 +6,11 @@
 // reward onto a queue that the RewardModal celebrates. Some rewards also grant
 // coins (the single in-app currency).
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { credits } from './credits';
 import { todayKey } from './date';
 import { levelInfo, stageForLevel } from './leveling';
+import { Cell, useCell } from './store';
 
 const KEY = 'bridge-daily:progress';
 
@@ -24,6 +24,7 @@ export const XP = {
   workstyle: 18,
   module: 8,
   study: 10, // completing a vocabulary study session
+  outcome: 8, // adding a real result to a past log (成果の追跡)
   dailyBonus: 15, // first activity of a real "today"
 } as const;
 
@@ -96,22 +97,76 @@ function yesterdayKey(today: string): string {
   return todayKey(d);
 }
 
+/** 活動を1つ数える。もとの値は変えず、新しい値と、お祝いを返す */
+function grow(now: ProgressData, kind: Activity, dateKey: string): { data: ProgressData; rewards: Reward[] } {
+  const today = todayKey();
+  const d: ProgressData = { ...now, badges: [...now.badges], capCounts: { ...now.capCounts } };
+  const rewards: Reward[] = [];
+  const beforeLevel = levelInfo(d.xp).level;
+
+  // counters
+  if (kind === 'log') d.logsCount += 1;
+  if (kind === 'reflection') d.reflectionsCount += 1;
+
+  // per-day cap for cheap repeatable actions
+  let gain: number = XP[kind];
+  const cap = DAY_CAP[kind];
+  if (cap != null) {
+    if (d.capDay !== today) {
+      d.capDay = today;
+      d.capCounts = {};
+    }
+    const used = d.capCounts[kind] ?? 0;
+    if (used >= cap) gain = 0;
+    else d.capCounts[kind] = used + 1;
+  }
+  d.xp += gain;
+
+  // streak + daily bonus only for *today's* real activity
+  if (dateKey === today && d.lastBonusDay !== today) {
+    d.lastBonusDay = today;
+    if (d.lastDay === today) {
+      // already counted today (shouldn't happen given lastBonusDay guard)
+    } else if (d.lastDay === yesterdayKey(today)) {
+      d.streak += 1;
+    } else {
+      d.streak = 1;
+    }
+    d.lastDay = today;
+    d.bestStreak = Math.max(d.bestStreak, d.streak);
+    d.xp += XP.dailyBonus + Math.min(d.streak, 20);
+
+    const milestoneCoins = STREAK_MILESTONES[d.streak];
+    if (milestoneCoins != null) rewards.push({ kind: 'streak', days: d.streak, coins: milestoneCoins });
+  }
+
+  // level-ups
+  const afterLevel = levelInfo(d.xp).level;
+  for (let lv = beforeLevel + 1; lv <= afterLevel; lv++) {
+    const stage = stageForLevel(lv);
+    const stageChanged = stage.minLevel === lv;
+    rewards.push({ kind: 'levelup', level: lv, stageName: stage.name, stageChanged, coins: stageChanged ? 1 : 0 });
+  }
+
+  // badges
+  for (const b of BADGES) {
+    if (!d.badges.includes(b.id) && b.test(d)) {
+      d.badges.push(b.id);
+      rewards.push({ kind: 'badge', id: b.id, label: b.label, coins: b.coins });
+    }
+  }
+  return { data: d, rewards };
+}
+
 type Listener = () => void;
 
-class Progress {
-  private data: ProgressData = { ...DEFAULT };
-  private loaded = false;
-  private loadPromise: Promise<void> | null = null;
-  private listeners = new Set<Listener>();
+class Progress extends Cell<ProgressData> {
   private queue: Reward[] = [];
   private queueListeners = new Set<Listener>();
 
-  subscribe = (fn: Listener): (() => void) => {
-    this.listeners.add(fn);
-    if (!this.loaded && !this.loadPromise) void this.load();
-    return () => this.listeners.delete(fn);
-  };
-  getSnapshot = (): ProgressData => this.data;
+  constructor() {
+    super(KEY, '相棒の成長', (saved) => ({ ...DEFAULT, ...(saved as Partial<ProgressData> | null) }));
+  }
 
   subscribeQueue = (fn: Listener): (() => void) => {
     this.queueListeners.add(fn);
@@ -119,37 +174,8 @@ class Progress {
   };
   getQueueHead = (): Reward | null => this.queue[0] ?? null;
 
-  private emit() {
-    this.listeners.forEach((l) => l());
-  }
   private emitQueue() {
     this.queueListeners.forEach((l) => l());
-  }
-
-  async load(): Promise<void> {
-    if (this.loadPromise) return this.loadPromise;
-    this.loadPromise = AsyncStorage.getItem(KEY).then((raw) => {
-      if (raw) {
-        try {
-          this.data = { ...DEFAULT, ...(JSON.parse(raw) as Partial<ProgressData>) };
-        } catch {
-          this.data = { ...DEFAULT };
-        }
-      }
-      this.loaded = true;
-      this.emit();
-    });
-    return this.loadPromise;
-  }
-
-  private async persist() {
-    await AsyncStorage.setItem(KEY, JSON.stringify(this.data));
-    this.emit();
-  }
-
-  private push(r: Reward) {
-    this.queue.push(r);
-    this.emitQueue();
   }
 
   dismissReward = (): void => {
@@ -158,81 +184,30 @@ class Progress {
   };
 
   /** Record an activity. `dateKey` is the activity's calendar date (logs can be
-   *  back-dated). Returns nothing; celebrations flow through the reward queue. */
+   *  back-dated). Returns nothing; celebrations flow through the reward queue.
+   *  記録の保存に付いてくるものなので、保存できなくても知らせず、例外にもしない。 */
   async recordActivity(kind: Activity, dateKey: string = todayKey()): Promise<void> {
-    if (!this.loaded) await this.load();
-    const today = todayKey();
-    const d = this.data;
-    const beforeLevel = levelInfo(d.xp).level;
-
-    // counters
-    if (kind === 'log') d.logsCount += 1;
-    if (kind === 'reflection') d.reflectionsCount += 1;
-
-    // per-day cap for cheap repeatable actions
-    let gain: number = XP[kind];
-    const cap = DAY_CAP[kind];
-    if (cap != null) {
-      if (d.capDay !== today) {
-        d.capDay = today;
-        d.capCounts = {};
-      }
-      const used = d.capCounts[kind] ?? 0;
-      if (used >= cap) gain = 0;
-      else d.capCounts[kind] = used + 1;
+    let rewards: Reward[] = [];
+    try {
+      await this.change((now) => {
+        const next = grow(now, kind, dateKey);
+        rewards = next.rewards;
+        return next.data;
+      }, 'never');
+      const coins = rewards.reduce((sum, r) => sum + r.coins, 0);
+      if (coins) await credits.add(coins);
+    } catch {
+      return;
     }
-    d.xp += gain;
-
-    // streak + daily bonus only for *today's* real activity
-    if (dateKey === today && d.lastBonusDay !== today) {
-      d.lastBonusDay = today;
-      if (d.lastDay === today) {
-        // already counted today (shouldn't happen given lastBonusDay guard)
-      } else if (d.lastDay === yesterdayKey(today)) {
-        d.streak += 1;
-      } else {
-        d.streak = 1;
-      }
-      d.lastDay = today;
-      d.bestStreak = Math.max(d.bestStreak, d.streak);
-      d.xp += XP.dailyBonus + Math.min(d.streak, 20);
-
-      const milestoneCoins = STREAK_MILESTONES[d.streak];
-      if (milestoneCoins != null) {
-        this.push({ kind: 'streak', days: d.streak, coins: milestoneCoins });
-        await credits.add(milestoneCoins);
-      }
-    }
-
-    // level-ups
-    const afterLevel = levelInfo(d.xp).level;
-    if (afterLevel > beforeLevel) {
-      for (let lv = beforeLevel + 1; lv <= afterLevel; lv++) {
-        const stage = stageForLevel(lv);
-        const stageChanged = stage.minLevel === lv;
-        const coins = stageChanged ? 1 : 0;
-        if (coins) await credits.add(coins);
-        this.push({ kind: 'levelup', level: lv, stageName: stage.name, stageChanged, coins });
-      }
-    }
-
-    // badges
-    for (const b of BADGES) {
-      if (!d.badges.includes(b.id) && b.test(d)) {
-        d.badges.push(b.id);
-        if (b.coins) await credits.add(b.coins);
-        this.push({ kind: 'badge', id: b.id, label: b.label, coins: b.coins });
-      }
-    }
-
-    await this.persist();
+    this.queue.push(...rewards);
+    if (rewards.length) this.emitQueue();
   }
 }
 
 export const progress = new Progress();
 
 export function useProgress(): ProgressData {
-  return useSyncExternalStore(progress.subscribe, progress.getSnapshot, progress.getSnapshot);
+  return useCell(progress);
 }
 
 export function useRewardHead(): Reward | null {

@@ -29,7 +29,7 @@ export function BlockHeader({
   return (
     <View style={[styles.block, { backgroundColor: c.primary, paddingTop: insets.top + (onBack ? spacing.sm : spacing.lg), paddingBottom: pad }]}>
       {onBack ? (
-        <Pressable onPress={() => router.back()} hitSlop={12} style={styles.back}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={12} style={styles.back}>
           <Feather name="chevron-left" size={24} color={colors.onAccent} />
         </Pressable>
       ) : null}
