@@ -56,7 +56,8 @@ export const TEXT = [
   ['※ プレビューではデモ購入です。製品版ではアプリ内課金に接続します。', '※ Web 版では購入できません。コインは、記録を続けると増えます。'],
 ];
 
-// 外部の AI を止めている間(send-consent.js の AI_OFF が true)だけ重ねる文。止めていることが、押す前に分かるようにする
+// 外部の AI を止めている間(send-consent.js の AI_OFF が true)だけ重ねる文。止めていることが、押す前に分かるようにする。
+// {} は、画面が入れる値(コインの数など)。使えない間は、コインの数を出さない
 export const OFF = [
   ['"整える"', '"整える（停止中）"'],
   ['やること・予定を思いつくまま書いてください。自動でタスクに整理します。', 'やること・予定を、AI でタスクに分ける機能です。いまは止めています。タスクは、タスクの画面から1件ずつ追加できます。'],
@@ -64,17 +65,18 @@ export const OFF = [
   ['整理する（1コイン）', '整理する（停止中）'],
   ['今週（2コイン）', '今週（停止中）'],
   ['今月（2コイン）', '今月（停止中）'],
-  ['実績候補までまとめます。1回2コイン・残り ', '実績候補までまとめます。いまは AI の機能を止めています。1回2コイン・残り '],
+  ['実績候補までまとめます。1回2コイン・残り {} コイン。', '実績候補までまとめます。いまは AI の機能を止めています。'],
   ['上のボタンで、今週の振り返りをつくってみましょう。', 'AI の機能を再開したら、作れるようになります。'],
   ['生成する（2コイン）', '生成する（停止中）'],
-  ['下書きを生成します。1回2コイン・残り ', '下書きを生成します。いまは AI の機能を止めています。1回2コイン・残り '],
+  ['下書きを生成します。1回2コイン・残り {} コイン。', '下書きを生成します。いまは AI の機能を止めています。'],
   ['分析する（2コイン）', '分析する（停止中）'],
   ['分析し直す（2コイン）', '分析し直す（停止中）'],
-  ['記録が増えるほど深まります。1回2コイン・残り ', 'いまは AI の機能を止めています。1回2コイン・残り '],
+  ['記録が増えるほど深まります。1回2コイン・残り {} コイン。', 'いまは AI の機能を止めています。'],
   ['ログを選んで変換する', 'ログを選んで変換する（停止中）'],
-  ['仕事の言葉がそのまま教材になります', 'いまは AI の機能を止めています'],
-  ['提案を生成（', '提案を生成（停止中・'],
-  ['提案を作り直す（', '提案を作り直す（停止中・'],
+  ['仕事の言葉がそのまま教材になります（1回 {} コイン）。', 'いまは AI の機能を止めています。'],
+  ['変換するログを選んでください（{}コイン）。', '変換するログを選んでください。いまは AI の機能を止めています。'],
+  ['提案を生成（{}コイン・残{}）', '提案を生成（停止中）'],
+  ['提案を作り直す（{}コイン）', '提案を作り直す（停止中）'],
   ['"再分析する"', '"再分析する（AI は停止中）"'],
   ['資産化ポイントを分析する', 'この端末の中で簡単に分析する'],
   ['を取り出します。AI に送る前に、内容を確かめられます。', 'を、この端末の中で簡単に取り出します。'],
@@ -84,6 +86,23 @@ export const OFF = [
   ['AIによる生成にコインを使います', 'きせかえに使えます。AI の機能は停止中'],
   ['AI の機能を使うときだけ、送る内容を見せ、選んだ場合に外部へ送ります。', 'AI の機能はいま止めていて、書いた内容を外部へ送りません。'],
 ];
+
+// 止めている間だけの、見た目の差し替え。押せるときと同じ濃さのままだと、使えるように見える
+export const OFF_CODE = [
+  { why: '「（停止中）」で終わるボタンは、塗りを弱める(文字と塗りのコントラストは 5.4:1)。入力がないときの薄さも重ねない。幅が足りないときは「停止中」の途中で折らない',
+    from: "style:({pressed:e})=>[h.btn,'primary'===n&&h.btnPrimary,'ghost'===n&&h.btnGhost,'danger'===n&&h.btnDanger,e&&h.pressed,o&&h.btnDisabled],children:(0,b.jsx)(s.default,{style:[h.btnLabel,'ghost'===n&&{color:f.colors.text2}",
+    to: "style:({pressed:p})=>[h.btn,'primary'===n&&h.btnPrimary,'ghost'===n&&h.btnGhost,'danger'===n&&h.btnDanger,p&&h.pressed,o&&h.btnDisabled,/（停止中）$/.test(e)&&{backgroundColor:f.colors.surface2,borderWidth:0,opacity:p?.6:1}],children:(0,b.jsx)(s.default,{style:[h.btnLabel,('ghost'===n||/（停止中）$/.test(e))&&{color:f.colors.text2,wordBreak:'keep-all'}" },
+  { why: 'メモの「整える」の印と文字',
+    from: `{name:"feather",size:15,color:T.primary}),(0,I.jsx)(u.default,{style:[b.type.label,{color:T.primary}]`, to: `{name:"feather",size:15,color:T.text2}),(0,I.jsx)(u.default,{style:[b.type.label,{color:T.text2}]` },
+  { why: 'タスクの画面の入口',
+    from: `{borderColor:e.primary}],children:[(0,z.jsx)(t.Feather,{name:"zap",size:16,color:e.primary}),(0,z.jsxs)(c.default,{style:{flex:1},children:[(0,z.jsx)(a.default,{style:[R.aiBtnText,{color:e.primary}]`,
+    to: `{borderColor:e.line2}],children:[(0,z.jsx)(t.Feather,{name:"zap",size:16,color:e.text2}),(0,z.jsxs)(c.default,{style:{flex:1},children:[(0,z.jsx)(a.default,{style:[R.aiBtnText,{color:e.text2}]` },
+  { why: 'まとめて追加の「残り … コイン」',
+    from: `(0,k.jsxs)(u.default,{style:[h.type.muted,{textAlign:'center'}],children:["残り ",v," コイン"]})`, to: 'null' },
+];
+// 先に表示される HTML のボタン。塗り(r-nzke2x)・白い文字(r-jwli3a)・薄さ(r-12c3ph5)の指定を外し、上と同じ色にする
+const paleButtons = (html) => html.replace(/class="([^"]*)"><div dir="auto" class="([^"]*)"(?: style="[^"]*")?>([^<]*（停止中）)<\/div>/g, (_, box, label, text) =>
+  `class="${box.replace(/ r-(nzke2x|12c3ph5)\b/g, '')}" style="background-color:#F3EBDD;border-width:0"><div dir="auto" class="${label.replace(/ r-jwli3a\b/, '')}" style="color:#6B5D4A;word-break:keep-all">${text}</div>`);
 
 const md5 = (s) => createHash('md5').update(s).digest('hex');
 // 本体の日本語は \uXXXX の形で入っている
@@ -96,6 +115,11 @@ function swap(source, from, to, name) {
   return from instanceof RegExp ? source.replace(from, to) : source.replace(from, () => to);
 }
 
+// {} のある文の探し方。本体では「", 値 ,"」か「${値}」、HTML では <!-- --> にはさまれた値になっている
+const lit = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const inJs = (s) => new RegExp(s.split('{}').map((x) => lit(esc(x))).join('(?:",[\\w.$]+,"|\\$\\{[\\w.$]+\\})'), 'g');
+const inHtml = (s) => new RegExp(s.split('{}').map(lit).join('<!-- -->[^<]*<!-- -->'), 'g');
+
 /** いま公開する版で、外部の AI を止めているか */
 export const aiIsOff = () => /\bAI_OFF = true;/.test(readFileSync(join(ROOT, GATE), 'utf8'));
 
@@ -105,7 +129,8 @@ export function build(aiOff = aiIsOff()) {
   const files = git('ls-tree', '-r', '--name-only', BASE, '--', 'daily-app').trim().split('\n');
   let js = git('show', `${BASE}:${JS_DIR}${PUBLISHED[0]}`);
   for (const p of CODE) js = swap(js, p.from instanceof RegExp ? p.from : esc(p.from), esc(p.to), p.why);
-  for (const [from, to] of texts) js = swap(js, esc(from).replace(/\n/g, '\\n'), esc(to).replace(/\n/g, '\\n'), from);
+  for (const [from, to] of texts) js = swap(js, from.includes('{}') ? inJs(from) : esc(from).replace(/\n/g, '\\n'), esc(to).replace(/\n/g, '\\n'), from);
+  if (aiOff) for (const p of OFF_CODE) js = swap(js, esc(p.from), esc(p.to), p.why);
   const entry = `entry-${md5(js)}.js`;
   const gate = `/bridge-lp/${GATE}?v=${md5(readFileSync(join(ROOT, GATE))).slice(0, 8)}`;
   const out = new Map([[JS_DIR + entry, js]]);
@@ -126,7 +151,8 @@ globalThis.__EXPO_ROUTER_HYDRATE__ = false;
     // 書き出したときの日付のまま先に描かれた画面と食い違い、例外が出ていた。端末の側で描き直す
     html = swap(html, '<script type="module">globalThis.__EXPO_ROUTER_HYDRATE__=true;</script>', '', path);
     html = swap(html, `<script src="/bridge-lp/${JS_DIR}${PUBLISHED[0]}" defer></script>`, `<script src="${gate}"></script>\n<script src="/bridge-lp/${JS_DIR}${entry}" defer></script>`, path);
-    for (const [from, to] of texts) html = html.split(from).join(to);
+    for (const [from, to] of texts) html = from.includes('{}') ? html.replace(inHtml(from), to) : html.split(from).join(to);
+    if (aiOff) html = paleButtons(html);
     out.set(path, html);
   }
   // 既知の接続情報の登録は、行の指紋で縛ってある。本体の名前が変わったら、道だけ合わせる(指紋は変えない)

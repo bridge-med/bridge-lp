@@ -73,6 +73,10 @@ test('外部の AI は止めてある。止めている間はボタンに札が�
   assert.equal(aiIsOff(), true, 'AI_OFF が true でない');
   const [off, on] = [true, false].map((x) => plain([...build(x).out].find(([p]) => /entry-(?!97f1)/.test(p))[1]));
   assert.equal(off.split('停止中').length > 10 && !on.includes('停止中'), true);
-  for (const [from, to] of OFF) assert.ok(off.includes(to) && !on.includes(to), to);
+  for (const [, to] of OFF) assert.ok(off.includes(to) && !on.includes(to), to);
+  // 使えない間は、使うコインの数を出さない。先に表示される HTML も同じ
+  const coins = /1回2コイン|（1回 |残り ",\w+," コイン|残り <!-- -->\d+<!-- --> コイン/;
+  assert.ok(coins.test(on) && !coins.test(off));
+  for (const p of pages) assert.doesNotMatch(read(p), coins, p);
   assert.equal(plain(entry), off);
 });

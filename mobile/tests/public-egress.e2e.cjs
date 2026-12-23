@@ -122,11 +122,26 @@ const START = {
   });
 
   const OFF = 'いまは AI の機能を止めています';
+  /* 札の付いた文字ごとの、塗りの色と、文字とのコントラスト(薄さも掛ける) */
+  const paused = (p) => p.evaluate(() => {
+    const rgb = (c) => { const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number); return { c: [r, g, b], a }; };
+    const lum = (c) => c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+    return [...document.querySelectorAll('div[dir="auto"]')].filter((e) => /（停止中）$/.test(e.textContent) && e.getBoundingClientRect().width > 0).map((e) => {
+      let fill = e, seen = 1;
+      for (let x = e; x; x = x.parentElement) seen *= Number(getComputedStyle(x).opacity);
+      while (rgb(getComputedStyle(fill).backgroundColor).a === 0) fill = fill.parentElement;
+      const [a, b] = [rgb(getComputedStyle(e).color).c, rgb(getComputedStyle(fill).backgroundColor).c].map(lum).sort((x, y) => y - x);
+      return { label: e.textContent, fill: getComputedStyle(fill).backgroundColor, contrast: seen < 1 ? 0 : (a + 0.05) / (b + 0.05) };
+    });
+  });
   test('AI を止めている間は、どの機能を押しても外への通信が 0 件。止めていることが、押す前に分かる', {}, async (p) => {
     for (const kind of Object.keys(START)) {
       await START[kind](p);
       await p.getByText(OFF).filter({ visible: true }).first().waitFor();
-      assert.ok((await p.evaluate(() => document.body.innerText)).includes('停止中'), `${kind}: 押す前に分かる札が無い`);
+      const text = await p.evaluate(() => document.body.innerText);
+      assert.ok(text.includes('停止中'), `${kind}: 押す前に分かる札が無い`);
+      assert.doesNotMatch(text, /1回\s*\d|残り\s*\d+\s*コイン|残\d+）/, `${kind}: 使えないのに、使うコインの数が出ている`);
+      for (const b of await paused(p)) assert.ok(b.fill !== 'rgb(232, 131, 60)' && b.contrast >= 4.5, `${kind}: 止めているのに、押せるときの見た目か、読みにくい ${JSON.stringify(b)}`);
       await settle(p);
       assert.equal(await p.locator('dialog').count(), 0, `${kind}: 使えないのに確認が出た`);
       assert.equal(await p.ls('coins'), '30', `${kind}: コインが減った`);
