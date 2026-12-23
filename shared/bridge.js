@@ -123,7 +123,7 @@ document.documentElement.classList.add('js');
   /* ---- 日本語の改行制御(BudouX)----
      word-break:auto-phrase はChrome限定のため、Safari等でも
      文節単位で折り返すよう、テキストに改行機会(ZWSP)を挿入する。 ---- */
-  const BX_SELECTOR = 'h1,h2,h3,p,q,blockquote,.stmt,.pull,.hero-h,.hero-sub,.sec-h,.card-t,.path-t,.way-t,.story-t,.road-t,.tf-t,.tl-t,.mani-line,.mani-final,.closing-h,.princ-jp,.pj .t,.prod-name,.prod-jp,.j-t,.proj-name,.drawer-item .t,.walk-card .t,.story-q,.belief-t,.story-after,.branch-cap,.founder-q,.info-row .v,.pub-t,.pub-m';
+  const BX_SELECTOR = 'h1,h2,h3,p,q,blockquote,.stmt,.pull,.hero-h,.hero-sub,.sec-h,.card-t,.path-t,.way-t,.story-t,.road-t,.tf-t,.tl-t,.mani-line,.mani-final,.closing-h,.princ-jp,.pj .t,.prod-name,.prod-jp,.j-t,.proj-name,.drawer-item .t,.walk-card .t,.story-q,.belief-t,.story-after,.branch-cap,.founder-q,.info-row .v,.pub-t,.pub-m,.item-t,.item-for,.pick .who,.pick .nm,.pick .d,.it-in a';
   let bxParser = null;
   const applyBudoux = (root) => {
     if (!bxParser) return;

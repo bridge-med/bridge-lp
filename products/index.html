@@ -46,7 +46,7 @@
 .find-q .clr:hover{color:var(--ink)}
 .find-q .clr:focus-visible{outline:2px solid var(--blue);outline-offset:-4px}
 .find-more{display:flex;flex-wrap:wrap;gap:10px}
-.find-q[hidden],.find-more[hidden],.find-bar[hidden]{display:none!important}
+.find.off .find-q,.find.off .find-more,.find.off .tag-row,.find.off .find-bar{display:none!important}   /* find.js が読めないとき。動かない窓を見せない */
 .find-s{position:relative;display:inline-flex}
 .find-s select{appearance:none;-webkit-appearance:none;min-height:48px;max-width:100%;padding:0 36px 0 14px;border:1px solid var(--ink-3);border-radius:4px;background:var(--card);color:var(--ink);font:500 13.5px/1.4 var(--sans);cursor:pointer}
 .find-s::after{content:'';position:absolute;right:15px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:rotate(45deg);pointer-events:none}
@@ -71,6 +71,7 @@
   .find.typed .find-bar{order:1}   /* 打っているあいだは、件数を窓のすぐ下に(画面のキーボードで隠れない) */
   .find.typed .find-more{order:2}
   .find.typed .tag-row{order:3}
+  .find.typed:not(.narrow) .tag-row{display:none}   /* 言葉で探しているあいだは、結果を最初の画面に入れる(用途を選んでいるときは、外せるように見せたまま) */
 }
 
 /* ===== はじめに見る4点(写しの下に、誰向け・名前・できること・費用) ===== */
@@ -142,8 +143,17 @@
 .item-name small{font:500 10.5px/1 var(--en);letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-3)}
 .item-t{font-size:13.5px;line-height:1.9;color:var(--ink-2)}
 .item-for{font-size:12px;line-height:1.7;color:var(--ink-3)}
-.item .facts{margin-top:2px}
-.item .facts li{white-space:normal;line-height:1.4} /* 狭い行では折り返す(360px 以下で横スクロールしていた。qa 2026-10-11) */
+.item .facts{display:block;margin-top:1px;font:500 12px/1.7 var(--sans);color:var(--ink-3)}   /* 一覧では札にしない。28点に同じ札が3〜4枚ずつ並び、押せるものと見分けにくかった(design-system §4) */
+.item .facts li{display:inline;padding:0;border:0;border-radius:0;font:inherit;letter-spacing:0;white-space:normal}
+.item .facts li:not(:last-child)::after{content:'・'}
+.item-t,.item-for,.item .facts,.pick .who,.pick .nm,.pick .d,.it-in a{text-wrap:pretty;word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
+/* 探した言葉に当たる、道具の中の書式・記事 */
+.it-in{display:grid;grid-template-columns:minmax(0,1fr);margin:-4px 0 14px 196px;padding-left:14px;border-left:1px solid var(--line)}
+.it-in p{font:600 12px/1.6 var(--sans);color:var(--ink-3)}
+.it-in ul{list-style:none;display:flex;flex-wrap:wrap;gap:0 24px}
+.it-in a{display:inline-flex;align-items:center;min-height:44px;font:600 14px/1.6 var(--sans);color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.it-in a:hover{color:var(--ink)}
+.it-in a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .item-cta{font:700 12.5px/1.4 var(--sans);letter-spacing:0.02em;color:var(--blue);white-space:nowrap;display:inline-flex;gap:8px;align-items:center;min-height:44px}
 .item-cta .ar{transition:transform .3s var(--ease)}
 @media(max-width:360px){.item-cta{white-space:normal}} /* 書体の幅によって、長い一語が横にはみ出すのを防ぐ */
@@ -154,6 +164,9 @@
   .item-shot{width:104px}
   .item{padding-bottom:0}
   .item-cta{grid-column:2;min-height:0;padding-top:4px;margin-bottom:0}
+  .it{display:flex;flex-direction:column;align-items:stretch}
+  .it-in{order:1;margin:12px 0 8px}
+  .item-guide{order:2;align-self:flex-start}
 }
 /* 0件(§4 Empty: 一文+別の行き先) */
 .find-empty{max-width:var(--max);margin:0 auto;padding:0 var(--pad-x) clamp(40px,6vh,64px);box-sizing:content-box;font-size:14px;line-height:2;color:var(--ink-2)} /* 左右は --pad-x(0件の文が画面の端に触れていた。pm 2026-10-11) */
@@ -175,17 +188,17 @@
   <div class="page-hero-inner">
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Products</span></div>
     <h1 class="ph-h">現場の悩みに、使える道具を</h1>
-    <p class="lead">医療の現場で働く人のための道具、全28点。ほとんどが無料・登録不要で、ブラウザからすぐ使えます。</p>
+    <p class="lead">医療の現場で働く人のための道具、全28点。ほとんどが無料で、登録せずに使えます。</p>
     <div class="find" id="find">
-      <label class="find-q" for="findQ" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="findQ" placeholder="例: 臨時休診、承継、面接" aria-label="道具を言葉で探す" autocomplete="off" enterkeyhint="search"><button type="button" class="clr" id="findClr" aria-label="検索語を消す"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></label>
-      <div class="find-more" id="findMore" hidden>
-        <span class="find-s"><select id="findWho" aria-label="職種で絞る"></select></span>
-        <span class="find-s"><select id="findFee" aria-label="費用と登録で絞る"></select></span>
+      <label class="find-q" for="findQ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="findQ" placeholder="例: 臨時休診、承継、面接" aria-label="道具を言葉で探す" autocomplete="off" enterkeyhint="search"><button type="button" class="clr" id="findClr" aria-label="検索語を消す"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></label>
+      <div class="find-more" id="findMore">
+        <span class="find-s"><select id="findWho" aria-label="職種で絞る"><option value="">すべての職種</option></select></span>
+        <span class="find-s"><select id="findFee" aria-label="費用と登録で絞る"><option value="">すべての費用</option></select></span>
       </div>
-      <div class="tag-row" id="useTags" role="group" aria-label="用途で絞る"></div>
-      <div class="find-bar" id="findBar" hidden><p class="find-n" id="findN"></p><button type="button" id="findAll" hidden>条件を外す</button><button type="button" id="findView" aria-pressed="false">表で比べる</button></div>
+      <div class="tag-row" id="useTags" role="group" aria-label="用途で絞る"><button type="button" class="tag" data-use="all" aria-pressed="true">すべて</button><button type="button" class="tag" data-use="work" aria-pressed="false">業務</button><button type="button" class="tag" data-use="manage" aria-pressed="false">経営・管理</button><button type="button" class="tag" data-use="learn" aria-pressed="false">経営を学ぶ</button><button type="button" class="tag" data-use="career" aria-pressed="false">キャリア</button><button type="button" class="tag" data-use="study" aria-pressed="false">学習</button><button type="button" class="tag" data-use="play" aria-pressed="false">試す・作品</button></div>
+      <div class="find-bar" id="findBar"><p class="find-n" id="findN">全28点</p><button type="button" id="findAll" hidden>条件を外す</button><button type="button" id="findView" aria-pressed="false">表で比べる</button></div>
       <p class="sr-only" id="findSay" role="status"></p>
-      <noscript><p class="find-n">言葉と用途での絞り込みには JavaScript が必要です。下の一覧は、そのまま使えます。</p></noscript>
+      <noscript><style>.find-q,.find-more,.tag-row,.find-bar{display:none!important}</style><p class="find-n">言葉と用途での絞り込みには JavaScript が必要です。下の一覧は、そのまま使えます。</p></noscript>
     </div>
   </div>
 </header>
@@ -309,6 +322,7 @@
 
 <footer class="site-footer"></footer>
 <script src="../shared/bridge.js" defer></script>
+<script src="inside.js" defer></script>
 <script src="find.js" defer></script>
 <script defer>
 // ================================================================
@@ -406,6 +420,17 @@ window.addEventListener('DOMContentLoaded', () => {
   const guideOf = p => GUIDE_AT[p.id] || 'guide/' + p.id + '/index.html';
   const ctaOf = p => esc(p.cta) + (p.ext ? ' ↗' : ' <span class="ar" aria-hidden="true">→</span>');
 
+  // 探した言葉に当たる、道具の中の書式・記事(products/inside.js)。3件まで。多いときは、道具の中の検索へ
+  const INSIDE_ALL = { medops: '../medops/templates/index.html?q=', 'manager-starter': '../manager-starter/templates/index.html?q=' };
+  function inRow(p, hits, text) {
+    const d = document.createElement('div');
+    d.className = 'it-in';
+    d.innerHTML = '<p>この中の' + [...new Set(hits.map(h => h.kind))].join('と') + '</p><ul>' +
+      hits.slice(0, 3).map(h => '<li><a href="' + esc(h.u) + '">' + esc(h.t) + '</a></li>').join('') +
+      (hits.length > 3 ? '<li><a href="' + esc(INSIDE_ALL[p.id] + encodeURIComponent(text)) + '">ほか' + (hits.length - 3) + '件も見る</a></li>' : '') + '</ul>';
+    return d;
+  }
+
   // 1行(一覧でも、探した結果でも同じ形。scripts/products-static.mjs の写しも同じ形)
   function row(p) {
     const it = document.createElement('div');
@@ -446,7 +471,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // 探す。言葉があるとき・表で比べるときは、窓のすぐ下に合う順で並べる。用途・職種・費用だけのときは、用途の節のまま数を数え直す
   const F = window.BRIDGE_FIND;
-  if (!F) return; // find.js が読めないときは、一覧をそのまま使える
+  if (!F) { document.getElementById('find').classList.add('off'); return; } // find.js が読めないときは、一覧をそのまま使える
   const $ = id => document.getElementById(id);
   const q = $('findQ'), qWrap = q.closest('.find-q'), tags = $('useTags'), n = $('findN'), who = $('findWho'), fee = $('findFee'), view = $('findView'), all = $('findAll');
   const results = $('results'), resIn = $('resIn'), empty = $('findEmpty');
@@ -454,10 +479,8 @@ window.addEventListener('DOMContentLoaded', () => {
   const FEES = [{ id: 'free', s: '無料・登録なし' }, { id: 'demo', s: 'デモが無料' }, { id: 'paid', s: 'デモは無料・本体は有料' }, { id: 'mail', s: 'メール登録で無料' }];
   let use = 'all', table = false;
   const byId = id => PRODUCTS.find(p => p.id === id);
-  const option = (sel, label, list) => { sel.append(new Option(label, '')); list.forEach(o => sel.append(new Option(o.s, o.id))); };
-  option(who, 'すべての職種', F.WHO);
-  option(fee, 'すべての費用', FEES);
-  qWrap.hidden = false; $('findMore').hidden = false; $('findBar').hidden = false;
+  F.WHO.forEach(o => who.append(new Option(o.s, o.id)));
+  FEES.forEach(o => fee.append(new Option(o.s, o.id)));
 
   const feeFacts = p => (p.facts || []).filter(f => /無料|¥|登録/.test(f)), otherFacts = p => (p.facts || []).filter(f => !/無料|¥|登録/.test(f));
   const tableOf = list => '<div class="cmp-wrap" tabindex="0" role="region" aria-label="道具を比べる表"><table class="cmp"><thead><tr><th scope="col">道具</th><th scope="col">できること</th><th scope="col">向いている人</th><th scope="col">分かること・できるもの</th><th scope="col">費用と登録</th><th scope="col">保存・時間など</th></tr></thead><tbody>' +
@@ -473,10 +496,11 @@ window.addEventListener('DOMContentLoaded', () => {
     const text = mid ? q.value.replace(/[a-zａ-ｚ]+$/i, '') : q.value;   // 途中のローマ字(きゅうsh)は数えない
     const typed = F.words(text).length > 0;
     const pass = p => (use === 'all' || p.use === use) && (!who.value || F.META[p.id].who.includes(who.value)) && (!fee.value || F.feeOf(p) === fee.value);
-    const found = F.search(PRODUCTS, USES, text);
+    const found = F.searchAll(PRODUCTS, USES, window.BRIDGE_INSIDE, text);
     const list = found.ids.map(byId).filter(pass);
     if (mid && typed && !list.length) return;   // 途中では「ありません」と言わない
     q.closest('.find').classList.toggle('typed', typed);
+    q.closest('.find').classList.toggle('narrow', use !== 'all');
     const filtering = typed || use !== 'all' || !!who.value || !!fee.value;
     const flat = (typed || table) && list.length > 0;
     qWrap.classList.toggle('has', q.value !== '');
@@ -485,7 +509,7 @@ window.addEventListener('DOMContentLoaded', () => {
     results.hidden = !flat;
     resIn.textContent = '';
     if (flat && table) resIn.innerHTML = tableOf(list);
-    else if (flat) { const box = document.createElement('div'); box.className = 'items'; box.append(...list.map(row)); resIn.append(box); }
+    else if (flat) { const box = document.createElement('div'); box.className = 'items'; box.append(...list.map(p => { const it = row(p), hits = typed && found.inside[p.id]; if (hits) it.append(inRow(p, hits, text.trim())); return it; })); resIn.append(box); }
     if (flat && typed && list.length <= 3) {   // 少ないときだけ、あわせて使う道具を添える
       const rel = [...new Set(list.flatMap(p => F.META[p.id].rel))].filter(id => !list.some(p => p.id === id)).slice(0, 3).map(byId);
       if (rel.length) { const d = document.createElement('p'); d.className = 'res-rel'; d.innerHTML = 'あわせて使う道具<br>' + rel.map(p => '<a href="' + esc(p.href) + '"' + (p.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(p.name) + (p.ext ? ' ↗' : '') + '</a>').join(''); resIn.append(d); }
@@ -506,8 +530,9 @@ window.addEventListener('DOMContentLoaded', () => {
       $('emptyFree').hidden = !more; $('emptyEx').hidden = !typed || !!more;
     }
     all.hidden = !filtering;
-    view.setAttribute('aria-pressed', String(table)); view.textContent = table ? '一覧に戻す' : '表で比べる'; view.hidden = !list.length;
-    n.textContent = !filtering ? '全' + PRODUCTS.length + '点' : !list.length ? '条件に合う道具はありません' : (found.partial ? 'すべての語に合う道具はありません。一部が合うもの ' : '条件に合う道具 ') + list.length + '点';
+    view.setAttribute('aria-pressed', String(table)); view.textContent = table ? '一覧に戻す' : '表で比べる'; view.hidden = !table && list.length < 2;   // 1点だけなら、比べる相手がない
+   
+    n.textContent = !filtering ? '全' + PRODUCTS.length + '点' : !list.length ? '条件に合う道具はありません' : (found.partial ? 'すべての語に合う道具はありません。一部が合うもの ' : '条件に合う道具 ') + list.length + '点' + (() => { const k = typed ? list.reduce((a, p) => a + (found.inside[p.id] || []).length, 0) : 0; const kinds = [...new Set(list.flatMap(p => (found.inside[p.id] || []).map(h => h.kind)))]; return k ? '・中の' + kinds.join('と') + ' ' + k + '件' : ''; })();
     say(n.textContent);
   }
 
@@ -531,12 +556,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   function reset() { q.value = ''; who.value = ''; fee.value = ''; use = 'all'; table = false; press(); apply(); save(); }
 
-  [{ id: 'all', s: 'すべて' }].concat(USES).forEach(u => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tag'; b.dataset.use = u.id; b.textContent = u.s;
-    b.addEventListener('click', () => { use = u.id; press(); apply(); save(); });
-    tags.appendChild(b);
-  });
+  tags.querySelectorAll('.tag').forEach(b => b.addEventListener('click', () => { use = b.dataset.use; press(); apply(); save(); }));   // 並びと語は USES と同じ(products-find.test が照合)
   // 変換の途中(かなのまま)でも、読みで当たれば出す。URL へ写すのは確定してから
   q.addEventListener('compositionstart', () => { mid = true; });
   q.addEventListener('compositionend', () => { mid = false; apply(); save(); });
