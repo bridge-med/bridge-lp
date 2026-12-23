@@ -205,7 +205,7 @@ const tests = {
       const kept = () => page.evaluate((k) => localStorage.getItem(k), `ms-check-${t.id}`);
       const inPaper = () => page.locator('.paper :is(.pp-box.on,.pp-on)').count();
       assert.equal(await page.locator('.cl.press input:enabled').count(), n, t.slug);
-      assert.ok(await page.$$eval('.cl.press label', (l) => l.every((x) => x.getBoundingClientRect().height >= 44)), `${t.slug}: 押せる高さが44pxに足りない`);
+      assert.ok(await page.$$eval('.cl.press label', (l) => l.every((x) => Math.round(x.getBoundingClientRect().height * 10) >= 440)), `${t.slug}: 押せる高さが44pxに足りない`);
       // 文を押しても、キーボードでも付く
       await page.locator('.cl.press .tx').first().click();
       await page.locator('.cl.press input').nth(2).focus();

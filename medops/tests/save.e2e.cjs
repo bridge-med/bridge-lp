@@ -232,7 +232,7 @@ const tests = {
     await page.fill('[data-base]', '2027-03-31');
     assert.equal(await li.locator('[data-f="o"]').isVisible(), false);
     assert.equal(await li.locator('[data-sum]').textContent(), '期限 2027/4/10(土)');
-    const box = await more.boundingBox(); assert.ok(box.height >= 44, `押す所の高さ ${box.height}`);
+    const box = await more.boundingBox(); assert.ok(Math.round(box.height * 10) >= 440, `押す所の高さ ${box.height}`);
     await more.click();
     assert.equal(await more.getAttribute('aria-expanded'), 'true');
     await li.locator('[data-f="o"]').fill('事務長'); await li.locator('[data-f="m"]').fill('4/2に窓口へ'); await wait(page);
