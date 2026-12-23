@@ -54,7 +54,8 @@
 
   /* ---------- 診断ロジック(engine.js。テストは tests/) ---------- */
 
-  const computeResult = (answers) => MOYA_ENGINE.computeResult(answers, MOYA_TYPE_ORDER);
+  const OFFERS = MOYA_ENGINE.countOffers(MOYA_QUESTIONS, MOYA_TYPE_ORDER);
+  const computeResult = (answers) => MOYA_ENGINE.computeResult(answers, MOYA_TYPE_ORDER, OFFERS);
 
   /* ---------- ユーティリティ ---------- */
 
@@ -242,15 +243,14 @@
     const result = computeResult(state.answers);
     const type = MOYA_TYPES[result.primaryId];
 
-    const maxScore = Math.max(1, ...Object.values(result.scores));
     const bars = MOYA_TYPE_ORDER.map((id) => {
       const t = MOYA_TYPES[id];
       const isTop = id === result.primaryId || id === result.secondaryId;
       return `
       <div class="score-row${isTop ? ' is-top' : ''}">
         <span class="score-name">${esc(t.name)}</span>
-        <span class="score-bar"><i style="width:${(result.scores[id] / maxScore) * 100}%"></i></span>
-        <span class="score-num">${result.scores[id]}</span>
+        <span class="score-bar"><i style="width:${(result.scores[id] / OFFERS[id]) * 100}%"></i></span>
+        <span class="score-num">${result.scores[id]}<small>/${OFFERS[id]}</small></span>
       </div>`;
     }).join('');
 
@@ -262,7 +262,8 @@
         <p class="sec-text">${esc(compositeSecond.description)}</p>
       </div>` : '';
 
-    const primaryLabel = result.isComposite ? `(特に強く出ている「${esc(type.name)}」より)` : '';
+    const also = result.alsoId ? MOYA_TYPES[result.alsoId] : null;
+    const primaryLabel = also ? `「${esc(also.name)}」も、ほぼ同じ強さで出ています。` : result.isComposite ? `(特に強く出ている「${esc(type.name)}」より)` : '';
 
     return `
     <section class="screen screen-result">
@@ -308,6 +309,7 @@
 
       <div class="card result-sec">
         <h3>回答の傾向</h3>
+        <p class="sec-text">選んだ回数/選べた回数です。答えの選択肢に出てくる回数が型によって違うため、割合で比べています。</p>
         <div class="score-chart">${bars}</div>
       </div>
 

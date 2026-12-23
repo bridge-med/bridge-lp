@@ -49,6 +49,16 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
     await full(false);
     await page.click('#submit-add');
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('ittan-horyu:v1') || '{"items":[]}').items.length === 1, null, { timeout: 5000 });
+    // 使い始めの月に、記録のない先月と比べて「多く見送れた」と言わない
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('ittan-horyu:v1'));
+      Object.assign(d.items[0], { status: 'skipped', decidedAt: new Date().toISOString() });
+      localStorage.setItem('ittan-horyu:v1', JSON.stringify(d));
+    });
+    await page.reload();
+    await page.click('[data-tab="monthly"]');
+    assert.match(await page.textContent('body'), /¥12,000/);
+    assert.doesNotMatch(await page.textContent('body'), /先月/);
     await page.evaluate(() => localStorage.setItem('ittan-horyu:v1', '{broken'));
     await page.reload();
     assert.equal(await page.evaluate(() => localStorage.getItem('ittan-horyu:v1:bak')), '{broken', '読めない内容は控える');

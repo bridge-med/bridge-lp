@@ -376,6 +376,7 @@ a { color: inherit; text-decoration: none; }
 
 /* 回答傾向チャート */
 .score-chart { display: flex; flex-direction: column; gap: 8px; }
+.sec-text + .score-chart { margin-top: 10px; }
 .score-row {
   display: grid;
   grid-template-columns: 8.5em 1fr 1.5em;
@@ -397,6 +398,7 @@ a { color: inherit; text-decoration: none; }
   opacity: 0.35;
 }
 .score-num { font: 700 12px/1 var(--en); color: var(--ink-3); text-align: right; }
+.score-num small { font-weight: 500; font-size: 11px; }
 /* あなたの型 = 到達 = 砂 */
 .score-row.is-top .score-name { color: var(--navy); font-weight: 800; }
 .score-row.is-top .score-bar i { background: var(--sand); opacity: 1; }

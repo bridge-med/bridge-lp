@@ -211,6 +211,8 @@ input, select, textarea { font-family: inherit; font-size: .84375rem; color: var
 /* ---- テーブル ---- */
 .tbl-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .78125rem; }
+/* 列の多い表は、せまい画面で1文字ずつ折れないようにし、枠の中で横に送る */
+@media (max-width: 640px) { #idea-list table { min-width: 640px; } #idea-list td .tag { white-space: nowrap; } }
 th { font: 600 .75rem/1.4 var(--en); letter-spacing: 0.06em; color: var(--ink-3); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th.jp { font-family: var(--sans); letter-spacing: 0.02em; }
 td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }

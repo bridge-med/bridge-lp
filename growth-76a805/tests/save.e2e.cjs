@@ -76,6 +76,18 @@ async function writeLog(page, title) {
   assert.equal((await stored(page)).revenue.length, rev);
   await page.fill('#r-product', '');
 
+  // 読み込んだ台帳の URL が http(s) でなければ、押せるリンクにしない
+  await page.evaluate((k) => {
+    const s = JSON.parse(localStorage.getItem(k));
+    Object.assign(s.content[0], { publishUrl: 'javascript:document.title="x"', monetizationLink: 'https://example.com/' });
+    localStorage.setItem(k, JSON.stringify(s));
+  }, KEY);
+  await page.goto(URL_ + '#content');
+  await page.reload();
+  await page.waitForFunction(() => document.body.innerText.includes('javascript:document.title'));
+  assert.equal(await page.locator('a[href^="javascript" i]').count(), 0);
+  assert.equal(await page.locator('a[href="https://example.com/"]').count(), 1);
+
   // 2つのタブ
   const other = await ctx.newPage();
   other.on('pageerror', (e) => errors.push(e.message));

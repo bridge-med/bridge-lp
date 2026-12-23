@@ -49,6 +49,16 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
     // 途中の記録があるときは、続きが主ボタン
     await page.reload();
     assert.match(await page.getAttribute('.btn-primary', 'data-action'), /resume/);
+    // 偏りのない答えのとき、判定した型を 0 と並べず、理由を書く。確認リストは A4 1枚に収まる
+    await page.click('[data-action="resume"]');
+    for (let i = await page.evaluate(() => Number(document.querySelector('.quiz-count').textContent.match(/\d+/)[0]) - 1); i < 10; i++) await page.click(`.choice >> nth=${i % 4}`);
+    assert.match(await page.textContent('.result-type'), /バランサー型/);
+    assert.match(await page.textContent('#app'), /1つの型に偏りませんでした/);
+    assert.ok(!(await page.locator('.score-num').allTextContents()).includes('0'));
+    if ((process.env.BROWSER || 'chromium') === 'chromium') {
+      const pdf = (await page.pdf({ format: 'A4', preferCSSPageSize: true })).toString('latin1');
+      assert.equal((pdf.match(/\/Type\s*\/Page\b(?!s)/g) || []).length, 1);
+    }
     assert.deepEqual(errors, []);
     console.log('ok: pmi-quest');
   } finally {

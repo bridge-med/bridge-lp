@@ -364,7 +364,7 @@
       (Store.unsaved ? '<div class="privacy" role="alert"><div><b>この端末に保存できていません。</b>この画面を閉じると下書きは消えます。使う文はコピーしてください。</div></div>' : '') +
       h.suggestions.map(function (s) { return suggestionCard(h, s); }).join('') +
       (h.relationship === '患者・ご家族' ? '<div class="privacy"><div>病状や診療の内容に触れる返信は、担当者と院内の決まりを確認してから送ってください。</div></div>' : '') +
-      (Service.plainEnding(h) ? '<p class="center mini-note" role="status">「伝えたいこと」の文末はそのままです。「です・ます」にするか確かめてください。</p>' : '') +
+      (Service.plainEnding(h) ? '<p class="center mini-note" role="status">言い切りのまま残した文があります。「です・ます」にするか確かめてください。<br>' + esc(Service.plainSentences(h).join(' ')) + '</p>' : '') +
       '<p class="center faint mini-note">文面は決まった型に当てはめて作っています。意図どおりか読み返してください。</p>' +
       '<p class="center"><button type="button" class="text-btn" id="del-item">この下書きを削除</button></p>';
     wrap.querySelector('#del-item').addEventListener('click', function () {
@@ -467,7 +467,7 @@
     var h = currentId ? Store.getHistory(currentId) : null;
     if (!h) { navigate('home'); return el('<div></div>'); }
     var text = h.selectedText || (h.suggestions[0] && h.suggestions[0].text) || '';
-    var risk = h.riskCheck || Service.assessRisk(reqFromHistory(h));
+    var risk = Service.usingRemote && h.riskCheck ? h.riskCheck : Service.assessRisk(reqFromHistory(h));
 
     var wrap = el('<div class="fade-in"></div>');
     wrap.innerHTML =
@@ -476,11 +476,12 @@
         '<div class="sub">送信前に、もう一度だけ確認しましょう。</div></div>' +
         '<div class="logo-dot">' + mascot(30, 'worry') + '</div></header>' +
 
-      '<h2 class="section">この文章の印象</h2>' +
+      '<h2 class="section">選んだトーンの目安</h2>' +
       '<div class="card risk">' +
         riskRow('冷たさ', risk.coldness, 'cold') +
         riskRow('圧', risk.pressure, 'press') +
         riskRow('長さ', risk.length, 'len') +
+        (Service.usingRemote ? '' : '<p class="faint mini-note">トーンと長さの設定から出しています。文章の中身は判定していません。</p>') +
       '</div>' +
       '<div class="buddy-wrap">' + buddyBubble(risk.comment, riskFace(risk)) + '</div>' +
 

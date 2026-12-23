@@ -95,6 +95,21 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
     await full(false);
     await page.fill('#f-_signer', '最後の肩書');
     assert.equal((await stored()).common.facility, '別のタブで直した医院');
+    // 長い施設名は、空白のところでだけ折り返す(名前の途中で切らない)
+    await page.goto(url);
+    await page.click('.type-card >> nth=6');
+    await page.fill('#f-title', '駐車場工事のお知らせ');
+    await page.fill('#f-body', '第2駐車場をご利用いただけません。');
+    await page.fill('#f-_facility', '医療法人架空会 架空まち整形外科リハビリテーションクリニック');
+    await page.click('#form-fields ~ * button[type="submit"], button[type="submit"] >> nth=-1');
+    await page.waitForSelector('.poster-foot', { state: 'attached' });
+    const rects = await page.evaluate(() => {
+      const node = document.querySelector('.poster-foot span').firstChild;
+      const i = node.data.indexOf('架空まち');
+      const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 4);
+      return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+    });
+    assert.equal(rects, 1, '施設の名前が途中で折り返している');
     assert.deepEqual(errors, []);
     console.log('ok: keiji');
   } finally {

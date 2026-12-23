@@ -104,6 +104,34 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
     assert.deepEqual(Object.keys(got.sel).sort(), [ids[1], ids[2], ids[3]].sort(), '外した項目は外れ、両方の印が残る');
     assert.deepEqual(got.custom.map((c) => c.label).sort(), ['こちらで足した作業', '別のタブで足した作業'].sort());
     await fresh.close();
+    // 選んでいない頻度や時間を、こちらで決めて合計や紙に載せない
+    const first = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    await first.route(/^https:\/\//, (r) => r.abort());
+    const p = await first.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    await p.goto(url);
+    await p.click('#intro-start');
+    await p.click('.dept-item >> nth=0');
+    await row(p, 0);
+    await row(p, 1);
+    const paper = () => p.evaluate(() => document.getElementById('sheet').textContent);
+    await p.click('#check-result');
+    assert.doesNotMatch(await p.innerText('#result-stmt'), /時間/);
+    assert.match(await paper(), /見直せそうな手作業: 2件/);
+    assert.doesNotMatch(await paper(), /月およそ/);
+    await p.goBack();
+    await p.click('#task-list [data-f="w1"] >> nth=0');
+    await p.click('#task-list [data-m="m30"] >> nth=0');
+    const tops = await p.$$eval('#task-list .chips >> nth=0 >> .chip', (els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    assert.equal(new Set(tops).size, 1, '4つの選択肢が1段に並ぶ');
+    await p.click('#check-result');
+    assert.match(await p.innerText('#result-stmt'), /月およそ2時間/);
+    assert.match(await p.innerText('#result-unset'), /1件は頻度か時間が未選択/);
+    assert.match(await paper(), /2件、月およそ2時間\(入力にもとづく目安。時間が未選択の1件は含まない\)/);
+    await p.reload();
+    await p.click('#intro-continue');
+    assert.equal(await p.locator('#task-list [data-toggle][aria-expanded="true"]').count(), 2, '頻度を選んでいない印も残る');
+    await first.close();
     assert.deepEqual(errors, []);
     console.log('ok: nidodema');
   } finally {

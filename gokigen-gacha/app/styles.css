@@ -845,6 +845,7 @@ button:active { transform: scale(0.985); }
 .setting-row .lbl { font-size: var(--fs-md); font-weight: 700; flex: 1; }
 .setting-row .lbl small { display: block; font-size: var(--fs-xs); color: var(--cocoa-soft); font-weight: 500; }
 .setting-row.danger .lbl { color: var(--danger); }
+.setting-note { margin: 0; padding: 4px 16px 14px; font-size: var(--fs-xs); line-height: 1.7; color: var(--cocoa-soft); }
 
 .toggle {
   width: 52px; height: 30px; flex: none;
@@ -910,7 +911,7 @@ button:active { transform: scale(0.985); }
   gap: 3px;
   font-size: 0.66rem;
   font-weight: 700;
-  color: var(--cocoa-faint);
+  color: var(--cocoa-soft);
   position: relative;
 }
 .tab-btn svg { width: 23px; height: 23px; position: relative; z-index: 1; }

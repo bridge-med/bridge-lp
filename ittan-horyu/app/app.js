@@ -317,7 +317,7 @@
         '<textarea id="f-memo" class="textarea" placeholder="どこで見つけた？なぜ気になった？">' + esc(draft.memo) + '</textarea></div>' +
 
       '<button class="btn btn-primary" id="submit-add">🫧 保留する</button>' +
-      '<p class="center faint" style="margin-top:12px;font-size:12px">登録すると、選んだ期間だけ寝かせます。</p>';
+      '<p class="center faint" style="margin-top:12px;font-size:12px">登録すると、選んだ期間だけ寝かせます。<br>iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。待つあいだに一度開くか、ホーム画面に追加して、そこから使ってください。</p>';
 
     // 入力の保持
     wrap.querySelector('#f-name').addEventListener('input', function (e) { draft.name = e.target.value; });
@@ -475,7 +475,8 @@
     var maxCat = cats.reduce(function (m, x) { return Math.max(m, x.v); }, 0);
 
     var diffText;
-    if (monthOffset !== 0) diffText = '';
+    // 先月の見送りがないときは比べない(使い始めの月に「先月より多い」と出さない)
+    if (monthOffset !== 0 || !sum.savedPrevMonth) diffText = '';
     else if (sum.diff > 0) diffText = '先月より ¥' + yen(sum.diff) + ' 多く見送れた。';
     else if (sum.diff < 0) diffText = '先月より ¥' + yen(-sum.diff) + ' 少なめ。マイペースでいこう。';
     else diffText = '先月と同じペース。';

@@ -244,7 +244,7 @@ export const paperHtml = (t) => {
 
   const cols = of('cols')[0];
   if (cols) {
-    body.push(`<table class="pp-grid" style="--rh:${s.rh || 3.65}em"><colgroup><col style="width:3%">${s.w.map((w) => `<col style="width:${w * 0.97}%">`).join('')}</colgroup>
+    body.push(`<table class="pp-grid" style="--rh:${s.rh || 3.4}em"><colgroup><col style="width:3%">${s.w.map((w) => `<col style="width:${w * 0.97}%">`).join('')}</colgroup>
       <thead><tr><th></th>${cols.items.map((i) => `<th>${label(i)}${hint(i)}</th>`).join('')}</tr></thead>
       <tbody>${Array.from({ length: s.rows }, (_, n) => `<tr><td>${n + 1}</td>${'<td></td>'.repeat(cols.items.length)}</tr>`).join('')}</tbody></table>`);
   }
@@ -261,7 +261,7 @@ export const paperHtml = (t) => {
       ${s.markSum ? `<tbody><tr class="pp-sum"><td>${esc(s.markSum)}</td>${'<td></td>'.repeat(extra)}</tr></tbody>` : ''}</table>`);
   }
   for (const g of groups) {
-    if (g.as === 'ask') body.push(`<div class="pp-ask"><h3>${esc(g.title)}</h3>${g.items.map((i) => `<p>${esc(i.t)}</p>${blank(2.7)}`).join('')}</div>`);
+    if (g.as === 'ask') body.push(`<div class="pp-ask"><h3>${esc(g.title)}</h3>${g.items.map((i) => `<p>${esc(i.t)}</p>${blank(2.4)}`).join('')}</div>`);
     if (g.as === 'write') body.push(`<div class="pp-write">${of('ask').length ? `<h3>${esc(g.title)}</h3>` : ''}${g.items.map((i) => `<h4>${label(i)}${hint(i)}</h4>${blank((s.lines || 1.6) * 1.9)}`).join('')}</div>`);
     if (!g.as) body.push(`<div class="pp-list"><h3>${esc(g.title)}</h3><ul>${g.items.map((i) => `<li>${esc(i.t)}${hint(i)}</li>`).join('')}</ul></div>`);
   }

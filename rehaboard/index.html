@@ -33,9 +33,11 @@
 .rb-from img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:3px}
 .rb-from figcaption{font:500 11.5px/1.8 var(--sans-jp);color:var(--ink-3);margin-top:8px}
 .rb-sub{margin-top:30px}
+.buy .buy-note{text-align:left;font-size:12px;line-height:1.9} /* 購入の条件は、長い文なので左から読ませる(文は変えない) */
 .rb-note{margin-top:22px}
-.rb-cmp{width:100%;border-collapse:collapse;margin-top:26px;font:500 15px/1.8 var(--sans-jp);color:var(--ink-2)}
-.rb-cmp th,.rb-cmp td{padding:14px 16px 14px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.rb-cmp{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:26px;font:500 15px/1.8 var(--sans-jp);color:var(--ink-2)}
+.rb-cmp th,.rb-cmp td{padding:14px 16px 14px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.rb-cmp thead th:first-child{width:24%}
 .rb-cmp thead th{border-top:none;font-weight:700;color:var(--ink)}
 .rb-cmp tbody th{width:24%;font-weight:700;color:var(--ink)}
 .rb-cmp td{width:38%}
