@@ -36,7 +36,7 @@ const PARTS = ['.logo', '#h1', '.mobile-deck', '.lead', '.copy .eyebrow', '.cta'
       if (!box.some(([s, r]) => s === '.cta' && r.y + r.height <= height)) bad.push(`${mode} ${width}×${height} 主ボタンが最初の画面にない`);
       const at = s => (box.find(([t]) => t === s) || [])[1], lead = at('.lead'), cta = at('.cta'), more = at('.town-principles');
       if (width > 920 && lead && cta && cta.y - (lead.y + lead.height) < 16) bad.push(`${mode} ${width}×${height} 導入文と主ボタンの間が狭い`);
-      if (mode !== '外の書体なし' && (!more || more.y + more.height > height)) bad.push(`${mode} ${width}×${height} 「BRIDGEを探索する」が最初の画面に入らない`);
+      if (mode !== '外の書体なし' && (!more || more.y + more.height > height)) bad.push(`${mode} ${width}×${height} 「使える道具を探す」が最初の画面に入らない`);
       if (mode === 'WebGLなし' && width !== 1024 && width !== 1920 && width !== 1440) for (const id of await p.$$eval('.hit', l => l.map(a => a.dataset.id))) {
         const r = await p.locator(`.hit[data-id="${id}"]`).boundingBox();
         await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(250);
