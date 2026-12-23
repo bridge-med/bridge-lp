@@ -174,7 +174,7 @@ img,svg{display:block;max-width:100%}
 .lp-sec p{font:500 15px/1.95 var(--sans-jp);color:var(--ink-2);max-width:44em}
 .lp-sec p+p{margin-top:12px}
 .lp-sec .lp-use{font-size:13px;line-height:1.9;color:var(--ink-3)}
-.lp-lead,.lp-use,.lp-sec p,.lp-sec li{word-break:auto-phrase;line-break:strict;overflow-wrap:break-word;text-wrap:pretty}
+.lp-lead,.lp-use,.lp-sec p,.lp-sec li,.lp-sec dd,.lp-sec th,.lp-sec td,.lp-more summary{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere;text-wrap:pretty} /* anywhere: 句の途中で折らない指定でも、狭い幅で段や表を押し広げない */
 .lp-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(var(--side,420px),48%));gap:clamp(28px,5vw,72px);align-items:start}
 .lp-more{border-bottom:1px solid var(--line)}
 .lp-more:first-of-type{border-top:1px solid var(--line)}
@@ -195,7 +195,7 @@ img,svg{display:block;max-width:100%}
   .lp-sec{padding:60px var(--pad-x)}
   .lp-pair{grid-template-columns:minmax(0,1fr)}
 }
-@media print{.lp-more>div{display:block}}
+@media print{.lp-more::details-content{content-visibility:visible;block-size:auto}} /* 紙では、閉じた注記も出す */
 
 /* sections */
 section{padding:120px var(--pad-x);position:relative}
