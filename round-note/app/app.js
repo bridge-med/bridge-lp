@@ -500,7 +500,7 @@
   }
   function viewData() {
     var h = '<div class="site-head"><a class="back" href="#/">拠点の一覧</a><h1>データ</h1>' +
-      '<p class="sub">記録はこの端末のブラウザにだけ保存され、送信されません。ブラウザのデータを消すと失われます。Safari などは、しばらく開かないサイトの保存内容を消すことがあるので、ときどき書き出してください。</p></div>';
+      '<p class="sub">記録はこの端末のブラウザにだけ保存され、送信されません。ブラウザのデータを消すと失われます。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。間が空くときは、控えを書き出しておいてください。</p></div>';
     h += '<section><h2>書き出し</h2><p class="sub">拠点 ' + D().facilities.length + '件、記録 ' + D().items.length + '件</p>' +
       '<div class="actions">' + btn('export-json', 'バックアップ(JSON)', 'btn small') + btn('export-csv', '一覧(CSV・Excel用)', 'btn small ghost') + '</div></section>';
     if (store.sample) {

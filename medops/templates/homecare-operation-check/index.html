@@ -39,7 +39,7 @@
       <a href="../../guide/index.html">使い方</a>
     </nav>
     <form class="mo-search-form" data-search action="../../templates/index.html" method="get" role="search">
-    <input type="search" name="q" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="hSearch">
+    <input type="search" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="hSearch">
     <button type="submit" aria-label="検索する"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   </form>
     <button class="mo-theme" id="moTheme" aria-label="ライト/ダークモード切り替え"><svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -47,7 +47,7 @@
   </div>
   <nav class="mo-drawer" aria-label="モバイルメニュー">
     <form class="mo-search-form" data-search action="../../templates/index.html" method="get" role="search">
-    <input type="search" name="q" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="dSearch">
+    <input type="search" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="dSearch">
     <button type="submit" aria-label="検索する"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   </form>
     <a href="../../templates/index.html">書式</a>
@@ -341,7 +341,7 @@
     <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-retry hidden>もう一度保存する</button><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
   </div>
   <p class="sheet-move"><button type="button" class="btn-text" data-export>控えを書き出す</button><label class="btn-text sheet-file">控えを読み込む<input type="file" accept=".json,application/json" data-import></label><span>別の端末へ移すときや、手元に残すときに使います</span></p>
-  <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
+  <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。間が空くときは、控えを書き出しておいてください。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>
 <script type="application/json" id="sheetModel">{"id":"homecare-operation-check","title":"訪問診療の運用点検表","baseLabel":"点検した日","blocks":[{"type":"fields","title":"前提","items":[{"k":"area","t":"訪問の範囲と、端から端までの移動時間","note":""},{"k":"members","t":"訪問する医師・看護師・相談員と、夜間の当番","note":""}]},{"type":"checks","title":"夜間・休日","items":[{"k":"call","t":"患者に渡している番号へ実際にかけ、何回目で誰が出るかを確かめる","when":"点検の日","d":0,"who":"事務長"},{"k":"second","t":"当番が出られないときの2人目が、当番表に書いてある","when":"点検の日","d":0,"who":"院長"},{"k":"list","t":"当番が、カルテを開けなくても患者の住所・主な病名・連絡先・方針を見られる","when":"点検の日","d":0,"who":"看護"},{"k":"death","t":"自宅で亡くなったときの連絡の順番と、診断書を書く医師が決まっている","when":"1週間以内(目安)","d":7,"who":"院長"}]},{"type":"checks","title":"患者ごとの情報","items":[{"k":"plan","t":"急変したときの希望(入院するか、どこへ、誰に連絡するか)が、更新日付きで書いてある","when":"1週間以内(目安)","d":7,"who":"医師、看護"},{"k":"consent","t":"同意書・計画書の医師名と日付が、いまの担当と合っている","when":"1か月以内(目安)","m":1,"who":"医事"},{"k":"partners","t":"訪問看護・薬局・ケアマネジャーの連絡先と、連絡の手段が最新","when":"1か月以内(目安)","m":1,"who":"相談員"},{"k":"billing","t":"訪問した日・時間・同じ建物の人数が、請求の担当に抜けなく伝わる","when":"1か月以内(目安)","m":1,"who":"医事"}]},{"type":"checks","title":"持ち物と車","items":[{"k":"bag","t":"訪問バッグの中身を一覧と照らし、期限の近い薬と材料を替える","when":"点検の日","d":0,"who":"看護"},{"k":"mayaku","t":"持ち出す麻薬の数と、戻した数が記録で合う","when":"点検の日","d":0,"who":"麻薬管理者","src":"麻薬及び向精神薬取締法 第33条第2項、第39条"},{"k":"device","t":"患者宅の人工呼吸器・在宅酸素・輸液ポンプの、業者の緊急連絡先と点検日が分かる","when":"1週間以内(目安)","d":7,"who":"看護"},{"k":"car","t":"車検・保険・アルコールの確認・駐車の許可の期限と、担当が決まっている","when":"1か月以内(目安)","m":1,"who":"事務長"},{"k":"data","t":"タブレットと紙の書類の紛失に備え、画面の鍵、持ち出しの記録、なくしたときの連絡先が決まっている","when":"1か月以内(目安)","m":1,"who":"事務長","note":"患者情報の漏えいは、個人情報保護委員会への報告と本人への通知が要る場合があります。","src":"個人情報保護法 第26条"}]},{"type":"checks","title":"災害と停電","items":[{"k":"power","t":"電気が止まると命に関わる患者の一覧と、確認に行く順番がある","when":"1か月以内(目安)","m":1,"who":"院長、看護"},{"k":"contact","t":"電話がつながらないときの、職員と連携先の連絡方法を決めている","when":"1か月以内(目安)","m":1,"who":"事務長"},{"k":"paper","t":"患者一覧を紙でも持ち、更新日と置き場所を決めている","when":"1か月以内(目安)","m":1,"who":"事務長"}]}]}</script>

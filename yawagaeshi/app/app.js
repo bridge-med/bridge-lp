@@ -548,6 +548,7 @@
         ? list.map(historyRow).join('')
         : emptyBox(historyQuery ? '見つかりませんでした。' : '履歴はまだありません。', historyQuery ? 'ほかのことばで探してみてね。' : '返信案をつくると、ここに残ります。');
     }
+    if (Store.history().length) wrap.insertAdjacentHTML('beforeend', '<p class="center faint mini-note">iPhone・iPad・Mac の Safari では、7日ほど開かないと、履歴が自動で消えることがあります。残したい返信は、コピーしておいてください。</p>');
     if (Store.history().length) wrap.querySelector('.filters').insertAdjacentHTML('beforeend', '<button type="button" class="text-btn" id="clear-all">すべて消す</button>');
     var clear = wrap.querySelector('#clear-all');
     if (clear) clear.addEventListener('click', function () {

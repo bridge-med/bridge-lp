@@ -116,7 +116,7 @@ export function sheetHtml(t, S, gc) {
     <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-retry hidden>もう一度保存する</button><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
   </div>
   <p class="sheet-move"><button type="button" class="btn-text" data-export>控えを書き出す</button><label class="btn-text sheet-file">控えを読み込む<input type="file" accept=".json,application/json" data-import></label><span>別の端末へ移すときや、手元に残すときに使います</span></p>
-  <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
+  <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。間が空くときは、控えを書き出しておいてください。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>
 <script type="application/json" id="sheetModel">${json}</script>`;

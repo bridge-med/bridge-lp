@@ -39,7 +39,7 @@
       <a href="../../guide/index.html">使い方</a>
     </nav>
     <form class="mo-search-form" data-search action="../../templates/index.html" method="get" role="search">
-    <input type="search" name="q" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="hSearch">
+    <input type="search" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="hSearch">
     <button type="submit" aria-label="検索する"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   </form>
     <button class="mo-theme" id="moTheme" aria-label="ライト/ダークモード切り替え"><svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -47,7 +47,7 @@
   </div>
   <nav class="mo-drawer" aria-label="モバイルメニュー">
     <form class="mo-search-form" data-search action="../../templates/index.html" method="get" role="search">
-    <input type="search" name="q" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="dSearch">
+    <input type="search" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="dSearch">
     <button type="submit" aria-label="検索する"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   </form>
     <a href="../../templates/index.html">書式</a>
@@ -356,7 +356,7 @@
     <p class="sheet-say"><span role="status" data-say></span><button type="button" class="btn-text" data-retry hidden>もう一度保存する</button><button type="button" class="btn-text" data-undo hidden>元に戻す</button></p>
   </div>
   <p class="sheet-move"><button type="button" class="btn-text" data-export>控えを書き出す</button><label class="btn-text sheet-file">控えを読み込む<input type="file" accept=".json,application/json" data-import></label><span>別の端末へ移すときや、手元に残すときに使います</span></p>
-  <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
+  <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。間が空くときは、控えを書き出しておいてください。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>
 <script type="application/json" id="sheetModel">{"id":"safety-system-check","title":"医療安全の体制点検表","baseLabel":"点検した日","blocks":[{"type":"checks","title":"指針と責任者","items":[{"k":"shishin","t":"医療安全の指針がある。いまの体制・責任者の名前と合っている","when":"点検の日","d":0,"who":"院長","src":"医療法施行規則 第1条の11第1項第1号"},{"k":"kansen","t":"院内感染対策の指針がある","when":"点検の日","d":0,"who":"院長","src":"医療法施行規則 第1条の11第2項第1号イ"},{"k":"drugman","t":"医薬品安全管理責任者を決め、名前を書面に残している","when":"点検の日","d":0,"who":"院長","src":"医療法施行規則 第1条の11第2項第2号"},{"k":"devman","t":"医療機器安全管理責任者を決め、名前を書面に残している","when":"点検の日","d":0,"who":"院長","src":"医療法施行規則 第1条の11第2項第3号"},{"k":"radman","t":"診療用放射線の責任者と指針がある","when":"点検の日","d":0,"only":"エックス線装置などがあるとき","who":"院長","src":"医療法施行規則 第1条の11第2項第3号の2"},{"k":"cyber","t":"カルテや検査機器のサイバーセキュリティの担当を決め、更新・バックアップ・止まったときの連絡先を書いている","when":"点検の日","d":0,"who":"院長","note":"医療の提供に著しい支障が出ないように措置を講じることが、管理者の義務です。立入検査で見る項目は、管轄の保健所に確認してください。","src":"医療法施行規則 第14条第2項"},{"k":"iinkai","t":"医療安全と感染対策の委員会の議事録がある","when":"点検の日","d":0,"only":"病院・有床診療所のとき","who":"事務長","src":"医療法施行規則 第1条の11第1項第2号、第2項第1号ロ"}]},{"type":"checks","title":"研修と記録","items":[{"k":"training","t":"医療安全と感染対策の研修を行い、日付・内容・出席者・欠席者への伝達を残している","when":"1か月以内(目安)","m":1,"who":"看護","note":"「医療安全研修記録テンプレート」をそのまま使えます。","src":"医療法施行規則 第1条の11第1項第3号・第6号、第2項第1号ハ"},{"k":"drugtraining","t":"医薬品と医療機器の研修の記録がある","when":"1か月以内(目安)","m":1,"who":"各責任者","src":"医療法施行規則 第1条の11第2項第2号イ、第3号イ"},{"k":"part","t":"非常勤・委託・入職したばかりの人にも、内容が届いている","when":"1か月以内(目安)","m":1,"who":"事務長"}]},{"type":"checks","title":"毎日の動き","items":[{"k":"report","t":"ヒヤリとしたことを書く用紙があり、直近3か月に出ている","when":"点検の日","d":0,"who":"看護","note":"0件なら、起きていないのではなく書きにくいのかもしれません。","src":"医療法施行規則 第1条の11第1項第4号"},{"k":"close","t":"出た報告に、決めたことと結果が書かれている","when":"点検の日","d":0,"who":"院長"},{"k":"drug","t":"医薬品の手順書が、いまの採用薬・保管場所と合っている","when":"1か月以内(目安)","m":1,"who":"薬剤の担当","src":"医療法施行規則 第1条の11第2項第2号ロ"},{"k":"device","t":"保守点検の計画と記録がある(AED、除細動器、酸素、輸液ポンプ、訪問で使う機器を含む)","when":"1か月以内(目安)","m":1,"who":"機器の担当","src":"医療法施行規則 第1条の11第2項第3号ロ"},{"k":"emergency","t":"急変のとき、誰が何を持って動くかを、この3か月以内に実際にやってみた","when":"1か月以内(目安)","m":1,"who":"看護"},{"k":"mayaku","t":"麻薬の帳簿と残数が合い、年1回(11月30日まで)の届出の控えがある","when":"点検の日","d":0,"only":"麻薬があるとき","who":"麻薬管理者","src":"麻薬及び向精神薬取締法 第39条、第48条"}]},{"type":"table","id":"todo","title":"直すこと","cols":[{"k":"what","label":"足りないもの"},{"k":"who","label":"担当"},{"k":"due","label":"期限"},{"k":"done","label":"終わった日・置き場所"}],"rows":5,"seeds":[]}]}</script>

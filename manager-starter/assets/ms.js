@@ -87,17 +87,31 @@
 
   /* ---- モバイルドロワー ---- */
   const burger = document.getElementById('moBurger');
-  if (burger) burger.addEventListener('click', () => {
-    const open = document.body.classList.toggle('menu-open');
+  const menu = (open) => {
+    document.body.classList.toggle('menu-open', open);
     burger.setAttribute('aria-expanded', String(open));
     burger.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
-  });
+  };
+  if (burger) burger.addEventListener('click', () => menu(!document.body.classList.contains('menu-open')));
 
-  /* ---- 検索フォーム(計測のみ。遷移は静的form) ---- */
+  /* ---- 検索フォーム ----
+     言葉は「#q=」で一覧へ渡す。「#」から後ろは、ブラウザがサーバーへ送らない(「?q=」だと、サイトの置き場に届く)。
+     欄に name を付けていないので、この JS が動く前に押されても、言葉は送られない(medops と同じ決まり) ---- */
+  let reread = null; // 一覧の画面で、「#q=」を読み直す
+  const hashWord = () => new URLSearchParams(location.hash.slice(1)).get('q');
   document.querySelectorAll('form[data-search]').forEach((f) => {
-    f.addEventListener('submit', () => {
-      const q = (f.querySelector('input[name="q"]') || {}).value || '';
-      if (q.trim()) track('search', { q: q.trim() });
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = f.querySelector('input[type="search"]').value.trim();
+      if (q) track('search', { q });
+      const to = new URL(f.action); to.hash = q ? 'q=' + encodeURIComponent(q) : '';
+      if (!reread || to.pathname !== location.pathname) { location.href = to.href; return; }
+      /* 一覧の画面で探し直したときは、開き直さずに読み直す */
+      history[to.href === location.href ? 'replaceState' : 'pushState'](null, '', to.href);
+      f.reset(); if (burger) menu(false);
+      document.activeElement.blur(); // 画面のキーボードを閉じる
+      scrollTo(0, 0);
+      reread();
     });
   });
 
@@ -170,13 +184,14 @@
   if (list) {
     const cards = Array.from(list.querySelectorAll('[data-cat]'));
     const state = { cat: 'all', prof: '', exp: '', format: '', q: '' };
+    const norm = (s) => s.normalize('NFKC').toLowerCase(); // 全角の「1on1」「AI」でも当てる
     const countEl = document.getElementById('fCount');
     const emptyEl = document.getElementById('fEmpty');
     const sortSel = document.getElementById('fSort');
 
     const apply = () => {
       let visible = 0;
-      const q = state.q.toLowerCase();
+      const q = norm(state.q);
       cards.forEach((c) => {
         const profs = (c.dataset.profs || '').split(' ');
         const ok =
@@ -191,6 +206,22 @@
       if (countEl) countEl.textContent = visible + '件';
       if (emptyEl) emptyEl.hidden = visible !== 0;
       if (q && visible === 0) track('search_zero_results', { q: state.q });
+      articles(q);
+    };
+    /* 言葉で探したときは、当たる記事も下に出す */
+    const artBox = document.getElementById('artResults');
+    const articles = (q) => {
+      if (!artBox) return;
+      artBox.hidden = true;
+      if (!q) return;
+      import('../data/articles.mjs').then(({ publishedArticles }) => {
+        if (norm(state.q) !== q) return; // 読み込むあいだに、言葉が変わった
+        const hits = publishedArticles().filter((a) => norm(a.title + ' ' + a.description + ' ' + (a.tags || []).join(' ')).includes(q));
+        artBox.hidden = !hits.length;
+        artBox.querySelector('.grid').innerHTML = hits.map((a) =>
+          '<a class="art-card" href="../articles/' + a.slug + '/index.html">' +
+          '<span class="t">' + a.title + '</span><span class="d">' + a.description + '</span></a>').join('');
+      }).catch(() => {});
     };
     const sort = () => {
       const key = sortSel ? sortSel.value : 'reco';
@@ -214,41 +245,31 @@
     const qInput = document.getElementById('fQ');
     if (qInput) qInput.addEventListener('input', () => { state.q = qInput.value.trim(); apply(); });
     if (sortSel) sortSel.addEventListener('change', sort);
-    const reset = document.getElementById('fReset');
-    if (reset) reset.addEventListener('click', () => {
-      state.cat = 'all'; state.prof = ''; state.exp = ''; state.format = ''; state.q = '';
-      if (qInput) qInput.value = '';
+    const keep = (word) => { try { history.replaceState(history.state, '', location.pathname + location.search + (word ? '#q=' + encodeURIComponent(word) : '')); } catch (e) {} };
+    /* 書いた言葉も写す。読み直しても、テンプレートから戻っても、同じ言葉の一覧になる(変換の途中は写さない) */
+    if (qInput) ['input', 'compositionend'].forEach((t) => qInput.addEventListener(t, (e) => { if (!e.isComposing) keep(qInput.value.trim()); }));
+    reread = () => {
+      state.cat = 'all'; state.prof = ''; state.exp = ''; state.format = ''; state.q = (hashWord() || '').trim();
+      if (qInput) qInput.value = state.q;
       ['prof', 'exp', 'format'].forEach((k) => { const s = document.getElementById('f-' + k); if (s) s.value = ''; });
       document.querySelectorAll('.fchip[data-fkey]').forEach((c) =>
         c.setAttribute('aria-pressed', String(c.dataset.fval === 'all')));
       apply();
-    });
+    };
+    const reset = document.getElementById('fReset');
+    if (reset) reset.addEventListener('click', () => { keep(''); reread(); });
+    window.addEventListener('hashchange', () => { if (hashWord() !== null || !location.hash) reread(); }); // ほかの見出しへ移っただけなら、そのまま
 
+    /* ?cat= ?q= は、以前に配ったリンクの受け口(ページの冒頭で URL から消してある)。言葉は「#q=」に置き替える */
     const params = new URLSearchParams(typeof window.__bridgeQuery === 'string' ? window.__bridgeQuery : location.search);
     if (params.get('cat')) {
       const chip = document.querySelector('.fchip[data-fkey="cat"][data-fval="' + params.get('cat') + '"]');
       if (chip) chip.click();
     }
-    if (params.get('q')) {
-      state.q = params.get('q').trim();
-      if (qInput) qInput.value = state.q;
-      apply();
-      const artBox = document.getElementById('artResults');
-      if (artBox && state.q) {
-        import('../data/articles.mjs').then(({ publishedArticles }) => {
-          const q = state.q.toLowerCase();
-          const hits = publishedArticles().filter((a) =>
-            (a.title + ' ' + a.description + ' ' + (a.tags || []).join(' ')).toLowerCase().includes(q));
-          if (!hits.length) return;
-          artBox.hidden = false;
-          artBox.querySelector('.grid').innerHTML = hits.map((a) =>
-            '<a class="art-card" href="../articles/' + a.slug + '/index.html">' +
-            '<span class="t">' + a.title + '</span><span class="d">' + a.description + '</span></a>').join('');
-        }).catch(() => {});
-      }
-    } else {
-      apply();
-    }
+    if (hashWord() === null && (params.get('q') || '').trim()) keep(params.get('q').trim());
+    state.q = (hashWord() || '').trim();
+    if (qInput) qInput.value = state.q;
+    apply();
   }
 
   /* ---- 記事一覧のカテゴリ絞り込み ---- */

@@ -227,7 +227,7 @@ const REFUND_A = PRODUCT.refundable === false
       publisher: { '@type': 'Organization', name: SITE.parent.name },
       potentialAction: {
         '@type': 'SearchAction',
-        target: { '@type': 'EntryPoint', urlTemplate: SITE.baseUrl + 'templates/index.html?q={search_term_string}' },
+        target: { '@type': 'EntryPoint', urlTemplate: SITE.baseUrl + 'templates/index.html#q={search_term_string}' },
         'query-input': 'required name=search_term_string',
       },
     }],
@@ -303,7 +303,7 @@ ${breadcrumbs(root, [['最初の90日', null]])}
     </div>
   </section>
   <footer class="d-data">
-    <p>記録はこの端末のブラウザにだけ保存し、外へは送りません。ブラウザの記録を消すと一緒に消えます。メンバーの名前、健康や家庭の事情、患者の情報は書かないでください。共用の端末では、使い終わったら消してください。記録はこの端末にしかないので、面談のたびに要約をコピーするか、控えを書き出して残してください。別の端末へも控えで移せます。</p>
+    <p>記録はこの端末のブラウザにだけ保存し、外へは送りません。ブラウザの記録を消すと一緒に消えます。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。間が空くときは、控えを書き出しておいてください。別の端末へも、控えで移せます。メンバーの名前、健康や家庭の事情、患者の情報は書かないでください。共用の端末では、使い終わったら消してください。</p>
     <div class="d-actions d-need-js" hidden>
       <button type="button" class="btn ghost small" id="dExport">控えを書き出す</button>
       <label class="btn ghost small d-file">控えを読み込む<input type="file" id="dImport" accept=".json,application/json"></label>

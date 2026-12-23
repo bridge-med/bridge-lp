@@ -42,11 +42,24 @@ import { rankOf, matches, norm } from './sheet-core.mjs';
     });
   }
 
-  /* ---- 検索フォーム(action先は静的HTML側。ここでは計測のみ) ---- */
+  /* ---- 検索フォーム ----
+     言葉は「#q=」で一覧へ渡す。「#」から後ろは、ブラウザがサーバーへ送らない(「?q=」だと、サイトの置き場に届く)。
+     欄に name を付けていないので、この JS が動く前に押されても、言葉は送られない ---- */
+  let reread = null; // 一覧の画面で、「#q=」を読み直す
+  const hashWord = () => new URLSearchParams(location.hash.slice(1)).get('q');
   document.querySelectorAll('form[data-search]').forEach((f) => {
-    f.addEventListener('submit', () => {
-      const q = (f.querySelector('input[name="q"]') || {}).value || '';
-      if (q.trim()) track('search', { q: q.trim() });
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = f.querySelector('input[type="search"]').value.trim();
+      if (q) track('search', { q });
+      const to = new URL(f.action); to.hash = q ? 'q=' + encodeURIComponent(q) : '';
+      if (!reread || to.pathname !== location.pathname) { location.href = to.href; return; }
+      /* 一覧の画面で探し直したときは、開き直さずに読み直す */
+      history[to.href === location.href ? 'replaceState' : 'pushState'](null, '', to.href);
+      f.reset(); if (burger) menu(false);
+      document.activeElement.blur(); // 画面のキーボードを閉じる
+      scrollTo(0, 0);
+      reread();
     });
   });
 
@@ -71,7 +84,7 @@ import { rankOf, matches, norm } from './sheet-core.mjs';
     const tpls = Array.from(list.children);
     const arts = Array.from($('artList2').children);
     const q = $('fQ'); const dom = $('fDom'); const role = $('fRole');
-    /* ?cat= ?free= は、以前に配ったリンクの受け口。画面の選択肢にはない */
+    /* ?cat= ?free= ?q= は、以前に配ったリンクの受け口(ページの冒頭で URL から消してある)。言葉は「#q=」に置き替える */
     const params = new URLSearchParams(typeof window.__bridgeQuery === 'string' ? window.__bridgeQuery : location.search);
     let cat = params.get('cat') || ''; let free = params.get('free') === '1';
     if (cat && !tpls.concat(arts).some((c) => c.dataset.cat === cat)) cat = '';
@@ -99,9 +112,15 @@ import { rankOf, matches, norm } from './sheet-core.mjs';
       $('fReset').hidden = !(word || dom.value || role.value || cat || free);
       if (word && !(nt + na)) track('search_empty', { q: word });
     };
+    const keep = (word) => { try { history.replaceState(history.state, '', location.pathname + location.search + (word ? '#q=' + encodeURIComponent(word) : '')); } catch (e) {} };
+    reread = () => { q.value = (hashWord() || '').trim(); dom.value = ''; role.value = ''; cat = ''; free = false; apply(); };
     [q, dom, role].forEach((n) => n.addEventListener('input', apply));
-    $('fReset').addEventListener('click', () => { q.value = ''; dom.value = ''; role.value = ''; cat = ''; free = false; apply(); q.focus(); });
-    q.value = (params.get('q') || '').trim();
+    /* 書いた言葉も写す。読み直しても、書式から戻っても、同じ言葉の一覧になる(変換の途中は写さない) */
+    ['input', 'compositionend'].forEach((t) => q.addEventListener(t, (e) => { if (!e.isComposing) keep(q.value.trim()); }));
+    $('fReset').addEventListener('click', () => { keep(''); reread(); q.focus(); });
+    window.addEventListener('hashchange', () => { if (hashWord() !== null || !location.hash) reread(); }); // ほかの見出しへ移っただけなら、そのまま
+    if (hashWord() === null && (params.get('q') || '').trim()) keep(params.get('q').trim());
+    q.value = (hashWord() || '').trim();
     apply();
   }
 

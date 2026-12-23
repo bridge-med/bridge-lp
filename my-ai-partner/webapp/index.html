@@ -7,7 +7,7 @@
 <title>わたしのAIパートナー</title>
 <style>
   :root {
-    --bg:#FAF5EF; --panel:#FFFFFF; --panel-soft:#FBEDE7; --ink:#40342B; --ink-soft:#8A7A6D;
+    --bg:#FAF5EF; --panel:#FFFFFF; --panel-soft:#FBEDE7; --ink:#40342B; --ink-soft:#76675B;
     --line:#EDE2D8; --accent:#DE7963; --accent-deep:#C05F4B; --accent-soft:#F7DCD3;
     --chip-ink:#9C4A37; --ok:#5E9273; --warn:#B98A3E;
   }
@@ -56,6 +56,9 @@
   .chips button:hover { border-color:var(--accent); color:var(--accent-deep); background:var(--panel-soft); }
 
   #view-chat { display:flex; flex-direction:column; padding:0; }
+  #view-chat.hidden { display:none; }
+  #view-chat.compose { flex:none; }            /* ホームでは、書く欄だけを下に出す */
+  #view-chat.compose .msgs { display:none; }
   .msgs { flex:1; overflow-y:auto; padding:24px; display:flex; flex-direction:column; gap:14px; }
   .msg { max-width:74%; padding:11px 16px; border-radius:16px; font-size:14.5px; white-space:pre-wrap; overflow-wrap:break-word; }
   .msg.user { align-self:flex-end; background:var(--accent-soft); border-bottom-right-radius:5px; }
@@ -71,7 +74,7 @@
   .inputrow button { flex:none; width:46px; height:46px; border:none; border-radius:50%;
     background:var(--accent); color:#fff; font-size:17px; cursor:pointer; }
   .inputrow button:disabled { opacity:.45; cursor:default; }
-  .disclaimer { text-align:center; font-size:11px; color:var(--ink-soft); padding:7px 0 2px; }
+  .disclaimer { font-size:12px; line-height:1.6; color:var(--ink-soft); padding:8px 0 2px; }
 
   .card { max-width:620px; background:var(--panel); border:1px solid var(--line); border-radius:14px;
     padding:20px 24px; margin-bottom:16px; }
@@ -152,21 +155,21 @@
       </div>
     </div>
 
-    <div class="view hidden" id="view-chat">
+    <div class="view compose" id="view-chat">
       <div class="msgs" id="msgs"></div>
       <div class="composer">
         <div class="inputrow">
           <textarea id="input" placeholder="メッセージを入力…" rows="1"></textarea>
           <button id="send" title="送信">➤</button>
         </div>
-        <div class="disclaimer">AIの回答は参考情報です。最終的な判断はご自身でお願いします。</div>
+        <div class="disclaimer">返事を作るために、会話の直近30件と「おぼえたこと」の全部を、AI（Anthropic社）へ送ります。人に知られて困ることは書かないでください。<br>AIの回答は参考です。最後はご自身で判断してください。</div>
       </div>
     </div>
 
     <div class="view hidden" id="view-memory">
       <div class="card">
         <h3>おぼえたこと</h3>
-        <p class="soft">会話の中で「今後も大事そう」とAIが判断したことが、ここに残ります。あなたのブラウザの中だけに保存され、外部には送られません（AIへの返答作成時にだけ使われます）。いらないものは×で消せます。</p>
+        <p class="soft">会話の中で「今後も大事そう」とAIが判断したことが、ここに残ります。保存先は、このブラウザの中です。返事を作るたびに、ここにある全部と、会話の直近30件を、AI（Anthropic社）へ送ります。送りたくないものは、×で消してください。</p>
       </div>
       <div class="memlist" id="memList"></div>
     </div>
@@ -174,7 +177,7 @@
     <div class="view hidden" id="view-settings">
       <div class="card">
         <h3>AIの鍵（APIキー）<span id="keyStatus"></span></h3>
-        <p class="soft">AIを動かすための鍵です。この鍵はこのブラウザの中だけに保存され、AI（Anthropic社）以外には送信されません。</p>
+        <p class="soft">AIを動かすための鍵です。このブラウザの中に、暗号化せずに保存します。返事を作るときにAI（Anthropic社）へ送るほかは、どこへも送りません。ほかの人も使う端末では、使い終わったら「削除」を押してください。</p>
         <input type="password" id="apiKey" placeholder="sk-ant- から始まる鍵を貼り付け">
         <div class="row">
           <button class="btn" id="saveKey">保存</button>
@@ -255,7 +258,8 @@ let currentView = 'home';
 function switchView(v) {
   currentView = v;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
-  for (const name of Object.keys(TITLES)) $('#view-'+name).classList.toggle('hidden', name !== v);
+  for (const name of Object.keys(TITLES)) $('#view-'+name).classList.toggle('hidden', name !== v && !(name === 'chat' && v === 'home'));
+  $('#view-chat').classList.toggle('compose', v === 'home');
   $('#viewTitle').textContent = TITLES[v];
   $('#sidebar').classList.remove('open');
   if (v === 'memory') renderMem();

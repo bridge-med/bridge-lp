@@ -109,7 +109,7 @@ const articleRelatedIds = (a, n = 2) => {
   <h1>${esc(SITE.tagline)}</h1>
   <p class="home-lead">診療所の開業から閉院まで、医療管理の用事ごとに、画面で記入できる書式をまとめました。届出の期限は法令と通知で確かめ、出典を付けています。${paidTpls.length ? '' : '登録は要りません。すべて無料です。'}</p>
   <form class="home-search" data-search action="templates/index.html" method="get" role="search">
-    <input type="search" name="q" aria-label="書式と記事を検索" placeholder="例: 閉院、麻薬、退職" id="homeQ">
+    <input type="search" aria-label="書式と記事を検索" placeholder="例: 閉院、麻薬、退職" id="homeQ">
     <button class="btn primary" type="submit">探す</button>
   </form>
   <section id="themes" aria-labelledby="themes-h">
@@ -148,7 +148,7 @@ const articleRelatedIds = (a, n = 2) => {
       publisher: { '@type': 'Organization', name: SITE.parent.name },
       potentialAction: {
         '@type': 'SearchAction',
-        target: { '@type': 'EntryPoint', urlTemplate: SITE.baseUrl + 'templates/index.html?q={search_term_string}' },
+        target: { '@type': 'EntryPoint', urlTemplate: SITE.baseUrl + 'templates/index.html#q={search_term_string}' },
         'query-input': 'required name=search_term_string',
       },
     }],
@@ -544,7 +544,7 @@ ${breadcrumbs(root, [['使い方', null]])}
   </ol>
   <p>分からない欄は空けておいてください。空いた欄が、次に確かめることの一覧になります。</p>
   <h2>記入した内容の置き場所</h2>
-  <p>記入した内容は、使っている端末のブラウザの中だけに残り、こちらへは届きません。別の端末や、ほかの人とは共有されません。ブラウザの閲覧データを消すと一緒に消えるため、大事な記入は CSV か PDF でも残してください。</p>
+  <p>記入した内容は、使っている端末のブラウザの中だけに残り、こちらへは届きません。別の端末や、ほかの人とは共有されません。ブラウザの閲覧データを消すと一緒に消えるため、大事な記入は CSV か PDF でも残してください。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。間が空くときは、控えを書き出しておいてください。</p>
   <p>患者の氏名や病名は書かないでください。共用の PC で使い終わったら「記入を消す」を押します。</p>
   <h2>期限と根拠の見方</h2>
   <ul>
@@ -661,7 +661,7 @@ ${breadcrumbs(root, [['運営者について', null]])}
 {
   const root = '../';
   const faqs = [
-    ['記入した内容はどこに残りますか', '使っている端末のブラウザの中だけに残ります。こちらへは届かず、ほかの端末とも共有されません。ブラウザの閲覧データを消すと一緒に消えるため、CSV か PDF でも残してください。'],
+    ['記入した内容はどこに残りますか', '使っている端末のブラウザの中だけに残ります。こちらへは届かず、ほかの端末とも共有されません。ブラウザの閲覧データを消すと一緒に消えるため、CSV か PDF でも残してください。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。間が空くときは、控えを書き出しておいてください。'],
     ['項目を書き換えられますか', '画面では、担当・期限・メモと、表の行を書き換えられます。項目そのものを直したいときは、CSV を表計算ソフトで開くか、文字でコピーして編集してください。'],
     ['Excel や Word で使えますか', 'CSV を書き出すと、Excel や Google スプレッドシートで開けます。Word には「文字でコピー」で貼り付けてください。Excel・Word 形式のファイルそのものは置いていません。'],
     ['行政への提出書類そのものですか', '違います。このサイトの資料は、検討・管理・確認のための実務資料です。届出の公式様式は所管の保健所・厚生局・自治体で入手してください。'],

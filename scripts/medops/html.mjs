@@ -34,7 +34,7 @@ export const dateNum = (iso) => iso ? Number(iso.replace(/-/g, '')) : 0;
 const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Crect x='16' y='12' width='32' height='40' rx='5' fill='none' stroke='%2316233E' stroke-width='3.4'/%3E%3Cpath d='M23 26h12M23 34h18M23 42h9' stroke='%2316233E' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M38 24l4 4 7-8' stroke='%23A98F63' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
 
 const THEME_SCRIPT = "(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();"
-  /* 検索語・絞り込み(?q= ?cat= ?free=)は GoatCounter に送らない(プライバシーポリシー)。
+  /* 検索の言葉は「#q=」で渡す(medops.js)。前に配った ?q= ?cat= ?free= のリンクも受け、GoatCounter には送らない(プライバシーポリシー)。
      count.js は location.search を送るため、読み込みの前に退避して URL から消す。
      残すのは、どこから来たかの印(utm_source / utm_medium / utm_campaign。値は英数字と _ . - の64字まで)だけ
      (manager-starter と同じ決まり。2026-12-15)。medops.js は window.__bridgeQuery を読む。 */
@@ -48,7 +48,7 @@ const ICON_SUN = '<svg class="icon-sun" width="17" height="17" viewBox="0 0 24 2
 
 const searchForm = (root, id) =>
   `<form class="mo-search-form" data-search action="${root}templates/index.html" method="get" role="search">
-    <input type="search" name="q" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="${id}">
+    <input type="search" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="${id}">
     <button type="submit" aria-label="検索する">${ICON_SEARCH}</button>
   </form>`;
 

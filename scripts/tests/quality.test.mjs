@@ -1,12 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { isFalseSuccess, overlaps } from '../quality/rules.mjs';
+import { carries, isFalseSuccess, overlaps } from '../quality/rules.mjs';
 import { PRODUCTS, PAGES } from '../quality/products.mjs';
 
 test('保存できないときの成功の知らせを見分ける', () => {
   for (const s of ['診療情報管理士 30分を記録しました', '復元しました', '保存済み', '読み込みが完了']) assert.equal(isFalseSuccess(s), true, s);
   for (const s of ['保存できませんでした。端末の空き容量を確かめてください', '画面には反映しました(未保存)', '記録する', 'コピーしました', 'まだ保存されていません']) assert.equal(isFalseSuccess(s), false, s);
+});
+
+test('書いた文が、形を変えて載っていても見分ける', () => {
+  const mark = 'KANARI7Q', text = `架空の記録 ${mark} の続き`;
+  for (const [form, sent] of Object.entries({
+    そのまま: text,
+    URL: `https://a.invalid/?q=${encodeURIComponent(text)}`,
+    フォーム: new URLSearchParams({ memo: text }).toString(),
+    JSON: JSON.stringify({ log: [{ did: text }] }),
+    ...Object.fromEntries([0, 1, 2, 3].map((n) => [`base64(頭に ${n} 字)`, Buffer.from('x'.repeat(n) + text).toString('base64')])),
+  })) assert.ok(carries(sent, mark), form);
+  for (const sent of ['', 'https://a.invalid/count?p=/keiji/&t=掲示じたく', 'KANARI', Buffer.from('架空の別の文').toString('base64')]) assert.ok(!carries(sent, mark), sent);
 });
 
 test('重なりを見分ける', () => {

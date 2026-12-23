@@ -7,7 +7,9 @@ const pw = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const got = []; // サーバーに届いた要求(URL と参照元)
 const server = http.createServer((req, res) => {
+  got.push(decodeURIComponent(`${req.url} ${req.headers.referer || ''}`));
   const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
   const f = p.endsWith('/') ? p + 'index.html' : p;
   if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
@@ -48,6 +50,29 @@ const twoMergers = async (ctx) => {
 const OK = /保存しました|消しました$|戻しました$|読み込みました$/;
 
 const tests = {
+  '検索の言葉はサーバーへ送らない。同じ画面で探し直しても、戻っても、前に配った ?q= のリンクでも、同じ一覧になる': async (ctx) => {
+    const page = await open(ctx, null); await page.setViewportSize({ width: 390, height: 844 });
+    const list = () => page.locator('#tplList > a:visible').count();
+    const at = async (word, n) => {
+      await page.waitForFunction((w) => document.querySelector('#fQ')?.value === w, word);
+      assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('q') || '', word); assert.equal(await list(), n);
+    };
+    const menu = async (word) => { await page.click('#moBurger'); await page.fill('#dSearch', word); await page.press('#dSearch', 'Enter'); };
+    got.length = 0;
+    await page.goto(base + '/medops/index.html'); await page.fill('#homeQ', '閉院').then(() => page.press('#homeQ', 'Enter')); await at('閉院', 6);
+    await menu('面接'); await at('面接', 2);
+    assert.equal(await page.isVisible('.mo-drawer'), false, 'メニューが、結果の上に開いたまま');
+    await page.goBack(); await at('閉院', 6);
+    await page.fill('#fQ', '面接'); await at('面接', 2); await page.reload(); await at('面接', 2);
+    const all = await page.locator('#tplList > a').count(); await page.click('#fReset'); await at('', all);
+    assert.deepEqual(got.filter((u) => /閉院|面接/.test(u)), [], '言葉がサーバーに届いた');
+    await page.goto(`${base}/medops/templates/index.html?q=${encodeURIComponent('閉院')}`); await at('閉院', 6); assert.equal(new URL(page.url()).search, '');
+    assert.deepEqual(page.errors, []);
+    // 画面の JavaScript が動く前に押されても、送らない
+    const off = await ctx.browser().newContext({ javaScriptEnabled: false }); const p = await off.newPage(); await p.route((u) => !u.href.startsWith(base), (r) => r.abort());
+    got.length = 0; await p.goto(base + '/medops/articles/index.html'); await p.fill('#hSearch', '閉院'); await p.press('#hSearch', 'Enter'); await p.waitForURL('**/templates/index.html*');
+    assert.deepEqual(got.filter((u) => u.includes('閉院')), []); await off.close();
+  },
   '最初から保存できない端末: 2つ目を入力しても、1つ目が画面から消えない': async (ctx) => {
     const page = await open(ctx, failSet);
     await page.fill('[data-base]', '2027-03-31'); await wait(page);
