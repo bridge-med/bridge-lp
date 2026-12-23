@@ -38,6 +38,8 @@ jobs:
       BROWSER: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
@@ -63,6 +65,40 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # キャリアログ(mobile/)の Web 版を書き出し、利用者の文が確認なしに外へ出ないこと・記録が消えないことを確かめる。
+  # 通信はテストの中ですべて止める(架空の接続先)。依存の導入と書き出しに数分かかるので、mobile/ を変えたときと手動のときだけ。
+  careerlog:
+    if: ${{ !inputs.live }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: mobile/ に変更があるか
+        id: changed
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && git diff --quiet HEAD^1 HEAD -- mobile .github/workflows/quality.yml; then
+            echo "mobile/ に変更がないので、書き出しのテストは走らせません"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.changed.outputs.run
+        with:
+          node-version: '22'
+      - name: 依存とブラウザの用意(導入のときのスクリプトは走らせない)
+        if: steps.changed.outputs.run
+        run: |
+          npm ci --prefix mobile --ignore-scripts --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: 送る前の確認と、記録の保存のテスト
+        if: steps.changed.outputs.run
+        run: node mobile/tests/consent.e2e.cjs
+
   shots:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -71,10 +107,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: after
+          persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: before
           ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'

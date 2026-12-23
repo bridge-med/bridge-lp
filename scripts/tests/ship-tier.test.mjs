@@ -30,7 +30,7 @@ test('既存のページ・プロダクトの変更は standard', () => {
   assert.equal(tier(F('proto/top-ad/x.html')), 'standard');
 });
 test('品質ゲート・CI の変更は standard(light に落ちない)', () => {
-  for (const p of ['scripts/check-site.mjs', 'scripts/check-shiplog.mjs', 'scripts/ship-tier.mjs', 'scripts/shiplog-stats.mjs', 'scripts/check-site.allowlist.json', '.github/workflows/check.yml', '.github/workflows/weekly-ledger.yml', '.github/scripts/rss-to-json.py']) {
+  for (const p of ['scripts/check-site.mjs', 'scripts/check-shiplog.mjs', 'scripts/ship-tier.mjs', 'scripts/shiplog-stats.mjs', 'scripts/check-site.allowlist.json', 'scripts/quality/files.mjs', 'scripts/quality/unit.mjs', 'scripts/quality/e2e.mjs', '.github/workflows/check.yml', '.github/workflows/weekly-ledger.yml', '.github/scripts/rss-to-json.py']) {
     assert.equal(tier(F(p)), 'standard', p);
   }
   const d = decide([F('scripts/check-site.mjs')]);
