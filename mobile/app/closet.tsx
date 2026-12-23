@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { BlockHeader } from '../components/BlockHeader';
 import { BuddySprite } from '../components/BuddySprite';
 import { useColors } from '../components/ThemeProvider';

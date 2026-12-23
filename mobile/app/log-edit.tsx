@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CalendarModal } from '../components/DatePicker';
@@ -39,7 +39,22 @@ export default function LogEditScreen() {
   const [category, setCategory] = useState<string | undefined>(existing?.category);
   const [calOpen, setCalOpen] = useState(false);
 
+  const busy = useRef(false);
+
+  // 保存に失敗したら戻らない(入力を残す)
   async function save() {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      await store();
+    } catch {
+      // 保存の側が知らせる
+    } finally {
+      busy.current = false;
+    }
+  }
+
+  async function store() {
     const logDate = date.trim() || todayKey();
     const saved = await workLogs.upsert({
       id: existing?.id,
@@ -121,7 +136,7 @@ export default function LogEditScreen() {
         <View style={{ paddingHorizontal: spacing.lg, gap: spacing.sm, marginTop: spacing.lg }}>
           <Button label={existing ? '保存する' : '保存する'} onPress={save} disabled={empty} />
           {existing ? (
-            <Button label="削除" variant="danger" onPress={() => { void workLogs.remove(existing.id); router.back(); }} />
+            <Button label="削除" variant="danger" onPress={() => void workLogs.remove(existing.id).then(() => router.back(), () => {})} />
           ) : null}
         </View>
       </ScrollView>

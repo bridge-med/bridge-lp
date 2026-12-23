@@ -3,7 +3,7 @@
 // users are never asked for secrets.
 
 import { useSyncExternalStore } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { notifySaveFailed, readJson, writeJson } from './storage';
 import type { AccentKey } from './theme';
 
 const KEY = 'bridge-daily:prefs';
@@ -25,6 +25,8 @@ export interface Prefs {
   reminderEnabled: boolean;
   reminderHour: number;
   reminderMinute: number;
+  /** true なら外部の AI へは送らない。送る設定でも、毎回その場で確認する */
+  aiOff: boolean;
 }
 
 const DEFAULT: Prefs = {
@@ -40,6 +42,7 @@ const DEFAULT: Prefs = {
   reminderEnabled: false,
   reminderHour: 21,
   reminderMinute: 0,
+  aiOff: false,
 };
 
 type Listener = () => void;
@@ -70,25 +73,31 @@ class PrefsStore {
 
   async load(): Promise<void> {
     if (this.loadPromise) return this.loadPromise;
-    this.loadPromise = AsyncStorage.getItem(KEY).then((raw) => {
-      if (raw) {
-        try {
-          this.value = { ...DEFAULT, ...(JSON.parse(raw) as Partial<Prefs>) };
-        } catch {
-          this.value = DEFAULT;
-        }
-      }
-      this.loaded = true;
-      this.emit();
-    });
+    this.loadPromise = this.read()
+      .catch(() => null) // ストレージが読めないときは初期値で開く(書き込みは set で失敗が分かる)
+      .then((saved) => {
+        if (saved) this.value = { ...DEFAULT, ...saved };
+        this.loaded = true;
+        this.emit();
+      });
     return this.loadPromise;
   }
 
+  private async read(): Promise<Partial<Prefs> | null> {
+    return (await readJson(KEY, (v) => !!v && typeof v === 'object' && !Array.isArray(v))) as Partial<Prefs> | null;
+  }
+
   async set(patch: Partial<Prefs>): Promise<void> {
-    this.value = { ...this.value, ...patch };
-    this.loaded = true;
-    await AsyncStorage.setItem(KEY, JSON.stringify(this.value));
-    this.emit();
+    try {
+      const next = { ...this.value, ...(await this.read()), ...patch };
+      await writeJson(KEY, next);
+      this.value = next;
+      this.loaded = true;
+      this.emit();
+    } catch (e) {
+      notifySaveFailed();
+      throw e;
+    }
   }
 }
 

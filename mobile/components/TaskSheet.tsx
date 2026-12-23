@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Text, View } from 'react-native';
 import { TASK_REPEATS, TASK_STATUSES, type TaskRepeat, type TaskStatus } from '../lib/constants';
 import { tasks } from '../lib/data';
@@ -36,6 +36,7 @@ export function TaskSheet({
   const [seed, setSeed] = useState<string | null>(null);
 
   // Key includes the defaults so opening "add to A" then "add to B" re-seeds.
+  const busy = useRef(false);
   const key = (visible ? 'open' : 'closed') + ':' + (task?.id ?? 'new') + ':' + (defaultImportance ?? '') + (defaultUrgency ?? '');
   if (key !== seed && visible) {
     setSeed(key);
@@ -51,7 +52,9 @@ export function TaskSheet({
 
   function save() {
     if (!title.trim()) return;
-    void tasks.upsert({
+    if (busy.current) return;
+    busy.current = true;
+    tasks.upsert({
       id: task?.id,
       title: title.trim(),
       status,
@@ -63,13 +66,19 @@ export function TaskSheet({
       memo: memo.trim(),
       relatedLogId: task?.relatedLogId ?? defaultLogId ?? null,
       doneAt: status === 'done' ? task?.doneAt ?? new Date().toISOString() : null,
-    } as Partial<Task>);
-    void wordbank.collectFrom(title + ' ' + memo);
-    onClose();
+    } as Partial<Task>).then(
+      () => {
+        void wordbank.collectFrom(title + ' ' + memo);
+        onClose();
+      },
+      () => {}, // 保存できなければ閉じない
+    ).finally(() => {
+      busy.current = false;
+    });
   }
   function del() {
-    if (task) void tasks.remove(task.id);
-    onClose();
+    if (!task) return onClose();
+    tasks.remove(task.id).then(onClose, () => {});
   }
 
   return (
