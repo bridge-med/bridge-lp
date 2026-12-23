@@ -11,8 +11,8 @@ import { dirname, join } from 'node:path';
 const APP = join(dirname(dirname(fileURLToPath(import.meta.url))), 'app');
 const game = readFileSync(join(APP, 'game.js'), 'utf8');
 const staff = readFileSync(join(APP, 'staff.js'), 'utf8');
-let failed = 0;
-const ok = (name, cond, detail = '') => { console.log(`${cond ? '✓' : '✗'} ${name}${cond ? '' : ` ${detail}`}`); if (!cond) failed++; };
+let n = 0, failed = 0;
+const ok = (name, cond, detail = '') => { n++; console.log(`${cond ? '✓' : '✗'} ${name}${cond ? '' : ` ${detail}`}`); if (!cond) failed++; };
 
 const POINTS = 2346;
 const decl = [...game.matchAll(/const WARD_POINTS = (\d+);/g)];
@@ -26,4 +26,4 @@ const inStaff = [...staff.matchAll(/入院料1?([\d,]+)点\/日/g)].map((m) => N
 ok('スタッフの相談の文も同じ点数', inStaff.length === 1 && inStaff[0] === POINTS, inStaff.join('、'));
 
 if (failed) { console.error(`${failed}件の不合格`); process.exit(1); }
-console.log('回復期リハ病棟入院料1の点数: すべて合格');
+console.log(`全${n}件 合格`);
