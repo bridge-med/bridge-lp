@@ -168,7 +168,9 @@ async function fillAndPress(page, rounds = 28, marked = false) {
     await page.waitForTimeout(70);
     if (page.url().split('#')[0] !== home) {
       if (!marked) break;
-      await page.waitForTimeout(250); await page.goto(home, { waitUntil: 'load' }); await page.waitForTimeout(350);   // 移った先から戻って、残りのボタンも押す
+      // 移った先から戻って、残りのボタンも押す。押した後の移動がまだ続いていて重なったら、1 回だけやり直す(2 回目も失敗したら、検査の失敗)
+      const back = () => page.goto(home, { waitUntil: 'load' });
+      await page.waitForTimeout(250); await back().catch(async () => { await page.waitForTimeout(700); await back(); }); await page.waitForTimeout(350);
     }
   }
   return { pressed: seen.size, filled };

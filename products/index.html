@@ -421,7 +421,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const ctaOf = p => esc(p.cta) + (p.ext ? ' ↗' : ' <span class="ar" aria-hidden="true">→</span>');
 
   // 探した言葉に当たる、道具の中の書式・記事(products/inside.js)。3件まで。多いときは、道具の中の検索へ
-  const INSIDE_ALL = { medops: '../medops/templates/index.html?q=', 'manager-starter': '../manager-starter/templates/index.html?q=' };
+  const INSIDE_ALL = { medops: '../medops/templates/index.html#q=', 'manager-starter': '../manager-starter/templates/index.html#q=' };   // 「#」から後ろは、サイトの置き場へ送られない
   function inRow(p, hits, text) {
     const d = document.createElement('div');
     d.className = 'it-in';
