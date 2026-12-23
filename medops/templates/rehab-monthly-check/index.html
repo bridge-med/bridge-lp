@@ -89,8 +89,10 @@
 <section class="sheet" id="sheet" aria-labelledby="sheet-h">
   <h2 id="sheet-h">記入する</h2>
   
+  <p class="sheet-printed" data-printed></p>
+  <div class="sheet-who"><label><span>施設・部門</span><input type="text" class="in" data-field="_org" autocomplete="off"></label><label><span>作成した人</span><input type="text" class="in" data-field="_by" autocomplete="off"></label></div>
   <div class="sheet-bar">
-    <label class="sheet-base"><span>点検した日</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付と曜日が入ります。祝日は判定していません。期限の日が土日祝のときの扱いは窓口に確かめてください。</small></label>
+    <label class="sheet-base"><span>点検する月</span><input type="date" class="in" data-base><small>その月のどの日を入れても、初め(1日)・半ば(15日)・終わり(末日)の期限が入ります。祝日は判定していません。期限の日が土日祝のときの扱いは窓口に確かめてください。</small></label>
     
     <p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>
   </div>
@@ -105,6 +107,7 @@
         <p class="sc-meta"><b>月の初め</b><span>担当の目安 リハの責任者</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 療法士の名簿(氏名・職種・常勤/非常勤・専従/専任・勤務時間)が今月の実際と合っている"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 療法士の名簿(氏名・職種・常勤/非常勤・専従/専任・勤務時間)が今月の実際と合っている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 療法士の名簿(氏名・職種・常勤/非常勤・専従/専任・勤務時間)が今月の実際と合っている" autocomplete="off"></label>
@@ -117,6 +120,7 @@
         <p class="sc-meta"><b>月の初め</b><span>担当の目安 リハの責任者、医事</span></p>
         
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://kouseikyoku.mhlw.go.jp/kyushu/000456074.pdf" target="_blank" rel="noopener noreferrer">基本診療料の届出通知 第3の1</a></span></p>
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 届出の控えの人数・面積・器具と、いまの状態を照らした"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 届出の控えの人数・面積・器具と、いまの状態を照らした"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 届出の控えの人数・面積・器具と、いまの状態を照らした" autocomplete="off"></label>
@@ -129,6 +133,7 @@
         <p class="sc-meta"><b>月の初め</b><span>担当の目安 リハの責任者</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 来月までの退職・産休・異動の予定を、医事に伝えた"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 来月までの退職・産休・異動の予定を、医事に伝えた"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 来月までの退職・産休・異動の予定を、医事に伝えた" autocomplete="off"></label>
@@ -141,6 +146,7 @@
         <p class="sc-meta"><b>月の初め</b><span>担当の目安 医事</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: リハを担当する医師の勤務の変更を確かめた"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: リハを担当する医師の勤務の変更を確かめた"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: リハを担当する医師の勤務の変更を確かめた" autocomplete="off"></label>
@@ -158,6 +164,7 @@
         <p class="sc-meta"><b>月の半ば</b><span>担当の目安 療法士どうし</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 実施した日・開始と終了の時刻・内容・担当者が、記録と請求で合っている"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 実施した日・開始と終了の時刻・内容・担当者が、記録と請求で合っている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 実施した日・開始と終了の時刻・内容・担当者が、記録と請求で合っている" autocomplete="off"></label>
@@ -170,6 +177,7 @@
         <p class="sc-meta"><b>月の半ば</b><span>担当の目安 療法士どうし</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 医師の指示の日付が、実施の日より前にある"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 医師の指示の日付が、実施の日より前にある"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 医師の指示の日付が、実施の日より前にある" autocomplete="off"></label>
@@ -182,6 +190,7 @@
         <p class="sc-meta"><b>月の半ば</b><span>担当の目安 療法士どうし</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 計画書の作成日・説明・同意が抜けていない。目標が前回の写しのままになっていない"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 計画書の作成日・説明・同意が抜けていない。目標が前回の写しのままになっていない"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 計画書の作成日・説明・同意が抜けていない。目標が前回の写しのままになっていない" autocomplete="off"></label>
@@ -194,6 +203,7 @@
         <p class="sc-meta"><b>月の半ば</b><span>担当の目安 医事</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 同じ療法士の時間が、二人の患者で重なっていない"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 同じ療法士の時間が、二人の患者で重なっていない"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 同じ療法士の時間が、二人の患者で重なっていない" autocomplete="off"></label>
@@ -206,6 +216,7 @@
         <p class="sc-meta"><b>月の半ば</b><span>担当の目安 リハの責任者</span></p>
         
         <p class="sc-note">療養の給付の記録は完結の日から3年、診療録は5年です。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/332M50000100015" target="_blank" rel="noopener noreferrer">療養担当規則 第9条</a></span></p>
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 実施の記録と計画書の置き場所・保存の期間が決まっている"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 実施の記録と計画書の置き場所・保存の期間が決まっている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 実施の記録と計画書の置き場所・保存の期間が決まっている" autocomplete="off"></label>
@@ -223,6 +234,7 @@
         <p class="sc-meta"><b>月の終わり</b><span>担当の目安 リハの責任者</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 転倒・急変・ヒヤリとした件数と、変えたことを共有した"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 転倒・急変・ヒヤリとした件数と、変えたことを共有した"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 転倒・急変・ヒヤリとした件数と、変えたことを共有した" autocomplete="off"></label>
@@ -235,6 +247,7 @@
         <p class="sc-meta"><b>月の終わり</b><span>担当の目安 担当者</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 治療台・平行棒・物理療法の機器・歩行器の点検を記録した"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 治療台・平行棒・物理療法の機器・歩行器の点検を記録した"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 治療台・平行棒・物理療法の機器・歩行器の点検を記録した" autocomplete="off"></label>
@@ -247,6 +260,7 @@
         <p class="sc-meta"><b>月の終わり</b><span>担当の目安 医師、療法士</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 開始から長い人、変化が止まっている人を挙げ、医師と次の方針を決めた"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 開始から長い人、変化が止まっている人を挙げ、医師と次の方針を決めた"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 開始から長い人、変化が止まっている人を挙げ、医師と次の方針を決めた" autocomplete="off"></label>
@@ -259,6 +273,7 @@
         <p class="sc-meta"><b>月の終わり</b><span>担当の目安 リハの責任者</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: キャンセルの多い曜日・時間と理由を見て、枠の置き方を1つ直した"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: キャンセルの多い曜日・時間と理由を見て、枠の置き方を1つ直した"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: キャンセルの多い曜日・時間と理由を見て、枠の置き方を1つ直した" autocomplete="off"></label>
@@ -291,7 +306,7 @@
   <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>
-<script type="application/json" id="sheetModel">{"id":"rehab-monthly-check","title":"リハ部門の毎月の点検表","baseLabel":"点検した日","blocks":[{"type":"checks","title":"人と場所","items":[{"k":"roster","t":"療法士の名簿(氏名・職種・常勤/非常勤・専従/専任・勤務時間)が今月の実際と合っている","when":"月の初め","d":0,"who":"リハの責任者"},{"k":"law","t":"届出の控えの人数・面積・器具と、いまの状態を照らした","when":"月の初め","d":0,"who":"リハの責任者、医事","src":"基本診療料の届出通知 第3の1"},{"k":"move","t":"来月までの退職・産休・異動の予定を、医事に伝えた","when":"月の初め","d":0,"who":"リハの責任者"},{"k":"doctor","t":"リハを担当する医師の勤務の変更を確かめた","when":"月の初め","d":0,"who":"医事"}]},{"type":"checks","title":"記録と書類(5件ずつ)","items":[{"k":"time","t":"実施した日・開始と終了の時刻・内容・担当者が、記録と請求で合っている","when":"月の半ば","d":14,"who":"療法士どうし"},{"k":"order","t":"医師の指示の日付が、実施の日より前にある","when":"月の半ば","d":14,"who":"療法士どうし"},{"k":"plan","t":"計画書の作成日・説明・同意が抜けていない。目標が前回の写しのままになっていない","when":"月の半ば","d":14,"who":"療法士どうし"},{"k":"overlap","t":"同じ療法士の時間が、二人の患者で重なっていない","when":"月の半ば","d":14,"who":"医事"},{"k":"keep","t":"実施の記録と計画書の置き場所・保存の期間が決まっている","when":"月の半ば","d":14,"who":"リハの責任者","note":"療養の給付の記録は完結の日から3年、診療録は5年です。","src":"療養担当規則 第9条"}]},{"type":"checks","title":"安全と患者","items":[{"k":"fall","t":"転倒・急変・ヒヤリとした件数と、変えたことを共有した","when":"月の終わり","d":28,"who":"リハの責任者"},{"k":"device","t":"治療台・平行棒・物理療法の機器・歩行器の点検を記録した","when":"月の終わり","d":28,"who":"担当者"},{"k":"review","t":"開始から長い人、変化が止まっている人を挙げ、医師と次の方針を決めた","when":"月の終わり","d":28,"who":"医師、療法士"},{"k":"cancel","t":"キャンセルの多い曜日・時間と理由を見て、枠の置き方を1つ直した","when":"月の終わり","d":28,"who":"リハの責任者"}]},{"type":"table","id":"todo","title":"直すこと","cols":[{"k":"what","label":"見つけたこと"},{"k":"who","label":"担当"},{"k":"due","label":"期限"},{"k":"done","label":"結果"}],"rows":4,"seeds":[]}]}</script>
+<script type="application/json" id="sheetModel">{"id":"rehab-monthly-check","title":"リハ部門の毎月の点検表","baseLabel":"点検する月","baseMonth":1,"blocks":[{"type":"checks","title":"人と場所","items":[{"k":"roster","t":"療法士の名簿(氏名・職種・常勤/非常勤・専従/専任・勤務時間)が今月の実際と合っている","when":"月の初め","inMonth":1,"who":"リハの責任者"},{"k":"law","t":"届出の控えの人数・面積・器具と、いまの状態を照らした","when":"月の初め","inMonth":1,"who":"リハの責任者、医事","src":"基本診療料の届出通知 第3の1"},{"k":"move","t":"来月までの退職・産休・異動の予定を、医事に伝えた","when":"月の初め","inMonth":1,"who":"リハの責任者"},{"k":"doctor","t":"リハを担当する医師の勤務の変更を確かめた","when":"月の初め","inMonth":1,"who":"医事"}]},{"type":"checks","title":"記録と書類(5件ずつ)","items":[{"k":"time","t":"実施した日・開始と終了の時刻・内容・担当者が、記録と請求で合っている","when":"月の半ば","inMonth":15,"who":"療法士どうし"},{"k":"order","t":"医師の指示の日付が、実施の日より前にある","when":"月の半ば","inMonth":15,"who":"療法士どうし"},{"k":"plan","t":"計画書の作成日・説明・同意が抜けていない。目標が前回の写しのままになっていない","when":"月の半ば","inMonth":15,"who":"療法士どうし"},{"k":"overlap","t":"同じ療法士の時間が、二人の患者で重なっていない","when":"月の半ば","inMonth":15,"who":"医事"},{"k":"keep","t":"実施の記録と計画書の置き場所・保存の期間が決まっている","when":"月の半ば","inMonth":15,"who":"リハの責任者","note":"療養の給付の記録は完結の日から3年、診療録は5年です。","src":"療養担当規則 第9条"}]},{"type":"checks","title":"安全と患者","items":[{"k":"fall","t":"転倒・急変・ヒヤリとした件数と、変えたことを共有した","when":"月の終わり","inMonth":31,"who":"リハの責任者"},{"k":"device","t":"治療台・平行棒・物理療法の機器・歩行器の点検を記録した","when":"月の終わり","inMonth":31,"who":"担当者"},{"k":"review","t":"開始から長い人、変化が止まっている人を挙げ、医師と次の方針を決めた","when":"月の終わり","inMonth":31,"who":"医師、療法士"},{"k":"cancel","t":"キャンセルの多い曜日・時間と理由を見て、枠の置き方を1つ直した","when":"月の終わり","inMonth":31,"who":"リハの責任者"}]},{"type":"table","id":"todo","title":"直すこと","cols":[{"k":"what","label":"見つけたこと"},{"k":"who","label":"担当"},{"k":"due","label":"期限"},{"k":"done","label":"結果"}],"rows":4,"seeds":[]}]}</script>
   
 <section id="judge"><h2>医事・厚生局へつなぐ場面</h2>
   <div class="tw" tabindex="0" role="region" aria-label="医事・厚生局へつなぐ場面"><table class="jt">
@@ -305,12 +320,12 @@
 </section>
   
 <section id="example"><h2>記入例</h2>
-  <p class="small">架空の例。外来の整形外科、療法士6名。点検した日は 2027/2/1(月)</p>
+  <p class="small">架空の例。外来の整形外科、療法士6名。点検する月は 2027年2月</p>
   
   <ul class="ex-r">
     <li><span class="ex-c">済み</span><div><b>来月までの退職・産休・異動の予定を、医事に伝えた</b><p>2027/2/1(月)・主任</p><p class="ex-m">3月末に1名退職。後任の入職は4/15。間の2週間を医事に相談</p></div></li>
     <li><span class="ex-c">まだ</span><div><b>実施した日・開始と終了の時刻・内容・担当者が、記録と請求で合っている</b><p>2027/2/15(月)・療法士</p><p class="ex-m">5件のうち1件、終了時刻が空欄</p></div></li>
-    <li><span class="ex-c">まだ</span><div><b>開始から長い人、変化が止まっている人を挙げ、医師と次の方針を決めた</b><p>2027/3/1(月)・主任、院長</p><p class="ex-m">方針を相談する人が7名。2/20の昼に30分</p></div></li>
+    <li><span class="ex-c">まだ</span><div><b>開始から長い人、変化が止まっている人を挙げ、医師と次の方針を決めた</b><p>2027/2/28(日)・主任、院長</p><p class="ex-m">方針を相談する人が7名。2/20の昼に30分</p></div></li>
   </ul>
   
   <div class="tw" tabindex="0" role="region" aria-label="記入例: 直すこと"><table class="jt">

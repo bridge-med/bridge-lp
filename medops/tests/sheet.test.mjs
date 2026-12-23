@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addDays, addMonths, monthsWithin, monthsBefore, toBackup, readBackup, dueOf, dateLabel, parseState, emptyState, isEmptyState, orphans, progress, csvCell, toCsv, toText, tableRows, matches, dueIn, endOdd, mergeState, rankOf,
+  addDays, addMonths, monthsWithin, monthsBefore, toBackup, readBackup, dueOf, dateLabel, parseState, emptyState, isEmptyState, orphans, progress, csvCell, toCsv, toText, tableRows, matches, dueIn, endOdd, mergeState, rankOf, diffOf, diffText, baseText, HEAD,
 } from '../assets/sheet-core.mjs';
 import { SHEETS } from '../data/sheets.mjs';
 import { SOURCES } from '../data/sources.mjs';
@@ -85,8 +85,8 @@ test('CSV: BOM と CRLF、引用符・改行・式の無害化。ただの数は
   const csv = toCsv(modelOf('closing-schedule'), { ...emptyState(), base: '2027-03-31', rows: { hokenjo: { c: 0, d: '2027-04-05', o: '', m: '' } } });
   assert.equal(csv.charCodeAt(0), 0xfeff);
   assert.ok(!/[^\r]\n/.test(csv.replace(/"[^"]*"/g, '')));
-  assert.match(csv, /診療所の廃止の届出\(保健所\),2027-04-05,10日以内/, '自分で直した期限が優先');
-  assert.match(csv, /2027-04-15,15日以内/);
+  assert.match(csv, /診療所の廃止の届出\(保健所\),2027-04-05,月,10日以内/, '自分で直した期限が優先');
+  assert.match(csv, /2027-04-15,木,15日以内/);
 });
 
 test('すべての書式が、空でも記入例でも CSV と文字にできる', () => {
@@ -172,10 +172,66 @@ test('二つのタブ: 自分が直した欄だけを重ね、相手の記入を
 test('旧の側の日が基準日の前日でも同日でもないとき、3つの書式とも知らせる', () => {
   for (const id of ['succession-schedule', 'merger-schedule', 'kanri-ishi-contacts']) {
     const m = modelOf(id); const odd = (base, end) => endOdd(m, { ...emptyState(), base, end });
-    assert.equal(odd('2027-04-01', ''), false); assert.equal(odd('2027-04-01', '2027-04-01'), false); assert.equal(odd('', '2027-04-01'), false);
-    assert.equal(odd('2027-03-01', '2027-04-01'), true, `${id} 前倒し`); assert.equal(odd('2027-05-01', '2027-04-01'), true, `${id} 後ろ倒し`);
+    assert.equal(odd('2027-04-01', ''), ''); assert.equal(odd('2027-04-01', '2027-04-01'), ''); assert.equal(odd('', '2027-04-01'), '');
+    for (const b of ['2027-03-01', '2027-05-01']) assert.match(odd(b, '2027-04-01'), /前日でも同日でもありません/, `${id} ${b}`);
   }
-  assert.equal(endOdd(modelOf('closing-schedule'), { ...emptyState(), base: '2027-04-01' }), false);
+  assert.equal(endOdd(modelOf('closing-schedule'), { ...emptyState(), base: '2027-04-01' }), '');
+});
+
+test('退職: 引き継ぎと返却物は最終出勤日から、届出は退職日から数える', () => {
+  const m = modelOf('leaving-handover'); const st = { ...emptyState(), base: '2027-01-31', end: '2027-01-22' };
+  const due = (k, s = st) => dueIn(m, s, m.blocks.flatMap((b) => b.items || []).find((i) => i.k === k));
+  for (const [k, v] of [['open', '2027-01-22'], ['talk', '2027-01-22'], ['return', '2027-01-22'], ['idoff', '2027-01-22'], ['together', '2027-01-15'], ['patients', '2027-01-08'], ['listup', '2026-12-22'], ['shaho', '2027-02-05'], ['koyo', '2027-02-10'], ['juminzei', '2027-02-10'], ['kenpo', '2027-01-31']]) assert.equal(due(k), v, k);
+  assert.equal(due('return', { ...st, end: '' }), '2027-01-31', '有給休暇を残さないときは退職日と同じ');
+  /* 所得税法226条の「退職の日以後一月以内」は、退職日を1日目と数える */
+  for (const [base, v] of [['2027-01-15', '2027-02-14'], ['2027-01-31', '2027-02-28'], ['2027-03-31', '2027-04-30'], ['2027-06-30', '2027-07-29']]) for (const k of ['gensen', 'taishoku']) assert.equal(due(k, { ...st, base }), v, `${base} ${k}`);
+  /* 有給休暇のぶん離れているのは普通。退職日より後か、離れすぎているときだけ知らせる */
+  const odd = (end) => endOdd(m, { ...st, end });
+  assert.equal(odd('2027-01-22'), ''); assert.equal(odd('2026-12-01'), '');
+  assert.match(odd('2027-02-01'), /退職日より後/); assert.match(odd('2026-09-30'), /3か月以上前/);
+});
+
+test('月の初め・半ば・終わりの期限は、基準日がその月のどの日でも、同じ月の中に入る', () => {
+  const m = modelOf('rehab-monthly-check'); const rows = m.blocks.flatMap((b) => b.items || []);
+  for (const [base, last] of [['2027-02-01', '28'], ['2028-02-29', '29'], ['2026-12-25', '31'], ['2027-04-30', '30'], ['2027-01-31', '31']]) {
+    for (const i of rows) {
+      const want = { '月の初め': '01', '月の半ば': '15', '月の終わり': last }[i.when];
+      assert.ok(want, `${i.k} の言い方`); assert.equal(dueIn(m, { ...emptyState(), base }, i), base.slice(0, 8) + want, `${base} ${i.k}`);
+    }
+  }
+  assert.equal(baseText(m, '2027-02-20'), '2027年2月');
+  assert.match(toText(m, { ...emptyState(), base: '2027-02-20' }), /点検する月: 2027年2月/);
+});
+
+test('数の表の増減: 桁区切りと全角を読み、数でない欄は出さない', () => {
+  const D = ['now', 'prev', '前月'];
+  assert.equal(diffText({ now: '17,600', prev: '18,400' }, D), '前月より -800 (-4.3%)');
+  assert.equal(diffText({ now: '１８２', prev: '176' }, D), '前月より +6 (+3.4%)');
+  assert.equal(diffText({ now: '20.5', prev: '20.4' }, D), '前月より +0.1 (+0.5%)');
+  assert.equal(diffText({ now: '5', prev: '0' }, D), '前月より +5');
+  assert.equal(diffText({ now: '5', prev: '5' }, D), '前月より 0 (0.0%)');
+  for (const r of [{ now: '2 / 1', prev: '1 / 0' }, { now: '速報 176', prev: '182' }, { now: '', prev: '182' }, {}]) assert.equal(diffText(r, D), '');
+  assert.equal(diffOf({ now: '-300', prev: '200' }, D), -500);
+  const m = modelOf('monthly-management');
+  const csv = toCsv(m, { ...emptyState(), tables: { nums: [{ item: '在宅の患者数', prev: '182', now: '176', last: '165', why: '入院' }] } });
+  assert.match(csv, /動いた理由\(仮説\),前月との差,前年との差/); assert.match(csv, /在宅の患者数,182,176,165,入院,-6,11/);
+});
+
+test('頭書き(施設・作成した人)は持ち出しに載り、置き場所のない記入とは扱わない', () => {
+  const s = { ...emptyState(), base: '2027-01-31', fields: { _org: '架空まち整形外科', _by: '事務長' } };
+  for (const t of tpls.filter((x) => !SHEETS[x.id].blocks.every((b) => b.type === 'letters'))) {
+    const m = modelOf(t.id);
+    assert.deepEqual(orphans(m, s), []);
+    assert.match(toCsv(m, s, '2026-12-23'), /施設・部門,架空まち整形外科\r\n作成した人,事務長\r\n書き出した日,2026-12-23/);
+    assert.match(toText(m, s), /施設・部門: 架空まち整形外科\n作成した人: 事務長/);
+  }
+  assert.ok(!toText(modelOf('leaving-handover'), emptyState()).includes(HEAD[0].t), '書いていなければ出さない');
+});
+
+test('前もって済ませる日付には、期限か目安かを書く', () => {
+  const S = structuredClone(SHEETS['hiring-onboarding']); const i = S.blocks.flatMap((b) => b.items || []).find((x) => x.k === 'terms');
+  i.when = '契約を結ぶとき';
+  assert.match(validateSheet('hiring-onboarding', S).join(), /期限か目安か分からない/);
 });
 
 test('「n か月以内」は初日を数えず、暦で数える(民法140条・143条)', () => {

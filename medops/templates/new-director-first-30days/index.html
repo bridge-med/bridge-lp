@@ -82,6 +82,8 @@
 <section class="sheet" id="sheet" aria-labelledby="sheet-h">
   <h2 id="sheet-h">記入する</h2>
   <p class="sheet-intro">順番が前後しても構いません。1週目の「鍵と権限」だけは最初に確かめてください。</p>
+  <p class="sheet-printed" data-printed></p>
+  <div class="sheet-who"><label><span>施設・部門</span><input type="text" class="in" data-field="_org" autocomplete="off"></label><label><span>作成した人</span><input type="text" class="in" data-field="_by" autocomplete="off"></label></div>
   <div class="sheet-bar">
     <label class="sheet-base"><span>着任した日</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付と曜日が入ります。祝日は判定していません。期限の日が土日祝のときの扱いは窓口に確かめてください。</small></label>
     
@@ -98,6 +100,7 @@
         <p class="sc-meta"><b>1週目</b><span>担当の目安 自分</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 建物・金庫・薬品庫の鍵の場所と、持っている人"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 建物・金庫・薬品庫の鍵の場所と、持っている人"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 建物・金庫・薬品庫の鍵の場所と、持っている人" autocomplete="off"></label>
@@ -110,6 +113,7 @@
         <p class="sc-meta"><b>1週目</b><span>担当の目安 自分、院長</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 口座の一覧と、振込の権限者。次の給与の日"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 口座の一覧と、振込の権限者。次の給与の日"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 口座の一覧と、振込の権限者。次の給与の日" autocomplete="off"></label>
@@ -122,6 +126,7 @@
         <p class="sc-meta"><b>1週目</b><span>担当の目安 自分、ベンダー</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 電子カルテ・レセコン・共有フォルダの管理者の権限"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 電子カルテ・レセコン・共有フォルダの管理者の権限"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 電子カルテ・レセコン・共有フォルダの管理者の権限" autocomplete="off"></label>
@@ -134,6 +139,7 @@
         <p class="sc-meta"><b>1週目</b><span>担当の目安 自分</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 緊急の連絡先(院長・ベンダー・ビル管理・警備)"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 緊急の連絡先(院長・ベンダー・ビル管理・警備)"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 緊急の連絡先(院長・ベンダー・ビル管理・警備)" autocomplete="off"></label>
@@ -146,6 +152,7 @@
         <p class="sc-meta"><b>1週目</b><span>担当の目安 院長</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 前任者に連絡できるか、いつまで聞けるか"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 前任者に連絡できるか、いつまで聞けるか"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 前任者に連絡できるか、いつまで聞けるか" autocomplete="off"></label>
@@ -163,6 +170,7 @@
         <p class="sc-meta"><b>2週目</b><span>担当の目安 医事</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: レセプトの締めから入金まで。誰が、何日に"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: レセプトの締めから入金まで。誰が、何日に"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: レセプトの締めから入金まで。誰が、何日に" autocomplete="off"></label>
@@ -175,6 +183,7 @@
         <p class="sc-meta"><b>2週目</b><span>担当の目安 医事</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 窓口の現金の締め方・保管・記録"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 窓口の現金の締め方・保管・記録"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 窓口の現金の締め方・保管・記録" autocomplete="off"></label>
@@ -187,6 +196,7 @@
         <p class="sc-meta"><b>2週目</b><span>担当の目安 経理</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 毎月の支払いの一覧と、引き落としの日"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 毎月の支払いの一覧と、引き落としの日"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 毎月の支払いの一覧と、引き落としの日" autocomplete="off"></label>
@@ -199,6 +209,7 @@
         <p class="sc-meta"><b>2週目</b><span>担当の目安 税理士</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 直近3か月の試算表と、税理士の連絡先"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 直近3か月の試算表と、税理士の連絡先"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 直近3か月の試算表と、税理士の連絡先" autocomplete="off"></label>
@@ -216,6 +227,7 @@
         <p class="sc-meta"><b>3週目</b><span>担当の目安 自分</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 職員名簿・雇用契約書・資格の写しの場所"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 職員名簿・雇用契約書・資格の写しの場所"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 職員名簿・雇用契約書・資格の写しの場所" autocomplete="off"></label>
@@ -228,6 +240,7 @@
         <p class="sc-meta"><b>3週目</b><span>担当の目安 社労士</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: シフトと給与計算。誰が、いつ、何で"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: シフトと給与計算。誰が、いつ、何で"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: シフトと給与計算。誰が、いつ、何で" autocomplete="off"></label>
@@ -240,6 +253,7 @@
         <p class="sc-meta"><b>3週目</b><span>担当の目安 社労士</span></p>
         
         <p class="sc-note">時間外労働をさせるには協定と届出が、常時10人以上なら就業規則の届出が要ります。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/322AC0000000049" target="_blank" rel="noopener noreferrer">労働基準法 第36条、第89条</a></span></p>
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 就業規則と、時間外労働の協定の届出の控え"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 就業規則と、時間外労働の協定の届出の控え"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 就業規則と、時間外労働の協定の届出の控え" autocomplete="off"></label>
@@ -252,6 +266,7 @@
         <p class="sc-meta"><b>3週目</b><span>担当の目安 自分</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 外部との契約の一覧(更新月・予告期限)"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 外部との契約の一覧(更新月・予告期限)"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 外部との契約の一覧(更新月・予告期限)" autocomplete="off"></label>
@@ -264,6 +279,7 @@
         <p class="sc-meta"><b>3週目</b><span>担当の目安 各部門</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 退職の予定と、休むと止まる仕事"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 退職の予定と、休むと止まる仕事"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 退職の予定と、休むと止まる仕事" autocomplete="off"></label>
@@ -281,6 +297,7 @@
         <p class="sc-meta"><b>4週目</b><span>担当の目安 医事</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 開設・管理者・指定・施設基準の届出の控えを、現物で見る"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 開設・管理者・指定・施設基準の届出の控えを、現物で見る"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 開設・管理者・指定・施設基準の届出の控えを、現物で見る" autocomplete="off"></label>
@@ -293,6 +310,7 @@
         <p class="sc-meta"><b>4週目</b><span>担当の目安 医事</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 届け出ている施設基準の一覧と、要件に関わる職員"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 届け出ている施設基準の一覧と、要件に関わる職員"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 届け出ている施設基準の一覧と、要件に関わる職員" autocomplete="off"></label>
@@ -305,6 +323,7 @@
         <p class="sc-meta"><b>4週目</b><span>担当の目安 自分</span></p>
         
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://kouseikyoku.mhlw.go.jp/kyushu/000456074.pdf" target="_blank" rel="noopener noreferrer">基本診療料の届出通知 第3の6</a></span></p>
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 年間の予定(研修・健診・契約の更新・8月の施設基準の報告)"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 年間の予定(研修・健診・契約の更新・8月の施設基準の報告)"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 年間の予定(研修・健診・契約の更新・8月の施設基準の報告)" autocomplete="off"></label>
@@ -317,6 +336,7 @@
         <p class="sc-meta"><b>4週目</b><span>担当の目安 院長</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 見つけた課題を一覧にし、院長と優先順位を決める"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 見つけた課題を一覧にし、院長と優先順位を決める"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 見つけた課題を一覧にし、院長と優先順位を決める" autocomplete="off"></label>

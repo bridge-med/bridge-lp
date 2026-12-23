@@ -45,26 +45,41 @@ export const monthsBefore = (s, n) => addDays(addMonths(s, -n), -1);
 /* 基準日から期限の日を出す。「10日以内」は基準日の翌日から数えて10日目 */
 export const dueOf = (item, base) => {
   if (!parseDate(base)) return '';
+  /* 月の初め(1)・半ば(15)・終わり(31 と書いて末日)。基準日が月の途中でも、その月の中の日にする */
+  if (Number.isInteger(item.inMonth)) {
+    const [y, m] = base.split('-').map(Number);
+    return base.slice(0, 8) + String(Math.min(item.inMonth, new Date(Date.UTC(y, m, 0)).getUTCDate())).padStart(2, '0');
+  }
   if (Number.isInteger(item.nextMonth)) {
     const first = addMonths(base.slice(0, 8) + '01', 1);
     return first.slice(0, 8) + String(item.nextMonth).padStart(2, '0');
   }
   /* 「以内」の期限は民法の数え方。前もって済ませる目安(負の月)と「3か月後」は暦の同じ日 */
   if (Number.isInteger(item.m) && item.m < 0 && /前まで|より前/.test(item.when || '')) return monthsBefore(base, -item.m);
-  if (Number.isInteger(item.m)) return item.m > 0 && /以内/.test(item.when || '') ? monthsWithin(base, item.m) : addMonths(base, item.m);
+  /* incl は「退職の日以後1か月以内」のように、その日を1日目と数える期限 */
+  if (Number.isInteger(item.m)) return item.m > 0 && /以内/.test(item.when || '') ? monthsWithin(item.incl ? addDays(base, -1) : base, item.m) : addMonths(base, item.m);
   if (Number.isInteger(item.d)) return addDays(base, item.d);
   return '';
 };
 /* 基準日の書式に「旧の側の最後の日」があるとき(model.end)、その日。自分で直していなければ基準日から計算する */
 export const endOf = (model, state) => (model.end ? state.end || addDays(state.base, model.end.off) : '');
-/* 旧の側の最後の日が、基準日の前日でも同日でもないとき true(基準日だけを動かして、古い日付が残った場合を知らせる) */
-export const endOdd = (model, state) => !!model.end && !!parseDate(state.base) && ![addDays(state.base, -1), state.base].includes(endOf(model, state));
+/* 確かめてほしい日付のとき、その理由(基準日だけを動かして、古い日付が残った場合を知らせる)。
+   ふつうは基準日の前日か同日。model.end.before は、前に離れていてよい日(有給休暇の前の最終出勤日)で、後ろか3か月以上前だけを知らせる */
+export const endOdd = (model, state) => {
+  if (!model.end || !parseDate(state.base)) return '';
+  const e = endOf(model, state); const name = model.baseLabel.replace(/\(.*/, '');
+  if (model.end.before) return e > state.base ? `${name}より後の日です。` : e < addMonths(state.base, -3) ? `${name}の3か月以上前の日です。` : '';
+  return [addDays(state.base, -1), state.base].includes(e) ? '' : `${name}の前日でも同日でもありません。`;
+};
 /* 行の期限。from:'end' の行(旧の側の届出)は、最後の日から数える */
 export const dueIn = (model, state, item) => dueOf(item, item.from === 'end' ? endOf(model, state) : state.base);
 export const dateLabel = (s) => {
   const d = parseDate(s);
   return d ? `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}(${'日月火水木金土'[d.getUTCDay()]})` : '';
 };
+
+/* 書式の基準日の書き方。月を選ぶ書式(model.baseMonth)は「2027年2月」 */
+export const baseText = (model, s) => (model.baseMonth && parseDate(s) ? `${+s.slice(0, 4)}年${+s.slice(5, 7)}月` : dateLabel(s));
 
 /* 画面の期限に添える曜日。祝日は判定しない */
 export const dowLabel = (s) => {
@@ -189,12 +204,25 @@ export function mergeState(was, mine, theirs, defs = [], notes = []) {
   return out;
 }
 
+/* どの書式にも付く頭書き。渡した相手が、どこの・誰の書いたものか分かるようにする。fields に置く */
+export const HEAD = [{ k: '_org', t: '施設・部門' }, { k: '_by', t: '作成した人' }];
+
+/* 数の欄の差(今月 − 前月 など)。「18,400」「１２」は数として読み、「2 / 1」や空欄は数えない */
+export const numOf = (s) => { const t = String(s ?? '').normalize('NFKC').replace(/[,\s]/g, ''); return /^[-+]?\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
+export const diffOf = (r, [a, b]) => { const [x, y] = [numOf(r[a]), numOf(r[b])]; return x === null || y === null ? null : Math.round((x - y) * 1000) / 1000; };
+/* lead は「今月は」のように、くらべる相手の数の下に添えるときの言い出し。なければ「前月より」 */
+export const diffText = (r, d, lead = `${d[2]}より`) => {
+  const n = diffOf(r, d); if (n === null) return '';
+  const s = n > 0 ? '+' : n < 0 ? '-' : ''; const y = numOf(r[d[1]]);
+  return `${lead} ${s}${Math.abs(n).toLocaleString('ja-JP')}${y > 0 ? ` (${s}${Math.abs((n / y) * 100).toFixed(1)}%)` : ''}`;
+};
+
 const itemsOf = (model, type) => model.blocks.filter((b) => b.type === type).flatMap((b) => b.items);
 
 /* 書式が新しくなって項目がなくなっても、書いた内容は消さずに返す */
 export function orphans(model, state) {
   const checks = new Set(itemsOf(model, 'checks').map((i) => i.k));
-  const fields = new Set(itemsOf(model, 'fields').concat(itemsOf(model, 'letters')).map((i) => i.k));
+  const fields = new Set(itemsOf(model, 'fields').concat(itemsOf(model, 'letters'), HEAD).map((i) => i.k));
   const tables = new Set(model.blocks.filter((b) => b.type === 'table').map((b) => b.id));
   const out = [];
   for (const [k, r] of Object.entries(state.rows)) {
@@ -231,25 +259,27 @@ export const csvCell = (v) => {
 };
 const line = (cells) => cells.map(csvCell).join(',');
 
-export function toCsv(model, state) {
-  const out = [[model.title]];
-  if (model.baseLabel) out.push([model.baseLabel, state.base]);
+export function toCsv(model, state, today = '') {
+  const out = [[model.title], ...HEAD.map((i) => [i.t, state.fields[i.k] || ''])];
+  if (today) out.push(['書き出した日', today]);
+  if (model.baseLabel) out.push([model.baseLabel, model.baseMonth ? baseText(model, state.base) : state.base]);
   if (model.end) out.push([model.end.label, endOf(model, state)]);
   for (const b of model.blocks) {
     if (b.type === 'letters') continue;
     out.push([], [b.title]);
     if (b.type === 'checks') {
-      out.push(['済', '項目', '期限', '期限の目安', '担当', '担当の目安', '提出先', '持っていくもの', 'メモ', '補足', '根拠']);
+      out.push(['済', '項目', '期限', '曜日', '期限の目安', '担当', '担当の目安', '提出先', '持っていくもの', 'メモ', '補足', '根拠']);
       for (const i of b.items) {
-        const r = state.rows[i.k] || {};
-        out.push([r.n ? '該当なし' : r.c ? '済' : '', i.t, r.n ? '' : r.d || dueIn(model, state, i), i.when || '', r.o, i.who || '', i.to || '', i.doc || '', r.m, [i.only && `${i.only}だけ。`, i.note].filter(Boolean).join(''), i.src || '']);
+        const r = state.rows[i.k] || {}; const due = r.n ? '' : r.d || dueIn(model, state, i);
+        out.push([r.n ? '該当なし' : r.c ? '済' : '', i.t, due, (dowLabel(due).match(/\((.)\)/) || [])[1] || '', i.when || '', r.o, i.who || '', i.to || '', i.doc || '', r.m, [i.only && `${i.only}だけ。`, i.note].filter(Boolean).join(''), i.src || '']);
       }
     } else if (b.type === 'fields') {
       out.push(['項目', '記入']);
       for (const i of b.items) out.push([i.t, state.fields[i.k] || '']);
     } else if (b.type === 'table') {
-      out.push(b.cols.map((c) => c.label));
-      for (const r of tableRows(b, state)) out.push(b.cols.map((c) => r[c.k] || ''));
+      const df = b.diff || [];
+      out.push([...b.cols.map((c) => c.label), ...df.map((d) => `${d[2]}との差`)]);
+      for (const r of tableRows(b, state)) out.push([...b.cols.map((c) => r[c.k] || ''), ...df.map((d) => diffOf(r, d) ?? '')]);
     }
   }
   const old = orphans(model, state);
@@ -258,8 +288,8 @@ export function toCsv(model, state) {
 }
 
 export function toText(model, state) {
-  const out = [model.title];
-  if (model.baseLabel) out.push(`${model.baseLabel}: ${dateLabel(state.base)}`);
+  const out = [model.title, ...HEAD.filter((i) => state.fields[i.k]).map((i) => `${i.t}: ${state.fields[i.k]}`)];
+  if (model.baseLabel) out.push(`${model.baseLabel}: ${baseText(model, state.base)}`);
   if (model.end) out.push(`${model.end.label}: ${dateLabel(endOf(model, state))}`);
   for (const b of model.blocks) {
     if (b.type === 'letters') continue;
@@ -278,7 +308,10 @@ export function toText(model, state) {
       for (const i of b.items) out.push(`・${i.t}: ${state.fields[i.k] || ''}`);
     } else if (b.type === 'table') {
       out.push(b.cols.map((c) => c.label).join('\t'));
-      for (const r of tableRows(b, state).filter(hasText)) out.push(b.cols.map((c) => (r[c.k] || '').replace(/\s*\n\s*/g, ' ')).join('\t'));
+      for (const r of tableRows(b, state).filter(hasText)) {
+        const df = (b.diff || []).map((d) => diffText(r, d)).filter(Boolean).join('、');
+        out.push(b.cols.map((c) => (r[c.k] || '').replace(/\s*\n\s*/g, ' ')).join('\t') + (df ? `\t${df}` : ''));
+      }
     }
   }
   const old = orphans(model, state);

@@ -4,7 +4,7 @@
    記入した内容は端末のブラウザの中だけに置き、どこへも送らない。
    ================================================================ */
 import {
-  STORE_PREFIX, emptyState, parseState, isEmptyState, rowFilled, orphans, progress, dueIn, endOf, endOdd, writeSheet, newRowId, dateLabel, dowLabel, defaultRows, tableRows, toCsv, toText, toBackup, readBackup,
+  STORE_PREFIX, emptyState, parseState, isEmptyState, rowFilled, orphans, progress, dueIn, endOf, endOdd, writeSheet, newRowId, dateLabel, baseText, dowLabel, diffText, defaultRows, tableRows, toCsv, toText, toBackup, readBackup,
 } from './sheet-core.mjs';
 
 const root = document.getElementById('sheet');
@@ -93,8 +93,17 @@ function start(el, model) {
   const paintEnd = () => {
     const end = $('[data-end]'); if (!end) return;
     setVal(end, endOf(model, state));
-    $('[data-end-odd]').textContent = endOdd(model, state) ? `${model.end.label}も確かめてください。${model.baseLabel.replace(/\(.*/, '')}の前日でも同日でもありません。` : '';
+    const odd = endOdd(model, state);
+    $('[data-end-odd]').textContent = odd && `${model.end.label}も確かめてください。${odd}`;
   };
+  /* 狭い画面では、期限・担当・メモを1行にまとめておき、押したら書く欄を開く */
+  const paintSum = (li) => {
+    const r = state.rows[li.dataset.k] || {}; const due = $('[data-f="d"]', li).value; const memo = (r.m || '').replace(/\s+/g, ' ');
+    const short = memo.length > 40 ? `${memo.slice(0, 40)}…` : memo;
+    $('[data-sum]', li).textContent = [due && !r.n && `期限 ${dateLabel(due)}`, r.o && `担当 ${r.o}`, short].filter(Boolean).join(' / ');
+  };
+  /* 数の表の増減。前月・前年同月の数の下に「今月は -258 (-11.2%)」と添える。b.diff は [今月の列, くらべる列, くらべる相手の名前] */
+  const paintDiff = (d, b, r) => (b.diff || []).forEach((x) => { $(`[data-df="${x[1]}"]`, d).textContent = diffText(r, x, `${b.cols.find((c) => c.k === x[0]).label}は`); });
   const paintCount = () => {
     const p = progress(model, state); const c = $('[data-count]');
     if (c) c.textContent = `${p.done} / ${p.total} 済み${p.na ? `(該当なし ${p.na})` : ''}`;
@@ -113,10 +122,11 @@ function start(el, model) {
         t.rows = 1; t.className = 'in'; t.dataset.n = n; t.dataset.c = c.k; t.value = r[c.k] || '';
         if (c.num) t.inputMode = 'decimal';
         l.append(s, t); d.append(l);
+        if ((b.diff || []).some((v) => v[1] === c.k)) { const o = document.createElement('small'); o.className = 'st-df'; o.dataset.df = c.k; l.append(o); }
       });
       const x = document.createElement('button');
       x.type = 'button'; x.className = 'st-del'; x.dataset.del = n; x.setAttribute('aria-label', `${n + 1}行目を消す`); x.textContent = '×';
-      d.append(x); body.append(d);
+      d.append(x); body.append(d); paintDiff(d, b, r);
     });
     $$('textarea', body).forEach(grow);
   };
@@ -128,7 +138,7 @@ function start(el, model) {
       $('[data-f="c"]', li).checked = !!r.c; li.classList.toggle('is-done', !!r.c);
       const na = $('[data-f="n"]', li); if (na) { na.checked = !!r.n; li.classList.toggle('is-na', !!r.n); }
       setVal($('[data-f="o"]', li), r.o || ''); setVal($('[data-f="m"]', li), r.m || '');
-      paintDue(li);
+      paintDue(li); paintSum(li);
     });
     $$('[data-field]').forEach((n) => setVal(n, state.fields[n.dataset.field] ?? letters.get(n.dataset.field) ?? ''));
     tables.forEach(paintTable);
@@ -139,17 +149,18 @@ function start(el, model) {
   };
 
   /* ---- 入力 ---- */
+  const paintDates = () => $$('.sc').forEach((li) => { paintDue(li); paintSum(li); });
   el.addEventListener('input', (e) => {
     const n = e.target;
     if (n.matches('[data-only]')) { el.classList.toggle('only-open', n.checked); return; }
     if (n.matches('[data-base]')) {
       state.base = n.value;
       paintEnd();
-      $$('.sc').forEach(paintDue);
+      paintDates();
     } else if (n.matches('[data-end]')) {
       state.end = ''; if (n.value !== endOf(model, state)) state.end = n.value;
       if (n.value) paintEnd(); /* 空は打ち直しの途中かもしれないので、離れたときに前日を入れ直す */
-      $$('.sc').forEach(paintDue);
+      paintDates();
     }
     else if (n.dataset.field) {
       const k = n.dataset.field;
@@ -162,10 +173,12 @@ function start(el, model) {
       else if (f === 'd') { r.d = n.value === dueIn(model, state, items.get(li.dataset.k)) ? '' : n.value; li.classList.toggle('is-own', !!r.d); paintDow(li); }
       else { r[f] = n.value; grow(n); }
       if (!rowFilled(r)) delete state.rows[li.dataset.k];
+      paintSum(li);
     } else if (n.dataset.c) {
       const b = tables.find((t) => t.id === n.closest('[data-table]').dataset.table);
       state.tables[b.id] = tableRows(b, state);
       state.tables[b.id][+n.dataset.n][n.dataset.c] = n.value; grow(n);
+      paintDiff(n.closest('.st-row'), b, state.tables[b.id][+n.dataset.n]);
     } else return;
     merged = '';
     saveSoon();
@@ -205,7 +218,11 @@ function start(el, model) {
 
   el.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.add) {
+    if ('more' in b.dataset) {
+      const li = b.closest('.sc'); const on = li.classList.toggle('is-open');
+      b.setAttribute('aria-expanded', String(on)); $('b', b).textContent = on ? '閉じる' : '書く';
+      if (on) $$('textarea', li).forEach(grow);
+    } else if (b.dataset.add) {
       const t = tables.find((x) => x.id === b.dataset.add);
       state.tables[t.id] = [...tableRows(t, state), { _id: newRowId(), ...Object.fromEntries(t.cols.map((c) => [c.k, ''])) }];
       paintTable(t); save();
@@ -243,7 +260,7 @@ function start(el, model) {
       change('元の文に戻しました', () => { delete state.fields[k]; });
     } else if ('csv' in b.dataset) {
       flush();
-      download(new Blob([toCsv(model, state)], { type: 'text/csv;charset=utf-8' }), `${model.title}${state.base ? '_' + state.base : ''}.csv`);
+      download(new Blob([toCsv(model, state, today())], { type: 'text/csv;charset=utf-8' }), `${model.title}${state.base ? '_' + state.base : ''}.csv`);
       tell('CSV を書き出しました。Excel やスプレッドシートで開けます');
     } else if ('print' in b.dataset) { flush(); window.print(); }
   });
@@ -251,13 +268,23 @@ function start(el, model) {
     try { await navigator.clipboard.writeText(text); tell('コピーしました'); } catch { tell('コピーできませんでした。CSV か印刷を使ってください'); }
   };
 
-  /* ---- 印刷: 入力欄は高さが切れるので、書いた内容を文字にして並べる ---- */
+  /* ---- 印刷: 入力欄は高さが切れるので、書いた内容を文字にして並べる。
+     記入があるときは人に渡す紙なので、使い方の文と「迷いやすい場面」は載せず、印刷した日と進み具合を載せる(CSS の .pv-filled) ---- */
+  const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'); };
   const forPrint = () => {
     $$('.pv').forEach((n) => n.remove());
+    const filled = !isEmptyState(state); const p = progress(model, state); const at = $('[data-printed]');
+    document.documentElement.classList.toggle('pv-filled', filled);
+    if (at) at.textContent = filled ? [`${dateLabel(today())} 印刷`, p.total && `${p.done} / ${p.total} 済み${p.na ? `(該当なし ${p.na})` : ''}`].filter(Boolean).join('　') : '';
     $$('.in').forEach((n) => {
       const p = document.createElement('span'); p.className = 'pv';
-      p.textContent = n.type === 'date' ? dateLabel(n.value) : n.value;
+      p.textContent = n.matches('[data-base]') ? baseText(model, n.value) : n.type === 'date' ? dateLabel(n.value) : n.value;
       n.after(p);
+    });
+    /* 書いた行のある表では、まるごと空の行を紙に出さない(何も書いていない表は、手で書けるように残す) */
+    $$('[data-rows]').forEach((t) => {
+      const rows = $$('.st-row', t); const blank = rows.map((r) => $$('.in', r).every((n) => !n.value.trim()));
+      rows.forEach((r, n) => r.classList.toggle('is-blank', blank[n] && blank.includes(false)));
     });
   };
   window.addEventListener('beforeprint', forPrint);
