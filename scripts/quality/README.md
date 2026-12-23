@@ -6,11 +6,15 @@
 |---|---|
 | `node scripts/quality/run.mjs` | JavaScript のエラー、読み込めないファイル、知らない外部の送り先(load)。保存できない・触れない・壊れている端末(fault)。9 つの画面の横はみ出し(layout)。JavaScript が無効のとき(nojs)。読みやすさと操作の基準(a11y)。重さ(weight)。紹介と本体の食い違い(claims) |
 | `node scripts/quality/run.mjs --live` | 公開中のサイト。別リポジトリの製品も。読むだけ |
-| `node scripts/quality/e2e.mjs` | 製品ごとの通しのテスト `<製品>/tests/*.e2e.cjs` |
+| `node scripts/quality/e2e.mjs` | 製品ごとの通しのテスト `*.e2e.cjs` の全部 |
+| `node scripts/quality/unit.mjs` | 単体テスト `*.test.mjs` の全部。`unit.mjs compass/` のように道の一部で絞れる |
 | `node scripts/quality/shots.mjs --before A --after B --out C` | 画面の前と後。変わった画面だけ残す |
 
 - `run.mjs` は、公開されるものそのものを見るために、先に `node scripts/prepare-pages.mjs https://bridge-med.jp <新しいフォルダ>` を通し、`--root <そのフォルダ>` で走らせます(CI も同じ)。リポジトリの中身のままだと、キャリアログは置き場所が違うため「見つかりません」の画面になります
 - いま直せない問題は、`products.mjs` の `known` に理由つきで書きます。合否からは外れますが、結果には毎回出ます
+- テストは名前で並べず、リポジトリから見つけます(`files.mjs`)。置けば次の PR から走ります。単体テストは `check.yml`、通しのテストは `quality.yml` です
+- CI で走らせないもの(計測の道具など)と、別の仕事で走らせるもの(キャリアログの書き出し)は、`files.mjs` に理由を書きます。書いていないと `scripts/tests/ci-coverage.test.mjs` が落ちます
+- 検査を 1 件も報告しないファイル、途中で `process.exit(0)` するファイルは不合格です。通しのテストの「見送り」(終了コード 3)も、CI では不合格です
 - playwright と、a11y には axe-core が要ります。リポジトリには入れず、CI では毎回用意します(版は `.github/workflows/quality.yml`)
 - 製品の一覧は `products.mjs`。製品を足したり引いたりしたら直します(`products/index.html` と食い違うとテストが落ちます)
 - fault は、保存をすべて失敗させてボタンを順に押し、「記録しました」のような知らせが出たら不合格にします。どの画面にも届くわけではないので、製品の大事な操作は e2e で確かめます

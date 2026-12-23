@@ -34,7 +34,7 @@ export const CRITICAL = [
 export const WORKFLOW_SENSITIVE = /^\+.*(secrets\.|GITHUB_TOKEN|GH_TOKEN|pull_request_target|\bid-token:\s*write|\b[a-z-]+:\s*write\b)/m;
 /* Standard のうち公開物に触れないもの: 品質ゲート・CI・自動化。qa はゲートが落ちることを実地で確かめる */
 export const GATE = [
-  [/^scripts\/(check-site|check-shiplog|ship-tier|shiplog-stats)\.mjs$|^scripts\/check-site\.allowlist\.json$/, '品質ゲート'],
+  [/^scripts\/(check-site|check-shiplog|ship-tier|shiplog-stats)\.mjs$|^scripts\/check-site\.allowlist\.json$|^scripts\/quality\/(files|unit|e2e)\.mjs$/, '品質ゲート'],
   [/^\.github\/workflows\//, 'CI・自動化'],
   [/^\.github\/scripts\//, '自動化のスクリプト'],
   /* 審査する側の規程(エージェント・スキル・CLAUDE.md)。自己レビューだけで書き換えられないよう Light に置かない(2026-11-11 横断監査 H-3) */
