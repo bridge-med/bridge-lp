@@ -344,6 +344,13 @@ a { color: inherit; text-decoration: none; }
   color: #fff;
 }
 [data-theme="dark"] .chip.on { color: #08131E; }
+@media (max-width: 480px) {
+  /* 4つの選択肢を1段に並べる(最後の1つだけが次の段に落ちない) */
+  .task-detail { padding-left: 4px; }
+  .task-detail .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 5px; padding-left: 0; }
+  .task-detail .chips-k { position: static; grid-column: 1 / -1; width: auto; line-height: 1.6; }
+  .task-detail .chip { padding: 4px 2px; white-space: nowrap; }
+}
 .task-ops { margin-top: 10px; }
 .task-del {
   font-size: 12px;
@@ -401,6 +408,7 @@ a { color: inherit; text-decoration: none; }
   line-height: 1.9;
   margin: 16px 0 4px;
 }
+.result-unset { margin-top: 8px; font-size: 13.5px; color: var(--ink-2); }
 
 .grp { margin-top: 34px; }
 .grp-head {
