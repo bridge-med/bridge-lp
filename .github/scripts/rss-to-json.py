@@ -2,6 +2,7 @@
 note.com の RSS を読み、LP が描画しやすい JSON に整形する。
 入力: RSS XML ファイル(curl で取得済み)
 出力: JSON (notes/feed.json)
+記事が 1 件も読めないときは、書かずに失敗する(空の一覧で上書きして、そのまま公開しない)。
 """
 from __future__ import annotations
 import sys
@@ -16,6 +17,10 @@ from pathlib import Path
 NS = {
     'media': 'http://search.yahoo.com/mrss/',
 }
+
+# 画面にそのままリンクと画像で出すので、note の外の場所と https でないものは受け取らない
+LINK = re.compile(r'https://note\.com/')
+IMAGE = re.compile(r'https://(?:[a-z0-9-]+\.)?st-note\.com/')
 
 MAX_ITEMS = 6
 EXCERPT_LEN = 110
@@ -65,15 +70,22 @@ def main(in_path: str, out_path: str) -> None:
         thumb_el = it.find('media:thumbnail', NS)
         thumb = thumb_el.text.strip() if thumb_el is not None and thumb_el.text else ''
         iso, ymd = parse_date(pub)
+        url = link or guid
+        if not title or not LINK.match(url):
+            print(f'::warning::記事として読めない項目を飛ばしました: {title[:40]!r}')
+            continue
         items.append({
             'title': title,
-            'url': link or guid,
+            'url': url,
             'guid': guid,
             'pubDate': iso,
             'date': ymd,
             'excerpt': excerpt,
-            'thumbnail': thumb,
+            'thumbnail': thumb if IMAGE.match(thumb) else '',
         })
+
+    if not items:
+        raise SystemExit('RSS から記事が 1 件も読めませんでした。いまの一覧を残します')
 
     items.sort(key=lambda x: x['pubDate'], reverse=True)
     items = items[:MAX_ITEMS]

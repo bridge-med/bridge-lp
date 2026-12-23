@@ -10,7 +10,7 @@ on:
 
 # 最小権限(2026-12-05 に見直し)。
 #   contents: write … 台帳と集計を master へコミットして push する
-#   actions: write  … push のあと deploy.yml を workflow_dispatch の API で起こす(下の「Trigger Pages deploy」。
+#   actions: write  … push のあと deploy.yml を workflow_dispatch の API で起こし、結果を見届ける(下の「配信を起こし、終わるまで見届ける」。
 #                     GITHUB_TOKEN の push は push イベントの workflow を起こさないため)。この API は actions: write が要る
 permissions:
   contents: write
@@ -23,6 +23,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -34,25 +35,19 @@ jobs:
       - name: Commit if changed
         id: commit
         run: |
-          if git diff --quiet; then
+          if git diff --quiet -- cockpit-76a805; then
             echo "pushed=false" >> "$GITHUB_OUTPUT"
             echo "変更なし。今週は静かなまま"
           else
             git config user.name 'github-actions[bot]'
             git config user.email 'github-actions[bot]@users.noreply.github.com'
-            git add -A
+            git add cockpit-76a805
             git commit -m 'chore(cockpit): 週次の鮮度焼き直し'
             git push
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Trigger Pages deploy
+      - name: 配信を起こし、終わるまで見届ける
         if: steps.commit.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        # GITHUB_TOKENのpushはpushイベントのworkflowを起こさないため、deployを明示的に呼ぶ
-        run: |
-          curl -sS -X POST \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/deploy.yml/dispatches" \
-            -d '{"ref":"master"}'
+        run: bash .github/scripts/deploy-and-wait.sh
