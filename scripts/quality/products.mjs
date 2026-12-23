@@ -7,18 +7,13 @@
 const own = (id, name, o = {}) => ({ id, name, repo: 'bridge-lp', path: `/${o.dir || id}/`, live: `https://bridge-med.jp/${o.dir || id}/`, saves: true, backup: false, ...o });
 const ext = (id, name, repo, o = {}) => ({ id, name, repo, path: null, live: `https://bridge-med.github.io/${repo}/`, intro: `/${id}/`, saves: true, backup: false, ...o });
 
-const SEARCH = {
-  why: '検索の語を URL の「?」でテンプレートの一覧へ渡している。計測の会社へは渡らないが、サイトの置き場(GitHub Pages)には届く。「#」で渡す形への直しを、製品の担当へ依頼した',
-  items: [{ suite: 'egress', has: /^書いた文が外へ出る: GET 自分のサイトの URL$/ }],
-};
-
 export const PRODUCTS = [
   own('keiji', '掲示じたく'),
   own('nidodema', '二度手間さがし'),
   own('yawagaeshi', 'やわ返'),
   own('round-note', '本部長の巡回手帖', { backup: true }),
-  own('manager-starter', '医療管理職スターター', { backup: true, known: SEARCH }),
-  own('medops', '医療管理実務ライブラリ', { backup: true, known: SEARCH }),
+  own('manager-starter', '医療管理職スターター', { backup: true }),
+  own('medops', '医療管理実務ライブラリ', { backup: true }),
   own('turnaround12', 'ターンアラウンド12', { typed: false }),
   own('pmi-quest', 'クリニックPMIクエスト', { typed: false }),
   own('compass', 'BRIDGE Compass'),

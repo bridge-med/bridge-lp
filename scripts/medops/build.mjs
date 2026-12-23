@@ -109,7 +109,7 @@ const articleRelatedIds = (a, n = 2) => {
   <h1>${esc(SITE.tagline)}</h1>
   <p class="home-lead">診療所の開業から閉院まで、医療管理の用事ごとに、画面で記入できる書式をまとめました。届出の期限は法令と通知で確かめ、出典を付けています。${paidTpls.length ? '' : '登録は要りません。すべて無料です。'}</p>
   <form class="home-search" data-search action="templates/index.html" method="get" role="search">
-    <input type="search" name="q" aria-label="書式と記事を検索" placeholder="例: 閉院、麻薬、退職" id="homeQ">
+    <input type="search" aria-label="書式と記事を検索" placeholder="例: 閉院、麻薬、退職" id="homeQ">
     <button class="btn primary" type="submit">探す</button>
   </form>
   <section id="themes" aria-labelledby="themes-h">
@@ -148,7 +148,7 @@ const articleRelatedIds = (a, n = 2) => {
       publisher: { '@type': 'Organization', name: SITE.parent.name },
       potentialAction: {
         '@type': 'SearchAction',
-        target: { '@type': 'EntryPoint', urlTemplate: SITE.baseUrl + 'templates/index.html?q={search_term_string}' },
+        target: { '@type': 'EntryPoint', urlTemplate: SITE.baseUrl + 'templates/index.html#q={search_term_string}' },
         'query-input': 'required name=search_term_string',
       },
     }],

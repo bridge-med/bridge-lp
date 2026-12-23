@@ -227,7 +227,7 @@ const REFUND_A = PRODUCT.refundable === false
       publisher: { '@type': 'Organization', name: SITE.parent.name },
       potentialAction: {
         '@type': 'SearchAction',
-        target: { '@type': 'EntryPoint', urlTemplate: SITE.baseUrl + 'templates/index.html?q={search_term_string}' },
+        target: { '@type': 'EntryPoint', urlTemplate: SITE.baseUrl + 'templates/index.html#q={search_term_string}' },
         'query-input': 'required name=search_term_string',
       },
     }],

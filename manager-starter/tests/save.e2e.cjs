@@ -8,7 +8,9 @@ const pw = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const got = []; // サーバーに届いた要求(URL と参照元)
 const server = http.createServer((req, res) => {
+  got.push(decodeURIComponent(`${req.url} ${req.headers.referer || ''}`));
   const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
   const f = p.endsWith('/') ? p + 'index.html' : p;
   if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
@@ -36,6 +38,30 @@ const warned = (page) => page.evaluate(() => !window.dispatchEvent(new Event('be
 const check = (page, id) => page.check(`#i-${id} input[type=checkbox]`);
 
 const tests = {
+  '検索の言葉はサーバーへ送らない。同じ画面で探し直しても、戻っても、前に配った ?q= のリンクでも、同じ一覧になる': async (ctx) => {
+    const page = await open(ctx, null); await page.setViewportSize({ width: 390, height: 844 });
+    const list = () => page.locator('#tplList > a:visible').count();
+    const at = async (word, n) => {
+      await page.waitForFunction((w) => document.querySelector('#fQ')?.value === w, word);
+      assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('q') || '', word); assert.equal(await list(), n);
+    };
+    const menu = async (word) => { await page.click('#moBurger'); await page.fill('#dSearch', word); await page.press('#dSearch', 'Enter'); };
+    got.length = 0;
+    await page.goto(base + '/manager-starter/index.html'); await menu('1on1'); await at('1on1', 2);
+    await menu('AI'); await at('AI', 1);
+    assert.equal(await page.isVisible('.mo-drawer'), false, 'メニューが、結果の上に開いたまま');
+    await page.goBack(); await at('1on1', 2);
+    await page.fill('#fQ', 'AI'); await at('AI', 1); await page.reload(); await at('AI', 1);
+    await page.fill('#fQ', '１on１'); await at('１on１', 2); assert.equal(await page.locator('#artResults a:visible').count(), 1); await page.fill('#fQ', 'AI'); await at('AI', 1); assert.equal(await page.isVisible('#artResults'), false, '前の言葉の記事が残った');
+    const all = await page.locator('#tplList > a').count(); await page.click('#fReset'); await at('', all);
+    assert.deepEqual(got.filter((u) => /1on1|AI/.test(u)), [], '言葉がサーバーに届いた');
+    await page.goto(`${base}/manager-starter/templates/index.html?q=${encodeURIComponent('1on1')}`); await at('1on1', 2); assert.equal(new URL(page.url()).search, '');
+    assert.deepEqual(page.errors, []);
+    // 画面の JavaScript が動く前に押されても、送らない
+    const off = await ctx.browser().newContext({ javaScriptEnabled: false }); const p = await off.newPage(); await p.route((u) => !u.href.startsWith(base), (r) => r.abort());
+    got.length = 0; await p.goto(base + '/manager-starter/articles/index.html'); await p.fill('#hSearch', '1on1'); await p.press('#hSearch', 'Enter'); await p.waitForURL('**/templates/index.html*');
+    assert.deepEqual(got.filter((u) => u.includes('1on1')), []); await off.close();
+  },
   '保存に失敗したら入力の近くに出て、直ればもう一度保存できる': async (ctx) => {
     const page = await open(ctx);
     await check(page, 'expect');
