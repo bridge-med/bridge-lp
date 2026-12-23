@@ -33,10 +33,10 @@
 
 <h3>第三者へのデータ送信</h3>
 <ul>
-  <li><b>AI機能（任意）</b>：メモを整える、ふりかえり、キャリア変換、働き方の分析、語学の学習カード、資産化分析、週間レビューの提案などでは、対象の文章を、開発者のサーバー（Supabase）を経由して Google の Gemini API へ送り、処理します。</li>
-  <li><b>Web版（ブラウザで開くキャリアログ）</b>：送る前に毎回、目的・送る内容・送り先を画面に出します。あなたが「この内容を送る」を選んだときだけ、画面に出した内容を送ります。「送らない」を選んだとき、画面を閉じたとき、記録を保存しただけのときは送りません。同意は保存しません。</li>
+  <li><b>AI機能（任意）</b>：メモを整える、ふりかえり、キャリア変換、働き方の分析、語学の学習カード、資産化分析、週間レビューの提案などは、対象の文章を、開発者のサーバー（Supabase）を経由して Google の Gemini API へ送って処理する機能です。いまの扱いは、版によって違います。</li>
+  <li><b>Web版（ブラウザで開くキャリアログ）</b>：いまはAI機能を止めています。記録を保存しても、AI機能のボタンを押しても、書いた内容を外部へ送りません。再開するときは、送る前に毎回、目的・送る内容・送り先を画面に出し、あなたが「この内容を送る」を選んだときだけ送ります。</li>
   <li><b>アプリ版（端末に入れて使うキャリアログ）</b>：送る前の確認の画面がない版があります。その版では、AI機能を実行したとき、版によっては仕事ログを保存したときにも、対象の文章を送ります。送りたくない内容は入力しないでください。</li>
-  <li>送り先での保存の期間と、学習への利用の有無は、本アプリからは確かめられません。患者さんや同僚の氏名など、人を特定できる内容が入っている場合は送らないでください。一度送った内容を、本アプリから取り消すことはできません。</li>
+  <li>送った場合の、送り先での保存の期間と学習への利用の有無は、本アプリからは確かめられません。患者さんや同僚の氏名など、人を特定できる内容は送らないでください。一度送った内容を、本アプリから取り消すことはできません。</li>
   <li><b>ユーザーがAPIキーを登録・入力する必要はありません。</b></li>
   <li><b>アプリ内課金（コイン）</b>：購入は Apple App Store / Google Play を通じて処理され、課金の検証に RevenueCat を利用します。本アプリが課金情報（カード番号等）を取得・保存することはありません。</li>
   <li><b>クラウド同期（任意・将来）</b>：あなたが有効化した場合に限り、データは Supabase 上のあなたのアカウントに保存されます。</li>
@@ -61,10 +61,10 @@
 </ul>
 <h3>Third parties</h3>
 <ul>
-  <li><b>AI (optional):</b> For features such as tidying a memo, reflections, career drafts, work-style analysis, language cards, entry analysis and weekly suggestions, the relevant text goes through our server (Supabase) to the Google Gemini API for processing.</li>
-  <li><b>Web version (opened in a browser):</b> Before anything is sent, the app shows the purpose, the exact text and the destination, every time. The text is sent only if you choose to send it. Saving an entry, choosing not to send, or closing the screen sends nothing, and your consent is not stored.</li>
+  <li><b>AI (optional):</b> Features such as tidying a memo, reflections, career drafts, work-style analysis, language cards, entry analysis and weekly suggestions send the relevant text through our server (Supabase) to the Google Gemini API for processing. How they work now depends on the version.</li>
+  <li><b>Web version (opened in a browser):</b> AI features are currently paused. Saving an entry or pressing an AI button does not send your text anywhere. If we resume them, the app will show the purpose, the exact text and the destination before every request, and will send the text only if you choose to.</li>
   <li><b>App version (installed on a device):</b> Some versions do not have this confirmation screen. In those versions, the relevant text is sent when you run an AI feature and, in some versions, also when you save a work log. Please do not enter text you do not want to send.</li>
-  <li>The app cannot tell how long the destination keeps the text or whether it is used for training. Please do not send text that could identify a patient, a colleague or anyone else. Text that has been sent cannot be recalled from the app.</li>
+  <li>When text is sent, the app cannot tell how long the destination keeps it or whether it is used for training. Please do not send text that could identify a patient, a colleague or anyone else. Text that has been sent cannot be recalled from the app.</li>
   <li><b>You do not need to provide or enter any API key.</b></li>
   <li><b>In-app purchases (coins):</b> Purchases are processed by the Apple App Store / Google Play, with validation via RevenueCat; the app never receives or stores your payment details.</li>
   <li><b>Cloud sync (optional, future):</b> If you enable it, data is stored in your Supabase account.</li>

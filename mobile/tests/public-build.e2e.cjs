@@ -1,5 +1,6 @@
 /**
  * 公開している daily-app/ の回帰テスト。外への通信はすべて止め、接続先の値は出力しない。
+ * 出す版は外部の AI を止めている(send-consent.js の AI_OFF)。同意の画面を確かめ続けるために、ここでだけ false に替えて配る。
  * `node tests/public-build.e2e.cjs`。
  */
 const engine = require('playwright')[process.env.BROWSER || 'chromium'];
@@ -26,6 +27,7 @@ const server = http.createServer((req, res) => {
   if (rel === '' || rel.endsWith('/')) rel += 'index.html';
   const file = [rel, `${rel}.html`].map((r) => path.join(DIST, r)).find((f) => fs.existsSync(f) && fs.statSync(f).isFile());
   res.writeHead(file ? 200 : 404, { 'content-type': TYPES[path.extname(file || '')] || 'application/octet-stream' });
+  if (rel === 'send-consent.js' && file) return res.end(fs.readFileSync(file, 'utf8').replace('AI_OFF = true;', 'AI_OFF = false;'));
   res.end(file ? fs.readFileSync(file) : '');
 });
 
@@ -34,6 +36,7 @@ const server = http.createServer((req, res) => {
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await engine.launch();
   const limit = 8000;
+  const named = (label) => new RegExp(`^${label}(（(AI は)?停止中）)?$`); // 止めている間は、ボタンに札が付く
   const failures = [];
 
   async function open(route = '', viewport = { width: 390, height: 844 }, days = 0, missing = null) {
@@ -87,7 +90,7 @@ const server = http.createServer((req, res) => {
     await page.getByText('さっとメモ', { exact: true }).click();
     const field = page.locator('textarea').last();
     await field.fill('架空のメモ一行');
-    await page.getByText('整える', { exact: true }).click();
+    await page.getByText(named('整える')).click();
     await page.waitForTimeout(600);
     return { page, field, box: page.getByRole('dialog').filter({ hasText: '外部の AI に送りますか' }).last() };
   }
@@ -140,7 +143,7 @@ const server = http.createServer((req, res) => {
     await page.getByText('簡易分析', { exact: true }).waitFor({ timeout: 4000 });
     const before = await stored(page, 'log_insights');
     assert.equal(before.length, 1);
-    await page.getByText('再分析する', { exact: true }).click();
+    await page.getByText(named('再分析する')).click();
     await page.waitForTimeout(500);
     const text = await dialog(page).innerText();
     assert.ok(text.includes('目的:この記録から、実績') && text.includes('【仕事ログ】') && text.includes('架空の会議'), '中身が出ていない');
@@ -149,7 +152,7 @@ const server = http.createServer((req, res) => {
     await page.waitForTimeout(800);
     assert.equal(page.context().outside, 0);
     assert.deepEqual(await stored(page, 'log_insights'), before, '断ったのに前の分析が書き換わった');
-    await page.locator('[tabindex="0"]').filter({ hasText: /^再分析する$/ }).last().press('Enter');
+    await page.locator('[tabindex="0"]').filter({ hasText: named('再分析する') }).last().press('Enter');
     await page.waitForTimeout(500);
     await dialog(page).getByRole('button', { name: 'この内容を送る' }).click();
     await page.waitForTimeout(900);
@@ -159,7 +162,7 @@ const server = http.createServer((req, res) => {
     assert.equal(ai[0].source, 'ai');
     await page.context().unroute('**/*');
     await page.context().setOffline(true);
-    await page.getByText('再分析する', { exact: true }).last().click();
+    await page.getByText(named('再分析する')).last().click();
     await page.waitForTimeout(500);
     await dialog(page).getByRole('button', { name: 'この内容を送る' }).click();
     await page.waitForTimeout(900);
@@ -191,7 +194,7 @@ const server = http.createServer((req, res) => {
     await page.goto(`${origin}${BASE}lang`);
     await page.waitForTimeout(1000);
     const before = await coins(page);
-    await page.getByText('ログを選んで変換する', { exact: true }).click();
+    await page.getByText(named('ログを選んで変換する')).click();
     await page.waitForTimeout(500);
     await page.getByText('架空の会議で手順を説明した記録').last().click();
     await page.waitForTimeout(600);
@@ -211,7 +214,7 @@ const server = http.createServer((req, res) => {
     const start = async () => {
       await page.getByText('さっとメモ', { exact: true }).click();
       await page.locator('textarea').last().fill('架空のメモ一行');
-      await page.getByText('整える', { exact: true }).click();
+      await page.getByText(named('整える')).click();
       await page.waitForTimeout(600);
     };
     await start();

@@ -20,6 +20,8 @@ const PUBLISHED = ['entry-97f148486a945cd57083872e61e32de8.js'];
 
 // 本体の動きの差し替え。from は元の書き出しに 1 回だけ出てくること
 export const CODE = [
+  { why: '共有の合言葉(x-app-token)の既定値を、公開するファイルに入れない。値はここにも書かない',
+    from: /(appToken:\w+\(void 0\)\|\|)'[^']+'/g, to: "$1''" },
   { why: '送る前に、必ず関門(send-consent.js)を通す',
     from: "f=await fetch(u,{method:'POST'", to: "f=await globalThis.__sendWithConsent(u,{method:'POST'" },
   { why: '送らなかった・受け取れなかった理由を、そのまま伝える(通信の失敗と決めつけない)',
@@ -54,23 +56,54 @@ export const TEXT = [
   ['※ プレビューではデモ購入です。製品版ではアプリ内課金に接続します。', '※ Web 版では購入できません。コインは、記録を続けると増えます。'],
 ];
 
+// 外部の AI を止めている間(send-consent.js の AI_OFF が true)だけ重ねる文。止めていることが、押す前に分かるようにする
+export const OFF = [
+  ['"整える"', '"整える（停止中）"'],
+  ['やること・予定を思いつくまま書いてください。自動でタスクに整理します。', 'やること・予定を、AI でタスクに分ける機能です。いまは止めています。タスクは、タスクの画面から1件ずつ追加できます。'],
+  ['整理する（1コイン）', '整理する（停止中）'],
+  ['今週（2コイン）', '今週（停止中）'],
+  ['今月（2コイン）', '今月（停止中）'],
+  ['実績候補までまとめます。1回2コイン・残り ', '実績候補までまとめます。いまは AI の機能を止めています。1回2コイン・残り '],
+  ['生成する（2コイン）', '生成する（停止中）'],
+  ['下書きを生成します。1回2コイン・残り ', '下書きを生成します。いまは AI の機能を止めています。1回2コイン・残り '],
+  ['分析する（2コイン）', '分析する（停止中）'],
+  ['分析し直す（2コイン）', '分析し直す（停止中）'],
+  ['記録が増えるほど深まります。1回2コイン・残り ', 'いまは AI の機能を止めています。1回2コイン・残り '],
+  ['ログを選んで変換する', 'ログを選んで変換する（停止中）'],
+  ['仕事の言葉がそのまま教材になります', 'いまは AI の機能を止めています'],
+  ['提案を生成（', '提案を生成（停止中・'],
+  ['提案を作り直す（', '提案を作り直す（停止中・'],
+  ['"再分析する"', '"再分析する（AI は停止中）"'],
+  ['資産化ポイントを分析する', 'この端末の中で簡単に分析する'],
+  ['を取り出します。AI に送る前に、内容を確かめられます。', 'を、この端末の中で簡単に取り出します。'],
+  ['AIで職務経歴書に変換する', 'AIで職務経歴書に変換する（停止中）'],
+  ['AIでの生成は内容により ', 'いまは AI の機能を止めています。コインは、きせかえに使えます。AI を再開したときの目安は '],
+  ['まずは気になる機能を試してみてください。', 'きせかえに使えます。'],
+  ['AIによる生成にコインを使います', 'きせかえに使えます。AI の機能は停止中'],
+  ['AI の機能を使うときだけ、送る内容を見せ、選んだ場合に外部へ送ります。', 'AI の機能はいま止めていて、書いた内容を外部へ送りません。'],
+];
+
 const md5 = (s) => createHash('md5').update(s).digest('hex');
 // 本体の日本語は \uXXXX の形で入っている
 const esc = (s) => s.replace(/[\u0080-\uffff]/g, (c) => (c < '\u0100' ? `\\x${c.charCodeAt(0).toString(16)}` : `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`));
 const git = (...a) => execFileSync('git', ['-c', 'core.quotepath=off', ...a], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 27 });
 
 function swap(source, from, to, name) {
-  const n = source.split(from).length - 1;
+  const n = from instanceof RegExp ? [...source.matchAll(from)].length : source.split(from).length - 1;
   if (n !== 1) throw new Error(`差し替えの相手が ${n} か所にある(1 か所のはず): ${name}`);
-  return source.replace(from, () => to);
+  return from instanceof RegExp ? source.replace(from, to) : source.replace(from, () => to);
 }
 
+/** いま公開する版で、外部の AI を止めているか */
+export const aiIsOff = () => /\bAI_OFF = true;/.test(readFileSync(join(ROOT, GATE), 'utf8'));
+
 /** 公開する daily-app/ のうち、台本が作るファイル(パス → 中身)と、置いてはいけない古い本体の一覧 */
-export function build() {
+export function build(aiOff = aiIsOff()) {
+  const texts = aiOff ? TEXT.concat(OFF) : TEXT;
   const files = git('ls-tree', '-r', '--name-only', BASE, '--', 'daily-app').trim().split('\n');
   let js = git('show', `${BASE}:${JS_DIR}${PUBLISHED[0]}`);
-  for (const p of CODE) js = swap(js, esc(p.from), esc(p.to), p.why);
-  for (const [from, to] of TEXT) js = swap(js, esc(from).replace(/\n/g, '\\n'), esc(to).replace(/\n/g, '\\n'), from);
+  for (const p of CODE) js = swap(js, p.from instanceof RegExp ? p.from : esc(p.from), esc(p.to), p.why);
+  for (const [from, to] of texts) js = swap(js, esc(from).replace(/\n/g, '\\n'), esc(to).replace(/\n/g, '\\n'), from);
   const entry = `entry-${md5(js)}.js`;
   const gate = `/bridge-lp/${GATE}?v=${md5(readFileSync(join(ROOT, GATE))).slice(0, 8)}`;
   const out = new Map([[JS_DIR + entry, js]]);
@@ -91,7 +124,7 @@ globalThis.__EXPO_ROUTER_HYDRATE__ = false;
     // 書き出したときの日付のまま先に描かれた画面と食い違い、例外が出ていた。端末の側で描き直す
     html = swap(html, '<script type="module">globalThis.__EXPO_ROUTER_HYDRATE__=true;</script>', '', path);
     html = swap(html, `<script src="/bridge-lp/${JS_DIR}${PUBLISHED[0]}" defer></script>`, `<script src="${gate}"></script>\n<script src="/bridge-lp/${JS_DIR}${entry}" defer></script>`, path);
-    for (const [from, to] of TEXT) html = html.split(from).join(to);
+    for (const [from, to] of texts) html = html.split(from).join(to);
     out.set(path, html);
   }
   // 既知の接続情報の登録は、行の指紋で縛ってある。本体の名前が変わったら、道だけ合わせる(指紋は変えない)
