@@ -17,7 +17,7 @@ export const TOOLS = {
   'interview-kit': { name: '面接官の手帖', t: '面接の質問を用意し、事実と印象を分けて記録する', href: P + 'interview-kit/index.html', thumb: 'interview-kit', for: '医療機関の面接官に', facts: ['無料', '登録不要', '端末内保存'], cta: '紹介を見る', kind: 'intro' },
   'consult-simulator': { name: 'ConsultSim', t: '1診と2診で、待ち時間がどう変わるかを試す', href: P + 'consult-simulator/index.html', thumb: 'consult-simulator', note: '紹介とデモ', for: '診察体制を決める院長・事務長に', facts: ['デモは無料', '登録不要'], cta: '紹介とデモを見る', kind: 'intro' },
   'round-note': { name: '本部長の巡回手帖', t: '複数施設の巡回を、1冊の手帖に', href: P + 'round-note/index.html', thumb: 'round-note', for: '複数施設を統括する本部長・エリアマネージャーに', facts: ['無料', '登録不要', '端末内保存'], cta: '手帖を開く', kind: 'app' },
-  'manager-starter': { name: '医療管理職スターター', t: '初めて管理職になった人の、チェックリストと記入式シート', href: P + 'manager-starter/index.html', thumb: 'manager-starter', for: '医療専門職から初めて管理職になった人に', facts: ['無料のチェックリストとセルフチェック', '登録不要'], cta: 'チェックリストを見る', kind: 'app' },
+  'manager-starter': { name: '医療管理職スターター', t: '初めて管理職になった人の、チェックリストと記入式シート', href: P + 'manager-starter/90days/index.html', thumb: 'manager-starter', for: '医療専門職から初めて管理職になった人に', facts: ['無料のチェックリストとセルフチェック', '登録不要'], cta: '最初の90日を始める', kind: 'app' },
   medops: { name: '医療管理実務ライブラリ', t: '医療管理の実務手順と、無料テンプレート', href: P + 'medops/index.html', thumb: 'medops', for: '新任の事務長・医療管理職に', facts: ['テンプレートは無料', '登録不要'], cta: '記事とテンプレートを見る', kind: 'app' },
   'reha-checklist': { name: 'Reha Checklist', t: 'リハ部門を33項目で点検し、直す順を3つ出す', href: 'https://bridge-med.github.io/reha-checklist-lp/', ext: true, thumb: 'reha-checklist', note: '別のサイト・点検は登録不要', for: '整形外科クリニックの院長・事務長・リハ責任者に', facts: ['無料', '点検は登録不要', 'PDF・スプレッドシートは、お名前・メールアドレス・所属と職種の入力が必要'], cta: '点検を始める', kind: 'dist' },
   /* 医療経営を学ぶ */
