@@ -22,6 +22,8 @@ const hidden = () => [...document.querySelectorAll('[data-reveal]')].filter(e =>
       await p.goto(base + n + '/index.html'); await p.waitForTimeout(300);
       if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push(n + ' 320px で横にはみ出す');
       await p.emulateMedia({ media: 'print' });
+      /* 浮き出る途中(0.6秒)で印刷に切り替わると、Firefox は次の描画まで途中の値を返す。描画を2回待ってから測る。条件は変えない(1段でも透けていれば落とす) */
+      await p.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))));
       const k = await p.evaluate(hidden); if (k) bad.push(`${n} 印刷で ${k} 段が透明のまま`);
       await p.close();
     }
