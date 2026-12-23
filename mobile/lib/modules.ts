@@ -149,31 +149,6 @@ export function moduleByKey(key: string): ModuleConfig | undefined {
 
 const cols = new Map<string, Collection<GenericRecord>>();
 export function moduleCollection(key: string): Collection<GenericRecord> {
-  if (!cols.has(key)) cols.set(key, new Collection<GenericRecord>('mod_' + key));
+  if (!cols.has(key)) cols.set(key, new Collection<GenericRecord>('mod_' + key, moduleByKey(key)?.title));
   return cols.get(key)!;
-}
-
-export async function loadModules(): Promise<void> {
-  await Promise.all(MODULES.map((m) => moduleCollection(m.key).load()));
-}
-
-export function exportModules(): Record<string, GenericRecord[]> {
-  return Object.fromEntries(MODULES.map((m) => [m.key, moduleCollection(m.key).getSnapshot()]));
-}
-
-export async function importModules(data: Record<string, GenericRecord[]> | undefined): Promise<void> {
-  if (!data) return;
-  await Promise.all(MODULES.map((m) => moduleCollection(m.key).replaceAll(Array.isArray(data[m.key]) ? data[m.key] : [])));
-}
-
-export function moduleNames(): string[] {
-  return MODULES.map((m) => moduleCollection(m.key).name);
-}
-
-export async function reloadModules(): Promise<void> {
-  await Promise.all(MODULES.map((m) => moduleCollection(m.key).reload()));
-}
-
-export async function clearModules(): Promise<void> {
-  await Promise.all(MODULES.map((m) => moduleCollection(m.key).clear()));
 }

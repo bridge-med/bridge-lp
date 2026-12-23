@@ -56,8 +56,7 @@ export function CategoryEditSheet({ visible, onClose }: { visible: boolean; onCl
   if (!visible && seed) setSeed(false);
 
   function save() {
-    void prefs.set({ categoryNames: cats.map((c, i) => (names[i]?.trim() || c.id).slice(0, 10)) });
-    onClose();
+    prefs.set({ categoryNames: cats.map((c, i) => (names[i]?.trim() || c.id).slice(0, 10)) }).then(onClose, () => {});
   }
 
   return (

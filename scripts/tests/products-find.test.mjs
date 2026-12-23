@@ -61,7 +61,8 @@ test('費用の区分: 有料の本体があるもの・メール登録が要る
   const by = Object.fromEntries(PRODUCTS.map((p) => [p.id, F.feeOf(p)]));
   assert.equal(by.rehaboard, 'paid');
   assert.equal(by.medboard, 'demo');
-  assert.equal(by.karte, '', '費用の表示がないものは、無料と言い切らない');
+  assert.equal(F.feeOf({ facts: ['登録不要', '入力の保存なし'] }), '', '費用の表示がないものは、無料と言い切らない');
+  assert.equal(by.karte, 'free', '価格の表示も課金の経路もない読みもの(2026-12-23 に facts へ書いた)'); assert.equal(by['daily-app'], 'free', 'Web版では購入できない');
   assert.equal(by['reha-checklist'], 'mail');
   assert.equal(by.keiji, 'free');
 });

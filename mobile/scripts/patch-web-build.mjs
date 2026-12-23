@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 公開中の daily-app/ を、元の書き出し(v1.1.0、コミット cfb5d5cf)と下の差し替えから作る。
+// 公開中の daily-app/ を、元の書き出し(v1.1.0、コミット cfb5d5cf)と、下の差し替え、mobile/lib の保存の道具から作る。
 //   node mobile/scripts/patch-web-build.mjs           いまの daily-app/ が、この台本どおりか確かめる(ちがえば終了コード 1)
 //   node mobile/scripts/patch-web-build.mjs --write   作り直す
 // 本体は 3MB の圧縮済みファイルで、差分を目で読めない。直した所は全部ここに、読める形で残す。
@@ -8,6 +8,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +17,7 @@ const BASE = 'cfb5d5cf';
 const JS_DIR = 'daily-app/_expo/static/js/web/';
 const GATE = 'daily-app/send-consent.js';
 // 公開したことのある本体の名前。端末に残った古いページがこの名前を呼ぶので、消さずに入口を置く
-const PUBLISHED = ['entry-97f148486a945cd57083872e61e32de8.js'];
+export const PUBLISHED = ['entry-97f148486a945cd57083872e61e32de8.js', 'entry-b7ac1fd86f607b0bbfe046aa658aa8ac.js'];
 
 // 本体の動きの差し替え。from は元の書き出しに 1 回だけ出てくること
 export const CODE = [
@@ -39,7 +40,77 @@ export const CODE = [
   { why: '知らせが動くようになると、デモ購入でコインが無料で増える。Web 版では買えないと伝える',
     from: "n.default.alert('コインを購入（デモ）',`${t}コイン（${l}）を購入しますか？`,[{text:'キャンセル',style:'cancel'},{text:'購入（デモ）',onPress:()=>{x.credits.add(t)}}])",
     to: "n.default.alert('Web 版では購入できません','コインは、記録を続けると増えます。')" },
+  { why: 'バックアップは、いまの件数と並べて見せて、選ばれたときだけ入れ替える',
+    from: "onPress:async function(){try{await(0,T.importBundle)(Y),G(!1),L(''),n.default.alert('取り込み完了','バックアップを読み込みました。')}catch(e){n.default.alert('取り込み失敗',e instanceof Error?e.message:'不明なエラー')}}",
+    to: "onPress:function(){(0,T.confirmImport)(Y,()=>{G(!1),L('')})}" },
+  { why: '保存できなかった知らせに、どの棚の記録かを出す',
+    from: "new t.Collection('mod_'+l)", to: "new t.Collection('mod_'+l,e.moduleByKey(l)?.title)" },
+  { why: 'ログの編集: 読み込み直すと欄が空のまま開き、保存したときに前の内容を消していた。記録を読み終えてから開く',
+    from: 'function L(){const e=(0,f.useSafeAreaInsets)(),u=(0,S.useColors)(),{id:L,seed:M,memoId:W}=',
+    to: 'function L(){return(0,l.useSyncExternalStore)(C.workLogs.subscribe,()=>C.workLogs.isLoaded(),()=>!1)?(0,I.jsx)(LogEdit,{}):null}function LogEdit(){const e=(0,f.useSafeAreaInsets)(),u=(0,S.useColors)(),{id:L,seed:M,memoId:W}=' },
+  { why: '「戻る」: 前の画面がないとき(読み込み直したあとなど)、保存しても画面が変わらず、押し直して二重に保存していた。ホームへ行く',
+    from: 'replace:w,back:()=>k(),canGoBack:R', to: "replace:w,back:()=>R()?k():w('/'),canGoBack:R" },
 ];
+
+// 書いた画面を閉じる・「できました」と出すのは、保存できたときだけにする。できなければ、知らせが出て、文は画面に残る
+export const AFTER_SAVE = [
+  // 仕事ログの保存、削除
+  ['memo:le.trim(),tags:ie,category:se});_||', 'memo:le.trim(),tags:ie,category:se}).catch(()=>{});if(!t)return;_||'],
+  ['C.workLogs.remove(_.id),o.router.back()}', 'C.workLogs.remove(_.id).then(()=>o.router.back(),()=>{})}'],
+  // メモの保存、「タスクにする」、「ログにする」、削除
+  ["A.trim()?(x.quickMemos.upsert({id:c?.id,content:A.trim(),tags:q,category:L,convertedToLogId:c?.convertedToLogId??null}),c||j.progress.recordActivity('memo'),v.wordbank.collectFrom(A),M()):M()",
+    "A.trim()?x.quickMemos.upsert({id:c?.id,content:A.trim(),tags:q,category:L,convertedToLogId:c?.convertedToLogId??null}).then(()=>{c||j.progress.recordActivity('memo'),v.wordbank.collectFrom(A),M()},()=>{}):M()"],
+  ["relatedLogId:null,doneAt:null}),j.progress.recordActivity('task'),M(),s.default.alert('タスクにしました','「タスク」タブで期限などを設定できます。')}",
+    "relatedLogId:null,doneAt:null}).then(()=>{j.progress.recordActivity('task'),M(),s.default.alert('タスクにしました','「タスク」タブで期限などを設定できます。')},()=>{})}"],
+  ['onPress:()=>{W()},style:[_.route', 'onPress:()=>{W().catch(()=>{})},style:[_.route'],
+  ['c&&x.quickMemos.remove(c.id),M()}', 'c?x.quickMemos.remove(c.id).then(M,()=>{}):M()}'],
+  // タスクの追加と保存、削除、一覧の「削除しました」と「完了にしました」
+  ["w.trim()&&(o.tasks.upsert({", "w.trim()&&o.tasks.upsert({"],
+  ["doneAt:'done'===P?u?.doneAt??(new Date).toISOString():null}),d.wordbank.collectFrom(w+' '+O),C())}",
+    "doneAt:'done'===P?u?.doneAt??(new Date).toISOString():null}).then(()=>{d.wordbank.collectFrom(w+' '+O),C()},()=>{})}"],
+  ['u&&o.tasks.remove(u.id),C()}', 'u?o.tasks.remove(u.id).then(C,()=>{}):C()}'],
+  ["j.tasks.remove(e.id),Q('削除しました',()=>{j.tasks.upsert(e)})}", "j.tasks.remove(e.id).then(()=>Q('削除しました',()=>{j.tasks.upsert(e)}),()=>{})}"],
+  ["doneAt:t?(new Date).toISOString():null}),t&&Q('完了にしました',()=>{j.tasks.upsert({id:e.id,status:e.status,doneAt:e.doneAt})})}",
+    "doneAt:t?(new Date).toISOString():null}).then(()=>t&&Q('完了にしました',()=>{j.tasks.upsert({id:e.id,status:e.status,doneAt:e.doneAt})}),()=>{})}"],
+  // 強み・目標などの保存、削除
+  ['r.upsert({id:t?.id??s,...o}),i()}', 'r.upsert({id:t?.id??s,...o}).then(i,()=>{})}'],
+  ['t&&r.remove(t.id),i()}', 't?r.remove(t.id).then(i,()=>{}):i()}'],
+  // 相棒の名前、分類の名前
+  ['w.prefs.set({buddyName:M.trim().slice(0,12)}),B(!1)}', 'w.prefs.set({buddyName:M.trim().slice(0,12)}).then(()=>B(!1),()=>{})}'],
+  ['slice(0,10))}),l()}', 'slice(0,10))}).then(l,()=>{})}'],
+];
+
+// 保存の道具は、mobile/lib のソースをそのまま本体に入れる。アプリと Web 版で、記録を守る決まりを 1 つにする。
+// 数字は、本体の中でのモジュールの番号
+const STORES = { storage: 894, store: 892, data: 890, prefs: 847, credits: 878, cosmetics: 877, progress: 882, vocabdeck: 1039, wordbank: 895 };
+const IMPORTS = { react: 39, '@react-native-async-storage/async-storage': 1150, './alert': 164, './date': 883, './dict': 896, './id': 893, './leveling': 881, './modules': 891 };
+
+/** TypeScript のソースから型と注記を除き、本体のモジュールの形にする */
+function compile(name) {
+  const deps = [];
+  const names = [];
+  const code = stripTypeScriptTypes(readFileSync(join(ROOT, `mobile/lib/${name}.ts`), 'utf8'))
+    .replace(/('(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|\/\/.*|\s+/g, (m, text) => text ?? (m.includes('\n') && !m.startsWith('/') ? '\n' : ' '))
+    .replace(/^import (.+) from '(.+)';$/gm, (_, what, from) => {
+      const id = IMPORTS[from] ?? STORES[from.slice(2)];
+      if (!id) throw new Error(`${name}.ts が読む ${from} の番号が分からない`);
+      deps.push(id);
+      const list = from === './alert' ? '{ default: Alert }' : what.startsWith('{') ? what : `{ default: ${what} }`;
+      return `const ${list} = r(d[${deps.length - 1}]);`;
+    })
+    .replace(/^export ((?:async )?(?:const|class|function) (\w+))/gm, (_, rest, id) => (names.push(id), rest));
+  if (/^\s*(import|export)\b/m.test(code)) throw new Error(`${name}.ts に、移せない import / export がある`);
+  const out = names.map((n) => `Object.defineProperty(e,'${n}',{enumerable:!0,get:()=>${n}});`).join('\n');
+  return `__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0});\n${out}\n${code.trim()}\n},${STORES[name]},[${deps}]);`;
+}
+
+/** 本体の中の、番号 id のモジュールを入れ替える */
+function replaceModule(js, id, code) {
+  const ends = [...js.matchAll(new RegExp(`\\},${id},\\[[\\d,]*\\]\\);`, 'g'))];
+  if (ends.length !== 1) throw new Error(`モジュール ${id} の終わりが ${ends.length} か所にある`);
+  const start = js.lastIndexOf('\n__d(function', ends[0].index) + 1;
+  return js.slice(0, start) + code + js.slice(ends[0].index + ends[0][0].length);
+}
 
 // 画面の文。本体と、先に表示される HTML の両方で差し替える
 export const TEXT = [
@@ -48,7 +119,7 @@ export const TEXT = [
   ['データは端末内だけに保存されます。機種変更の前に書き出して保管してください。',
     '記録は端末内に保存します。機種変更や、ブラウザのデータを消す前に、書き出して保管してください。'],
   ['1on1の材料になる。データは端末内（オフライン）に保持します。', '1on1の材料になる。記録は端末内に保存します。'],
-  ['バージョン 1.0.0', 'バージョン 1.1.1（2026-12-23）'],
+  ['バージョン 1.0.0', 'バージョン 1.1.2（2026-12-24）'],
   ['仕事ログ・メモ・タスク・振り返りをすべて削除します。取り消せません。',
     '仕事ログ・メモ・タスク・振り返りのほか、プロフィール、学習の進み、コインも、この端末からすべて消します。取り消せません。残したい記録は、先に書き出してください。'],
   ['仕事ログを書くと、AIが発信ネタ・テンプレ・\nプロダクトの種を自動で抽出します。', '仕事ログを書くと、発信ネタ・テンプレ・\nプロダクトの種の候補が、ここに並びます。'],
@@ -129,6 +200,8 @@ export function build(aiOff = aiIsOff()) {
   const files = git('ls-tree', '-r', '--name-only', BASE, '--', 'daily-app').trim().split('\n');
   let js = git('show', `${BASE}:${JS_DIR}${PUBLISHED[0]}`);
   for (const p of CODE) js = swap(js, p.from instanceof RegExp ? p.from : esc(p.from), esc(p.to), p.why);
+  for (const [from, to] of AFTER_SAVE) js = swap(js, esc(from), esc(to), from);
+  for (const name of Object.keys(STORES)) js = replaceModule(js, STORES[name], esc(compile(name)));
   for (const [from, to] of texts) js = swap(js, from.includes('{}') ? inJs(from) : esc(from).replace(/\n/g, '\\n'), esc(to).replace(/\n/g, '\\n'), from);
   if (aiOff) for (const p of OFF_CODE) js = swap(js, esc(p.from), esc(p.to), p.why);
   const entry = `entry-${md5(js)}.js`;
