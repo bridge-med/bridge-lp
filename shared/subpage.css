@@ -195,7 +195,7 @@ img,svg{display:block;max-width:100%}
   .lp-sec{padding:60px var(--pad-x)}
   .lp-pair{grid-template-columns:minmax(0,1fr)}
 }
-@media print{.lp-more>div{display:block}}
+@media print{.lp-more::details-content{content-visibility:visible;block-size:auto}} /* 紙では、閉じた注記も出す */
 
 /* sections */
 section{padding:120px var(--pad-x);position:relative}
