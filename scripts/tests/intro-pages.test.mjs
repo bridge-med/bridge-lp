@@ -60,3 +60,27 @@ test('HIM Quiz の1問: 選択肢の値と、説明にある割り算が合い�
     assert.equal((a / b * 100).toFixed(1), v);
   }
 });
+
+/* 本体の新しい版(study-board d3eafd3・interview-kit 4b80693)に合わせた事実 */
+for (const p of ['study-board', 'interview-kit']) {
+  test(`${p}: 保存の説明と同じ段落に、Safari で記録が消えることと控えの書き出しを書く(閉じた注記の中だけにしない)`, () => {
+    const open = main(p).replace(/<details[\s\S]*?<\/details>/g, '');
+    const para = [...open.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])).find((t) => /ブラウザ(の中)?にだけ保存/.test(t));
+    assert.ok(para, '保存の説明がない');
+    assert.match(para, /iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。間が空くときは、控えを書き出しておいてください。/);
+  });
+}
+test('StudyBoard・面接官の手帖: いまの本体にない画面や、変わる前の言葉を書かない', () => {
+  assert.doesNotMatch(html['study-board'], /ヒートマップ|円グラフ|手薄|ダッシュボード|科目バランス/);
+  assert.doesNotMatch(html['interview-kit'], /5軸|文化適合|物理的に/);
+  assert.match(text(main('interview-kit')), /5項目の採点/);
+});
+test('StudyBoard: 「30分」を押す前と後の表は、時間が30分ずつ、記録した日が1日ふえる', () => {
+  const min = (t) => { const m = t.match(/^(?:(\d+)時間)?(?:(\d+)分)?$/); return m && t ? (+m[1] || 0) * 60 + (+m[2] || 0) : null; };
+  const rows = [...main('study-board').matchAll(/<tr><th scope="row">([^<]+)<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)].map((m) => m.slice(1, 4));
+  assert.equal(rows.length, 4);
+  for (const [name, a, b] of rows) {
+    if (/日$/.test(a)) assert.equal(parseInt(b, 10) - parseInt(a, 10), 1, name);
+    else assert.equal(min(b) - min(a), 30, name);
+  }
+});
