@@ -27,9 +27,21 @@ const breakSave = (page) => page.evaluate(() => {
 const fixSave = (page) => page.evaluate(() => { Storage.prototype.setItem = window.__set; });
 const toast = (page) => page.textContent('#toast');
 
+// 折りたたみを開く。画面の切り替えを待ってから押し、開いたことを確かめる(混んだ WebKit で、押しても開かないことがあった)。やり直したら、回数を記録に出す
+async function unfold(page, view, id) {
+  await page.waitForSelector('#view-' + view + '.active');
+  const isOpen = () => page.$eval(id, (d) => d.open);
+  for (let i = 1; i <= 3 && !(await isOpen()); i++) {
+    if (i > 1) console.log(`${NAME}: ${id} が ${i - 1} 回押しても開かず、押し直した`);
+    await page.click(id + ' summary');
+    await page.waitForFunction((s) => document.querySelector(s).open, id, { timeout: 3000 }).catch(() => {});
+  }
+  assert.ok(await isOpen(), id + ' が開かない');
+}
+
 async function writeLog(page, title) {
   await page.goto(URL_ + '#worklog');
-  if (!(await page.locator('#l-title').isVisible())) await page.click('#fold-log summary');
+  await unfold(page, 'worklog', '#fold-log');
   await page.fill('#l-title', title);
   await page.click('#log-submit');
 }
@@ -70,7 +82,7 @@ async function writeLog(page, title) {
   // 金額が空の売上は記録しない
   await page.goto(URL_ + '#revenue');
   const rev = (await stored(page)).revenue.length;
-  await page.click('#fold-revenue summary');
+  await unfold(page, 'revenue', '#fold-revenue');
   await page.fill('#r-product', '例');
   await page.click('#form-revenue [type=submit]');
   assert.equal((await stored(page)).revenue.length, rev);
