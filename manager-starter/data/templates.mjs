@@ -182,7 +182,7 @@ export const TEMPLATES = [
     isFeatured: true,
     status: 'published',
     content: {
-      sheet: { title: '業務報告', head: ['報告日', '報告者', '宛先'], lead: false, tips: false, lines: 8 },
+      sheet: { title: '業務報告', head: ['報告日', '報告者', '宛先'], lead: false, tips: false, lines: 7.7 },
       intro: '報告は「相談」から逆に組み立てると速くなります。上司に決めてほしいことを先に決め、それに必要な情報だけを前に置いてください。',
       groups: [
         { title: '4項目の型', as: 'write', items: [
@@ -351,7 +351,7 @@ export const TEMPLATES = [
     priority: 8,
     status: 'published',
     content: {
-      sheet: { rows: 28, rh: 1.9, w: [54, 29, 17], head: ['部署', '書いた日'] },
+      sheet: { rows: 26, rh: 1.9, w: [54, 29, 17], head: ['部署', '書いた日'] },
       intro: 'タイマーを15分にセットし、思いついた順に書いてください。分類も整理も後です。20個出れば十分、30個出れば上出来です。',
       groups: [
         { title: '書き方(3列だけ)', as: 'cols', items: [

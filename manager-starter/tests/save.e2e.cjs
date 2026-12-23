@@ -159,6 +159,8 @@ const tests = {
     await page.route((u) => !u.href.startsWith(base), (r) => r.abort());
     await page.emulateMedia({ media: 'print' });
     const MM = 96 / 25.4;
+    /* 同じ紙が、Firefox では Chromium より 4mm ほど高くなる(CI で 178→182mm)。Chromium だけの手元でも気づけるよう、余分に空ける */
+    const spare = (process.env.BROWSER || 'chromium') === 'chromium' ? 10 : 0;
     for (const t of publishedTemplates()) {
       const land = !!t.content.sheet?.land;
       await page.setViewportSize({ width: Math.floor((land ? 273 : 186) * MM), height: 900 });
@@ -170,7 +172,7 @@ const tests = {
         return { h: p && p.getBoundingClientRect().height, wide: p && p.scrollWidth > p.clientWidth + 1, blanks, body: seen(document.querySelector('.prose .cl')), head: seen(document.querySelector('.mo-header')) };
       });
       assert.ok(r.h > 0, `${t.slug}: 紙が出ない`);
-      assert.ok(r.h <= ((land ? 186 : 273) - 4) * MM, `${t.slug}: 1枚に収まらない(${Math.round(r.h / MM)}mm)`);
+      assert.ok(r.h <= ((land ? 186 : 273) - 4 - spare) * MM, `${t.slug}: 1枚に収まらない(${Math.round(r.h / MM)}mm)`);
       assert.equal(r.wide, false, `${t.slug}: 横にはみ出す`);
       assert.ok(r.blanks >= 2, `${t.slug}: 書き込む欄が無い`);
       assert.deepEqual([r.body, r.head], [false, false], `${t.slug}: 画面の説明が紙に出る`);
