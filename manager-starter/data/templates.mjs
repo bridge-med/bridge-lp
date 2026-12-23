@@ -351,7 +351,7 @@ export const TEMPLATES = [
     priority: 8,
     status: 'published',
     content: {
-      sheet: { rows: 26, rh: 1.9, w: [54, 29, 17], head: ['部署', '書いた日'] },
+      sheet: { rows: 30, rh: 1.7, w: [54, 29, 17], head: ['部署', '書いた日'] },
       intro: 'タイマーを15分にセットし、思いついた順に書いてください。分類も整理も後です。20個出れば十分、30個出れば上出来です。',
       groups: [
         { title: '書き方(3列だけ)', as: 'cols', items: [
