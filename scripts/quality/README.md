@@ -4,7 +4,7 @@
 
 | コマンド | 見るもの |
 |---|---|
-| `node scripts/quality/run.mjs` | JavaScript のエラー、読み込めないファイル、知らない外部の送り先(load)。保存できない・触れない・壊れている端末(fault)。9 つの画面の横はみ出し(layout)。JavaScript が無効のとき(nojs)。読みやすさと操作の基準(a11y)。重さ(weight)。紹介と本体の食い違い(claims) |
+| `node scripts/quality/run.mjs` | JavaScript のエラー、読み込めないファイル、知らない外部の送り先(load)。保存できない・触れない・壊れている端末(fault)。書いた文が外へ出ないか(egress)。9 つの画面の横はみ出し(layout)。JavaScript が無効のとき(nojs)。読みやすさと操作の基準(a11y)。重さ(weight)。紹介と本体の食い違い(claims) |
 | `node scripts/quality/run.mjs --live` | 公開中のサイト。別リポジトリの製品も。読むだけ |
 | `node scripts/quality/e2e.mjs` | 製品ごとの通しのテスト `*.e2e.cjs` の全部 |
 | `node scripts/quality/unit.mjs` | 単体テスト `*.test.mjs` の全部。`unit.mjs compass/` のように道の一部で絞れる |
@@ -18,6 +18,8 @@
 - playwright と、a11y には axe-core が要ります。リポジトリには入れず、CI では毎回用意します(版は `.github/workflows/quality.yml`)
 - 製品の一覧は `products.mjs`。製品を足したり引いたりしたら直します(`products/index.html` と食い違うとテストが落ちます)
 - fault は、保存をすべて失敗させてボタンを順に押し、「記録しました」のような知らせが出たら不合格にします。どの画面にも届くわけではないので、製品の大事な操作は e2e で確かめます
+- egress は、入力欄へ目印の文字列を入れてボタンを順に押し、出ていくリクエストの URL・ヘッダー・本文と読み上げのどこかに目印があれば不合格にします。外への通信は全部止めるので、目印も外へは届きません。自分のサイトの URL に載る分も見ます(置き場の会社に届くため)。多くの画面を持つ製品は 8 枚を選びます。全部見るときは `--all-pages`
+- egress で「検査が効いていない」と出たら、欄まで届いていません。`products.mjs` の `pages`・`steps`・`seed` で道を足します
 - ブラウザのエンジンでの確認で、実機の確認ではありません
 
 ## 公開の前に
