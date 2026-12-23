@@ -209,10 +209,11 @@
       pressed = 0;
       if (!byHand) throw refuse('自動では送りません', true);
     }
-    if (AI_OFF) throw refuse('いまは外部の AI を使えません。' + KEPT);
+    var inline = !!body && body.kind === 'tasks'; // タスクの画面は、理由を画面の中に出す。下の知らせを重ねない
+    if (AI_OFF) throw refuse('いまは外部の AI を使えません。' + KEPT, inline);
     /* 何のために何を送るかを説明できない要求と、見せる送り先と違う要求は送らない */
-    if (!body || !body.input || !PURPOSE[body.kind] || !isServer(url)) throw refuse(KEPT);
-    if (!(await ask(body))) throw refuse(KEPT);
+    if (!body || !body.input || !PURPOSE[body.kind] || !isServer(url)) throw refuse(KEPT, inline);
+    if (!(await ask(body))) throw refuse(KEPT, inline);
     window.__consentDeclined = false;
     var stop = new AbortController();
     var timer = setTimeout(function () { stop.abort(); }, WAIT);
@@ -222,7 +223,7 @@
       if (!data || !USABLE[body.kind](data)) throw new Error('使えない返事');
       return res;
     } catch (e) {
-      throw refuse(FAILED);
+      throw refuse(FAILED, inline);
     } finally {
       clearTimeout(timer);
     }
