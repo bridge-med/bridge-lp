@@ -17,6 +17,12 @@
 
   /* ---------- 小物 ---------- */
   const $ = (sel) => document.querySelector(sel);
+  // 台帳は外からも読み込める。http(s) 以外(javascript: など)は、リンクにせず文字のまま出す
+  function linkTo(url, label) {
+    if (!url) return '';
+    if (!/^https?:\/\//i.test(url)) return '<span style="font-size:.75rem">' + label + ' ' + esc(url) + '</span>';
+    return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" style="font-size:.75rem">' + label + ' ↗</a>';
+  }
   const esc = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const yen = (n) => {
@@ -622,8 +628,8 @@
             '<div class="t">' + esc(c.title) +
               '<div class="meta"><span class="tag">' + esc(c.type) + '</span>' +
                 (src ? '<span>' + esc(src) + '</span>' : '') +
-                (c.publishUrl ? '<a href="' + esc(c.publishUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:.75rem">公開先 ↗</a>' : '') +
-                (c.monetizationLink ? '<a href="' + esc(c.monetizationLink) + '" target="_blank" rel="noopener noreferrer" style="font-size:.75rem">販売 ↗</a>' : '') +
+                linkTo(c.publishUrl, '公開先') +
+                linkTo(c.monetizationLink, '販売') +
               '</div>' +
               (c.mainMessage ? '<div class="excerpt">' + esc(shorten(c.mainMessage, 70)) + '</div>' : '') +
               '<div class="row-actions">' +

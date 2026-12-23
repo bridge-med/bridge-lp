@@ -392,12 +392,12 @@ h1:focus, h2:focus { outline: none; }
 .check-link a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-underline-offset: 3px; color: inherit; }
 
 @media print {
-  @page { size: A4; margin: 14mm; }
+  @page { size: A4; margin: 12mm; }
   body { background: #fff; color: #000; min-height: 0; }
   .progress-track, .toast, .screen > :not(.checklist), .checklist .share-btns, .checklist .check-link, .checklist .sec-text { display: none !important; }
   .app, .screen { max-width: none; margin: 0; padding: 0; animation: none !important; }
   .checklist { border: none; box-shadow: none; padding: 0; margin: 0; }
-  .check-list li { break-inside: avoid; font-size: 10.5pt; padding-top: 6px; padding-bottom: 6px; }
+  .check-list li { break-inside: avoid; font-size: 10pt; line-height: 1.5; padding-top: 4px; padding-bottom: 4px; }
 }
 .result-type, .top-sub { text-wrap: balance; word-break: auto-phrase; }
 @media (prefers-reduced-motion: reduce) { .app.enter .screen { animation: none; } }

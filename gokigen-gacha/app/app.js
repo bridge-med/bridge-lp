@@ -795,6 +795,7 @@
       '<div class="eyebrow">🗃️ データ</div>' +
       '<div class="paper setting-group">' +
       '<button class="setting-row danger" data-action="reset-data"><span class="ic">🧹</span><span class="lbl">データをリセット<small>履歴・お気に入り・図鑑をすべて消します</small></span></button>' +
+      '<p class="setting-note">記録は、この端末のブラウザの中だけにあります。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。</p>' +
       '</div>' +
 
       '<div class="eyebrow">📖 このアプリについて</div>' +
