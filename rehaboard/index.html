@@ -22,32 +22,30 @@
 <link rel="stylesheet" href="../shared/subpage.css">
 <style>
 /* RehaBoard 詳細ページ専用。色は subpage.css のトークンだけ */
-/* 06 の .problems — 600px 以下は番号の列と余白を詰め、本文の幅を取り戻す。
- * 番号の列(46px+間 22px)と左右 32px の余白で、本文が 390px で 216px・320px で 146px
- * (約11字/行)まで細り、07 の 8 問が 390px で高さ 2,905px になっていた。
- * 詰めた後は本文 264px・07 は 2,500px(390px)。番号を見出しの上に積む案は、
- * 番号の行が 8 回増えて 2,713px にしか縮まず採らなかった。
- * 番号の書体・色・罫は subpage.css のまま。新しい部品・トークンは足さない(§6)。 */
-@media(max-width:600px){
-  .problems .problem-item{gap:14px;padding:28px 20px}
-  .problems .problem-num{width:auto;min-width:30px;font-size:20px;line-height:1.2}
+.ph{display:inline-block}
+/* 報告書の1行(左)と、その行の元になる画面(右) */
+.rb-from{list-style:none;margin:30px 0 0;padding:0}
+.rb-from li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);grid-template-rows:auto 1fr;column-gap:clamp(28px,6vw,88px);padding:34px 0;border-top:1px solid var(--line);align-items:start}
+.rb-from li:last-child{padding-bottom:0}
+.rb-from blockquote{font:600 clamp(18px,2.2vw,24px)/1.7 var(--serif-jp);color:var(--navy);margin:0 0 16px;word-break:auto-phrase;text-wrap:pretty}
+.rb-from li>div{grid-column:1}
+.rb-from figure{grid-column:2;grid-row:1/3;margin:0}
+.rb-from img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:3px}
+.rb-from figcaption{font:500 11.5px/1.8 var(--sans-jp);color:var(--ink-3);margin-top:8px}
+.rb-sub{margin-top:30px}
+.rb-note{margin-top:22px}
+.rb-cmp{width:100%;border-collapse:collapse;margin-top:26px;font:500 15px/1.8 var(--sans-jp);color:var(--ink-2)}
+.rb-cmp th,.rb-cmp td{padding:14px 16px 14px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.rb-cmp thead th{border-top:none;font-weight:700;color:var(--ink)}
+.rb-cmp tbody th{width:24%;font-weight:700;color:var(--ink)}
+.rb-cmp td{width:38%}
+.rb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){
+  .rb-from li{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:28px 0}
+  .rb-from figure{grid-column:1;grid-row:auto;margin-top:18px;max-width:340px}
+  .rb-cmp{font-size:14px}
+  .rb-cmp th,.rb-cmp td{padding-right:10px}
 }
-
-/* 使う流れ(左)と、できあがる A4(右) */
-.ra-shot{margin:24px 0 0}
-.ra-shot img{display:block;width:100%;height:auto;border:1px solid var(--line)}
-.ra-flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:40px clamp(32px,6vw,88px);align-items:center;margin-top:24px}
-.ra-flow ol{list-style:none;counter-reset:f}
-.ra-flow li{counter-increment:f;position:relative;padding:20px 0 20px 48px;border-top:1px solid var(--line)}
-.ra-flow li:last-child{border-bottom:1px solid var(--line)}
-.ra-flow li::before{content:counter(f);position:absolute;left:4px;top:20px;font:600 20px/1.5 var(--serif-en);color:var(--navy)}
-.ra-flow li h3{font:700 16px/1.7 var(--sans-jp);color:var(--ink)}
-.ra-flow li p{margin-top:4px;font:400 13.5px/1.95 var(--sans-jp);color:var(--ink-2)}
-.ra-a4{margin:0}
-.ra-a4 img{display:block;width:100%;height:auto;border:1px solid var(--line);background:var(--card)}
-@media(max-width:860px){.ra-flow{grid-template-columns:minmax(0,1fr)}}
-/* デモの一覧は、できないことにだけ × */
-.ba-col.before li.ok::before{content:'○';font-size:13px}
 
 /* 画面ガイド(#screen-walk。2026-12-16 V4 から移植。このページだけの部品なのでここに置く。designer §6)。
    開いたときに初めて画像を読み、押したときだけ注目する場所を動かす。色は subpage.css のトークンだけ */
@@ -91,132 +89,58 @@
 </nav>
 
 <!-- HERO -->
+<main id="main">
 <section class="hero lp">
-  <div class="lp-grid">
-    <div class="hero-inner">
-      <div class="hero-eyebrow">RehaBoard / リハ運営ダッシュボード(Web版)</div>
-      <h1 class="hero-h">
-      毎日の単位数が、<br>
-      <span class="em">院長報告の1枚になる</span>
-      </h1>
-      <p class="lp-for">整形外科クリニックのリハ部門の責任者・主任に</p>
-      <p class="hero-sub">担当者ごとの単位数を毎日入れると、朝礼で読む文、月次レビュー、院長へ渡す A4 の報告書まで同じ画面で作れます。入力したデータは外へ送らず、お手元のブラウザにだけ保存します。</p>
-      <ul class="lp-facts" aria-label="利用条件"><li>デモは無料</li><li>本体は買い切り ¥1,980(税込)</li><li>登録不要</li><li>本体は端末内保存</li><li>動作確認はパソコンの Chromium だけ</li></ul>
-      <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/rehaboard-demo/" target="_blank" rel="noopener" data-goatcounter-click="rehaboard-demo-open" data-goatcounter-title="RehaBoard のデモを開く">デモを触る ↗</a><a class="buy-btn ghost" href="https://note.com/prime_duck4944/n/n8cb6d8a2de9c" target="_blank" rel="noopener" data-link="purchase-rehaboard" data-goatcounter-click="rehaboard-purchase" data-goatcounter-title="RehaBoard を購入する">買い切り版を購入する ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
+  <div class="lp-show" style="--show:440px">
+    <div class="lp-head">
+      <p class="lp-for">RehaBoard｜整形外科クリニックのリハ部門の責任者・主任に</p>
+      <h1 class="hero-h"><span class="ph">毎日の単位数が、</span><span class="ph em">院長報告の1枚になる</span></h1>
     </div>
-    <figure class="lp-shot">
-      <div class="fr"><img src="../images/products/rehaboard.webp" alt="RehaBoardのデモ画面。2026年4月のダッシュボードに、単位数683と目標1,500、前月の同じ営業日までとの差+29、月末の着地の見込み1,434、日ごとの単位数の棒グラフ" width="1600" height="1000" decoding="async"></div>
-      <figcaption>実際の画面・データはサンプル(撮影 2026-12-22。下端のデモの帯を外して撮影)</figcaption>
+    <figure class="lp-shot whole">
+      <a href="../images/products/rehaboard-report.webp" target="_blank" rel="noopener"><picture><source media="(max-width:760px)" srcset="../images/products/rehaboard-report-top.webp" width="648" height="648"><img src="../images/products/rehaboard-report.webp" width="1155" height="1661" decoding="async" fetchpriority="high" alt="リハビリ部門の2026年3月の月次報告。単位数は1,358単位で、月の目標1,400単位の97%。指標の表、月ごとの単位数のグラフ、良かった点、詰まりポイント、来月の改善アクション、相談したいことが1枚に並ぶ"></picture></a>
+      <figcaption>RehaBoard で作った月次報告(撮影 2026-12-23。施設名と数字は架空)。押すと全体を大きく見られます</figcaption>
     </figure>
-  </div>
-</section>
-
-<!-- 院長報告 A4 -->
-<section class="alt">
-  <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">01 / Report</div>
-      <h2><span class="nowrap">院長報告は、</span><span class="em nowrap">A4 1枚に整います</span></h2>
-      <p>月末に作り直していた報告書が、毎日の入力の続きでできあがります。</p>
-    </div>
-
-    <div class="ra-flow">
-      <ol>
-        <li><h3>毎日、数字を入れる</h3><p>その日の全員分を1つの表に入れて、1回で保存します。入れ忘れた日はカレンダーで分かります。</p></li>
-        <li><h3>朝礼で、そのまま読む</h3><p>日付を選ぶと、部門の数字を読み上げる文ができます。</p></li>
-        <li><h3>月末に、1枚にする</h3><p>良かった点と困っていること、来月変えることを1つ書くと、数字と合わせて A4 の報告書になります。</p></li>
-      </ol>
-      <figure class="ra-a4"><img src="../images/products/rehaboard-report.webp" alt="院長報告の例。リハビリ部門の2026年3月の月次報告に、単位数・患者数・キャンセル率の表、月ごとの単位数のグラフ、良かった点、詰まりポイント、来月の改善アクション、相談したいことが1枚に並ぶ" width="1155" height="1664" loading="lazy" decoding="async"></figure>
-    </div>
-    <p class="cmp-note" style="margin-top:14px">実際の画面から作った例です。施設名と数字は架空です。振り返りが長いと2枚になります。印刷できるのは本体だけで、デモでは画面で確かめられます。</p>
-  </div>
-</section>
-
-<!-- デモ vs 商品 -->
-<section>
-  <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">02 / Demo</div>
-      <h2><span class="nowrap">先に触ってから、</span><span class="em nowrap">買えます</span></h2>
-      <p>触ってみて、自施設の運用に合いそうか確認してから購入してください。</p>
-    </div>
-
-    <div class="ba-grid" data-reveal>
-      <div class="ba-col before">
-        <span class="ba-tag">Demo(無料)</span>
-        <h3>触れる・確認できる</h3>
-        <ul>
-          <li class="ok">7つの画面をサンプルデータで触れる</li>
-          <li>データ保存なし(リロードで消える)</li>
-          <li>担当 PT は5名、担当患者は30名まで(見本で上限のため、追加は試せない)</li>
-          <li>印刷・JSON エクスポート / インポート不可</li>
-          <li>初回ウィザードなし</li>
-          <li>月は 2026年1〜4月のサンプルだけ</li>
-        </ul>
-      </div>
-      <div class="ba-arrow" aria-hidden="true">
-        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 H30 M22 10 L30 18 L22 26"/></svg>
-      </div>
-      <div class="ba-col after">
-        <span class="ba-tag">Full ¥1,980</span>
-        <h3>運用で使える</h3>
-        <ul>
-          <li>データはブラウザに永続化(再訪で復元)</li>
-          <li>担当患者・PT 登録に上限なし</li>
-          <li>印刷(朝礼サマリー / 院長報告 A4)</li>
-          <li>JSON エクスポート / インポート / 全リセット</li>
-          <li>初回の設定(施設名・担当者・今月の目標)</li>
-          <li>2026年1月から今月までの月を選んで入力・集計できる</li>
-        </ul>
-      </div>
+    <div class="lp-body">
+      <p class="lp-lead">担当者ごとの単位数を毎日入れると、朝礼で読む文と、月末に院長へ渡す A4 の報告書ができます。</p>
+      <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/rehaboard-demo/" target="_blank" rel="noopener" data-goatcounter-click="rehaboard-demo-open" data-goatcounter-title="RehaBoard のデモを開く">デモを触る ↗</a><a class="buy-btn ghost" href="https://note.com/prime_duck4944/n/n8cb6d8a2de9c" target="_blank" rel="noopener" data-link="purchase-rehaboard" data-goatcounter-click="rehaboard-purchase" data-goatcounter-title="RehaBoard を購入する">買い切り版を購入する ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
+      <p class="lp-use">デモは無料で、登録は要りません。本体は買い切り ¥1,980(税込)です。入力したデータは、お使いのブラウザにだけ保存します。動作を確かめたのは、パソコンの Chromium だけです。</p>
     </div>
   </div>
 </section>
 
-<!-- 機能 -->
-<section class="alt">
+<section class="lp-sec alt">
   <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">03 / Screens</div>
-      <h2><span class="nowrap">7つの画面で、</span><span class="em nowrap">リハ運営を1画面に</span></h2>
-      <p>左の一覧から切り替えます。</p>
-    </div>
+    <h2><span class="ph">報告書の3行は、</span><span class="ph">どこから来るか</span></h2>
+    <ol class="rb-from">
+      <li>
+        <blockquote>単位数は 1,358単位で、月の目標 1,400単位の 97% です</blockquote>
+        <div><h3>毎日の入力から</h3><p>1人あたり5つの数字を、全員分1つの表に入れて、1回で保存します。前の営業日を写すことも、表計算ソフトから貼り付けることもできます。</p></div>
+        <figure><img src="../images/products/rehaboard-input.webp" width="716" height="786" loading="lazy" decoding="async" alt="データ入力の画面。田中と佐藤の行に、単位数・患者数・新規・計画書・キャンセルの5つの欄と、備考、休みの印がある"><figcaption>スマートフォンの幅で開いた入力の画面</figcaption></figure>
+      </li>
+      <li>
+        <blockquote>キャンセルが火曜に多い</blockquote>
+        <div><h3>曜日ごとの表から</h3><p>曜日ごとの体制とキャンセル率を並べて見ます。体制を見直すための表で、個人の優劣を比べる表ではありません。</p></div>
+        <figure><img src="../images/products/rehaboard-weekday.webp" width="716" height="648" loading="lazy" decoding="async" alt="曜日ごとの体制とキャンセル率の表。サンプルの期間では、火曜のキャンセル率がいちばん高い"><figcaption>サンプルの1〜3月の表</figcaption></figure>
+      </li>
+      <li>
+        <blockquote>予約の前日に、受付から確認の連絡を入れる</blockquote>
+        <div><h3>月次レビューから</h3><p>来月変えることを1つ選び、担当、測る指標、期限、やめる条件まで書きます。書いた内容が、そのまま報告書に入ります。</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
 
-    <div class="feat-grid" data-reveal>
-      <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">1</span>ダッシュボード</h4>
-        <p class="feat-d">今月の単位数を、前月の同じ営業日までと比べます。差は、担当者の延べ人数の分と1人1日あたりの単位数の分に分けて出します。目標までの残りと、月末の着地の見込みも、計算の前提つきで出します。</p>
+<section class="lp-sec">
+  <div class="s-inner">
+    <div class="lp-pair">
+      <div>
+        <h2><span class="ph">月の途中でも、</span><span class="ph">月末の着地が分かる</span></h2>
+        <p>単位数を、前月の同じ営業日までと比べます。差は、担当者の延べ人数の分と、1人1日あたりの単位数の分に分けて出します。見込みには、計算の前提を付けます。</p>
+        <h3 class="rb-sub">朝礼では、そのまま読む</h3>
+        <p>日付を選ぶと、部門の数字を読み上げる文ができます。個人の達成率は入れません。</p>
       </div>
-      <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">2</span>データ入力</h4>
-        <p class="feat-d">その日の全員分を1つの表で。前の営業日を写す、表計算ソフトから貼り付ける、休診日を決める、ができます。</p>
-      </div>
-      <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">3</span>朝礼サマリー</h4>
-        <p class="feat-d">日付を選ぶと、部門の数字を読み上げる文が出ます。個人の達成率は入れません。コピーできます(印刷は本体だけ)。</p>
-      </div>
-      <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">4</span>担当患者</h4>
-        <p class="feat-d">担当ごとの名簿と申し送り。起算日を1日目として、150日目までの残りの日数が少ない順に並びます(04 の注を参照)。</p>
-      </div>
-      <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">5</span>月次レビュー・院長報告</h4>
-        <p class="feat-d">数字、良かった点、詰まっていること、来月変えることを1つ。そのまま A4 の院長報告になります。</p>
-      </div>
-      <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">6</span>セラピスト実績</h4>
-        <p class="feat-d">実施日数、1日あたりの単位、稼働率、曜日ごとの体制とキャンセル率。体制を見直すための表です。</p>
-      </div>
-      <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">7</span>目標設定・設定</h4>
-        <p class="feat-d">月と個人の目標、診療する曜日、1日の枠、担当者、データの書き出しと復元。</p>
-      </div>
-      <div class="feat-item">
-        <h4 class="feat-h"><span class="ic">+</span>KPI 辞書</h4>
-        <p class="feat-d">それぞれの指標の定義と、良い使い方・悪い使い方。導入のときの読み合わせに。</p>
-      </div>
+      <figure class="lp-shot whole"><div class="fr"><img src="../images/products/rehaboard-month.webp" width="716" height="728" loading="lazy" decoding="async" alt="2026年4月の単位数。4月14日までで683単位、目標1,500に対して46%、営業日の経過は48%。月末の着地の見込みは1,434単位"></div><figcaption>4月14日までのサンプル</figcaption></figure>
     </div>
-
     <!-- 画面ガイド(V4 から移植)。押したときだけ動く。数字はデモのサンプル -->
     <div class="product-walk" id="screen-walk">
     <details class="walk-preview">
@@ -242,91 +166,51 @@
   </div>
 </section>
 
-<!-- 担当患者(実物の写し) -->
-<section>
-  <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">04 / Patients</div>
-      <h2><span class="nowrap">確認が必要な患者を、</span><span class="em nowrap">先に見つける</span></h2>
-      <p>起算日を1日目として数えた残りの日数で、「7日以内」「30日以内」の人数と、担当ごとの一覧を出します。</p>
+<section class="lp-sec alt">
+  <div class="s-inner lp-pair">
+    <div>
+      <h2><span class="ph">150日が近い患者を、</span><span class="ph">先に見つける</span></h2>
+      <p>起算日を1日目として残りの日数を数え、「7日以内」「30日以内」の人数と、担当ごとの一覧を出します。運動器リハビリテーションだけに対応しています。算定できるかどうかは判定しません。</p>
+      <details class="lp-more rb-note"><summary>日数の数え方と、根拠</summary><div><p>データはサンプルです。残日数は、起算日を1日目と数え、今日と150日目を含めた日数です。150日は、運動器リハビリテーション料の算定日数の限度です(医科診療報酬点数表 H002 注1。2026年6月1日施行の版で確認)。数え方は、厚生労働省の疑義解釈資料その2(2026年4月1日)問70が、早期リハビリテーション加算の起算日で示した例に合わせています。150日の数え方を直接示した資料は確認できていません。150日を超えて算定できる場合があり、条件は患者さんごとに違います(H002 注1・注6・注7)。残日数は算定の可否の判定ではなく、確認の目安です。ほかの疾患別リハビリテーション料(脳血管疾患等リハビリテーション料など)の日数には対応していません。</p></div></details>
     </div>
-    <figure class="ra-shot" data-reveal><img src="../images/products/rehaboard-patients.webp" alt="担当患者リストの画面。150日を過ぎた0、7日以内0、30日以内5、通院中合計25の4つの数と、セラピストごとの担当人数の表" width="1600" height="1000" loading="lazy" decoding="async"></figure>
-    <p class="cmp-note" style="margin-top:14px">データはサンプルです。残日数は、起算日を1日目と数え、今日と150日目を含めた日数です。150日は、運動器リハビリテーション料の算定日数の限度です(医科診療報酬点数表 H002 注1。2026年6月1日施行の版で確認)。数え方は、厚生労働省の疑義解釈資料その2(2026年4月1日)問70が、早期リハビリテーション加算の起算日で示した例に合わせています。150日の数え方を直接示した資料は確認できていません。150日を超えて算定できる場合があり、条件は患者さんごとに違います(H002 注1・注6・注7)。残日数は算定の可否の判定ではなく、確認の目安です。ほかの疾患別リハビリテーション料(脳血管疾患等リハビリテーション料など)の日数には対応していません。</p>
+    <figure class="lp-shot whole"><div class="fr"><img src="../images/products/rehaboard-days.webp" width="716" height="794" loading="lazy" decoding="async" alt="算定日数の残りの画面。150日を過ぎた0、7日以内0、30日以内5、通院中合計25"></div><figcaption>サンプルの担当患者</figcaption></figure>
   </div>
 </section>
 
-<!-- データ安心 -->
-<section class="alt">
+<section class="lp-sec">
   <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">05 / Data</div>
-      <h2><span class="nowrap">データは、</span><span class="em nowrap">院内ブラウザの中だけ</span></h2>
-      <p>入力したデータは、BRIDGE のサーバにもほかの場所にも送りません。HTML 1ファイル + ブラウザの LocalStorage で完結する設計です。画面の書体だけは、書体の配信(Google Fonts)から読み込みます。</p>
-    </div>
-    <div class="phil-grid" data-reveal>
-      <div class="phil-card"><h3>クラウドに上げない</h3><p>入力したデータを送る処理を持ちません。データは、開いた端末のブラウザにだけ残ります。電子カルテやレセプトコンピュータとはつながらず、数字は毎日、手で入れます。院内の情報セキュリティ規程に照らすときは、この節の三つの説明を材料にお使いください。</p></div>
-      <div class="phil-card"><h3>実名を入れるかは、施設の規程で</h3><p>データは開いた端末のブラウザに残り、同じ端末・同じブラウザを使う人は誰でも開けます。PT の名前や患者 ID に実名・カルテ番号を使うかは、各施設の個人情報保護の規程に従って決めてください。匿名の ID でも、すべての機能が使えます。</p></div>
-      <div class="phil-card"><h3>1台のブラウザで使い、移すときは JSON</h3><p>使えるのは、1つの端末の1つのブラウザです。複数の端末から同時に入力して共有することはできません。端末を移すときは、設定画面の「JSON エクスポート」で書き出し → 移った先で note の記事の専用リンクを開き、購入後の版で「JSON インポート」。ブラウザの履歴やサイトのデータを消したとき、Safari でしばらく開かなかったとき、端末が壊れたときなどは、入力したデータも消え、画面はデモ版に戻ります。専用リンクから開き直し、書き出したファイルを読み込むと戻せます。書き出していない分は戻せないので、定期的に書き出しておいてください。</p></div>
-    </div>
+    <h2>デモと本体の違い</h2>
+    <p>デモでは、7つの画面と、指標の定義をまとめた KPI 辞書を、サンプルのデータで触れます。自施設の運用に合いそうか、確かめてから購入してください。</p>
+    <table class="rb-cmp">
+      <thead><tr><th scope="col"><span class="rb-sr">項目</span></th><th scope="col">デモ(無料)</th><th scope="col">本体(¥1,980)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">入力したデータ</th><td>読み込み直すと消える</td><td>ブラウザに残り、続きから使える</td></tr>
+        <tr><th scope="row">月</th><td>2026年1〜4月のサンプル</td><td>2026年1月から今月まで</td></tr>
+        <tr><th scope="row">担当者・患者</th><td>5名・30名まで</td><td>上限なし</td></tr>
+        <tr><th scope="row">印刷</th><td>できない(画面で見る)</td><td>朝礼サマリーと、院長報告 A4</td></tr>
+        <tr><th scope="row">書き出しと復元</th><td>できない</td><td>JSON で書き出し・読み込み</td></tr>
+        <tr><th scope="row">初回の設定</th><td>なし</td><td>施設名・担当者・今月の目標</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
-<!-- 買う前に -->
-<section>
+<section class="lp-sec lp-end">
   <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">06 / Before you buy</div>
-      <h2><span class="nowrap">買う前に、</span><span class="em nowrap">確かめてほしいこと</span></h2>
-      <p>データの扱いは 05、デモとの違いは 02 に書きました。ここには、そのほかの条件をまとめました。</p>
-    </div>
-    <div class="problems">
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">Q1</div>
-        <div class="problem-content">
-          <h3>どんな部門に向いていますか</h3>
-          <p>整形外科クリニックなど、運動器リハビリテーションを中心にした外来のリハ部門です。単位数・月次報告・朝礼の機能は疾患別リハビリテーション料の種類に関係なく使えます。残日数の表示が数えるのは、運動器リハビリテーション料の150日だけです。脳血管疾患等リハビリテーション料などの日数には対応していません。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">Q2</div>
-        <div class="problem-content">
-          <h3>予約システムやリハビリ管理システムとは、何が違いますか</h3>
-          <p>RehaBoard は予約や電子カルテとつながらず、単位数を自動では数えません。数字は毎日、手で入れます。そのかわり、問い合わせや契約、サーバーの用意なしに、買い切りの ¥1,980 で、購入したその日から使えます。データは開いた端末のブラウザの中にだけ置きます。予約やリハビリ管理のシステムで単位数をすでに数えている部門には、向きません。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">Q3</div>
-        <div class="problem-content">
-          <h3>残日数で、算定できるかどうかが分かりますか</h3>
-          <p>分かりません。残日数は、起算日を1日目として150日目までを数える確認の目安です。150日を超えて算定できる場合があり、要介護認定の有無や入院・外来の別などで条件が変わります。算定の可否は、点数表の H002 注1・注6・注7 と公式の通知に基づいて、各施設で判断してください。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">Q4</div>
-        <div class="problem-content">
-          <h3>複数のパソコンや、複数の人で使えますか</h3>
-          <p>1つの端末の1つのブラウザで使う道具です。複数の端末から同時に入力して共有することはできません。同じ端末・同じブラウザを使う人は、誰でも開けます。端末を移すときは、JSON で書き出し、新しい端末で専用リンクから開いた購入後の版に読み込みます。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">Q5</div>
-        <div class="problem-content">
-          <h3>電子カルテやレセプトコンピュータの数字を取り込めますか</h3>
-          <p>取り込めません。数字は毎日、担当者 × 日付で手で入れます。読み込めるのは、RehaBoard で書き出した JSON だけです。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">Q6</div>
-        <div class="problem-content">
-          <h3>買い方と開き方、返金と問い合わせ先を教えてください</h3>
-          <p>note の有料記事で購入します(¥1,980・税込・買い切り)。購入すると、記事の続きに購入後の版を開く専用リンクが出ます。初めて開いたときだけ、施設名・担当者・今月の目標を入れる設定があり、その日から入力できます。次からは、同じブラウザで同じアドレスを開けば続きから使えます。返金は、購入から24時間以内に note の購入履歴から申請できます。note の審査があり、会員登録をせずに購入した場合は対象になりません。動作や購入についての質問は、ページ下の Mail で受けます。ひとりで運営しているため、返信に時間がかかることがあります。</p>
-        </div>
-      </div>
-    </div>
+    <h2>買う前に</h2>
+    <details class="lp-more"><summary>データは、どこに保存されますか</summary><div><p>入力したデータは、BRIDGE のサーバにもほかの場所にも送りません。HTML 1ファイル + ブラウザの LocalStorage で完結する設計です。画面の書体だけは、書体の配信(Google Fonts)から読み込みます。</p></div></details>
+    <details class="lp-more"><summary>クラウドに上げない</summary><div><p>入力したデータを送る処理を持ちません。データは、開いた端末のブラウザにだけ残ります。電子カルテやレセプトコンピュータとはつながらず、数字は毎日、手で入れます。院内の情報セキュリティ規程に照らすときは、ここまでの説明と、次の二つを材料にお使いください。</p></div></details>
+    <details class="lp-more"><summary>実名を入れるかは、施設の規程で</summary><div><p>データは開いた端末のブラウザに残り、同じ端末・同じブラウザを使う人は誰でも開けます。PT の名前や患者 ID に実名・カルテ番号を使うかは、各施設の個人情報保護の規程に従って決めてください。匿名の ID でも、すべての機能が使えます。</p></div></details>
+    <details class="lp-more"><summary>1台のブラウザで使い、移すときは JSON</summary><div><p>使えるのは、1つの端末の1つのブラウザです。複数の端末から同時に入力して共有することはできません。端末を移すときは、設定画面の「JSON エクスポート」で書き出し → 移った先で note の記事の専用リンクを開き、購入後の版で「JSON インポート」。ブラウザの履歴やサイトのデータを消したとき、Safari でしばらく開かなかったとき、端末が壊れたときなどは、入力したデータも消え、画面はデモ版に戻ります。専用リンクから開き直し、書き出したファイルを読み込むと戻せます。書き出していない分は戻せないので、定期的に書き出しておいてください。</p></div></details>
+    <details class="lp-more"><summary>どんな部門に向いていますか</summary><div><p>整形外科クリニックなど、運動器リハビリテーションを中心にした外来のリハ部門です。単位数・月次報告・朝礼の機能は疾患別リハビリテーション料の種類に関係なく使えます。残日数の表示が数えるのは、運動器リハビリテーション料の150日だけです。脳血管疾患等リハビリテーション料などの日数には対応していません。</p></div></details>
+    <details class="lp-more"><summary>予約システムやリハビリ管理システムとは、何が違いますか</summary><div><p>RehaBoard は予約や電子カルテとつながらず、単位数を自動では数えません。数字は毎日、手で入れます。そのかわり、問い合わせや契約、サーバーの用意なしに、買い切りの ¥1,980 で、購入したその日から使えます。データは開いた端末のブラウザの中にだけ置きます。予約やリハビリ管理のシステムで単位数をすでに数えている部門には、向きません。</p></div></details>
+    <details class="lp-more"><summary>残日数で、算定できるかどうかが分かりますか</summary><div><p>分かりません。残日数は、起算日を1日目として150日目までを数える確認の目安です。150日を超えて算定できる場合があり、要介護認定の有無や入院・外来の別などで条件が変わります。算定の可否は、点数表の H002 注1・注6・注7 と公式の通知に基づいて、各施設で判断してください。</p></div></details>
+    <details class="lp-more"><summary>複数のパソコンや、複数の人で使えますか</summary><div><p>1つの端末の1つのブラウザで使う道具です。複数の端末から同時に入力して共有することはできません。同じ端末・同じブラウザを使う人は、誰でも開けます。端末を移すときは、JSON で書き出し、新しい端末で専用リンクから開いた購入後の版に読み込みます。</p></div></details>
+    <details class="lp-more"><summary>電子カルテやレセプトコンピュータの数字を取り込めますか</summary><div><p>取り込めません。数字は毎日、担当者 × 日付で手で入れます。読み込めるのは、RehaBoard で書き出した JSON だけです。</p></div></details>
+    <details class="lp-more"><summary>買い方と開き方、返金と問い合わせ先を教えてください</summary><div><p>note の有料記事で購入します(¥1,980・税込・買い切り)。購入すると、記事の続きに購入後の版を開く専用リンクが出ます。初めて開いたときだけ、施設名・担当者・今月の目標を入れる設定があり、その日から入力できます。次からは、同じブラウザで同じアドレスを開けば続きから使えます。返金は、購入から24時間以内に note の購入履歴から申請できます。note の審査があり、会員登録をせずに購入した場合は対象になりません。動作や購入についての質問は、ページ下の Mail で受けます。ひとりで運営しているため、返信に時間がかかることがあります。</p></div></details>
   </div>
 </section>
 
-<!-- CTA -->
 <section class="buy">
   <div data-reveal>
     <div class="eyebrow kicker" style="display:inline-flex;justify-content:center;color:var(--ink-3);margin-bottom:14px">Pricing</div>
@@ -347,33 +231,16 @@
     </p>
   </div>
 </section>
-
-<!-- Founder -->
-<section class="founder">
-  <div class="founder-inner" data-reveal>
-    <div class="eyebrow kicker">From the Founder</div>
-    <p class="founder-quote">
-      重厚な SaaS を入れる前に、<br>
-      ブラウザ 1 枚で運用が回ったら、<br>
-      入れる必要のないシステムだってある。<br><br>
-      理学療法士として、医療経営コンサルとして、<br>
-      現場で「これで足りるな」と感じる軽さを目指して作りました。
-    </p>
-    <div class="founder-meta">
-      <strong>橋本 渉 / Wataru Hashimoto</strong>
-      理学療法士 · 医科学修士 · 医療経営コンサル · BRIDGE Founder
-    </div>
-  </div>
-</section>
+</main>
 
 <aside class="walk" aria-labelledby="walk-next">
   <div class="walk-inner">
     <div class="eyebrow" data-reveal>Where to next</div>
     <h2 class="walk-h" id="walk-next" data-reveal>次は、どこへ歩きますか</h2>
     <div class="walk-grid">
-      <a class="walk-card" href="../rehaboard-starter/index.html" data-reveal>
-        <span class="en">RehaBoard Starter</span><span class="t">スプレッドシート版の紹介を読む</span>
-        <p class="p">リハ部門のKPI管理をGoogleスプレッドシートで扱う版です。いまは販売していません。</p>
+      <a class="walk-card" href="../products/guide/reha-checklist/index.html" data-reveal>
+        <span class="en">Reha Checklist</span><span class="t">数字の前に、部門の抜けを点検する</span>
+        <p class="p">予約、記録、書類、体制などの項目で、直す順を決める無料の点検です。</p>
       </a>
       <a class="walk-card" href="../stories/index.html" data-reveal data-reveal-delay="1">
         <span class="en">Stories</span><span class="t">この道具が生まれた朝礼を読む</span>

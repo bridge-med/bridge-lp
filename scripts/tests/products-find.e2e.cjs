@@ -4,7 +4,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), assert
 const NAME = process.env.BROWSER || 'chromium';   // chromium / firefox / webkit
 const engine = require('playwright')[NAME];
 const ROOT = path.join(__dirname, '..', '..');
-const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const server = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split(/[?#]/)[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
@@ -44,6 +44,30 @@ const server = http.createServer((q, r) => {
     await p.fill('#findQ', '<img src=x onerror=alert(1)>不動産'); assert.equal(await zero(), true);
     assert.equal(await p.$$eval('#emptyT img', l => l.length), 0);
     await p.click('#emptyEx button'); assert.deepEqual(await names(), ['掲示じたく']);
+
+    // 道具の中の書式まで案内する(訪問診療の事務長。前は「道具はありません」だった)。スマートフォンの最初の画面に、書式への入口が入る
+    await p.evaluate(() => scrollTo(0, 0)); await p.fill('#findQ', '訪問診療');
+    assert.equal(await zero(), false); assert.deepEqual(await names(), ['医療管理実務ライブラリ']);
+    const link = p.locator('#results .it-in a').first(), box = await link.boundingBox();
+    assert.ok(box && box.y + box.height <= 844 && box.height >= 44, '書式への入口が最初の画面にあり、押せる大きさ ' + JSON.stringify(box));
+    assert.match(await p.textContent('#findN'), /道具 1点・中の書式 1件/);
+    await Promise.all([p.waitForURL(/medops\/templates\/homecare-operation-check\//), link.tap()]);
+    await p.goBack(); await p.waitForSelector('#results .it-in a'); assert.equal(await p.inputValue('#findQ'), '訪問診療', '戻ると、探した言葉が残っている');
+    await p.fill('#findQ', '保健所'); await p.click('#results .it-in li:last-child a'); await p.waitForURL(/medops\/templates\/index\.html/);
+    await p.waitForFunction(() => document.querySelector('#fQ')?.value, null, { timeout: 5000 }).catch(() => {});
+    assert.equal(await p.inputValue('#fQ'), '保健所', '「ほか○件も見る」は、ライブラリの中で同じ言葉を探した状態で開く');
+
+    // 窓と札は最初から HTML にある。JavaScript が描いたあとに、下の一覧を押し下げない(前は 390px で 0.177 ずれていた)
+    if (NAME === 'chromium') for (const [width, height] of [[390, 844], [1280, 800]]) {
+      const q = await b.newPage({ viewport: { width, height } });
+      await q.addInitScript(() => { window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+      await q.goto(`http://127.0.0.1:${server.address().port}/products/index.html`, { waitUntil: 'load' }); await q.waitForTimeout(700);
+      const cls = await q.evaluate(() => window.__cls); assert.ok(cls < 0.05, `${width}px で開いたあとのずれ ${cls.toFixed(3)}`); await q.close();
+    }
+    // find.js が読めないときは、動かない窓を見せず、一覧だけを使える
+    { const q = await b.newPage({ viewport: { width: 390, height: 844 } }); await q.route(/products\/find\.js/, r => r.abort());
+      await q.goto(`http://127.0.0.1:${server.address().port}/products/index.html`); await q.waitForTimeout(300);
+      assert.equal(await q.isVisible('#findQ'), false, 'find.js がないときは窓を出さない'); assert.equal(await q.$$eval('#catalog .it', l => l.length), 28); await q.close(); }
     assert.deepEqual(errs, []);
     console.log('products-find.e2e: 合格');
   } finally { await b.close(); server.close(); }

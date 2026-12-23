@@ -6,6 +6,7 @@
      make : 使うと分かること・できるもの(比べる表の1列)
      rel  : あわせて使う道具(1〜3点)
    道具を足したら、ここにも1行足す。抜けは scripts/tests/products-find.test.mjs が落とす。
+   道具の中の書式・記事は products/inside.js(元のデータから scripts/products-inside.mjs が作る)。ここには書かない。
    ================================================================ */
 (function (root, factory) {
   const api = factory();
@@ -28,7 +29,7 @@
     yawagaeshi: { who: ['office', 'manager'], make: '返信文の案を3つ', rel: ['keiji', 'iikae'],
       k: ['返信', 'メール', '返事', '断り方', 'お断り', '文例', '文章', '敬語', 'クレーム', '苦情', '言い方', 'チャット', 'やわがえし', 'お詫び', '謝罪', 'おことわり', '催促'] },
     rehaboard: { who: ['manager', 'rehab'], make: '月の進み具合、月次レビュー、院長への報告書', rel: ['reha-checklist', 'medops', 'round-note'],
-      k: ['リハビリ', 'リハビリテーション', '運動器', '理学療法士', '作業療法士', '単位', '単位数', 'キャンセル', '目標管理', '月次報告', '院長報告', '朝礼', 'kpi', 'ダッシュボード', '整形外科', '算定日数', '算定期限', '報告', 'リハボード', '言語聴覚士', '予実', '予実管理', '達成率', '稼働率', '生産性', 'セラピスト'] },
+      k: ['リハビリ', 'リハビリテーション', '運動器', '理学療法士', '作業療法士', '単位', '単位数', 'キャンセル', '目標管理', '月次報告', '院長報告', '朝礼', 'kpi', 'ダッシュボード', '整形外科', '算定日数', '算定期限', '報告', 'リハボード', '言語聴覚士', '予実', '予実管理', '達成率', '稼働率', '生産性', 'セラピスト', '150日', '起算日', '残日数'] },
     medboard: { who: ['chief'], make: '2施設の来院から処置までの比較', rel: ['round-note', 'consult-simulator'],
       k: ['外来', '患者数', '来院数', '売上', '分院', '2施設', '施設比較', '経営', '経営分析', 'kpi', 'ダッシュボード', 'クリニック', 'メドボード', '理事長', '医師', '2拠点'] },
     'interview-kit': { who: ['chief', 'manager'], make: '職種に合わせた質問と、面接の評価メモ', rel: ['manager-starter', 'medops'],
@@ -41,8 +42,8 @@
       k: ['昇進', '新任', '主任', '科長', '師長', '看護師長', '看護部長', '係長', 'リーダー', 'マネジメント', '1on1', 'ワンオンワン', '面談', '部下', '人材育成', '教育', '会議', '引き継ぎ', '着任', '管理者', '新人', '退職相談', '離職', '部下の退職', '課題管理', '報告', 'ai', '何から', '議事録', 'マネージャー', '看護主任', '中間管理職', '残業', '抱え込み', '年上の部下'] },
     medops: { who: ['chief', 'manager'], make: '手順と、担当・期限を書き込む表', rel: ['round-note', 'manager-starter', 'pmi-quest'],
       k: ['開業', '承継', '事業承継', '継承', '統合', 'pmi', 'm&a', '拠点統合', '閉院', '休止', '管理医師', '院長交代', '届出', '変更届', '手続き', '手順書', '保健所', '厚生局', '採用', '人事', '労務', '業務改善', '書式', 'ひな形', 'テンプレート', 'チェックリスト', '事務長', 'クリニック', '医療安全', '感染対策', '研修記録', 'インシデント', '電子カルテ', 'レセプト', '施設基準', '業務分担', '問い合わせ', '1on1', 'ai', '何から', '求人', '入職', '返戻', '就業規則', '人手不足', '理事長'] },
-    'reha-checklist': { who: ['manager', 'rehab', 'chief'], make: 'リハ部門で測る数字のチェックリスト', rel: ['rehaboard', 'manager-starter'],
-      k: ['リハビリ', 'リハビリテーション', '運動器', '理学療法士', '作業療法士', '稼働率', 'キャンセル', 'kpi', '点検', '業務改善', '整形外科', 'スプレッドシート', 'pdf', 'リハチェックリスト', '言語聴覚士', '生産性', 'セラピスト'] },
+    'reha-checklist': { who: ['manager', 'rehab', 'chief'], make: 'リハ部門の点検の結果、KPIを記録する PDF とスプレッドシート', rel: ['rehaboard', 'manager-starter'],
+      k: ['リハビリ', 'リハビリテーション', '運動器', '理学療法士', '作業療法士', '稼働率', 'キャンセル', 'kpi', '点検', '業務改善', '整形外科', 'スプレッドシート', 'pdf', 'リハチェックリスト', '言語聴覚士', '生産性', 'セラピスト', '予約枠', '予約率', '空き枠', '処方'] },
     'clinic-flow-3d': { who: ['chief', 'manager'], make: '1日ごとの待ち時間と収支の結果', rel: ['turnaround12', 'consult-simulator'],
       k: ['経営', '診療報酬', '点数', '収支', '損益', '開業', 'シミュレーション', 'ゲーム', '待ち時間', 'クリニック', '勉強', '学ぶ', 'クリニックタウン'] },
     turnaround12: { who: ['chief', 'manager'], make: '資金・信頼・士気がどう動いたかの結果', rel: ['pmi-quest', 'clinic-flow-3d'],
@@ -64,7 +65,7 @@
     'growth-76a805': { who: ['manager', 'rehab', 'clinical'], make: '仕事のメモと、企画のたね', rel: ['tanaoroshi', 'study-board'],
       k: ['企画', '発信', 'アイデア', '記事', 'note', '研修', '手順書', 'メモ', '記録'] },
     'him-quiz': { who: ['office', 'clinical'], make: '正誤と自信度から絞った復習', rel: ['study-board'],
-      k: ['診療情報管理士', '試験', '資格', '問題集', '模試', '国際疾病分類', 'icd', 'コーディング', '勉強', '通信教育', 'icd10', 'dpc', 'ヒムクイズ'] },
+      k: ['診療情報管理士', '試験', '資格', '問題集', '模試', '国際疾病分類', 'icd', 'コーディング', '勉強', '通信教育', 'icd10', 'icd11', 'dpc', '退院時要約', '退院時サマリー', '医学用語', '医療統計', '人口動態', 'がん登録', '疾病分類', '死因統計', 'ヒムクイズ'] },
     'study-board': { who: [], make: '科目ごとの学習時間の記録', rel: ['him-quiz', 'english-trainer'],
       k: ['勉強', '資格', '試験', '学習記録', '勉強時間', '習慣', '通信教育', '大学院', 'スタディボード', '続かない', '三日坊主'] },
     'english-trainer': { who: [], make: '英作文と単語の練習', rel: ['study-board'],
@@ -92,6 +93,7 @@
     ['掲示', '貼り紙', '張り紙', '貼紙', '張紙', 'ポスター', 'ポップ', 'お知らせ', '案内文'],
     ['承継', '継承', '事業承継', '事業継承', 'm&a', '買収', '譲渡', '院長交代'],
     ['統合', 'pmi', '合併'],
+    ['訪問診療', '在宅医療', '在宅診療', '在宅', '往診'],
     ['引き継ぎ', '引継ぎ', '引継', '申し送り'],
     ['多拠点', '複数施設', '多店舗', '多施設', '分院', '拠点', '巡回'],
     ['採用', '人材確保', '求人'],
@@ -130,7 +132,7 @@
     じゅんかい: '巡回', ぶんいん: '分院', きょてん: '拠点', ほんぶちょう: '本部長', かだい: '課題管理', ぎじろく: '議事録',
     しんにん: '新任', しゅにん: '主任', かんりしょく: '管理職', しちょう: '師長', めんだん: '面談', ぶか: '部下', ひきつぎ: '引き継ぎ', もうしおくり: '申し送り', かいぎ: '会議', りしょく: '離職', たいしょく: '退職', やめたい: '辞めたい',
     しょうけい: '承継', とうごう: '統合', へいいん: '閉院', かいぎょう: '開業', とどけで: '届出', てつづき: '手続き', ほけんじょ: '保健所', ろうむ: '労務', いりょうあんぜん: '医療安全', かんせん: '感染対策', けんしゅう: '研修記録', しせつきじゅん: '施設基準', ひながた: 'ひな形', しょしき: '書式', へんれい: '返戻', てじゅん: '手順書', じむちょう: '事務長', いんちょう: '院長', うけつけ: '受付', いりょうじむ: '医療事務',
-    しんりょうほうしゅう: '診療報酬', あかじ: '赤字', てんしょく: '転職', りれきしょ: '履歴書', しょくむけいれき: '職務経歴書', じこぶんせき: '自己分析', つよみ: '強み', たなおろし: '棚卸し', いいかえ: '言いかえ', かんごし: '看護師',
+    ほうもんしんりょう: '訪問診療', おうしん: '往診', ざいたく: '在宅', しんりょうほうしゅう: '診療報酬', あかじ: '赤字', てんしょく: '転職', りれきしょ: '履歴書', しょくむけいれき: '職務経歴書', じこぶんせき: '自己分析', つよみ: '強み', たなおろし: '棚卸し', いいかえ: '言いかえ', かんごし: '看護師',
     にんげんかんけい: '人間関係', なやみ: '悩み', にっぽう: '日報', しんりょうじょうほうかんりし: '診療情報管理士', しけん: '試験', しかく: '資格', べんきょう: '勉強', えいご: '英語', えいたんご: '英単語', かいもの: '買い物', いやし: '癒やし',
   };
 
@@ -268,6 +270,45 @@
     return { ids: ids(rows.filter(r => r.main > 0 && r.m >= 25)), partial: true };
   }
 
+  /* 道具の中の書式・記事(products/inside.js の groups)。用件の語が全部当たるものを、よく当たる順に返す。
+     全部に当たるものがなければ、名前か探すときの語にじかに当たる語がいちばん多いものを part: true で返す(訪問診療の夜間対応 → 訪問診療の運用点検表)。
+     かなの語は語の頭からだけ当てる(シフト を タスクシフト に当てない) */
+  const onlyKana = w => /^[ぁ-んー]+$/.test(w);
+  function inside(groups, query) {
+    const ws = words(query), f = ws.map(fold);
+    if (!ws.length || f.every(w => BROAD.includes(w))) return [];
+    const need = f.map(w => !WHOM.includes(w)), subject = need.some(Boolean) ? need : f.map(() => true);
+    const score = (x, word) => {
+      const w = strip(word) || word, terms = termsIn(w);
+      if (hasTerm(x.name, w) && !splitsKana(x.name, w)) return 60;
+      if (WHOM.includes(w)) return 0;   // 立場の語は、名前にあるときだけ(院長 で「院長交代」の書式を出さない)
+      if (x.keys.includes(w)) return 50;
+      if (x.keys.some(k => onlyKana(w) ? k.startsWith(w) : hasTerm(k, w))) return 40;
+      if (terms.some(t => (hasTerm(x.name, t) && !splitsKana(x.name, t)) || x.keys.includes(t))) return 35;
+      return GROUPS.some(g => g.some(t => terms.includes(t)) && g.some(t => x.keys.includes(t) || hasTerm(x.name, t))) ? 20 : 0;
+    };
+    const out = [];
+    (groups || []).forEach((g, gi) => g.items.forEach(([t, slug, k], i) => {
+      const x = { name: fold(t), keys: String(k || '').split(' ').filter(Boolean).map(fold) };
+      const v = f.map(w => Math.max(score(x, w), ...fromReading(w).map(r => score(x, fold(r)))));
+      const main = v.filter((n, j) => subject[j]);
+      out.push({ id: g.id, kind: g.kind, t, u: '../' + g.dir + '/' + slug + '/index.html', part: !main.every(Boolean), hit: main.filter(n => n >= 35).length, min: Math.min(...main), s: v.reduce((a, b) => a + b, 0), n: gi * 1000 + i });
+    }));
+    const full = out.filter(h => !h.part), most = Math.max(...out.map(h => h.hit), 0);
+    return (full.length ? full : out.filter(h => most && h.hit === most)).sort((a, b) => b.s - a.s || a.n - b.n);
+  }
+
+  /* 道具と、その中の書式・記事を合わせて探す。書式だけが当たる道具は、名前で当たった道具の後ろ(道具に全部は当たらないときは前)に置く */
+  function searchAll(products, uses, groups, query) {
+    const a = search(products, uses, query), hits = inside(groups, query), by = {};
+    hits.forEach(h => (by[h.id] = by[h.id] || []).push(h));
+    const part = hits.length > 0 && hits[0].part, plus = l => [...a.ids, ...l.filter(id => !a.ids.includes(id))];
+    const own = [...new Set(hits.filter(h => part || !a.ids.length || h.min >= 35).map(h => h.id))];
+    if (part) return { ids: a.partial || !a.ids.length ? plus(own) : a.ids, partial: a.partial || !a.ids.length, inside: by };
+    if (a.partial || !a.ids.length) return own.length ? { ids: own, partial: false, inside: by } : { ...a, inside: by };
+    return { ids: plus(own), partial: false, inside: by };
+  }
+
   /* 費用の区分。表示は PRODUCTS の facts の語のまま使い、ここでは絞り込みのためだけに分ける。
      facts に費用が書かれていない道具は、どの区分にも入れない(無料と言い切らない) */
   const feeOf = p => {
@@ -278,5 +319,5 @@
     return /無料/.test(f) ? 'free' : '';
   };
 
-  return { WHO, META, SAME, norm, words, search, feeOf };
+  return { WHO, WHOM, META, SAME, norm, words, search, searchAll, inside, feeOf };
 });

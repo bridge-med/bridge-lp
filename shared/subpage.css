@@ -158,6 +158,44 @@ img,svg{display:block;max-width:100%}
 .hero.lp .hero-h{font-size:clamp(28px,3.8vw,48px);margin-bottom:18px}
 .hero.lp .hero-sub{font-size:15px;margin-bottom:22px}
 @media(max-width:760px){.hero.lp{padding:120px var(--pad-x) 56px}.lp-grid{grid-template-columns:1fr;gap:28px}}
+/* ---------- 成果物を先に見せる紹介(2026-12-23。RehaBoard・HIM Quiz・StudyBoard・面接官の手帖) ----------
+ * 読む順は 見出し → 実物 → 始めるボタン。PC では実物を右に置く。実物は切り抜きだけで、加工しない(第22条)。
+ * 中の並びは頁ごとに変える(同じ型の章を4つ並べない)。 */
+.lp-show{max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(var(--show,460px),54%));grid-template-rows:auto 1fr;column-gap:clamp(28px,5vw,72px)}
+.lp-show .lp-head{grid-area:1/1}
+.lp-show .lp-shot{grid-area:1/2/3/3}
+.lp-show .lp-body{grid-area:2/1}
+.lp-shot.whole img{aspect-ratio:auto;object-fit:contain}
+.lp-lead{font:500 16px/1.95 var(--sans-jp);color:var(--ink-2);max-width:36em;margin-bottom:22px}
+.lp-use{font:500 13px/1.9 var(--sans-jp);color:var(--ink-3);max-width:44em;margin-top:14px} /* 利用条件は、押せるものに見える札でなく文で */
+.lp-sec{padding:88px var(--pad-x)}
+.lp-sec h2{font:700 clamp(23px,3vw,34px)/1.45 var(--serif-jp);color:var(--ink);letter-spacing:-0.01em;margin-bottom:14px}
+.lp-sec h3{font:700 16px/1.7 var(--sans-jp);color:var(--ink)}
+.lp-sec p{font:500 15px/1.95 var(--sans-jp);color:var(--ink-2);max-width:44em}
+.lp-sec p+p{margin-top:12px}
+.lp-sec .lp-use{font-size:13px;line-height:1.9;color:var(--ink-3)}
+.lp-lead,.lp-use,.lp-sec p,.lp-sec li{word-break:auto-phrase;line-break:strict;overflow-wrap:break-word;text-wrap:pretty}
+.lp-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(var(--side,420px),48%));gap:clamp(28px,5vw,72px);align-items:start}
+.lp-more{border-bottom:1px solid var(--line)}
+.lp-more:first-of-type{border-top:1px solid var(--line)}
+.lp-more summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:10px 0;font:700 15px/1.7 var(--sans-jp);color:var(--ink);cursor:pointer;list-style:none}
+.lp-more summary::-webkit-details-marker{display:none}
+.lp-more summary::after{content:'';flex:none;width:8px;height:8px;margin-right:6px;border:solid var(--ink-3);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.lp-more[open] summary::after{transform:rotate(-135deg)}
+.lp-more>div{padding:0 0 22px}
+.lp-more a,.lp-use a,.lp-sec p a{text-decoration:underline;text-underline-offset:4px}
+.lp-end{border-top:1px solid var(--line)}
+@media(max-width:760px){
+  .lp-show{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:20px}
+  .lp-show .lp-head,.lp-show .lp-shot,.lp-show .lp-body{grid-area:auto}
+  .lp-show .hero-h{margin-bottom:0}
+  .lp-body{display:flex;flex-direction:column}
+  .lp-body .lp-cta{order:-1;margin-bottom:18px}
+  .lp-body .lp-use{margin-top:0}
+  .lp-sec{padding:60px var(--pad-x)}
+  .lp-pair{grid-template-columns:minmax(0,1fr)}
+}
+@media print{.lp-more>div{display:block}}
 
 /* sections */
 section{padding:120px var(--pad-x);position:relative}

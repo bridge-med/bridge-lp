@@ -8,8 +8,10 @@ import { readData } from '../products-static.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const F = createRequire(import.meta.url)(join(ROOT, 'products', 'find.js'));
-const { PRODUCTS, USES } = readData(readFileSync(join(ROOT, 'products', 'index.html'), 'utf8'));
-const find = (q) => F.search(PRODUCTS, USES, q);
+const INSIDE = createRequire(import.meta.url)(join(ROOT, 'products', 'inside.js'));
+const PAGE = readFileSync(join(ROOT, 'products', 'index.html'), 'utf8');
+const { PRODUCTS, USES } = readData(PAGE);
+const find = (q) => F.searchAll(PRODUCTS, USES, INSIDE, q);   // 画面と同じ(道具 + 道具の中の書式・記事)
 const ids = (q) => find(q).ids;
 
 test('探す: PRODUCTS と META の顔ぶれが同じで、関連と職種の指す先がある', () => {
@@ -146,4 +148,55 @@ test('探す: 用件と並べた立場の語は並び順にだけ使い、用件
 
 test('探す: 広い語だけなら全部を見せる(病院 で作品1点だけ、にしない)', () => {
   for (const q of ['病院', '仕事', '職場']) assert.equal(ids(q).length, PRODUCTS.length, q);
+});
+
+/* ---- 道具の中の書式・記事(2026-12-23)。「訪問診療」で探した事務長に「道具はありません」と返していた。ライブラリには運用点検表がある ---- */
+const { readInside, render } = await import('../products-inside.mjs').catch(() => ({}));
+
+test('中の書式・記事: 索引が元のデータと同じ(ずれたら node scripts/products-inside.mjs)', async () => {
+  assert.equal(readFileSync(join(ROOT, 'products', 'inside.js'), 'utf8'), render(await readInside()));
+});
+
+test('中の書式・記事: 公開中のどれも、名前と、データにある探すときの語の全部から行ける', () => {
+  const miss = [];
+  for (const g of INSIDE) for (const [t, slug, k] of g.items) for (const q of [t, ...k.split(' ').filter(Boolean)]) {
+    if (F.WHOM.includes(q)) continue;   // 立場の語(看護師・事務長)は、名前にあるときだけ出す
+    if (!(find(q).inside[g.id] || []).some((h) => h.u.includes('/' + slug + '/'))) miss.push(`${t} ← ${q}`);
+  }
+  assert.deepEqual(miss, []);
+});
+
+test('中の書式・記事: 訪問診療・在宅の言葉から、運用点検表へ直接行ける', () => {
+  for (const q of ['訪問診療', '在宅医療', '在宅', '往診', '訪問診療 事務長', '訪問診療の夜間対応', '看取り', 'オンコール', 'BCP', 'おうしん', 'ほうもんしんりょう']) {
+    const r = find(q);
+    assert.equal(r.ids[0], 'medops', q);
+    assert.ok(r.inside.medops.some((h) => h.u === '../medops/templates/homecare-operation-check/index.html'), q);
+  }
+});
+
+test('中の書式・記事: 書式だけが当たる道具は、名前で当たった道具より前に出さない', () => {
+  assert.equal(ids('運動器').join(), 'rehaboard,reha-checklist');
+  assert.equal(Array.from(ids('リハ')).slice(0, 2).sort().join(), 'reha-checklist,rehaboard');
+  assert.equal(ids('面接')[0], 'interview-kit');
+  assert.ok(ids('会議').length >= 2);
+});
+
+test('中の書式・記事: 似た字の語や、立場の語だけでは当てない', () => {
+  assert.equal(ids('シフト').length, 0, 'シフト を タスクシフト に当てない');
+  assert.ok(!find('院長').inside.medops, '院長 で「院長交代」の書式を出さない');
+  for (const q of ['病院', '仕事', '']) assert.deepEqual(Object.keys(find(q).inside), [], q);
+});
+
+test('探す: 6人の来訪者の言葉(運動器リハの主任・訪問診療の事務長・新任の管理職・受験者・転職を考える作業療法士・経営者)', () => {
+  const T = { '単位が伸びない': 'rehaboard', '150日': 'rehaboard', '予約の空き': 'reha-checklist', '予約枠': 'reha-checklist', 'キャンセルが多い': 'rehaboard|reha-checklist', '医師の採用': 'interview-kit|medops', '委員会': 'medops', '人件費': 'medops', '主任になった': 'manager-starter', 'スタッフとの面談': 'manager-starter',
+    'ICD-11': 'him-quiz', '医学用語': 'him-quiz', '退院時サマリー': 'him-quiz', '退院時要約': 'him-quiz', 'がん登録': 'him-quiz', 'OT 転職': 'compass|tanaoroshi|iikae', '企業に転職': 'compass|tanaoroshi|iikae', '分院展開': 'round-note|medboard', '資金ショート': 'turnaround12', '医療DX': 'nidodema|medops', '閉院': 'medops', '買収': 'medops|pmi-quest' };
+  const miss = Object.entries(T).filter(([q, want]) => !want.split('|').some((id) => Array.from(ids(q)).slice(0, 3).includes(id))).map(([q]) => q + ' → ' + (Array.from(ids(q)).slice(0, 3).join() || '0件'));
+  assert.deepEqual(miss, []);
+  for (const q of ['年収', '副業', '勤務表', '紹介元']) assert.equal(ids(q).length, 0, q + ' は、扱っている道具がない');
+});
+
+test('画面: 用途の札は最初から HTML にあり、USES と同じ並び・同じ語', () => {
+  const html = PAGE.match(/<div class="tag-row" id="useTags"[^>]*>([\s\S]*?)<\/div>/)[1];
+  const got = [...html.matchAll(/data-use="([^"]+)"[^>]*>([^<]+)</g)].map((m) => m[1] + ':' + m[2]);
+  assert.deepEqual(got, ['all:すべて', ...Array.from(USES, (u) => u.id + ':' + u.s)]);
 });

@@ -18,6 +18,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="stylesheet" href="../shared/subpage.css">
+<style>
+/* StudyBoard だけの並び。色は subpage.css のトークンだけ */
+.ph{display:inline-block}
+.sb-diff{border-collapse:collapse;margin-top:34px;width:100%;max-width:430px;font:500 15px/1.7 var(--sans-jp);color:var(--ink-2)}
+.sb-diff caption{text-align:left;font:700 13px/1.8 var(--sans-jp);color:var(--ink);padding-bottom:8px}
+.sb-diff th,.sb-diff td{padding:10px 12px 10px 0;border-top:1px solid var(--line);text-align:left}
+.sb-diff thead th{border-top:none;padding:0 12px 6px 0;font-size:13px;color:var(--ink-3)}
+.sb-diff tbody th{font-weight:500}
+.sb-diff td:last-child{font-weight:700;color:var(--ink)}
+.sb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sb-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(28px,7vw,96px);margin-top:28px}
+.sb-two>div{display:flex;flex-direction:column}
+.sb-two .lp-shot{margin-top:20px;max-width:420px}
+@media(max-width:760px){.sb-two{grid-template-columns:minmax(0,1fr)}.sb-diff{margin-top:26px}}
+</style>
 </head>
 <body data-root="../">
 
@@ -30,86 +45,63 @@
   </div>
 </nav>
 
+<main id="main">
 <section class="hero lp">
-  <div class="lp-grid">
-    <div class="hero-inner">
-      <div class="hero-eyebrow">StudyBoard / マルチ科目学習ダッシュボード</div>
-      <h1 class="hero-h">
-      複数科目の学習を、<br>
-      <span class="em">2タップで</span>記録する
-      </h1>
-      <p class="lp-for">複数科目を並行して学ぶ社会人に</p>
-      <p class="hero-sub">科目と時間を押すと、その日の記録になります。今週と今月の配分、連続学習日数を1画面で確かめられます。</p>
-      <ul class="lp-facts" aria-label="利用条件"><li>無料</li><li>ログイン不要</li><li>端末内保存</li></ul>
-      <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/study-board/" target="_blank" rel="noopener">アプリを開く ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
+  <div class="lp-show" style="--show:350px">
+    <div class="lp-head">
+      <p class="lp-for">StudyBoard｜複数科目を並行して学ぶ社会人に</p>
+      <h1 class="hero-h"><span class="ph">複数科目の学習を、</span><span class="ph"><span class="em">2タップで</span>記録する</span></h1>
     </div>
-    <figure class="lp-shot">
-      <div class="fr"><img src="../images/products/studyboard.png" alt="StudyBoardの実際の画面。科目と時間を選ぶ記録欄、今日・今週・月間の学習時間、連続学習日数、科目ごとの今週の棒グラフ、今月の科目バランス。表示している記録は架空の例" width="1440" height="900" decoding="async"></div>
-      <figcaption>実際の画面(撮影 2026-12-22)。記録は架空の例です</figcaption>
+    <figure class="lp-shot whole">
+      <div class="fr"><picture><source media="(max-width:760px)" srcset="../images/products/studyboard-tap.webp" width="732" height="792"><img src="../images/products/studyboard-after.webp" width="780" height="1640" decoding="async" fetchpriority="high" alt="StudyBoard の画面。科目「診療情報管理士」を選び、時間の「30分」を押したところ。今日の学習時間30分、今週2時間30分、連続学習日数15日、月間17時間30分と、「30分を記録しました 取り消す」の知らせが出ている"></picture></div>
+      <figcaption>科目を選び、時間を押す画面(撮影 2026-12-23。記録は架空の例)</figcaption>
     </figure>
+    <div class="lp-body">
+      <p class="lp-lead">科目と時間を押すと、その日の記録になります。直前の科目が選ばれているので、同じ科目なら時間を押すだけです。押し間違いは取り消せます。</p>
+      <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/study-board/" target="_blank" rel="noopener" data-link="demo">アプリを開く ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
+      <p class="lp-use">無料で、登録は要りません。記録は、お使いのブラウザにだけ保存します。</p>
+      <table class="sb-diff">
+        <caption>「30分」を押す前と後(架空の例)</caption>
+        <thead><tr><th scope="col"><span class="sb-sr">数字</span></th><th scope="col">前</th><th scope="col">後</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">今日</th><td>0分</td><td>30分</td></tr>
+          <tr><th scope="row">今週</th><td>2時間</td><td>2時間30分</td></tr>
+          <tr><th scope="row">今月</th><td>17時間</td><td>17時間30分</td></tr>
+          <tr><th scope="row">連続学習日数</th><td>14日</td><td>15日</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 
-<section class="alt">
+<section class="lp-sec alt">
   <div class="s-inner">
-    <div class="lp-grid">
-      <div data-reveal>
-        <div class="s-head" style="margin-bottom:28px">
-          <div class="eyebrow kicker">記録と確認</div>
-          <h2><span class="nowrap">開いた画面で、</span><span class="em nowrap">そのまま記録</span></h2>
-          <p>直前に記録した科目が選ばれているので、続けて同じ科目なら時間を押すだけです。押し間違いは取り消せます。</p>
-          <p>日付を変えて入れる、分を細かく指定する、メモを残すときは「学習記録」の画面を使います。</p>
-          <p>連続学習日数は、今日がまだ未記録でも昨日までの分が残り、設定した休みの曜日では途切れません。30日のヒートマップと今月の科目バランスで、手薄な科目も分かります。</p>
-        </div>
+    <h2><span class="ph">見返すときに、</span><span class="ph">確かめる2つのこと</span></h2>
+    <div class="sb-two">
+      <div>
+        <h3>続いているか</h3>
+        <p>30日分の記録が、日ごとの濃さで並びます。連続学習日数は、今日がまだ未記録でも昨日までの分が残り、設定した休みの曜日では途切れません。</p>
+        <figure class="lp-shot whole"><div class="fr"><img src="../images/products/studyboard-heatmap.webp" width="724" height="544" loading="lazy" decoding="async" alt="月曜から日曜までの5週分のマス目。学習した日ほど濃い色で、土日の一部が空いている"></div></figure>
       </div>
-      <figure class="lp-shot" data-reveal>
-        <div class="fr"><img src="../images/products/studyboard-record.png" alt="スマホ幅の記録欄。科目のボタンと、15分から1時間30分までの時間のボタン。表示している記録は架空の例" width="780" height="1120" loading="lazy" decoding="async" style="aspect-ratio:39/56;max-width:390px;margin:0 auto"></div>
-        <figcaption>スマホ幅の画面。記録は架空の例です</figcaption>
-      </figure>
+      <div>
+        <h3>偏っていないか</h3>
+        <p>今月の時間を科目ごとの割合で見ます。手薄な科目には、印が付きます。</p>
+        <figure class="lp-shot whole"><div class="fr"><img src="../images/products/studyboard-balance.webp" width="724" height="816" loading="lazy" decoding="async" alt="今月17時間30分の円グラフ。診療情報管理士67%、英語20%、金融・ファイナンス10%、投資3%。金融と投資に「手薄かも」の印"></div></figure>
+      </div>
     </div>
-  </div>
-</section>
-<section>
-  <div class="s-inner">
-    <div class="s-head" data-reveal style="margin-bottom:0">
-      <div class="eyebrow kicker">データの扱い</div>
-      <h2><span class="nowrap">記録は、</span><span class="em nowrap">このブラウザの中</span></h2>
-      <p>記録・目標・科目は使っているブラウザに保存し、提供元には送りません。端末やブラウザを変えても自動では移りません。</p>
-      <p>移すときや控えを残すときは、設定の「控えを書き出す(JSON)」で書き出し、移った先で「控えを読み込む」を使います。読み込むと、そのブラウザの記録はファイルの内容に置き換わります。</p>
-      <p>ブラウザのサイトデータを消すと記録も消えます。空き容量の不足などで保存できないときは、記録したとは表示せず、保存し直すか書き出すかを選べます。</p>
-      <p>科目は最初に4つ入っています。名前と色を変え、足し、使わないものはアーカイブできます。</p>
-    </div>
-  </div>
-</section>
-<section class="buy">
-  <div data-reveal>
-    <div class="eyebrow kicker" style="display:inline-flex;justify-content:center;color:var(--ink-3);margin-bottom:14px">Try Now</div>
-    <h2 class="cta-h"><span class="nowrap">今日の分を、</span><span class="em nowrap">2タップで</span></h2>
-    <p style="font:500 13px/1.85 var(--sans-jp);color:var(--ink-2);max-width:560px;margin:0 auto 36px">無料・ログイン不要・ブラウザのみ。<br class="br-pc"></p>
-    <div class="cta-actions-c">
-      <a class="buy-btn primary" href="https://bridge-med.github.io/study-board/" target="_blank" data-link="demo">アプリを開く ↗</a>
-    </div>
-    <p class="buy-note">※ 本ツールは個人の学習記録用です。</p>
   </div>
 </section>
 
-<section class="founder">
-  <div class="founder-inner" data-reveal>
-    <div class="eyebrow kicker">From the Founder</div>
-    <p class="founder-quote">
-      私は、4科目を並行で学習しています。<br>
-      診療情報管理士、英語、金融、投資。<br><br>
-      どれも本業の延長ではなく、自分の幅を広げるため。<br>
-      でも、続かない。記録が面倒で。<br><br>
-      そこで「5秒記録できれば続く」と仮説を立てて、<br>
-      自分のために作ったのが StudyBoard です。
-    </p>
-    <div class="founder-meta">
-      <strong>橋本 渉 / Wataru Hashimoto</strong>
-      理学療法士 · 医科学修士 · 医療経営コンサル · BRIDGE Founder
-    </div>
+<section class="lp-sec lp-end">
+  <div class="s-inner">
+    <h2>使う前に</h2>
+    <details class="lp-more"><summary>科目を変えるとき</summary><div><p>最初の4科目(診療情報管理士・英語・金融・投資)は、作った本人が学んでいるものです。名前と色を変え、足し、使わないものはアーカイブできます。</p></div></details>
+    <details class="lp-more"><summary>前の日の分を入れるとき</summary><div><p>日付を変えて入れる、分を細かく指定する、メモを残すときは「学習記録」の画面を使います。</p></div></details>
+    <details class="lp-more"><summary>端末やブラウザを変えるとき</summary><div><p>記録は自動では移りません。設定の「控えを書き出す(JSON)」で書き出し、移った先で「控えを読み込む」を使います。読み込むと、そのブラウザの記録はファイルの内容に置き換わります。</p></div></details>
+    <details class="lp-more"><summary>記録が消えるとき</summary><div><p>ブラウザのサイトデータを消すと記録も消えます。空き容量の不足などで保存できないときは、記録したとは表示せず、保存し直すか書き出すかを選べます。</p></div></details>
   </div>
 </section>
+</main>
 
 <aside class="walk" aria-labelledby="walk-next">
   <div class="walk-inner">
