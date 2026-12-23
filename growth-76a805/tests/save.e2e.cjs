@@ -109,6 +109,30 @@ async function writeLog(page, title) {
   assert.ok(titles.includes('別のタブの記録') && titles.includes('こちらの記録'), titles.join());
   await other.waitForFunction(() => document.querySelector('#log-list').textContent.includes('こちらの記録'));
 
+  // スマホの幅: 「次:」の文は題の下で行の幅いっぱい(1行)、日付と金額は右のまま。押せるものは44px
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await serve(phone);
+  const p = await phone.newPage();
+  await p.goto(URL_);
+  await p.waitForSelector('#d-projects .side.next');
+  const rows = await p.evaluate(() => {
+    const box = (e) => e.getBoundingClientRect();
+    return {
+      next: [...document.querySelectorAll('#d-projects .side.next')].map((s) => [Math.round(box(s.parentElement).width - box(s).width), Math.round(box(s).height / parseFloat(getComputedStyle(s).lineHeight))]),
+      right: [...document.querySelectorAll('#d-logs .side, #d-revenue .side')].every((s) => box(s).right > box(s.parentElement).right - 8 && box(s).top < box(s.parentElement).top + 20),
+    };
+  });
+  for (const [gap, lines] of rows.next) assert.ok(gap <= 4 && lines === 1, `「次:」の行が狭い(${gap}px 余り、${lines}行)`);
+  assert.ok(rows.next.length && rows.right, '日付か金額が、右の列にない');
+  for (const v of ['dashboard', 'worklog', 'projects', 'ideas', 'content', 'revenue', 'settings']) {
+    await p.goto(URL_ + '#' + v);
+    await p.waitForSelector(`#view-${v}.active`);
+    const small = await p.evaluate((id) => [...document.querySelectorAll(`#view-${id} :is(button,a,select,input:not([type=checkbox]),summary,label[for^=tk-])`)]
+      .filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 44).map((e) => (e.id || e.textContent).trim().slice(0, 20)), v);
+    assert.deepEqual(small, [], `${v}: 44pxに足りない`);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${v}: 横にはみ出す`);
+  }
+
   assert.deepEqual(errors, []);
   await browser.close();
   console.log('ok: growth save');

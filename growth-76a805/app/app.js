@@ -178,7 +178,7 @@
     const openTasks = S.tasks().filter((t) => t.status !== '完了').length;
     $('#d-stats').innerHTML =
       statTile('今週の記録', wk.logs + '件', 'Worklog(直近7日)') +
-      statTile('今週の公開', wk.published + '件', '公開・販売にしたコンテンツ') +
+      statTile('今週の公開', wk.published + '件', '公開・販売にした数') +
       statTile('今月の売上', yen(m.total), goal ? '目標 ' + yen(goal) : '目標未設定') +
       statTile('未完了タスク', openTasks + '件', '');
 
@@ -188,7 +188,7 @@
       '<div class="rowitem">' +
         '<div class="t"><button data-jump="projects">' + esc(p.title) + '</button>' +
           '<div class="meta"><span class="tag status">' + esc(p.status) + '</span><span>優先度 ' + esc(p.priority || '中') + '</span></div></div>' +
-        '<div class="side">' + esc(p.nextAction ? '次: ' + shorten(p.nextAction, 18) : '') + '</div>' +
+        '<div class="side next">' + esc(p.nextAction ? '次: ' + shorten(p.nextAction, 18) : '') + '</div>' +
       '</div>').join('') + '</div>' : empty('進行中のプロジェクトはありません');
 
     // 次にやるべきこと

@@ -140,6 +140,8 @@ input, select, textarea { font-family: inherit; font-size: .84375rem; color: var
 .stat .l-jp { font-family: var(--sans); text-transform: none; letter-spacing: 0.02em; font-size: .75rem; }
 .stat .v { font: 600 1.25rem/1.3 var(--en); margin-top: 4px; }
 .stat .s { font-size: .75rem; color: var(--ink-3); }
+/* 短い文が、語の途中で折れないように */
+.stat .s, .rowitem .t, .demo-note, .panel-note, .empty, .view-head .sub { text-wrap: pretty; word-break: auto-phrase; }
 
 /* ---- パネル・ダッシュボードグリッド ---- */
 .dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 4px; }
@@ -192,11 +194,11 @@ input, select, textarea { font-family: inherit; font-size: .84375rem; color: var
 .rows { border-top: 1px solid var(--line); }
 .rowitem {
   display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 16px; align-items: start;
+  gap: 4px 16px; align-items: baseline;
   padding: 11px 2px; border-bottom: 1px solid var(--line);
 }
 .rowitem .t { font-size: .8125rem; font-weight: 500; line-height: 1.6; }
-.rowitem .t button { border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 0; }
+.rowitem .t button { display: inline-flex; border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 0; }
 .rowitem .t button:hover { color: var(--blue); }
 .rowitem .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: .75rem; color: var(--ink-3); }
 .rowitem .side { text-align: right; font-size: .75rem; color: var(--ink-3); overflow-wrap: anywhere; max-width: 12em; }
@@ -349,12 +351,17 @@ th.num { text-align: right; }
   .brand .brand-eyebrow { display: none; }
   .nav-list { flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .nav-list a { flex: none; padding: 12px; min-height: 44px; align-items: center; }
-  .chip { padding: 11px 14px; }
   .row-actions { gap: 16px; }
-  .row-actions button { padding: 11px 0; }
   input, select, textarea { font-size: 1rem; } /* iOS で入力のたびに拡大しないように */
-  .panel-head .more, .rowitem .t button { display: inline-block; padding-block: 9px; }
-  .task-add input, .task-add button { min-height: 44px; }
+  /* 押せる高さは 44px。行の中の文字だけのボタンは、はみ出す分を余白に重ねて、行を高くしない */
+  .btn, .chip, select, input:not([type="checkbox"]), .task-add button, .row-actions button { min-height: 44px; }
+  .chip { padding-inline: 14px; }
+  .panel-head .more { display: inline-flex; }
+  .panel-head .more, .rowitem .t button { align-items: center; min-height: 44px; margin-block: -4px; }
+  .brand a { display: flex; align-items: center; min-height: 44px; margin-block: -6px; }
+  .focus-card input { margin-block: -8px -12px; }
+  .task-line input[type="checkbox"] { width: 20px; height: 20px; margin-top: 12px; }
+  .task-line label { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; min-height: 44px; }
   .nav-list a .jp { display: none; }
   .nav-list a.active { box-shadow: inset 0 -2px 0 var(--dawn); background: none; }
   .nav-foot { position: absolute; top: 10px; right: 14px; flex-direction: row; }
@@ -371,8 +378,11 @@ th.num { text-align: right; }
 .demo-note[hidden] { display: none; }
 .demo-note .btn { min-height: 44px; border: 1px solid var(--line); }
 
-/* 幅が狭いか文字が大きいときは、右の列を下へ送る */
+/* 幅が狭いときは「次:」の文を題の下へ、行の幅いっぱいに。文字を大きくしているときは、日付や金額も下へ送る */
 @media (max-width: 25em) {
+  .rowitem .side.next { grid-column: 1 / -1; text-align: left; max-width: none; }
+}
+@media (max-width: 18em) {
   .rowitem { grid-template-columns: minmax(0, 1fr); }
-  .rowitem .side { text-align: left; }
+  .rowitem .side { text-align: left; max-width: none; }
 }
