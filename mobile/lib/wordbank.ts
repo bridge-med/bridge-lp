@@ -3,10 +3,9 @@
 // spaced-repetition "box" (0..5) used by the flashcard study mode. The dream:
 // every day's writing quietly builds a personal study deck ("ながら勉強").
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useSyncExternalStore } from 'react';
 import { ALL_TERMS, DICT, matchTerms } from './dict';
 import { todayKey } from './date';
+import { Cell, useCell } from './store';
 
 const KEY = 'bridge-daily:wordbank';
 export const MAX_BOX = 5;
@@ -22,97 +21,56 @@ interface WordbankData {
   words: Record<string, SavedWord>;
 }
 
-type Listener = () => void;
+const newWord = (term: string): SavedWord => ({ term, addedAt: new Date().toISOString(), box: 0, last: null });
 
-class Wordbank {
-  private data: WordbankData = { words: {} };
-  private loaded = false;
-  private loadPromise: Promise<void> | null = null;
-  private listeners = new Set<Listener>();
-
-  subscribe = (fn: Listener): (() => void) => {
-    this.listeners.add(fn);
-    if (!this.loaded && !this.loadPromise) void this.load();
-    return () => this.listeners.delete(fn);
-  };
-  getSnapshot = (): WordbankData => this.data;
-
-  private emit() {
-    this.listeners.forEach((l) => l());
-  }
-
-  async load(): Promise<void> {
-    if (this.loadPromise) return this.loadPromise;
-    this.loadPromise = AsyncStorage.getItem(KEY).then((raw) => {
-      if (raw) {
-        try {
-          this.data = { words: (JSON.parse(raw) as WordbankData).words ?? {} };
-        } catch {
-          this.data = { words: {} };
-        }
-      }
-      this.loaded = true;
-      this.emit();
-    });
-    return this.loadPromise;
-  }
-
-  private async persist() {
-    await AsyncStorage.setItem(KEY, JSON.stringify(this.data));
-    this.emit();
+class Wordbank extends Cell<WordbankData> {
+  constructor() {
+    super(KEY, '単語帳', (saved) => ({ words: (saved as WordbankData | null)?.words ?? {} }));
   }
 
   has(term: string): boolean {
-    return !!this.data.words[term];
+    return !!this.getSnapshot().words[term];
   }
 
   /** Add a dictionary term to the bank (no-op if unknown or already saved). */
-  async add(term: string): Promise<boolean> {
-    if (!DICT[term] || this.data.words[term]) return false;
-    this.data.words = { ...this.data.words, [term]: { term, addedAt: new Date().toISOString(), box: 0, last: null } };
-    await this.persist();
-    return true;
+  add(term: string): Promise<boolean> {
+    let added = false;
+    const done = this.change((now) => {
+      added = !!DICT[term] && !now.words[term];
+      return added ? { words: { ...now.words, [term]: newWord(term) } } : now;
+    });
+    return done.then(() => added, () => false);
   }
 
-  /** Scan free text and bank any new known words. Returns count added. */
-  async collectFrom(text: string): Promise<number> {
-    if (!this.loaded) await this.load();
-    let added = 0;
-    const next = { ...this.data.words };
-    for (const term of matchTerms(text)) {
-      if (!next[term]) {
-        next[term] = { term, addedAt: new Date().toISOString(), box: 0, last: null };
-        added++;
-      }
-    }
-    if (added > 0) {
-      this.data.words = next;
-      await this.persist();
-    }
-    return added;
+  /** Scan free text and bank any new known words. Returns count added.
+   *  記録の保存に付いてくるものなので、保存できなくても知らせず、例外にもしない。 */
+  collectFrom(text: string): Promise<number> {
+    let fresh: string[] = [];
+    const done = this.change((now) => {
+      fresh = matchTerms(text).filter((term) => !now.words[term]);
+      return fresh.length ? { words: { ...now.words, ...Object.fromEntries(fresh.map((term) => [term, newWord(term)])) } } : now;
+    }, 'never');
+    return done.then(() => fresh.length, () => 0);
   }
 
-  async review(term: string, known: boolean): Promise<void> {
-    const w = this.data.words[term];
-    if (!w) return;
-    const box = known ? Math.min(MAX_BOX, w.box + 1) : 0;
-    this.data.words = { ...this.data.words, [term]: { ...w, box, last: new Date().toISOString() } };
-    await this.persist();
+  review(term: string, known: boolean): Promise<void> {
+    return this.change((now) => {
+      const w = now.words[term];
+      if (!w) return now;
+      const box = known ? Math.min(MAX_BOX, w.box + 1) : 0;
+      return { words: { ...now.words, [term]: { ...w, box, last: new Date().toISOString() } } };
+    }, 'once');
   }
 
-  async remove(term: string): Promise<void> {
-    const next = { ...this.data.words };
-    delete next[term];
-    this.data.words = next;
-    await this.persist();
+  remove(term: string): Promise<void> {
+    return this.change((now) => ({ words: Object.fromEntries(Object.entries(now.words).filter(([k]) => k !== term)) }));
   }
 }
 
 export const wordbank = new Wordbank();
 
 export function useWordbank(): SavedWord[] {
-  const data = useSyncExternalStore(wordbank.subscribe, wordbank.getSnapshot, wordbank.getSnapshot);
-  return Object.values(data.words);
+  return Object.values(useCell(wordbank).words);
 }
 
 /** Study order: least-learned first (low box), then oldest. */

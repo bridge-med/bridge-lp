@@ -14,7 +14,7 @@ import { PROFESSIONS, PURPOSES, ROLES } from '../../lib/constants';
 import { aiBackendEnabled } from '../../lib/backend';
 import { useCoins } from '../../lib/credits';
 import { todayKey } from '../../lib/date';
-import { buildExport, careerOutputs, clearAll, importBundle, quickMemos, reflections, tasks, workLogs } from '../../lib/data';
+import { buildExport, careerOutputs, clearAll, confirmImport, quickMemos, reflections, tasks, workLogs } from '../../lib/data';
 import { cancelDaily, isNotifSupported, requestPermission, scheduleDaily } from '../../lib/notifications';
 import { prefs, usePrefs } from '../../lib/prefs';
 import { useCollection } from '../../lib/store';
@@ -80,15 +80,11 @@ export default function SettingsScreen() {
       // cancelled
     }
   }
-  async function onImport() {
-    try {
-      await importBundle(importText);
+  function onImport() {
+    void confirmImport(importText, () => {
       setImportOpen(false);
       setImportText('');
-      Alert.alert('取り込み完了', 'バックアップを読み込みました。');
-    } catch (e) {
-      Alert.alert('取り込み失敗', e instanceof Error ? e.message : '不明なエラー');
-    }
+    });
   }
   function onClear() {
     Alert.alert('全データを削除', '仕事ログ・メモ・タスク・振り返りをすべて削除します。取り消せません。', [

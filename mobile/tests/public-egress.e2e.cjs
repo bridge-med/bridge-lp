@@ -1,5 +1,6 @@
 /**
  * 公開している daily-app/ で、書いた文が黙って外へ出ないこと、失敗しても文とコインが残ること、消すと言ったものが消えること。
+ * 「記録:」で始まる検査は、2つのタブ、保存の失敗、バックアップの取り込みで、記録が黙って消えないこと。
  * public-build.e2e.cjs とは別の作りで、送った本文と画面に見せた文を突き合わせる。外への通信は全部ここで止める。
  * 出す版は外部の AI を止めている(send-consent.js の AI_OFF)。止めている間は何をしても通信が 0 件であることを、そのままの版で見る。
  * 同意の画面は、再開するときのために残してある。ai: true の検査だけ、配るときに AI_OFF を false へ替えて動かし続ける。
@@ -23,18 +24,30 @@ const SITE = process.env.SITE || (() => {
 })();
 const only = process.argv[2] ? new RegExp(process.argv[2]) : null;
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.ttf': 'font/ttf', '.ico': 'image/x-icon' };
-const OLD_JS = '/daily-app/_expo/static/js/web/entry-97f148486a945cd57083872e61e32de8.js';
-/* 前に公開した版のページと同じ形(関門の読み込みが無く、前の本体の名前を呼ぶ) */
-const oldPage = (html) => html.replace(/<script[^>]*src="[^"]*send-consent[^"]*"[^>]*><\/script>/, '<script type="module">globalThis.__EXPO_ROUTER_HYDRATE__=true;</script>').replace(/(<script[^>]*src=")[^"]*entry-[^"]*(")/, `$1${OLD_JS}$2`);
+const JS = '/daily-app/_expo/static/js/web/';
+/* 前に公開した版のページと同じ形。どれも前の本体の名前を呼ぶ。1 は関門の読み込みが無かったころ、2 は関門が入ったあと */
+const oldPage = (html, n) => (n === '1' ? html.replace(/<script[^>]*src="[^"]*send-consent[^"]*"[^>]*><\/script>/, '<script type="module">globalThis.__EXPO_ROUTER_HYDRATE__=true;</script>') : html)
+  .replace(/(<script[^>]*src=")[^"]*entry-[^"]*(")/, `$1${JS}entry-${n === '1' ? '97f148486a945cd57083872e61e32de8' : 'b7ac1fd86f607b0bbfe046aa658aa8ac'}.js$2`);
+/* 2026-12-23 まで公開していた版そのもの(v1.1.0、コミット cfb5d5cf)。cookie が version=first のタブに配る */
+const FIRST = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'daily-app-first-')), 'site');
+const first = (rel) => {
+  if (!fs.existsSync(FIRST)) {
+    fs.mkdirSync(FIRST);
+    execFileSync('tar', ['x', '-C', FIRST], { input: execFileSync('git', ['archive', 'cfb5d5cf', 'daily-app'], { cwd: REPO, maxBuffer: 1 << 28 }) });
+  }
+  return [rel, `${rel}.html`].map((r) => path.join(FIRST, r)).find((f) => fs.existsSync(f) && fs.statSync(f).isFile());
+};
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   let rel = decodeURIComponent(url.pathname);
   if (rel.endsWith('/')) rel += 'index.html';
-  const file = [rel, `${rel}.html`].map((r) => path.join(SITE, r)).find((f) => fs.existsSync(f) && fs.statSync(f).isFile());
-  res.writeHead(file ? 200 : 404, { 'content-type': TYPES[path.extname(file || '')] || 'application/octet-stream' });
+  const old = /\bversion=first\b/.test(req.headers.cookie || '');
+  const file = old ? first(rel) : [rel, `${rel}.html`].map((r) => path.join(SITE, r)).find((f) => fs.existsSync(f) && fs.statSync(f).isFile());
+  res.writeHead(file ? 200 : 404, { 'content-type': TYPES[path.extname(file || '')] || 'application/octet-stream', 'cache-control': 'no-store' });
   if (!file) return res.end('');
+  if (old) return res.end(/\.(html|js)$/.test(file) ? fs.readFileSync(file, 'utf8').replaceAll('/bridge-lp/', '/') : fs.readFileSync(file));
   if (rel.endsWith('/send-consent.js') && /\bai=on\b/.test(req.headers.cookie || '')) return res.end(fs.readFileSync(file, 'utf8').replace('AI_OFF = true;', 'AI_OFF = false;'));
-  res.end(url.searchParams.has('old-page') ? oldPage(fs.readFileSync(file, 'utf8')) : fs.readFileSync(file));
+  res.end(url.searchParams.has('old-page') ? oldPage(fs.readFileSync(file, 'utf8'), url.searchParams.get('old-page')) : fs.readFileSync(file));
 });
 
 const today = new Date().toLocaleDateString('sv-SE');
@@ -61,7 +74,7 @@ const START = {
   const jobs = [];
   const test = (name, opt, fn) => { if (!only || only.test(name)) jobs.push([name, opt, fn]); };
 
-  async function open({ seed = SEED, reply = 'good', clock = false, block, ai = false, coins = 30 } = {}) {
+  async function open({ seed = SEED, reply = 'good', clock = false, block, ai = false, coins = 30, mute = false } = {}) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
     ctx.setDefaultTimeout(15000);
     const out = [];
@@ -86,19 +99,34 @@ const START = {
       localStorage.setItem('bridge-daily:coins', String(n));
       for (const [k, v] of Object.entries(s)) localStorage.setItem(`bridge-daily:${k}`, v);
     }, [seed, coins]);
-    const p = await ctx.newPage();
-    p.out = out;
-    /* 画面の文字は先に出て、操作の受け口は後から付く。付くまで待ってから押す */
-    p.go = async (r) => {
-      await p.goto(`${origin}/daily-app/${r}`);
-      await p.waitForFunction(() => [...document.querySelectorAll('[tabindex="0"]')].some((e) => Object.keys(e).some((k) => k.startsWith('__reactFiber$'))), null, { timeout: 60000 });
-      await p.waitForTimeout(400);
+    /* 書き込みを失敗させる札(window.full が true なら全部、鍵の名前ならその鍵だけ)。mute は、別のタブの変更の知らせ(storage)が届かない環境 */
+    await ctx.addInitScript((muted) => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (k.startsWith('bridge-daily:') && (window.full === true || `bridge-daily:${window.full}` === k)) throw new DOMException(`Failed to execute 'setItem' on 'Storage': Setting the value of '${k}' exceeded the quota.`, 'QuotaExceededError');
+        return set.call(this, k, v);
+      };
+      if (muted) window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true);
+    }, mute);
+    const dress = (p) => {
+      p.out = out;
+      /* 画面の文字は先に出て、操作の受け口は後から付く。付くまで待ってから押す */
+      p.go = async (r) => {
+        await p.goto(`${origin}/daily-app/${r}`);
+        await p.waitForFunction(() => [...document.querySelectorAll('[tabindex="0"]')].some((e) => Object.keys(e).some((k) => k.startsWith('__reactFiber$'))), null, { timeout: 60000 });
+        await p.waitForTimeout(400);
+      };
+      p.ls = (k) => p.evaluate((x) => localStorage.getItem(`bridge-daily:${x}`), k);
+      p.list = async (k) => JSON.parse(await p.ls(k) || '[]');
+      p.all = () => p.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => k.startsWith('bridge-daily:')).sort()));
+      p.box = p.locator('dialog.sc');
+      p.posts = () => out.filter((x) => x.method === 'POST');
+      p.press = (name) => p.box.getByRole('button', { name }).click();
+      p.tab = async () => dress(await ctx.newPage());
+      p.version = (v) => ctx.addCookies([{ name: 'version', value: v, url: origin }]);
+      return p;
     };
-    p.ls = (k) => p.evaluate((x) => localStorage.getItem(`bridge-daily:${x}`), k);
-    p.box = p.locator('dialog.sc');
-    p.posts = () => out.filter((x) => x.method === 'POST');
-    p.press = (name) => p.box.getByRole('button', { name }).click();
-    return p;
+    return dress(await ctx.newPage());
   }
   /* 送ったあと、画面が落ち着く(成功か、失敗の知らせ)まで待つ */
   const settle = (p) => p.waitForTimeout(700);
@@ -245,8 +273,8 @@ const START = {
     assert.equal(await p.ls('coins'), '30');
   });
 
-  test('端末に残った前の版のページから開いても、いまの版になる', { seed: {}, ai: true }, async (p) => {
-    await p.go('log-edit?old-page=1');
+  for (const n of [1, 2]) test(`端末に残った前の版のページから開いても、いまの版になる(${n} つめの版)`, { seed: {}, ai: true }, async (p) => {
+    await p.go(`log-edit?old-page=${n}`);
     await p.getByPlaceholder('今日の仕事を、ひとことで').fill('目印0001 架空の会議で、手順を説明した記録');
     await p.getByText('保存する', { exact: true }).last().click();
     await p.waitForFunction(() => JSON.parse(localStorage.getItem('bridge-daily:log_insights') || '[]').length === 1);
@@ -284,6 +312,7 @@ const START = {
     await p.getByText('バックアップを取り込む', { exact: true }).first().click();
     await p.locator('textarea').last().fill(json);
     await p.getByText('取り込む', { exact: true }).last().click();
+    await p.press('入れ替える');
     await p.getByText('取り込み完了').waitFor();
     assert.equal(JSON.parse(await p.ls('work_logs')).length, 2);
     assert.deepEqual(p.out, []);
@@ -297,6 +326,258 @@ const START = {
     assert.equal(await p.ls('coins'), '30');
   });
 
+  /* ---- 記録が黙って消えないこと ---- */
+  const plus = (p) => p.locator('[tabindex="0"]:not([role]):visible').last(); // 右下の「＋」
+  /* 記録の種類ごとの、書く画面の開き方、書く欄、保存のボタン、保存先 */
+  const WRITE = {
+    仕事ログ: { key: 'work_logs', open: (p) => p.go('log-edit'), box: (p) => p.getByPlaceholder('今日の仕事を、ひとことで'), save: '保存する' },
+    メモ: { key: 'quick_memos', open: async (p) => { await p.go(''); await p.getByText('さっとメモ', { exact: true }).click(); }, box: (p) => p.getByPlaceholder(/^1行でもOK/), save: '保存' },
+    タスク: { key: 'tasks', open: async (p) => { await p.go('tasks'); await plus(p).click(); }, box: (p) => p.getByPlaceholder('やること', { exact: true }), save: '追加' },
+    強み: { key: 'mod_strengths', open: async (p) => { await p.go('hub'); await p.getByText('あなたの強みと根拠を見つける').click(); await p.getByText('自分の強みと、その根拠').waitFor(); await plus(p).click(); }, box: (p) => p.getByPlaceholder('例: 多職種を巻き込む調整力'), save: '保存する' },
+  };
+  const save = (p, kind) => p.getByText(WRITE[kind].save, { exact: true }).last().click();
+  const tick = (p, title) => p.getByText(title, { exact: true }).first().locator('xpath=ancestor::*[@tabindex="0"][1]/preceding-sibling::*[1]').click(); // 一覧の左の「完了」
+  const holds = (p, key, text) => p.waitForFunction(([k, t]) => (localStorage.getItem(`bridge-daily:${k}`) || '').includes(t), [key, text]);
+
+  for (const mute of [false, true]) {
+    const how = mute ? '変更の知らせが届かない環境でも' : '読み込み直さなくても';
+    test(`記録: 2つのタブで書いて、どちらも残る(${how})`, { seed: {}, mute }, async (a) => {
+      const b = await a.tab();
+      for (const [kind, w] of Object.entries(WRITE)) {
+        await w.open(a); await w.open(b); // 両方が、書く前の中身を読み終えてから
+        await w.box(a).fill('AAA 会議の架空の記録'); await save(a, kind); await holds(a, w.key, 'AAA');
+        await w.box(b).fill('BBB 資料の架空の記録'); await save(b, kind); await holds(b, w.key, 'BBB');
+        assert.deepEqual((await b.list(w.key)).map((x) => (x.title || x.content).slice(0, 3)).sort(), ['AAA', 'BBB'], kind);
+      }
+      await b.waitForTimeout(300);
+      const { words } = JSON.parse(await b.ls('wordbank'));
+      assert.deepEqual([words['会議'].term, words['資料'].term], ['会議', '資料'], '単語帳');
+      const { logsCount } = JSON.parse(await b.ls('progress'));
+      assert.equal(logsCount, 2, '相棒の成長(書いたログの数)');
+      // 設定: 別々の項目を、別々のタブで変える
+      await a.go('hub'); await b.go('settings');
+      await a.getByText('名前をつける').first().click(); await a.locator('input').last().fill('架空の相棒'); await a.getByText('決定', { exact: true }).last().click(); await holds(a, 'prefs', '架空の相棒');
+      await b.getByText('ラベルA〜Hの名前を編集').click(); await b.getByPlaceholder(/^例：A/).fill('架空の分類'); await b.getByText('保存', { exact: true }).last().click(); await holds(b, 'prefs', '架空の分類');
+      const p = JSON.parse(await b.ls('prefs'));
+      assert.deepEqual([p.buddyName, p.categoryNames[0], p.profession], ['架空の相棒', '架空の分類', '架空の職種']);
+      assert.deepEqual(a.out, []);
+    });
+
+    /* 画面から作れない種類も、本体の中の保存の道具(番号 890・891)を両方のタブで直接呼んで、全部の種類を見る */
+    test(`記録: どの種類の一覧も、2つのタブの追加・変更・削除が全部残る(${how})`, { seed: {}, mute }, async (a) => {
+      const b = await a.tab(); await a.go(''); await b.go('');
+      const act = (p, fn, arg) => p.evaluate(`(async (arg) => {
+        const D = __r(890), M = __r(891);
+        const lists = [D.workLogs, D.quickMemos, D.tasks, D.reflections, D.careerOutputs, D.langCards, D.logInsights, D.assetCandidates, ...M.MODULES.map((m) => M.moduleCollection(m.key))];
+        for (const [i, c] of lists.entries()) await (${fn})(c, i, arg);
+      })(${JSON.stringify(arg ?? null)})`);
+      const rec = `(id) => ({ id, date: '${today}', title: id, content: id, logId: id, tags: [], areas: [], sourceLogIds: [], did: '' })`;
+      await act(a, `async (c) => { for (const id of ['消す', '直す', '残す']) await c.upsert((${rec})(id)); }`);
+      await b.go(''); // b は 3 件を読んだ状態。ここから先、b は読み込み直さない
+      await act(a, `async (c) => { await c.remove('消す'); await c.upsert({ id: '直す', note: 'A が直した' }); await c.upsert((${rec})('A が足した')); }`);
+      await act(b, `async (c) => { await c.upsert((${rec})('B が足した')); await c.upsert({ id: '残す', note: 'B が直した' }); await c.upsert({ id: '消す', status: 'done' }); }`);
+      const all = await b.all();
+      const names = ['work_logs', 'quick_memos', 'tasks', 'reflections', 'career_outputs', 'lang_cards', 'log_insights', 'asset_candidates', ...Object.keys(all).map((k) => k.slice(13)).filter((k) => k.startsWith('mod_'))];
+      assert.equal(names.length, 19);
+      for (const n of names) {
+        const got = JSON.parse(all[`bridge-daily:${n}`]).map((x) => `${x.id}${x.note ? `(${x.note})` : ''}`).sort();
+        // 消した記録に、名前や本文のない「完了」の印だけが来ても、作り直さない(名前の要らない種類は、書いたものとして残す)
+        const want = ['A が足した', 'B が足した', '残す(B が直した)', '直す(A が直した)'].sort();
+        assert.deepEqual(got.filter((x) => x !== '消す'), want, n);
+        if (['work_logs', 'quick_memos', 'tasks', 'log_insights', 'asset_candidates'].includes(n)) assert.ok(!got.includes('消す'), `${n}: 消した記録が戻った`);
+      }
+    });
+
+    test(`記録: 別のタブで消した記録は、戻らない(${how})`, { seed: { work_logs: JSON.stringify([log('l1', { title: '消すログ' }), log('l2', { title: '残すログ' })]), tasks: JSON.stringify([{ id: 't1', title: '消すタスク', status: 'todo', dueDate: null, memo: '', relatedLogId: null, doneAt: null, createdAt: `${today}T00:00:00.000Z`, updatedAt: `${today}T00:00:00.000Z` }]) }, mute }, async (a) => {
+      const b = await a.tab();
+      await b.go('log-edit'); await a.go('log-edit?id=l1');
+      await a.getByText('削除', { exact: true }).last().click(); await a.waitForFunction(() => !localStorage.getItem('bridge-daily:work_logs').includes('消すログ'));
+      await b.getByPlaceholder('今日の仕事を、ひとことで').fill('あとから書いたログ'); await save(b, '仕事ログ'); await holds(b, 'work_logs', 'あとから書いたログ');
+      assert.deepEqual((await b.list('work_logs')).map((x) => x.title), ['あとから書いたログ', '残すログ']);
+      // 消したタスクに、別のタブの古い一覧から「完了」を付けても、名前のないタスクができない
+      await b.go('tasks'); await a.go('tasks');
+      await a.getByText('消すタスク').first().click(); await a.getByText('削除', { exact: true }).last().click(); await a.waitForFunction(() => localStorage.getItem('bridge-daily:tasks') === '[]');
+      if (mute) await tick(b, '消すタスク'); // 知らせが届く環境では、もう一覧から消えている
+      await b.waitForTimeout(500);
+      assert.equal(await b.getByText('消すタスク').count(), 0);
+      assert.equal(await b.ls('tasks'), '[]');
+    });
+  }
+
+  test('記録: 別のタブで書いた記録が、開いたままの画面に出る', { seed: {} }, async (a) => {
+    const b = await a.tab(); await b.go('timeline'); await a.go('log-edit');
+    await WRITE.仕事ログ.box(a).fill('別のタブの記録'); await save(a, '仕事ログ');
+    await b.getByText('別のタブの記録').first().waitFor({ timeout: 5000 });
+  });
+
+  const TELL = ['この端末の保存場所がいっぱいです', '画面に残っている文を、コピーして控えます', '設定の「バックアップを書き出す」', 'いらない記録を消して、もう一度保存します'];
+  /* 保存できなければ、知らせが1つ出て、文は画面に残り、記録は変わらない。空きができれば、そのまま保存できる */
+  async function kept(p, { label, box, press, key, text }) {
+    const before = await p.ls(key);
+    await box.fill(text);
+    await p.evaluate(() => { window.full = true; });
+    await press(); await p.box.waitFor({ timeout: 5000 });
+    assert.equal(await p.box.count(), 1, `${label}: 知らせが重なった`);
+    const said = await p.box.innerText();
+    for (const t of [`${label}を保存できませんでした`, ...TELL]) assert.ok(said.includes(t), `${label}: 知らせに「${t}」がない\n${said}`);
+    await p.press('閉じる'); await p.waitForTimeout(400);
+    assert.equal(await box.inputValue(), text, `${label}: 書いた文が消えた`);
+    assert.equal(await p.ls(key), before, `${label}: 記録が変わった`);
+    await p.evaluate(() => { window.full = false; });
+    await press(); await holds(p, key, text);
+    await box.waitFor({ state: 'hidden', timeout: 5000 });
+  }
+  for (const [kind, w] of Object.entries(WRITE)) test(`記録: ${kind}を保存できないとき、知らせて、書いた文を残す`, { seed: {} }, async (p) => {
+    await w.open(p);
+    await kept(p, { label: kind, box: w.box(p), press: () => save(p, kind), key: w.key, text: '消えては困る架空の文' });
+    assert.equal((await p.list(w.key)).length, 1, '二重に保存した');
+    assert.deepEqual(p.out, []);
+  });
+  test('記録: メモからタスク・ログにできないとき、メモの文を残す', { seed: {} }, async (p) => {
+    for (const [press, label, key] of [['タスクにする', 'タスク', 'tasks'], ['ログにする', 'メモ', 'quick_memos']]) {
+      await WRITE.メモ.open(p);
+      await kept(p, { label, box: WRITE.メモ.box(p), press: () => p.getByText(press, { exact: true }).last().click(), key, text: `${press}架空の文` });
+    }
+  });
+  test('記録: 相棒の名前と分類の名前を保存できないとき、書いた名前を残す', { seed: {} }, async (p) => {
+    await p.go('hub'); await p.getByText('名前をつける').first().click();
+    await kept(p, { label: '設定', box: p.locator('input').last(), press: () => p.getByText('決定', { exact: true }).last().click(), key: 'prefs', text: '架空の相棒' });
+    await p.go('settings'); await p.getByText('ラベルA〜Hの名前を編集').click();
+    await kept(p, { label: '設定', box: p.getByPlaceholder(/^例：A/), press: () => p.getByText('保存', { exact: true }).last().click(), key: 'prefs', text: '架空の分類' });
+  });
+  test('記録: 完了と削除を保存できないとき、「できました」と出さない', { seed: { tasks: JSON.stringify([{ id: 't1', title: '架空のタスク', status: 'todo', dueDate: null, memo: '', relatedLogId: null, doneAt: null, createdAt: `${today}T00:00:00.000Z`, updatedAt: `${today}T00:00:00.000Z` }]) } }, async (p) => {
+    await p.go('tasks'); const before = await p.ls('tasks');
+    await p.evaluate(() => { window.full = true; });
+    await tick(p, '架空のタスク');
+    await p.getByText('タスクを保存できませんでした').waitFor({ timeout: 5000 });
+    await p.press('閉じる');
+    assert.equal(await p.getByText('完了にしました').count(), 0);
+    assert.equal(await p.ls('tasks'), before);
+  });
+  test('記録: 編集の画面を読み込み直して保存しても、ほかの欄が消えず、二重にもならない', { seed: { work_logs: JSON.stringify([log('l1')]) } }, async (p) => {
+    await p.go('log-edit?id=l1');
+    assert.equal(await WRITE.仕事ログ.box(p).inputValue(), log('l1').title, '前の題名が入っていない');
+    await WRITE.仕事ログ.box(p).fill('題名だけ直した'); await save(p, '仕事ログ'); await holds(p, 'work_logs', '題名だけ直した');
+    await WRITE.仕事ログ.box(p).waitFor({ state: 'hidden', timeout: 5000 });
+    const strip = ({ title, updatedAt, ...rest }) => rest;
+    const now = await p.list('work_logs');
+    assert.deepEqual(now.map(strip), [{ ...strip(log('l1')), did: log('l1').did.trim() }]);
+  });
+  test('記録: 分析だけ保存できないとき、ログは残り、知らせは1つで、理由が日本語で分かる', { seed: {} }, async (p) => {
+    await p.go('log-edit'); await p.evaluate(() => { window.full = 'log_insights'; });
+    await WRITE.仕事ログ.box(p).fill('架空の会議で、手順を説明して合意した記録です'); await save(p, '仕事ログ');
+    await p.box.waitFor({ timeout: 8000 }); await p.waitForTimeout(500);
+    assert.equal(await p.box.count(), 1);
+    const said = await p.box.innerText();
+    assert.ok(said.includes('資産化分析を保存できませんでした') && !/setItem|quota/i.test(said), said);
+    assert.equal((await p.list('work_logs')).length, 1);
+  });
+  test('記録: 保存が止められている端末でも、入口で止まらず、保存できないことが分かる', { seed: {} }, async (p) => {
+    await p.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } }); });
+    await p.goto(`${origin}/daily-app/`); await p.waitForTimeout(2500);
+    for (let i = 0; i < 6 && !(await p.getByText('さっとメモ', { exact: true }).isVisible().catch(() => false)); i++) {
+      if (await p.box.count()) await p.press('閉じる');
+      const next = p.getByText(/^(つぎへ|次へ|はじめる|スキップ)$/).last();
+      if (await next.count()) await next.click();
+      await p.waitForTimeout(500);
+    }
+    if (await p.box.count()) await p.press('閉じる');
+    await p.getByText('さっとメモ', { exact: true }).click(); await p.locator('textarea').last().fill('架空の文'); await save(p, 'メモ');
+    await p.getByText('メモを保存できませんでした').waitFor({ timeout: 5000 });
+    assert.ok((await p.box.innerText()).includes('保存が止められていることがあります'));
+    await p.press('閉じる');
+    assert.equal(await p.locator('textarea').last().inputValue(), '架空の文');
+  });
+  /* 札ではなく、ほんとうに保存場所を使い切る。知らせの案内どおりに進めて、また保存できるところまで見る */
+  test('記録: 端末がほんとうにいっぱいのとき、案内どおりに書き出して整理すると、また保存できる', { seed: {} }, async (p) => {
+    await p.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
+    await p.go('');
+    await p.evaluate(([l1, l2]) => {
+      localStorage.setItem('bridge-daily:work_logs', JSON.stringify([{ ...l1, did: '長'.repeat(400000) }, l2]));
+      let n = 1 << 22; for (let s = ''; n >= 1; n >>= 1) { try { localStorage.setItem('other-product', s + 'x'.repeat(n)); s += 'x'.repeat(n); } catch { /* 半分にしてもう一度 */ } }
+    }, [log('l1', { title: 'いらない長いログ' }), log('l2', { title: '残すログ' })]);
+    await WRITE.メモ.open(p); await WRITE.メモ.box(p).fill('いっぱいのときに書いた架空のメモ'); await save(p, 'メモ');
+    await p.box.waitFor({ timeout: 5000 });
+    assert.ok((await p.box.innerText()).includes('この端末の保存場所がいっぱいです'));
+    await p.press('閉じる'); assert.equal(await WRITE.メモ.box(p).inputValue(), 'いっぱいのときに書いた架空のメモ');
+    const other = await p.tab(); // 書きかけの画面は残したまま、別のタブで整理する
+    await other.go('settings');
+    const [file] = await Promise.all([other.waitForEvent('download'), other.getByText('バックアップを書き出す（JSON）').click()]);
+    assert.equal(JSON.parse(fs.readFileSync(await file.path(), 'utf8')).workLogs.length, 2);
+    await other.go('log-edit?id=l1'); await other.getByText('削除', { exact: true }).last().click(); await other.waitForFunction(() => !localStorage.getItem('bridge-daily:work_logs').includes('いらない'));
+    await save(p, 'メモ'); await holds(p, 'quick_memos', 'いっぱいのときに書いた架空のメモ');
+    assert.deepEqual((await p.list('work_logs')).map((x) => x.title), ['残すログ']);
+  });
+
+  const bring = async (p, text) => { await p.go('settings'); await p.getByText('バックアップを取り込む', { exact: true }).first().click(); await p.locator('textarea').last().fill(text); await p.getByText('取り込む', { exact: true }).last().click(); await p.box.waitFor({ timeout: 5000 }); return p.box.innerText(); };
+  const FILE = { app: 'bridge-worklog', version: 1, exportedAt: `${today}T00:00:00.000Z`, workLogs: [log('n1', { title: '取り込むログ' })], quickMemos: [], tasks: [], reflections: [], careerOutputs: [], langCards: [], modules: {}, logInsights: [], assetCandidates: [] };
+  test('記録: 中身の欠けたバックアップは断り、いまの記録を変えない', {}, async (p) => {
+    await p.go(''); const before = await p.all();
+    const without = (k) => Object.fromEntries(Object.entries(FILE).filter(([x]) => x !== k));
+    const bad = [{ app: 'bridge-worklog' }, ...['workLogs', 'quickMemos', 'tasks', 'reflections', 'careerOutputs'].map(without), { ...FILE, workLogs: {} }, { ...FILE, tasks: [null] }, { ...FILE, quickMemos: [{ content: '番号がない' }] }, { ...FILE, workLogs: [{ id: 'x', title: '日付がない' }] }, { ...FILE, langCards: 'x' }, { ...FILE, modules: { strengths: [1] } }, { ...FILE, app: 'ほかの道具' }, null, 'こわれた'];
+    for (const f of bad) {
+      const text = f === 'こわれた' ? '{"app":"bridge-worklog","workLogs":[' : JSON.stringify(f);
+      const said = await bring(p, text);
+      assert.ok(said.includes('取り込み失敗') && said.includes('いまの記録は変えていません'), `${text.slice(0, 80)}\n${said}`);
+      assert.deepEqual(await p.all(), before, text.slice(0, 80));
+    }
+  });
+  test('記録: 取り込む前に、いまの件数と取り込む件数を並べる。やめると何も変わらない', { seed: { ...SEED, mod_strengths: JSON.stringify([{ id: 's1', title: '架空の強み' }]) } }, async (p) => {
+    await p.go(''); const before = await p.all();
+    for (const stop of ['Escape', 'やめる']) {
+      const said = await bring(p, JSON.stringify(FILE));
+      for (const t of ['いまの記録と入れ替えますか', '仕事ログ: いま 2件 → 1件', '資産化分析: いま 1件 → 0件', '強み: いま 1件 → 0件', '元には戻せません']) assert.ok(said.includes(t), `「${t}」がない\n${said}`);
+      assert.ok(!said.includes('タスク:'), '両方 0 件の種類まで並べた');
+      assert.equal(await p.evaluate(() => document.activeElement.textContent), 'やめる', '最初に選ばれているボタン');
+      if (stop === 'Escape') await p.keyboard.press('Escape'); else await p.press(stop);
+      await p.waitForTimeout(500);
+      assert.deepEqual(await p.all(), before, stop);
+      assert.equal(await p.locator('textarea').last().inputValue(), JSON.stringify(FILE), `${stop}: 貼った文が消えた`);
+    }
+    await bring(p, JSON.stringify(FILE)); await p.press('入れ替える'); await p.getByText('取り込み完了').waitFor();
+    assert.deepEqual((await p.list('work_logs')).map((x) => x.title), ['取り込むログ']);
+    assert.deepEqual([await p.ls('log_insights'), await p.ls('mod_strengths')], ['[]', '[]']);
+  });
+  test('記録: 取り込みの途中で書けなくなったら、元に戻す', { seed: { ...SEED, tasks: JSON.stringify([{ id: 't1', title: '架空のタスク', status: 'todo' }]) } }, async (p) => {
+    await p.go(''); const before = await p.all();
+    await bring(p, JSON.stringify({ ...FILE, assetCandidates: [{ id: 'c1', title: '架空の候補', kind: 'x', status: 'candidate', areas: [], sourceLogIds: [] }] }));
+    await p.evaluate(() => { window.full = 'asset_candidates'; });
+    await p.press('入れ替える'); await p.getByText('取り込み失敗').waitFor({ timeout: 5000 });
+    assert.ok((await p.box.innerText()).includes('いまの記録は変えていません'));
+    assert.deepEqual(await p.all(), before);
+    await p.press('閉じる'); await p.getByText('架空A').first().isVisible();
+  });
+
+  /* 保存の鍵と形は、2026-12-23 まで公開していた版と同じ。どちらの向きにも読める(前の版へ戻しても、記録は残る) */
+  test('記録: 前の版が書いた記録を読め、この版が書いた記録を前の版が読める', { seed: {}, coins: 200 }, async (p) => {
+    const work = async (tag) => {
+      for (const [kind, w] of Object.entries(WRITE)) { await w.open(p); await w.box(p).fill(`${tag} 会議の架空の${kind}`); await save(p, kind); await holds(p, w.key, tag); }
+      await p.go('closet'); await p.getByText('ぼうし', { exact: true }).click();
+      await p.getByText(tag === '前' ? 'リボン' : 'むぎわら帽子', { exact: true }).click(); await p.waitForTimeout(300);
+      if (await p.box.count()) await p.press('購入する'); else await p.evaluate(() => __r(877).cosmetics.buy('hat_ribbon')); // 前の版は確認の画面が出ず、買えなかった
+      await holds(p, 'cosmetics', tag === '前' ? 'hat_ribbon' : 'hat_straw');
+      await p.evaluate(() => __r(1039).vocabDeck.review('en', 'make', true));
+      await p.waitForTimeout(400);
+    };
+    const shape = (all) => Object.fromEntries(Object.entries(all).map(([k, v]) => {
+      const x = JSON.parse(v); const one = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).sort().map((f) => `${f}:${Array.isArray(o[f]) ? 'array' : o[f] === null ? 'null' : typeof o[f]}`).join(' ') : typeof o);
+      return [k, Array.isArray(x) ? one(x[0]) : k.endsWith('wordbank') ? one(Object.values(x.words)[0]) : k.endsWith('vocabdeck') ? one(Object.values(x)[0]) : one(x)];
+    }));
+    await p.version('first'); await p.go(''); assert.equal(await p.evaluate(() => typeof window.__sendWithConsent), 'undefined', '前の版が配られていない');
+    await work('前'); const from = await p.all();
+    const sent = p.out.length; // 前の版は、ログの保存だけで外へ送る。この検査では全部止めてある
+    await p.version('now'); await work('今'); const now = await p.all();
+    assert.equal(p.out.length, sent, 'この版が外へ通信した');
+    assert.deepEqual(Object.keys(now), Object.keys(from), '鍵の顔ぶれ');
+    assert.deepEqual(shape(now), shape(from), '中身の形');
+    for (const w of Object.values(WRITE)) assert.deepEqual((await p.list(w.key)).map((x) => (x.title || x.content)[0]).sort(), ['今', '前'], w.key);
+    await p.version('first');
+    for (const [r, kinds] of [['timeline', ['仕事ログ']], ['tasks', ['タスク']]]) { await p.go(r); for (const k of kinds) for (const tag of ['前', '今']) await p.getByText(`${tag} 会議の架空の${k}`).first().waitFor({ timeout: 8000 }); }
+    const seen = await p.evaluate(() => ({ logs: __r(890).workLogs.getSnapshot().length, memos: __r(890).quickMemos.getSnapshot().length, strengths: __r(891).moduleCollection('strengths').load().then(() => 0) && true, coins: __r(878).credits.getSnapshot(), hats: __r(877).cosmetics.getSnapshot().owned.filter((x) => x.startsWith('hat_')).length }));
+    assert.deepEqual([seen.logs, seen.memos, seen.coins, seen.hats], [2, 2, Number(now['bridge-daily:coins']), 3], '前の版へ戻したときに読める中身');
+    await work('前'); // 戻したあとも書ける
+  });
+
   let bad = 0; const total = jobs.length;
   await Promise.all(Array.from({ length: Number(process.env.JOBS || 4) }, async () => {
     for (let j; (j = jobs.shift());) {
@@ -307,6 +588,7 @@ const START = {
   }));
   await browser.close(); server.close();
   if (!process.env.SITE) fs.rmSync(path.dirname(SITE), { recursive: true, force: true });
+  fs.rmSync(path.dirname(FIRST), { recursive: true, force: true });
   console.log(`${total} 件のうち失敗 ${bad} 件(${NAME})`);
   process.exitCode = bad ? 1 : 0;
 })();

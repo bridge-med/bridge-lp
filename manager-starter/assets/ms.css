@@ -259,9 +259,21 @@ details.fmore[open] summary::after{transform:rotate(180deg)}
 .cl-group>.h{font-weight:700;font-size:14.5px;color:var(--ink);margin-bottom:8px;display:flex;align-items:baseline;gap:8px}
 .cl-group>.h::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--sand);align-self:center;flex:none}
 .cl{list-style:none;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--card);overflow:hidden}
+.prose .cl{margin:0}
 .cl li{display:flex;gap:12px;padding:11px 15px;border-bottom:1px solid var(--line-soft);font-size:13.5px;align-items:baseline}
+.prose .cl li{margin:0}
 .cl li:last-child{border-bottom:none}
-/* 画面では押せないので、チェック欄の形にしない(印刷では四角にして手で印を付ける) */
+/* 押して印を付けるシート(content.press)。行のどこを押しても付く */
+.cl.press li{padding:0 14px 0 0;align-items:center}
+.cl.press label{flex:1;min-width:0;display:flex;gap:12px;align-items:flex-start;padding:11px 0 11px 14px;min-height:48px;cursor:pointer;line-height:1.75}
+.cl.press input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--blue)}
+.cl.press .tx{color:var(--ink);font-size:14px}
+.cl.press .note{font-size:12px;line-height:1.7}
+.cl .tx{text-wrap:pretty;word-break:auto-phrase}
+.nb{white-space:nowrap}
+.cl-count{font-size:13px;font-weight:700;color:var(--ink)}
+.cl-rec [hidden]{display:none!important}
+/* 押せない一覧は、チェック欄の形にしない(印刷では四角にして手で印を付ける) */
 .cl .box{flex:none;width:6px;height:6px;border-radius:50%;background:var(--ink-4);position:relative;top:-2px}
 .cl .note{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
 .letter{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--radius);margin:16px 0;overflow:hidden}
@@ -633,6 +645,8 @@ h1,h2,h3{word-break:auto-phrase}
 .pp-check td:first-child span{display:inline-block;vertical-align:top}
 .pp-check td:first-child b+span{width:calc(100% - 1.7em);margin-left:.6em}
 .pp-check b.pp-box{display:inline-block;vertical-align:top}
+.paper b.pp-box.on::after{content:'✓';display:block;font-size:1.25em;line-height:.62;text-align:center}
+.paper .pp-check td.pp-on,.paper .pp-sum td+td{text-align:center;vertical-align:middle;font-weight:700}
 .paper .pp-check :is(.pp-m){text-align:right;font-weight:400}
 .paper .pp-sum td{text-align:right;font-weight:700}
 .paper h3{font-weight:700;margin:1.1em 0 .3em}

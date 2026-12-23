@@ -123,9 +123,11 @@
       const h = g.querySelector('.h');
       if (h) text += '■ ' + h.textContent.trim() + '\n';
       g.querySelectorAll('.cl li').forEach((li) => {
-        const note = li.querySelector('.note');
-        const main = li.textContent.replace(note ? note.textContent : '', '').trim();
-        text += (g.dataset.mark ?? '□ ') + main + (note ? '(' + note.textContent.trim() + ')' : '') + '\n';
+        const tx = li.querySelector('.tx');
+        const note = tx.querySelector('.note');
+        const main = tx.textContent.replace(note ? note.textContent : '', '').trim();
+        const box = li.querySelector('input[type="checkbox"]'); // 押して印を付けるシートは、印も写す
+        text += (box && box.checked ? '☑ ' : g.dataset.mark ?? '□ ') + main + (note ? '(' + note.textContent.trim() + ')' : '') + '\n';
       });
       text += '\n';
     });

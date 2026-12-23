@@ -200,14 +200,61 @@ export const artCard = (a, root, attrs = '') => `<a class="art-card" href="${roo
     <span class="meta"><span>更新 ${dateJp(a.updatedAt)}</span></span>
   </a>`;
 
+/* ---- 端末に置く記録の操作(最初の90日・押して印を付けるチェックリスト)。画面のつなぎは assets/record.mjs の connect ---- */
+export const recordNotice = (noJs) => `<p class="d-notice" id="dNotice" role="status" hidden></p>
+  <noscript><p class="d-notice">${noJs} JavaScript が必要です。項目はこのまま読めて、印刷できます。</p></noscript>`;
+export const recordTools = ({ what, gap = '間が空くときは、控えを書き出しておいてください。', care = '' }) => `<footer class="d-data">
+    <p>${what}はこの端末のブラウザにだけ保存し、外へは送りません。ブラウザの記録を消すと一緒に消えます。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。${gap}別の端末へも、控えで移せます。${care}共用の端末では、使い終わったら消してください。</p>
+    <div class="d-actions d-need-js" hidden>
+      <button type="button" class="btn ghost small" id="dExport">控えを書き出す</button>
+      <label class="btn ghost small d-file">控えを読み込む<input type="file" id="dImport" accept=".json,application/json"></label>
+      <button type="button" class="btn ghost small" id="dClear">この端末の記録を消す</button>
+      <span id="dDataMsg" role="status"></span>
+      <button type="button" class="btn ghost small" id="dUndo" hidden>元に戻す</button>
+    </div>
+  </footer>
+  <div class="d-save" id="dSave" hidden>
+    <p id="dSaveText" role="alert"></p>
+    <button type="button" class="btn primary small" id="dRetry">もう一度保存する</button>
+    <button type="button" class="btn ghost small" id="dSaveExport">控えを書き出す</button>
+  </div>`;
+
 /* ---- 無料テンプレ本文の描画 ---- */
 const itemOf = (it) => (typeof it === 'string' ? { t: it } : it);
+/* 一覧の文。「月1回」「週2日以上」は、途中で折らない */
+const itemText = (i) => `<span class="tx">${`${esc(i.t)}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}`.replace(/[月週年日]\d+[回日分](?:以上)?/g, '<span class="nb">$&</span>')}</span>`;
+/* 画面で押して印を付けられるシートか('month' は月ごと) */
+export const isPress = (t) => !!(t.content && t.content.press);
+export const tplActions = (t) => (t.content && t.content.groups
+  ? `<p class="tpl-act"><button class="btn ghost small" data-copy-target="tpl-body-${t.id}">この内容をテキストでコピー</button><button class="btn ghost small" data-print>印刷する</button><span>コピーはWordやメールに貼って編集できます。${isPress(t) ? '印は、コピーにも紙にも入ります。' : ''}</span></p>`
+  : '');
 /* コピーした文の先頭の印。文例は、そのまま貼れるように何も付けない */
 const markOf = (g) => (g.as === 'check' ? '□ ' : g.as === 'sample' ? '' : '・');
 export const contentHtml = (t) => {
   const c = t.content;
   if (!c) return '';
   let html = c.intro ? `<p>${esc(c.intro)}</p>` : '';
+  if (isPress(t)) {
+    const keys = c.groups.flatMap((g) => (g.as === 'check' ? g.items.map((i) => i.k) : []));
+    if (keys.some((k) => !k) || new Set(keys).size !== keys.length) throw new Error(`${t.id}: 印を付ける項目の k が無いか、重なっている`);
+    const monthly = c.press === 'month';
+    return `${html}
+    <div class="cl-rec" id="clCheck" data-id="${t.id}" data-name="${esc(t.shortTitle || t.title)}"${monthly ? ' data-monthly="1"' : ''}>
+  ${recordNotice('印を残すには')}
+  ${monthly ? '<p class="d-need-js" hidden>いま付けるのは、<b id="clMonth"></b>の印です。前の月の印は、下の紙に並びます。</p>' : ''}
+  <div id="tpl-body-${t.id}">${c.groups.map((g, gi) => `
+      <div class="cl-group" role="group" aria-labelledby="clg-${gi}">
+        <div class="h" id="clg-${gi}">${esc(g.title)}</div>
+        <ul class="cl press">
+          ${g.items.map((i) => `<li><label><input type="checkbox" data-k="${i.k}" disabled>${itemText(i)}</label><span class="d-date"></span></li>`).join('\n          ')}
+        </ul>
+      </div>`).join('')}
+  </div>
+  <p class="cl-count d-need-js" id="clCount" aria-live="polite" hidden></p>
+  ${tplActions(t)}
+  ${recordTools({ what: '印', ...(monthly ? { gap: '月に1回の点検では消えやすいので、印を付けたら、控えを書き出すか印刷して残してください。' } : {}) })}
+    </div>`;
+  }
   if (c.groups) {
     html += `<div id="tpl-body-${t.id}">` + c.groups.map((g, gi) => {
       const items = g.items.map(itemOf);
@@ -219,7 +266,7 @@ export const contentHtml = (t) => {
       <div class="cl-group" data-mark="${markOf(g)}">
         <div class="h">${esc(g.title)}</div>
         <ul class="cl">
-          ${items.map((i) => `<li><span class="box" aria-hidden="true"></span><span>${esc(i.t)}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}</span></li>`).join('\n          ')}
+          ${items.map((i) => `<li><span class="box" aria-hidden="true"></span>${itemText(i)}</li>`).join('\n          ')}
         </ul>${part ? `
         <button class="btn ghost small cl-copy" data-copy-text="${id}">${part[0]}</button>
         <pre id="${id}" hidden>${esc(part[1])}</pre>` : ''}
@@ -257,7 +304,7 @@ export const paperHtml = (t) => {
     const rh = extra ? Math.min(6, (64 - checks.length * 2.4) / rows).toFixed(2) : 2;
     body.push(`<table class="pp-check${extra ? '' : ' pp-one'}" style="--rh:${rh}em">${checks.map((g, gi) => `
       <tbody><tr class="pp-g"><th>${esc(g.title)}</th>${extra ? (gi === 0 || s.memo ? head : '<th></th>'.repeat(extra)) : ''}</tr>
-      ${g.items.map((i) => `<tr><td>${s.marks ? '' : '<b class="pp-box"></b>'}<span>${esc(i.t)}${hint(i)}</span></td>${'<td></td>'.repeat(extra)}</tr>`).join('')}</tbody>`).join('')}
+      ${g.items.map((i) => `<tr${i.k ? ` data-k="${i.k}"` : ''}><td>${s.marks ? '' : '<b class="pp-box"></b>'}<span>${esc(i.t)}${hint(i)}</span></td>${'<td></td>'.repeat(extra)}</tr>`).join('')}</tbody>`).join('')}
       ${s.markSum ? `<tbody><tr class="pp-sum"><td>${esc(s.markSum)}</td>${'<td></td>'.repeat(extra)}</tr></tbody>` : ''}</table>`);
   }
   for (const g of groups) {

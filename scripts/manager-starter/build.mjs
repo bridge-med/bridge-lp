@@ -19,7 +19,7 @@ import { DIAG, ALL_DONE } from '../../manager-starter/data/diagnosis.mjs';
 import { publishedProfessions } from '../../manager-starter/data/professions.mjs';
 import { PHASES, ITEMS, LAW_NOTES } from '../../manager-starter/data/ninety.mjs';
 import {
-  esc, page, breadcrumbs, breadcrumbLd, tplCard, artCard, contentHtml, paperHtml, paperPageCss,
+  esc, page, breadcrumbs, breadcrumbLd, tplCard, artCard, contentHtml, paperHtml, paperPageCss, isPress, tplActions, recordNotice, recordTools,
   formatLabel, typeFormats, filterFormats, hasCopy, profLabel, expLabel, catName, catShort, dateJp,
 } from './html.mjs';
 
@@ -268,8 +268,7 @@ ${breadcrumbs(root, [['最初の90日', null]])}
     <h1>最初の90日</h1>
     <p>30日で知り、60日で絞り、90日で続ける形にします。全部を急がず、上から3つずつ進めてください。</p>
   </header>
-  <p class="d-notice" id="dNotice" role="status" hidden></p>
-  <noscript><p class="d-notice">チェックやメモを残すには JavaScript が必要です。項目はこのまま読めて、印刷できます。</p></noscript>
+  ${recordNotice('チェックやメモを残すには')}
   <div class="d-setup d-need-js" hidden>
     <label><span>着任日(任意)</span><input type="date" id="dStart"></label>
     <label><span>職種(任意)</span><select id="dProf"><option value="">指定しない</option>${profs.map((p) => `<option value="${p.id}">${esc(p.title)}</option>`).join('')}</select></label>
@@ -302,21 +301,7 @@ ${breadcrumbs(root, [['最初の90日', null]])}
       <span id="dCopyMsg" role="status"></span>
     </div>
   </section>
-  <footer class="d-data">
-    <p>記録はこの端末のブラウザにだけ保存し、外へは送りません。ブラウザの記録を消すと一緒に消えます。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。間が空くときは、控えを書き出しておいてください。別の端末へも、控えで移せます。メンバーの名前、健康や家庭の事情、患者の情報は書かないでください。共用の端末では、使い終わったら消してください。</p>
-    <div class="d-actions d-need-js" hidden>
-      <button type="button" class="btn ghost small" id="dExport">控えを書き出す</button>
-      <label class="btn ghost small d-file">控えを読み込む<input type="file" id="dImport" accept=".json,application/json"></label>
-      <button type="button" class="btn ghost small" id="dClear">この端末の記録を消す</button>
-      <span id="dDataMsg" role="status"></span>
-      <button type="button" class="btn ghost small" id="dUndo" hidden>元に戻す</button>
-    </div>
-  </footer>
-  <div class="d-save" id="dSave" hidden>
-    <p id="dSaveText" role="alert"></p>
-    <button type="button" class="btn primary small" id="dRetry">もう一度保存する</button>
-    <button type="button" class="btn ghost small" id="dSaveExport">控えを書き出す</button>
-  </div>
+  ${recordTools({ what: '記録', care: 'メンバーの名前、健康や家庭の事情、患者の情報は書かないでください。' })}
 </div>`;
   out('90days/index.html', page({
     path: '90days/index.html',
@@ -466,9 +451,10 @@ ${breadcrumbs(root, [['テンプレート', 'templates/index.html'], [t.shortTit
 <div class="wrap detail${t.content && t.content.sheet ? ' has-paper' : ''}">
   <div class="prose">
     <p>${esc(t.description)}</p>
-    ${t.content && t.content.groups ? `<p class="tpl-act"><button class="btn ghost small" data-copy-target="tpl-body-${t.id}">この内容をテキストでコピー</button><button class="btn ghost small" data-print>印刷する</button><span>コピーはWordやメールに貼って編集できます</span></p>` : ''}
+    ${isPress(t) ? `${contentHtml(t)}
+    ${paperHtml(t)}` : `${tplActions(t)}
     ${paperHtml(t)}
-    ${contentHtml(t)}
+    ${contentHtml(t)}`}
   </div>
   <aside class="detail-side" aria-label="資料情報">
     <div class="buy-card">
@@ -497,6 +483,7 @@ ${relatedSection(root, (t.relatedTemplateIds || []).filter((id) => id !== t.id),
     pageId: 'templates',
     event: E.FREE_TPL_VIEW,
     head: paperPageCss(t),
+    module: isPress(t) ? 'assets/check.js' : '',
     body,
     ld: [{
       '@context': 'https://schema.org', '@type': 'CreativeWork',
@@ -1037,8 +1024,8 @@ ${breadcrumbs(root, [[CORP_TITLE, null]])}
    ================================================================ */
 /* 規約の文(第2条の利用範囲、第5条)が DECISIONS や販売の切り替えで変わるときは、この日付も合わせて変える */
 const LEGAL_REVISED = '2026年12月10日';
-/* プライバシーポリシーだけの改定日。計測(ms.js の SEND)を変えたら、文と一緒にここも変える(第32条) */
-const PRIVACY_REVISED = '2026年12月22日';
+/* プライバシーポリシーだけの改定日。計測(ms.js の SEND)や、端末に置く記録を変えたら、文と一緒にここも変える(第32条) */
+const PRIVACY_REVISED = '2026年12月24日';
 const legalPage = (file, title, description, bodyHtml, dates = '') => {
   const root = '../';
   out(`legal/${file}`, page({
@@ -1094,8 +1081,9 @@ legalPage('privacy.html', 'プライバシーポリシー',
 <ul>
 <li><strong>表示設定(ライト/ダークテーマ等)</strong> — お使いの端末のローカルストレージにのみ保存され、外部には送信されません。</li>
 <li><strong>このサイトを開いた日</strong> — いちばん最近に開いた日付だけを、端末のローカルストレージに残します。外部には送信されません。</li>
-<li><strong>セルフチェックの回答</strong> — 端末上でのみ処理され、保存も送信もされません。</li>
+<li><strong>「現在地チェック」の回答</strong> — 端末上でのみ処理され、保存も送信もされません。</li>
 <li><strong>「最初の90日」の記録</strong> — 着任日、職種、チェックした日、メモ、絞った課題、次の四半期にやること、相談したいことを、端末のローカルストレージ(ms-90days)に保存します。記録を読み取れなかったときは、その控え(ms-90days-backup)も同じ場所に残します。外部には送信されません。画面の「この端末の記録を消す」か、ブラウザのサイトデータの削除で消せます。「控えを書き出す」で作るファイルは、お使いの端末に保存されます。</li>
+<li><strong>チェックリストに付けた印</strong> — 押して印を付けるチェックリスト(${tpls.filter(isPress).map((t) => `「${esc(t.shortTitle || t.title)}」`).join('')})では、印を付けた項目と日付を、端末のローカルストレージ(ms-check- で始まる名前)に、チェックリストごとに保存します。読み取れなかったときの控え、消し方、「控えを書き出す」の扱いは、「最初の90日」と同じです。外部には送信されません。</li>
 <li><strong>同じ操作を二重に数えないための印</strong> — 下の「操作の回数の計測」で数えた操作の名前だけを、タブを閉じるまで端末(セッションストレージ)に置きます。外部には送信されません。</li>
 </ul>
 <h2>2. ページを開くと外部へ届くもの</h2>
