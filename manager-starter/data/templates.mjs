@@ -8,6 +8,12 @@
    medopsと同一役割の成果物は作らない(PM条件 2026-07-18)。
    1on1は「初回(顔合わせ)専用」、業務分担は「15分書き出し版」として
    medops側(定例1on1の型・分担整理の本表)と役割を分けている。
+   content.sheet … 「印刷する」で出る紙(A4 1枚)。groups の文をそのまま使い、別に書かない。
+     land 横置き / rows 行数 / w 列の幅の比 / head 頭の記入欄 / memo 右に付ける記入欄 / marks 印の列の数
+     lead: false・tips: false … 相手や上司の目に触れる紙に、本人向けの助言を刷らない
+   groups の as … check 印を付ける / ask 質問(下に書く余白) / write 見出しと書く余白 / cols 表の列 /
+     sample そのまま貼る文例(紙には出さない) / tips 使い方(紙の下に小さく) / なし 箇条書き
+     items の p … 紙に刷る注記(false なら、その行を紙に出さない)
    ================================================================ */
 
 export const TEMPLATES = [
@@ -25,30 +31,31 @@ export const TEMPLATES = [
     experience: ['before', 'month1'],
     formats: ['checklist'],
     isFree: true,
-    version: '1.0',
+    version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-07-18',
+    updatedAt: '2026-12-23',
     relatedTemplateIds: ['member-info-sheet', 'pre-promotion-10'],
     relatedArticleIds: ['first-30days-manager'],
     priority: 1,
     isFeatured: true,
     status: 'published',
     content: {
+      sheet: { head: ['着任日', '部署'], memo: '聞いたこと・分かったこと' },
       intro: '印を付けながら使ってください。「確認した結果、分からなかった」も完了です。分からなかった項目が、上司への最初の質問リストになります。',
       groups: [
-        { title: '1〜2日目 — まず話す相手', items: [
+        { title: '1〜2日目 — まず話す相手', as: 'check', items: [
           { t: '上司(師長・科長・院長など)と30分', note: '期待されている役割・自分の裁量の範囲・報告の頻度を確認' },
           { t: '前任者(可能なら)', note: '引き継がれていない管理項目がないか。連絡できる期限も確認' },
           { t: 'チームの最古参メンバー', note: '「変えてほしくないこと」を先に聞く' },
         ]},
-        { title: '3〜5日目 — 集める情報', items: [
+        { title: '3〜5日目 — 集める情報', as: 'check', items: [
           'メンバー一覧(職種・経験年数・勤務形態)',
           '定例の予定(会議・委員会・提出物・行事)と自分の出席義務',
           'チームの数字がどこにあるか(実績・残業・稼働などの所在だけ)',
           '前任者が使っていた管理資料(シフト表・課題メモ・議事録)',
           '直近のトラブル・進行中の案件の有無',
         ]},
-        { title: '6〜7日目 — 決めること・決めないこと', items: [
+        { title: '6〜7日目 — 決めること・決めないこと', as: 'check', items: [
           { t: '上司への報告の頻度と形を仮決めする', note: '週1回・短くでよい。型は上司報告フォーマット参照' },
           { t: 'メンバーとの初回面談の予定を入れ始める', note: '1人15分・全員分。目的は把握であって評価ではない' },
           { t: 'この時点では業務のやり方を変えない', note: '変更は現状把握のあと。最初の1週間の変更は反発だけが残りやすい' },
@@ -68,36 +75,37 @@ export const TEMPLATES = [
     experience: ['month1', 'month3'],
     formats: ['question', 'sheet'],
     isFree: true,
-    version: '1.0',
+    version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-07-18',
+    updatedAt: '2026-12-23',
     relatedTemplateIds: ['member-info-sheet', 'first-7days'],
     relatedArticleIds: ['first-oneonone'],
     priority: 2,
     isFeatured: true,
     status: 'published',
     content: {
+      sheet: { head: ['面談日', '相手', '時間'], lead: false },
       intro: '1人15〜20分。全部聞く必要はありません。各グループから1〜2個選び、相手が話し始めたらシートから離れて聞いてください。',
       groups: [
-        { title: '最初に伝えること(質問の前に)', items: [
+        { title: '最初に伝えること(質問の前に)', as: 'check', items: [
           'この面談の目的(評価ではなく、状況を知りたいこと)',
           '話した内容をどう扱うか(誰に共有するか・しないか)',
           '定期的に続けたいこと(頻度の希望も聞く)',
         ]},
-        { title: '相手を知る質問', items: [
+        { title: '相手を知る質問', as: 'ask', items: [
           { t: 'これまでの経験と、いちばん長くやってきた業務を教えてください', note: '経歴書ではなく本人の言葉で' },
           { t: '得意なこと・任されるとうれしい仕事はありますか', note: '答えにくそうなら「逆に苦手な業務は」から' },
           { t: 'いまの業務量は、率直にどうですか', note: '多い/ちょうど/余裕がある、の3択で聞くと答えやすい' },
         ]},
-        { title: 'チームについて聞く質問', items: [
+        { title: 'チームについて聞く質問', as: 'ask', items: [
           { t: 'チームのやり方で、変えてほしくないことはありますか', note: '先に「守るもの」を聞くと本音が出やすい' },
           { t: '逆に、前から気になっていること・やりにくいことはありますか', note: '出てきたら課題一覧へ。その場で解決を約束しない' },
         ]},
-        { title: '締めの質問', items: [
+        { title: '締めの質問', as: 'ask', items: [
           '私に期待すること・してほしくないことはありますか',
           '次回までに私が確認しておくことはありますか',
         ]},
-        { title: '面談後に記録すること(3行でよい)', items: [
+        { title: '面談後に記録すること(3行でよい)', as: 'write', items: [
           '話された事実:',
           '本人の希望・気になったこと:',
           '自分の宿題と次回確認すること:',
@@ -117,18 +125,19 @@ export const TEMPLATES = [
     experience: ['month1', 'month3', 'year1', 'over'],
     formats: ['sheet', 'excel'],
     isFree: true,
-    version: '1.0',
+    version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-07-18',
+    updatedAt: '2026-12-23',
     relatedTemplateIds: ['meeting-improvement', 'boss-report-format'],
     relatedArticleIds: ['team-issues-list'],
     priority: 3,
     isFeatured: true,
     status: 'published',
     content: {
+      sheet: { land: true, rows: 10, w: [27, 17, 24, 12, 10, 10], head: ['部署', '書いた日'] },
       intro: 'まず、いま頭の中にある課題を10個書き出すところから始めてください。書き出した時点で、半分は「思っていたより小さい」と分かります。',
       groups: [
-        { title: '表の列(この6つだけ)', items: [
+        { title: '表の列(この6つだけ)', as: 'cols', items: [
           { t: '課題', note: '「◯◯が困る」ではなく「◯◯が起きている」と事実で書く' },
           { t: '影響', note: '患者・職員・収益・安全のどれに関わるか。優先順位の根拠になる' },
           { t: '次の一手', note: '解決策ではなく「次にやる1つの行動」。確認する・相談するでもよい' },
@@ -136,13 +145,13 @@ export const TEMPLATES = [
           { t: '期限', note: '日付で。「なるはや」は書かない' },
           { t: '状態', note: '対応中/待ち/完了 の3つで十分' },
         ]},
-        { title: '運用ルール', items: [
+        { title: '運用ルール', as: 'tips', items: [
           '課題が出たらその場で表に足す(会議中でも面談中でも)',
           '週1回、5分だけ表を上から眺める時間を決める',
           '完了した行は消さず、完了欄へ移す(上司報告の材料になる)',
           '3か月動いていない課題は「やらない」と決めて閉じる',
         ]},
-        { title: '書き出しの呼び水(よくある課題)', items: [
+        { title: '書き出しの呼び水(よくある課題)', as: 'tips', items: [
           '特定の人にしかできない業務がある',
           '新人への教え方が指導者ごとに違う',
           '物品・在庫の管理が曖昧',
@@ -164,30 +173,31 @@ export const TEMPLATES = [
     experience: ['month1', 'month3', 'year1', 'over'],
     formats: ['sheet', 'word'],
     isFree: true,
-    version: '1.0',
+    version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-07-18',
+    updatedAt: '2026-12-23',
     relatedTemplateIds: ['team-issue-sheet', 'manager-selfcheck'],
     relatedArticleIds: ['boss-report-4items'],
     priority: 4,
     isFeatured: true,
     status: 'published',
     content: {
+      sheet: { title: '業務報告', head: ['報告日', '報告者', '宛先'], lead: false, tips: false, lines: 8 },
       intro: '報告は「相談」から逆に組み立てると速くなります。上司に決めてほしいことを先に決め、それに必要な情報だけを前に置いてください。',
       groups: [
-        { title: '4項目の型', items: [
-          { t: '1. 状況', note: 'チームの現状を2〜3行。数字があれば1つ添える(例: 今月の稼働は前月並み)' },
-          { t: '2. 課題', note: 'いま困っていること・これから困りそうなこと。多くても3つまで' },
-          { t: '3. 対応', note: '自分がすでにやったこと・やる予定のこと。「対応済み」が上司の安心材料になる' },
-          { t: '4. 相談', note: '上司に決めてほしいこと・力を借りたいこと。「報告のみ、相談なし」も立派な相談欄' },
+        { title: '4項目の型', as: 'write', items: [
+          { t: '1. 状況', note: 'チームの現状を2〜3行。数字があれば1つ添える(例: 今月の稼働は前月並み)', p: 'チームの現状と、数字を1つ' },
+          { t: '2. 課題', note: 'いま困っていること・これから困りそうなこと。多くても3つまで', p: 'いま困っていること、これから困りそうなこと' },
+          { t: '3. 対応', note: '自分がすでにやったこと・やる予定のこと。「対応済み」が上司の安心材料になる', p: 'すでにしたこと、する予定のこと' },
+          { t: '4. 相談', note: '上司に決めてほしいこと・力を借りたいこと。「報告のみ、相談なし」も立派な相談欄', p: '決めてほしいこと、力を借りたいこと' },
         ]},
-        { title: '週次報告の文例(そのまま編集して使う)', items: [
+        { title: '週次報告の文例(そのまま編集して使う)', as: 'sample', items: [
           { t: '【状況】今週は大きなトラブルなし。新人◯名は予定どおり研修中です。', note: '' },
           { t: '【課題】(1)◯曜日の人員が薄い状態が続いています (2)物品管理の担当が決まっていません。', note: '' },
           { t: '【対応】(1)は来月のシフトで調整予定。(2)は次回チーム会議で担当を決めます。', note: '' },
           { t: '【相談】(1)の恒常的な対応として、応援体制についてご相談したいです(10分)。', note: '' },
         ]},
-        { title: '使い方のコツ', items: [
+        { title: '使い方のコツ', as: 'tips', items: [
           '毎週同じ曜日・同じ形式で出す(内容が薄い週も出す。ゼロ報告に価値がある)',
           '緊急報告も同じ4項目で。「状況→すでにやった対応→相談」の順が最短',
           '口頭報告のときも、この4項目をメモしてから行く',
@@ -207,28 +217,29 @@ export const TEMPLATES = [
     experience: ['month3', 'year1', 'over'],
     formats: ['checklist'],
     isFree: true,
-    version: '1.0',
+    version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-07-18',
+    updatedAt: '2026-12-23',
     relatedTemplateIds: ['task-writeout', 'boss-report-format'],
     relatedArticleIds: ['delegation-escape', 'overload-signs'],
     priority: 5,
     status: 'published',
     content: {
+      sheet: { marks: 6, markHead: '月', markSum: '印の数', head: ['始めた月'] },
       intro: '月1回、同じ日に確認してください。3つ以上に印が付く状態が2か月続いたら、業務の任せ方か上司への相談を検討するサインです。',
       groups: [
-        { title: '抱え込みのサイン', items: [
+        { title: '抱え込みのサイン', as: 'check', items: [
           '自分にしかできない業務が先月より増えた',
           'メンバーへの依頼より、自分でやることを選ぶ場面が多かった',
           '休みの日に職場から連絡が来る前提で過ごしている',
           '「あの件どうなった?」と聞かれて即答できない案件が3つ以上ある',
         ]},
-        { title: '時間のサイン', items: [
+        { title: '時間のサイン', as: 'check', items: [
           '管理業務(面談・調整・資料)を勤務時間内に確保できていない',
           '臨床・現場業務の割合が、決めた予定より増えている',
           '会議に出るだけで1日が終わる日が週2日以上ある',
         ]},
-        { title: '孤立のサイン', items: [
+        { title: '孤立のサイン', as: 'check', items: [
           '困ったとき相談する相手が思い浮かばない',
           '上司との会話が事務連絡だけになっている',
           '他の管理職が何をしているか知る機会がない',
@@ -248,27 +259,28 @@ export const TEMPLATES = [
     experience: ['month3', 'year1', 'over'],
     formats: ['checklist'],
     isFree: true,
-    version: '1.0',
+    version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-07-18',
+    updatedAt: '2026-12-23',
     relatedTemplateIds: ['team-issue-sheet'],
     relatedArticleIds: ['meetings-too-long'],
     priority: 6,
     status: 'published',
     content: {
+      sheet: { marks: 4, markHead: '/', head: ['会議の名前'] },
       intro: '次に自分が主催する会議1つを思い浮かべて、印を付けてください。付かなかった項目が改善候補です。',
       groups: [
-        { title: '開催前', items: [
+        { title: '開催前', as: 'check', items: [
           { t: '議題が「報告」と「決めること」に分かれている', note: '決めることが1つもない会議は、連絡文書で代替できないか検討' },
           { t: '議題ごとに時間の目安がある', note: '合計が会議時間を超えていたら議題を削る' },
           { t: '決めることに必要な情報が事前に共有されている', note: '会議中に資料を初めて読むと、その場では決まらない' },
         ]},
-        { title: '進行中', items: [
+        { title: '進行中', as: 'check', items: [
           '決定事項を、その場で見える形(ホワイトボード・画面)に書いている',
           '決定には担当者と期限をセットで付けている',
           '結論の出ない議題は「誰が・いつまでに・何を確認するか」に変換して次へ進めている',
         ]},
-        { title: '終了後', items: [
+        { title: '終了後', as: 'check', items: [
           '決定事項・担当・期限だけの短い記録を当日中に共有している',
           '前回の決定事項の実行状況を、次回の冒頭で確認している',
           '欠席者への伝達方法が決まっている',
@@ -288,17 +300,18 @@ export const TEMPLATES = [
     experience: ['before', 'month1', 'month3'],
     formats: ['sheet', 'excel'],
     isFree: true,
-    version: '1.0',
+    version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-07-18',
+    updatedAt: '2026-12-23',
     relatedTemplateIds: ['first-oneonone-questions', 'first-7days'],
     relatedArticleIds: ['first-30days-manager'],
     priority: 7,
     status: 'published',
     content: {
+      sheet: { land: true, rows: 10, w: [20, 13, 18, 17, 16, 16], head: ['部署', '更新日'] },
       intro: '最初は空欄だらけで構いません。初回1on1を1人終えるたびに1行埋まっていきます。個人の評価・健康情報・私生活は書かないでください。',
       groups: [
-        { title: '1人1行で書く項目', items: [
+        { title: '1人1行で書く項目', as: 'cols', items: [
           { t: '名前・職種・勤務形態', note: '常勤/非常勤、時短などの前提条件' },
           { t: '経験', note: '職種経験年数と、この職場での年数を分けて書く' },
           { t: '主な担当', note: 'いま任されている業務・委員会・係' },
@@ -306,12 +319,12 @@ export const TEMPLATES = [
           { t: '本人の希望', note: 'やってみたい仕事・働き方の希望' },
           { t: '次回確認すること', note: '面談の宿題。ここが次の1on1の議題になる' },
         ]},
-        { title: '書かないこと', items: [
+        { title: '書かないこと', as: 'tips', items: [
           '性格の評価・印象(「気が強い」など)',
           '健康・家庭・私生活の情報(本人が業務調整のために共有した事実のみ、必要最小限で)',
           '他のメンバーから聞いたうわさ',
         ]},
-        { title: '保管の注意', items: [
+        { title: '保管の注意', as: 'tips', items: [
           '個人名を含むため、共有フォルダに置く場合は閲覧範囲を確認する',
           '生成AIにこのシートの内容を入力しない',
         ]},
@@ -330,38 +343,39 @@ export const TEMPLATES = [
     experience: ['month1', 'month3', 'year1'],
     formats: ['sheet'],
     isFree: true,
-    version: '1.0',
+    version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-07-18',
+    updatedAt: '2026-12-23',
     relatedTemplateIds: ['manager-selfcheck', 'team-issue-sheet'],
     relatedArticleIds: ['delegation-escape'],
     priority: 8,
     status: 'published',
     content: {
+      sheet: { rows: 28, rh: 1.9, w: [54, 29, 17], head: ['部署', '書いた日'] },
       intro: 'タイマーを15分にセットし、思いついた順に書いてください。分類も整理も後です。20個出れば十分、30個出れば上出来です。',
       groups: [
-        { title: '書き方(3列だけ)', items: [
+        { title: '書き方(3列だけ)', as: 'cols', items: [
           { t: '業務(動詞で)', note: '「在庫」ではなく「衛生材料の在庫を数えて発注する」' },
           { t: 'いまやっている人', note: '分からなければ「?」でよい。?の多さが現状把握の宿題' },
           { t: '自分がやっているか', note: '自分の行に印。印の数が抱え込みの現在地' },
         ]},
-        { title: '思い出す呼び水 — 毎日の業務', items: [
+        { title: '思い出す呼び水 — 毎日の業務', as: 'tips', items: [
           '朝の申し送り・情報共有は誰が仕切っているか',
           '電話・来客・他部署からの問い合わせは誰が受けるか',
           '記録・書類のチェックは誰がしているか',
         ]},
-        { title: '呼び水 — 週次・月次', items: [
+        { title: '呼び水 — 週次・月次', as: 'tips', items: [
           'シフト・勤務表は誰がいつ作るか',
           '物品・薬品・衛生材料の発注と検収',
           '実績の集計・提出物・委員会資料',
           '新人・学生への指導の割り当て',
         ]},
-        { title: '呼び水 — 不定期', items: [
+        { title: '呼び水 — 不定期', as: 'tips', items: [
           '欠勤が出たときの調整は誰がするか',
           '苦情・トラブルの一次対応',
           '行事・監査・研修の準備',
         ]},
-        { title: '書き出したら', items: [
+        { title: '書き出したら', as: 'tips', items: [
           '「?」の業務を次のチーム会議で確認する',
           '自分に印が付いた業務から、任せる候補を1つ選ぶ',
           '本格的な分担表への整理は、業務分担整理シート(医療管理実務ライブラリ)へ',
@@ -381,19 +395,20 @@ export const TEMPLATES = [
     experience: ['month1', 'month3', 'year1', 'over'],
     formats: ['guide', 'checklist'],
     isFree: true,
-    version: '1.0',
+    version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-07-18',
+    updatedAt: '2026-12-23',
     relatedTemplateIds: ['boss-report-format'],
     relatedArticleIds: [],
     priority: 9,
     status: 'published',
     content: {
+      sheet: { title: '生成AIの利用ルール', head: ['部署', '決めた日', '上司の確認'], lines: 3 },
       intro: '法人にAI利用の規程がある場合はそちらが優先です。ない場合、この3項目を上司と確認してから使い始めてください。',
       groups: [
-        { title: '使う前に決める3項目', items: [
+        { title: '使う前に決める3項目', as: 'write', items: [
           { t: '使ってよいツール', note: '法人として許可されているサービス名を明記する' },
-          { t: '入力してはいけない情報', note: '下の一覧をそのまま使ってよい' },
+          { t: '入力してはいけない情報', note: '下の一覧をそのまま使ってよい', p: false },
           { t: '出力の最終確認者', note: '対外文書・人事に関わる文書は、AI利用の有無に関わらず責任者が確認' },
         ]},
         { title: '入力してはいけない情報', items: [
@@ -426,24 +441,25 @@ export const TEMPLATES = [
     experience: ['before'],
     formats: ['checklist', 'question'],
     isFree: true,
-    version: '1.0',
+    version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-07-18',
+    updatedAt: '2026-12-23',
     relatedTemplateIds: ['first-7days'],
     relatedArticleIds: ['first-30days-manager'],
     priority: 10,
     status: 'published',
     content: {
+      sheet: { memo: '確認した結果', head: ['確認した日', '相手'] },
       intro: '一度に全部聞く必要はありません。就任前に1〜5、就任後の最初の面談で6〜10、が現実的な配分です。',
       groups: [
-        { title: '役割と裁量(就任前に)', items: [
+        { title: '役割と裁量(就任前に)', as: 'check', items: [
           '自分の役割の範囲(シフト・評価・採用・予算のどこまで関わるか)',
           '自分で決めてよいことと、上司の承認が要ることの境界',
           '臨床(現場業務)と管理業務の想定比率',
           '処遇の変化(手当・残業の扱い)',
           '前任者の退任理由と、引き継ぎ資料の有無',
         ]},
-        { title: '環境と支援(就任後早めに)', items: [
+        { title: '環境と支援(就任後早めに)', as: 'check', items: [
           '管理業務に使える時間をシフト上どう確保するか',
           '上司との定期面談の頻度(月1回は確保したい)',
           '困ったときの相談先(人事・労務・産業医の窓口)',

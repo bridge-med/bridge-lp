@@ -101,7 +101,7 @@ body.menu-open .mo-drawer{display:block}
 /* ===== 見出し・セクション ===== */
 .eyebrow{font:700 10px/1 var(--en);letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);display:inline-flex;align-items:center;gap:10px}
 .eyebrow::before{content:'';width:20px;height:1px;background:var(--sand)}
-.sec{padding:clamp(44px,7vh,76px) 0}
+.sec{padding:clamp(30px,5vh,52px) 0}
 .sec-h{font-size:clamp(19px,2.6vw,24px);font-weight:700;margin:10px 0 6px}
 .sec-lead{font-size:13.5px;color:var(--ink-2);max-width:var(--text-max)}
 .sec-more{margin-top:22px;font-size:13px}
@@ -496,8 +496,8 @@ h1,h2,h3{word-break:auto-phrase}
 .phase-list dt b{font-size:16px;color:var(--ink);margin-left:8px}
 .phase-list dd{font-size:13.5px;color:var(--ink-2);padding:4px 0 14px;border-bottom:1px solid var(--line-soft)}
 .link-rows{list-style:none;margin-top:14px;border-top:1px solid var(--line)}
-.link-rows a{display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline;min-height:44px;padding:11px 2px;border-bottom:1px solid var(--line-soft)}
-.link-rows a span{font-size:12.5px;color:var(--ink-3);flex:0 0 13.5em}
+.link-rows a{display:flex;gap:0 14px;align-items:baseline;min-height:44px;padding:11px 2px;border-bottom:1px solid var(--line-soft)}
+.link-rows a span{font-size:12.5px;color:var(--ink-3);flex:0 0 11.5em}
 .link-rows a b{font-size:13.5px}
 .link-rows a:hover b{text-decoration:underline}
 .more-links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
@@ -602,4 +602,62 @@ h1,h2,h3{word-break:auto-phrase}
   body[data-page="templates"] .detail{display:block}
   body[data-page="templates"] .cl .box{width:11px;height:11px;border-radius:0;border:1px solid #000;top:1px}
   body[data-page="templates"] .cl li{break-inside:avoid;padding:6px 10px}
+}
+
+/* 印刷の紙(A4 1枚)。画面には同じ紙を縮めて出す。寸法は em(紙の 10pt が 1em) */
+.cl-copy{margin-top:10px;min-height:44px}
+.paper-wrap{container-type:inline-size;width:min(100%,330px);margin:20px 0 26px}
+.paper-wrap.land{width:min(100%,520px)}
+.paper-wrap figcaption{font-size:12px;color:var(--ink-3);margin-top:8px}
+.paper{--pw:59.5;font-size:calc(100cqw / var(--pw));width:59.5em;height:84.2em;padding:3.4em;overflow:hidden;background:#fff;color:#000;line-height:1.5;border:1px solid var(--line);box-shadow:var(--shadow)}
+.land .paper{--pw:84.2;width:84.2em;height:59.5em}
+.paper :is(h2,h3,h4)::before,.paper :is(h2,h3,h4)::after{content:none}
+.paper :is(h2,h3,h4,p,dl,table,th,td,li,small,span){color:#000;border:0;padding:0;font-size:1em;line-height:1.5;margin:0;max-width:none}
+.paper small{display:block;font-size:.76em;font-weight:400;line-height:1.45}
+.paper b.pp-box{flex:none;width:1.05em;height:1.05em;border:.09em solid #000;margin-top:.22em}
+.pp-top{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5em;border-bottom:.16em solid #000;padding-bottom:.5em}
+.paper .pp-top h2{font-size:1.5em;font-weight:700;line-height:1.35}
+.pp-top p{display:flex;gap:1.2em;flex:none}
+.paper .pp-top span{display:flex;align-items:flex-end;font-size:.85em}
+.pp-top i{width:8.5em;border-bottom:.08em solid #000;margin-left:.4em}
+.paper .pp-lead{font-size:.85em;margin-top:.7em}
+.paper table{display:table;white-space:normal;width:100%;border-collapse:collapse;margin-top:1em;table-layout:fixed}
+.paper :is(th,td){border:.08em solid #555;padding:.35em .5em;text-align:left;vertical-align:top;font-weight:400}
+.paper .pp-grid th{font-weight:700;background:#eee}
+.pp-grid td{height:var(--rh)}
+.paper .pp-grid td:first-child{text-align:center;font-size:.8em;vertical-align:middle;padding:0}
+.pp-check:not(.pp-one) :is(td,th):first-child{width:56%}
+.pp-check tr.pp-g th{font-weight:700;background:#eee}
+.pp-check td{height:var(--rh)}
+.paper .pp-check td:first-child{vertical-align:middle}
+.pp-check td:first-child span{display:inline-block;vertical-align:top}
+.pp-check td:first-child b+span{width:calc(100% - 1.7em);margin-left:.6em}
+.pp-check b.pp-box{display:inline-block;vertical-align:top}
+.paper .pp-check :is(.pp-m){text-align:right;font-weight:400}
+.paper .pp-sum td{text-align:right;font-weight:700}
+.paper h3{font-weight:700;margin:1.1em 0 .3em}
+.paper h4{font-weight:700;margin-top:.8em;display:flex;gap:1em;align-items:baseline}
+.paper h4 small{display:inline}
+.pp-write i,.pp-ask i{display:block;border:.08em solid #555;margin-top:.25em}
+.paper .pp-ask p{margin-top:.5em}
+.pp-list ul{list-style:none}
+.paper .pp-list li{padding:.18em 0 .18em 1em;position:relative}
+.pp-list li::before{content:'・';position:absolute;left:0}
+.pp-tips{margin-top:.9em}
+.paper .pp-tips div{display:flex;gap:.8em;font-size:.78em;margin-top:.25em}
+.paper .pp-tips :is(dt,dd){font-size:1em;margin:0}
+.pp-tips dt{flex:none;font-weight:700}
+@media print{
+  @page{size:A4;margin:12mm}
+  body[data-page="templates"] :is(.tpl-head,.has-paper .prose>*:not(.paper-wrap),.paper-wrap figcaption){display:none!important}
+  body[data-page="templates"] .has-paper{padding:0;margin:0;max-width:none}
+  .paper-wrap,.paper-wrap.land{width:100%;margin:0;container-type:normal}
+  .paper,.land .paper{width:auto;height:auto;padding:0;border:0;box-shadow:none;font-size:10pt;overflow:visible}
+  body[data-page="templates"] .paper :is(th,td,h2,h3,h4,p,span,small){background:transparent!important}
+  body[data-page="templates"] .paper :is(.pp-grid th,.pp-g th){background:#eee!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+
+/* 指で使う端末では、欄の文字を 16px 以上にする(小さいと、触れたときに画面が拡大される) */
+@media (max-width:860px),(pointer:coarse){
+  input,select,textarea{font-size:16px!important}
 }

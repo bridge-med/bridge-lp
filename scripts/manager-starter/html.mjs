@@ -128,7 +128,7 @@ const OG_IMAGE = new URL('../images/ogp.png', SITE.baseUrl).href;
 const jsonld = (objs) => objs.filter(Boolean).map((o) =>
   `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
 
-export function page({ path, title, description, pageId, event, body, ld = [], module = '', hasSticky = false, isHome = false, ogType = 'website' }) {
+export function page({ path, title, description, pageId, event, body, ld = [], module = '', head = '', hasSticky = false, isHome = false, ogType = 'website' }) {
   const depth = path.split('/').length - 1;
   const root = '../'.repeat(depth);
   const url = SITE.baseUrl + path.replace(/index\.html$/, '');
@@ -154,7 +154,7 @@ export function page({ path, title, description, pageId, event, body, ld = [], m
 <meta property="og:image:height" content="630">
 <script>${THEME_SCRIPT}</script>
 ${FONTS}
-<link rel="stylesheet" href="${root}assets/ms.css">
+<link rel="stylesheet" href="${root}assets/ms.css">${head}
 <link rel="icon" type="image/svg+xml" href="${FAVICON}">
 ${jsonld(ld)}
 </head>
@@ -200,23 +200,82 @@ export const artCard = (a, root, attrs = '') => `<a class="art-card" href="${roo
     <span class="meta"><span>更新 ${dateJp(a.updatedAt)}</span></span>
   </a>`;
 
-/* ---- 無料テンプレ本文(チェックリスト)の描画 ---- */
+/* ---- 無料テンプレ本文の描画 ---- */
+const itemOf = (it) => (typeof it === 'string' ? { t: it } : it);
+/* コピーした文の先頭の印。文例は、そのまま貼れるように何も付けない */
+const markOf = (g) => (g.as === 'check' ? '□ ' : g.as === 'sample' ? '' : '・');
 export const contentHtml = (t) => {
   const c = t.content;
   if (!c) return '';
   let html = c.intro ? `<p>${esc(c.intro)}</p>` : '';
   if (c.groups) {
-    html += `<div id="tpl-body-${t.id}">` + c.groups.map((g) => `
-      <div class="cl-group">
+    html += `<div id="tpl-body-${t.id}">` + c.groups.map((g, gi) => {
+      const items = g.items.map(itemOf);
+      const id = `tpl-part-${t.id}-${gi}`;
+      const part = g.as === 'sample' ? ['文例をコピー', items.map((i) => i.t).join('\n')]
+        : g.as === 'cols' ? ['表の見出しをコピー(Excelに貼れます)', items.map((i) => i.t).join('\t') + '\n' + items.map((i) => i.note || '').join('\t')]
+          : null;
+      return `
+      <div class="cl-group" data-mark="${markOf(g)}">
         <div class="h">${esc(g.title)}</div>
         <ul class="cl">
-          ${g.items.map((it) => {
-            const item = typeof it === 'string' ? { t: it } : it;
-            return `<li><span class="box" aria-hidden="true"></span><span>${esc(item.t)}${item.note ? `<span class="note">${esc(item.note)}</span>` : ''}</span></li>`;
-          }).join('\n          ')}
-        </ul>
-      </div>`).join('') + '</div>';
+          ${items.map((i) => `<li><span class="box" aria-hidden="true"></span><span>${esc(i.t)}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}</span></li>`).join('\n          ')}
+        </ul>${part ? `
+        <button class="btn ghost small cl-copy" data-copy-text="${id}">${part[0]}</button>
+        <pre id="${id}" hidden>${esc(part[1])}</pre>` : ''}
+      </div>`;
+    }).join('') + '</div>';
     html += `<p style="margin-top:18px"><button class="btn ghost small" data-copy-target="tpl-body-${t.id}">この内容をテキストでコピー</button></p>`;
   }
   return html;
 };
+
+/* ---- 印刷の紙(A4 1枚)。画面には同じものを縮めて出す。寸法はすべて em(紙の 10pt が 1em) ---- */
+export const paperHtml = (t) => {
+  const c = t.content;
+  const s = c && c.sheet;
+  if (!s) return '';
+  const groups = c.groups.map((g) => ({ ...g, items: g.items.map(itemOf).filter((i) => i.p !== false) }));
+  const of = (as) => groups.filter((g) => g.as === as);
+  const label = (i) => esc(i.t.replace(/[:：]$/, ''));
+  const hint = (i) => { const n = i.p ?? i.note; return n ? `<small>${esc(n)}</small>` : ''; };
+  const blank = (n) => `<i style="height:${n}em"></i>`;
+  const body = [];
+
+  const cols = of('cols')[0];
+  if (cols) {
+    body.push(`<table class="pp-grid" style="--rh:${s.rh || 3.65}em"><colgroup><col style="width:3%">${s.w.map((w) => `<col style="width:${w * 0.97}%">`).join('')}</colgroup>
+      <thead><tr><th></th>${cols.items.map((i) => `<th>${label(i)}${hint(i)}</th>`).join('')}</tr></thead>
+      <tbody>${Array.from({ length: s.rows }, (_, n) => `<tr><td>${n + 1}</td>${'<td></td>'.repeat(cols.items.length)}</tr>`).join('')}</tbody></table>`);
+  }
+  const checks = of('check');
+  if (checks.length) {
+    const extra = s.marks ? s.marks : s.memo ? 1 : 0;
+    const head = s.marks ? Array.from({ length: s.marks }, () => `<th class="pp-m">${esc(s.markHead)}</th>`).join('') : s.memo ? `<th class="pp-memo">${esc(s.memo)}</th>` : '';
+    /* 行の高さは、残りの紙面を行の数で割る(書き込む余白を最大に。上限 6em) */
+    const rows = checks.reduce((n, g) => n + g.items.length, s.markSum ? 1 : 0);
+    const rh = extra ? Math.min(6, (64 - checks.length * 2.4) / rows).toFixed(2) : 2;
+    body.push(`<table class="pp-check${extra ? '' : ' pp-one'}" style="--rh:${rh}em">${checks.map((g, gi) => `
+      <tbody><tr class="pp-g"><th>${esc(g.title)}</th>${extra ? (gi === 0 || s.memo ? head : '<th></th>'.repeat(extra)) : ''}</tr>
+      ${g.items.map((i) => `<tr><td>${s.marks ? '' : '<b class="pp-box"></b>'}<span>${esc(i.t)}${hint(i)}</span></td>${'<td></td>'.repeat(extra)}</tr>`).join('')}</tbody>`).join('')}
+      ${s.markSum ? `<tbody><tr class="pp-sum"><td>${esc(s.markSum)}</td>${'<td></td>'.repeat(extra)}</tr></tbody>` : ''}</table>`);
+  }
+  for (const g of groups) {
+    if (g.as === 'ask') body.push(`<div class="pp-ask"><h3>${esc(g.title)}</h3>${g.items.map((i) => `<p>${esc(i.t)}</p>${blank(2.7)}`).join('')}</div>`);
+    if (g.as === 'write') body.push(`<div class="pp-write">${of('ask').length ? `<h3>${esc(g.title)}</h3>` : ''}${g.items.map((i) => `<h4>${label(i)}${hint(i)}</h4>${blank((s.lines || 1.6) * 1.9)}`).join('')}</div>`);
+    if (!g.as) body.push(`<div class="pp-list"><h3>${esc(g.title)}</h3><ul>${g.items.map((i) => `<li>${esc(i.t)}${hint(i)}</li>`).join('')}</ul></div>`);
+  }
+  const tips = s.tips === false ? [] : of('tips');
+  if (tips.length) body.push(`<dl class="pp-tips">${tips.map((g) => `<div><dt>${esc(g.title)}</dt><dd>${g.items.map((i) => esc(i.t)).join(' / ')}</dd></div>`).join('')}</dl>`);
+
+  return `<figure class="paper-wrap${s.land ? ' land' : ''}">
+      <div class="paper" aria-hidden="true">
+        <div class="pp-top"><h2>${esc(s.title || t.title)}</h2><p>${s.head.map((h) => `<span>${esc(h)}<i></i></span>`).join('')}</p></div>
+        ${s.lead === false || !c.intro ? '' : `<p class="pp-lead">${esc(c.intro)}</p>`}
+        ${body.join('\n        ')}
+      </div>
+      <figcaption>印刷すると、この紙が A4 ${s.land ? '横' : '縦'}で1枚出ます。</figcaption>
+    </figure>`;
+};
+/* 横置きの紙は、この頁だけ用紙の向きを変える */
+export const paperPageCss = (t) => (t.content && t.content.sheet && t.content.sheet.land ? '<style media="print">@page{size:A4 landscape;margin:12mm}</style>' : '');
