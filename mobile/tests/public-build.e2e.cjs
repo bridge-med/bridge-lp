@@ -48,7 +48,9 @@ const server = http.createServer((req, res) => {
       if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
       if (r.request().method() !== 'POST') return r.abort();
       ctx.sent.push(r.request().postDataJSON());
-      return r.fulfill({ json: { text: 'AIで整えた文' }, headers: { 'access-control-allow-origin': '*' } });
+      // 資産化分析は、分析の中身がある返事だけを受け取る(中身の無い返事で前の分析を消さない)
+      const json = r.request().postDataJSON().kind === 'assetize' ? { analysis: { achievement: 'AIがまとめた実績' } } : { text: 'AIで整えた文' };
+      return r.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
     });
     await ctx.addInitScript(() => {
       if (!localStorage.getItem('bridge-daily:prefs')) localStorage.setItem('bridge-daily:prefs', '{"onboardingDone":true}');
