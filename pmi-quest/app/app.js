@@ -221,7 +221,9 @@
     const { typeId, scores } = computeResult(state.answers);
     const type = PMI_TYPES[typeId];
     const maxScore = Math.max(1, ...Object.values(scores));
-    const bars = PMI_TIE_PRIORITY.slice().reverse().map((id) => {
+    // バランサー型は、選んだ数ではなく「1つの型に偏らなかった」ことで決まる。0 と並べず、理由を書く
+    const spread = typeId === 'balancer' && scores.balancer < PMI_BALANCER_THRESHOLD;
+    const bars = PMI_TIE_PRIORITY.slice().reverse().filter((id) => id !== 'balancer' || scores.balancer > 0).map((id) => {
       const t = PMI_TYPES[id];
       return `
       <div class="score-row${id === typeId ? ' is-top' : ''}">
@@ -283,6 +285,7 @@
 
       <div class="card result-sec">
         <h3>回答の傾向</h3>
+        ${spread ? `<p class="sec-text">いちばん多い型でも${PMI_BALANCER_THRESHOLD}回までで、1つの型に偏りませんでした。そのため「PMIバランサー型」としています。</p>` : ''}
         <div class="score-chart">${bars}</div>
       </div>
 
