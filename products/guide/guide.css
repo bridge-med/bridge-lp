@@ -28,7 +28,7 @@
 .profile-steps li::before{content:counter(steps,decimal-leading-zero);font:700 12px/1.9 var(--en);letter-spacing:.09em;color:var(--dawn-deep)}
 .profile-limit{padding:16px 18px;background:var(--bg-2);border-left:3px solid var(--ink-4);color:var(--ink-2)}   /* 縁は記号の色(砂を装飾に使わない) */
 .profile-limit h2{font-size:1.05rem!important;margin-bottom:6px!important}
-.profile-limit p{margin:0;line-height:1.8}
+.profile-limit p{margin:0;line-height:1.8}.profile-limit p+p{margin-top:10px}
 .profile-demo{padding-top:18px;margin-top:26px;border-top:1px solid var(--line)}
 .profile-demo details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
 .profile-demo summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ink)}

@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/medops.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Crect x='16' y='12' width='32' height='40' rx='5' fill='none' stroke='%2316233E' stroke-width='3.4'/%3E%3Cpath d='M23 26h12M23 34h18M23 42h9' stroke='%2316233E' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M38 24l4 4 7-8' stroke='%23A98F63' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"月次の経営会議シート","description":"毎月45分の会議で、数字・動いた理由・決めたことを残す表です。","inLanguage":"ja","isAccessibleForFree":true,"datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Person","name":"橋本渉"},"url":"https://bridge-med.github.io/bridge-lp/medops/templates/monthly-management/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"月次の経営会議シート","description":"毎月45分の会議で、数字・動いた理由・決めたことを残す表です。","inLanguage":"ja","isAccessibleForFree":true,"datePublished":"2026-12-22","dateModified":"2026-12-24","author":{"@type":"Person","name":"橋本渉"},"url":"https://bridge-med.github.io/bridge-lp/medops/templates/monthly-management/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://bridge-med.github.io/bridge-lp/medops/"},{"@type":"ListItem","position":2,"name":"書式","item":"https://bridge-med.github.io/bridge-lp/medops/templates/"},{"@type":"ListItem","position":3,"name":"月次の経営会議シート","item":"https://bridge-med.github.io/bridge-lp/medops/templates/monthly-management/"}]}</script>
 </head>
 <body data-page="templates" data-event="view_template">
@@ -163,7 +163,7 @@
         
         <p class="sc-meta"><b>毎月</b><span>担当の目安 医事</span></p>
         
-        <p class="sc-note">毎年8月1日の時点の適合を確かめ、地方厚生局へ報告します。<span class="sc-src">根拠 <a href="https://kouseikyoku.mhlw.go.jp/kyushu/000456074.pdf" target="_blank" rel="noopener noreferrer">基本診療料の届出通知 第3の6</a></span></p>
+        <p class="sc-note">毎年8月1日の時点の適合を確かめ、地方厚生局へ報告します。<span class="sc-src">根拠 <a href="https://kouseikyoku.mhlw.go.jp/kyushu/000456074.pdf" target="_blank" rel="noopener noreferrer">基本診療料の届出通知 第3の6</a>、<a href="https://kouseikyoku.mhlw.go.jp/kyushu/000476242.pdf" target="_blank" rel="noopener noreferrer">特掲診療料の届出通知 第3の4</a></span></p>
         <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 施設基準の要件(人の配置、研修、実績)に変わりがないか"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 施設基準の要件(人の配置、研修、実績)に変わりがないか"><small class="sc-dow" data-dow></small></label>
@@ -210,7 +210,7 @@
   <p class="sheet-privacy">記入した内容は、この端末のブラウザの中だけに残ります。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。間が空くときは、控えを書き出しておいてください。共用の PC では、使い終わったら「記入を消す」を押してください。患者の氏名や病名は書かないでください。<button type="button" class="btn-text" data-clear>記入を消す</button></p>
   <noscript><p class="sheet-privacy">保存・CSV・コピーには JavaScript が要ります。このまま印刷して、手で書き込めます。</p></noscript>
 </section>
-<script type="application/json" id="sheetModel">{"id":"monthly-management","title":"月次の経営会議シート","baseLabel":"会議の日","blocks":[{"type":"table","id":"nums","title":"今月の数字","cols":[{"k":"item","label":"項目"},{"k":"prev","label":"前月","num":1},{"k":"now","label":"今月","num":1},{"k":"last","label":"前年同月","num":1},{"k":"why","label":"動いた理由(仮説)"}],"diff":[["now","prev","前月"],["now","last","前年"]],"rows":1,"seeds":[{"item":"診療日数"},{"item":"延べ患者数(外来)"},{"item":"在宅の患者数(月末)"},{"item":"新規の患者数"},{"item":"終了・転医・死亡"},{"item":"医業収入(千円)"},{"item":"人件費(千円)"},{"item":"そのほかの費用(千円)"},{"item":"月末の現金・預金(千円)"},{"item":"返戻・査定の件数"},{"item":"残業時間の合計"},{"item":"入職 / 退職"}]},{"type":"fields","title":"会議で話すこと","items":[{"k":"topic","t":"今月の話題を1つ","note":"一番動いた数字か、先月決めたのに進んでいないこと"},{"k":"good","t":"うまくいったことと、続けるために必要なこと","note":""},{"k":"risk","t":"3か月以内に来る大きな支払い・退職・契約の更新","note":""}]},{"type":"table","id":"decide","title":"決めたこと","cols":[{"k":"what","label":"決めたこと(動詞で書く)"},{"k":"who","label":"担当"},{"k":"due","label":"期限"},{"k":"last","label":"来月の確認"}],"rows":4,"seeds":[]},{"type":"checks","title":"毎月の点検","items":[{"k":"claim","t":"前月分のレセプトの提出と、返戻の再請求が済んでいるか","when":"毎月","who":"医事"},{"k":"kijun","t":"施設基準の要件(人の配置、研修、実績)に変わりがないか","when":"毎月","who":"医事","note":"毎年8月1日の時点の適合を確かめ、地方厚生局へ報告します。","src":"基本診療料の届出通知 第3の6"},{"k":"unpaid","t":"未収金の一覧を見て、次に連絡する人を決めたか","when":"毎月","who":"医事"},{"k":"last","t":"先月決めたことの結果を、最初に確かめたか","when":"毎月","who":"事務長"}]}]}</script>
+<script type="application/json" id="sheetModel">{"id":"monthly-management","title":"月次の経営会議シート","baseLabel":"会議の日","blocks":[{"type":"table","id":"nums","title":"今月の数字","cols":[{"k":"item","label":"項目"},{"k":"prev","label":"前月","num":1},{"k":"now","label":"今月","num":1},{"k":"last","label":"前年同月","num":1},{"k":"why","label":"動いた理由(仮説)"}],"diff":[["now","prev","前月"],["now","last","前年"]],"rows":1,"seeds":[{"item":"診療日数"},{"item":"延べ患者数(外来)"},{"item":"在宅の患者数(月末)"},{"item":"新規の患者数"},{"item":"終了・転医・死亡"},{"item":"医業収入(千円)"},{"item":"人件費(千円)"},{"item":"そのほかの費用(千円)"},{"item":"月末の現金・預金(千円)"},{"item":"返戻・査定の件数"},{"item":"残業時間の合計"},{"item":"入職 / 退職"}]},{"type":"fields","title":"会議で話すこと","items":[{"k":"topic","t":"今月の話題を1つ","note":"一番動いた数字か、先月決めたのに進んでいないこと"},{"k":"good","t":"うまくいったことと、続けるために必要なこと","note":""},{"k":"risk","t":"3か月以内に来る大きな支払い・退職・契約の更新","note":""}]},{"type":"table","id":"decide","title":"決めたこと","cols":[{"k":"what","label":"決めたこと(動詞で書く)"},{"k":"who","label":"担当"},{"k":"due","label":"期限"},{"k":"last","label":"来月の確認"}],"rows":4,"seeds":[]},{"type":"checks","title":"毎月の点検","items":[{"k":"claim","t":"前月分のレセプトの提出と、返戻の再請求が済んでいるか","when":"毎月","who":"医事"},{"k":"kijun","t":"施設基準の要件(人の配置、研修、実績)に変わりがないか","when":"毎月","who":"医事","note":"毎年8月1日の時点の適合を確かめ、地方厚生局へ報告します。","src":"基本診療料の届出通知 第3の6、特掲診療料の届出通知 第3の4"},{"k":"unpaid","t":"未収金の一覧を見て、次に連絡する人を決めたか","when":"毎月","who":"医事"},{"k":"last","t":"先月決めたことの結果を、最初に確かめたか","when":"毎月","who":"事務長"}]}]}</script>
   
 <section id="judge"><h2>数字が動いたときに、次に見るもの</h2>
   <div class="tw" tabindex="0" role="region" aria-label="数字が動いたときに、次に見るもの"><table class="jt">
@@ -218,10 +218,10 @@
     <tbody><tr><th scope="row">収入が減った</th><td data-h="">診療日数と患者数(新規・終了)を先に見ます。1人あたりの単価は、その後です。</td></tr>
     <tr><th scope="row">患者数は同じで単価が下がった</th><td data-h="">算定の漏れ、施設基準の変更、重い人が減ったのかを分けます。</td></tr>
     <tr><th scope="row">人件費の割合が上がった</th><td data-h="">収入が減ったためか、人数・残業が増えたためかを分けます。</td></tr>
-    <tr><th scope="row">現金が減ったのに黒字</th><td data-h="">入金は請求の約2か月後です。返戻、賞与、税金、設備の支払いを並べます。</td></tr>
+    <tr><th scope="row">現金が減ったのに黒字</th><td data-h="">入金は、診療した月の翌々月の20日・21日ごろです(請求から約40日)。返戻、賞与、税金、設備の支払いを並べます。</td></tr>
     <tr><th scope="row">1か月だけの動き</th><td data-h="">3か月続くまで、体制は変えません。安全と資金は例外です。</td></tr></tbody>
   </table></div>
-  
+  <p class="small">根拠 <a href="https://www.mhlw.go.jp/content/12401000/000725058.pdf" target="_blank" rel="noopener noreferrer">請求から支払までの流れ 1ページ</a>、<a href="https://www.hpdx.or.jp/seikyushiharai/shiharai_r02.html" target="_blank" rel="noopener noreferrer">支払予定日の表 令和8年度</a></p>
 </section>
   
 <section id="example"><h2>記入例</h2>
@@ -253,9 +253,12 @@
 </section>
   
 <section id="sources"><h2>出典</h2>
-  <details><summary>法令・通知 1件と確認日</summary>
+  <details><summary>法令・通知 4件と確認日</summary>
   <ol class="src">
+    <li>厚生労働省保険局「<a href="https://www.mhlw.go.jp/content/12401000/000725058.pdf" target="_blank" rel="noopener noreferrer">支払スケジュールの柔軟化等の現状と課題</a>」(令和3年1月22日 資料4)<span>1ページ。確認日 2026/12/24</span></li>
+    <li>医療情報基盤・診療報酬審査支払機構「<a href="https://www.hpdx.or.jp/seikyushiharai/shiharai_r02.html" target="_blank" rel="noopener noreferrer">診療報酬等の支払予定日</a>」<span>令和8年度。確認日 2026/12/24</span></li>
     <li>厚生労働省保険局医療課長通知「<a href="https://kouseikyoku.mhlw.go.jp/kyushu/000456074.pdf" target="_blank" rel="noopener noreferrer">基本診療料の施設基準等及びその届出に関する手続きの取扱いについて</a>」(令和8年3月5日 保医発0305第7号)<span>第3の6。確認日 2026/12/22</span></li>
+    <li>厚生労働省保険局医療課長通知「<a href="https://kouseikyoku.mhlw.go.jp/kyushu/000476242.pdf" target="_blank" rel="noopener noreferrer">特掲診療料の施設基準等及びその届出に関する手続きの取扱いについて</a>」(令和8年3月5日 保医発0305第8号)<span>第3の4。確認日 2026/12/24</span></li>
   </ol></details>
 </section>
   
@@ -263,7 +266,7 @@
   <div class="meta-bar">
     <span>版 <b>1.0</b></span>
     <span>公開 <b>2026/12/22</b></span>
-    <span>更新 <b>2026/12/22</b></span>
+    <span>更新 <b>2026/12/24</b></span>
     <span>制度基準日 <b>2026/12/22</b></span>
   </div>
 </div>

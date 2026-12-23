@@ -315,7 +315,7 @@
     const f = (p.facts || []).join(' ');
     if (/¥/.test(f)) return 'paid';
     if (/デモは無料/.test(f)) return 'demo';
-    if (/メールアドレスの登録/.test(f)) return 'mail';
+    if (/メールアドレス/.test(f)) return 'mail';
     return /無料/.test(f) ? 'free' : '';
   };
 

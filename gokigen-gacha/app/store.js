@@ -8,7 +8,9 @@
  *   favorites  : [cardId]
  *   discovered : [cardId]                     … 図鑑の発見済み
  *   recent     : [cardId]                     … 直近に出たカード(最大3件)
- *   settings   : { notifyEnabled, notifyTime, showPote, sound }
+ *   settings   : { showPote, sound, seasonal, notifyEnabled, notifyTime }
+ *                notify… は、いまは使っていない(通知を出す仕組みがないので、設定の画面から外した)。
+ *                前の版で保存した値は、消さずに残す。
  * ========================================================================= */
 (function (global) {
   'use strict';
