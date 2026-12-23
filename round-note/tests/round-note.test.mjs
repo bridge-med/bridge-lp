@@ -459,3 +459,16 @@ test('壊れた所見は知らせ、退避は1回だけ', () => {
     assert.equal(s.brokenCopies().length, 1);
   }
 });
+
+test('読み込みに失敗したら、記録も、前からあった控えも、そのまま残る', () => {
+  const mem = memory(), s = createStore(mem, NOW);
+  s.addFacility({ name: '前の施設' }); assert.equal(s.clearAll(), true);          // 控え = 前の施設
+  s.addFacility({ name: 'いまの施設' });
+  const kept = new Map(mem.map), set = mem.setItem;
+  mem.setItem = (k, v) => { if (String(v).includes('大きいファイル')) throw new Error('quota'); set(k, v); };
+  const next = s.inspect(JSON.stringify({ app: 'round-note', v: 2, facilities: [{ id: 'f_x', name: '大きいファイル', createdAt: '2026-12-01T00:00:00.000Z' }], items: [] }));
+  assert.equal(s.replaceAll(next.data), false);
+  assert.deepEqual(new Map(mem.map), kept);
+  assert.equal(s.restoreBefore(), true);
+  assert.deepEqual(s.data.facilities.map((f) => f.name), ['前の施設']);
+});

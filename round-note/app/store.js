@@ -159,6 +159,14 @@
       if (!data.facilities.length && !data.items.length) return true;
       return set(BEFORE, JSON.stringify({ at: now().toISOString(), data: JSON.parse(serialize()) }));
     }
+    /** 控えてから入れ替える。入れ替えられなかったら、控えも前のものに戻す(戻せる先を、いまと同じ内容で上書きしない) */
+    function exchange(next, keep) {
+      var before = get(BEFORE);
+      if (!snapshot()) return false;
+      if (swap(next, keep)) return true;
+      if (before === null) del(BEFORE); else set(BEFORE, before);
+      return false;
+    }
     function readBefore() {
       try {
         var b = JSON.parse(get(BEFORE));
@@ -338,13 +346,10 @@
         return res;
       },
       replaceAll: function (next) {
-        if (sample) return false;
-        if (!snapshot()) return false;
-        return swap(next, true);
+        return sample ? false : exchange(next, true);
       },
       clearAll: function () {
-        if (!snapshot()) return false;
-        return swap({ facilities: [], items: [], reportNote: '', reportNotes: {} });
+        return exchange({ facilities: [], items: [], reportNote: '', reportNotes: {} });
       },
       /** 控え・退避も含めて、この道具の保存内容をすべて消す。戻せない */
       purgeAll: function () {
