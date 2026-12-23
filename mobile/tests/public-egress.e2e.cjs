@@ -1,6 +1,8 @@
 /**
  * 公開している daily-app/ で、書いた文が黙って外へ出ないこと、失敗しても文とコインが残ること、消すと言ったものが消えること。
  * public-build.e2e.cjs とは別の作りで、送った本文と画面に見せた文を突き合わせる。外への通信は全部ここで止める。
+ * 出す版は外部の AI を止めている(send-consent.js の AI_OFF)。止めている間は何をしても通信が 0 件であることを、そのままの版で見る。
+ * 同意の画面は、再開するときのために残してある。ai: true の検査だけ、配るときに AI_OFF を false へ替えて動かし続ける。
  * SITE=<prepare-pages の出力> で別の版にも当てられる(公開中の版に当てると、保存しただけの送信で落ちる)。
  * `node mobile/tests/public-egress.e2e.cjs [名前の一部]`。BROWSER で firefox / webkit。
  */
@@ -31,6 +33,7 @@ const server = http.createServer((req, res) => {
   const file = [rel, `${rel}.html`].map((r) => path.join(SITE, r)).find((f) => fs.existsSync(f) && fs.statSync(f).isFile());
   res.writeHead(file ? 200 : 404, { 'content-type': TYPES[path.extname(file || '')] || 'application/octet-stream' });
   if (!file) return res.end('');
+  if (rel.endsWith('/send-consent.js') && /\bai=on\b/.test(req.headers.cookie || '')) return res.end(fs.readFileSync(file, 'utf8').replace('AI_OFF = true;', 'AI_OFF = false;'));
   res.end(url.searchParams.has('old-page') ? oldPage(fs.readFileSync(file, 'utf8')) : fs.readFileSync(file));
 });
 
@@ -41,14 +44,14 @@ const insight = (x) => ({ id: 'i1', logId: 'l2', achievement: '前の分析', st
 const SEED = { work_logs: JSON.stringify([log('l1'), log('l2', { title: '架空B二件目' })]), log_insights: JSON.stringify([insight()]) };
 const GOOD = { memo: { text: 'AI整形' }, tasks: { tasks: [{ title: 'AI作業' }] }, reflection: { content: { did: 'AIふり返り' } }, career: { text: 'AI下書き' }, workstyle: { text: 'AI型' }, translate: { translation: 'AI訳', vocab: [] }, assetize: { analysis: { achievement: 'AI実績' } }, weekly: { suggestions: ['AI提案'] } };
 const START = {
-  memo: async (p) => { await p.go(''); await p.getByText('さっとメモ', { exact: true }).click(); await p.locator('textarea').last().fill(NASTY); await p.getByText('整える', { exact: true }).last().click(); },
+  memo: async (p) => { await p.go(''); await p.getByText('さっとメモ', { exact: true }).click(); await p.locator('textarea').last().fill(NASTY); await p.getByText(/^整える(（停止中）)?$/).last().click(); },
   tasks: async (p) => { await p.go('tasks'); await p.getByText('ログからタスク化').click(); await p.locator('textarea').last().fill(NASTY); await p.getByText(/^整理する/).last().click(); },
   reflection: async (p) => { await p.go('reflection'); await p.getByText(/^今週（/).last().click(); },
   career: async (p) => { await p.go('career'); await p.getByText(/^架空A/).last().click(); await p.getByText(/^生成する/).last().click(); },
   workstyle: async (p) => { await p.go('workstyle'); await p.getByText(/^分析(する|し直す)（/).last().click(); },
-  translate: async (p) => { await p.go('lang'); await p.getByText('ログを選んで変換する', { exact: true }).click(); await p.waitForTimeout(400); await p.getByText(/^架空A/).last().click(); },
+  translate: async (p) => { await p.go('lang'); await p.getByText(/^ログを選んで変換する/).click(); await p.waitForTimeout(400); await p.getByText(/^架空A/).last().click(); },
   weekly: async (p) => { await p.go('weekly'); await p.getByText(/^提案を生成/).last().click(); },
-  assetize: async (p) => { await p.go('timeline'); await p.getByText('架空B二件目').first().click(); await p.getByText('再分析する', { exact: true }).last().click(); },
+  assetize: async (p) => { await p.go('timeline'); await p.getByText('架空B二件目').first().click(); await p.getByText(/^再分析する/).last().click(); },
 };
 
 (async () => {
@@ -58,7 +61,7 @@ const START = {
   const jobs = [];
   const test = (name, opt, fn) => { if (!only || only.test(name)) jobs.push([name, opt, fn]); };
 
-  async function open({ seed = SEED, reply = 'good', clock = false, block } = {}) {
+  async function open({ seed = SEED, reply = 'good', clock = false, block, ai = false, coins = 30 } = {}) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
     ctx.setDefaultTimeout(15000);
     const out = [];
@@ -73,15 +76,16 @@ const START = {
       if (reply === 'good') return r.fulfill({ json: GOOD[kind], headers: cors });
       return r.fulfill({ ...reply, headers: cors });
     });
+    if (ai) await ctx.addCookies([{ name: 'ai', value: 'on', url: origin }]);
     if (block) await ctx.route(block, (r) => r.fulfill({ status: 404, body: '' }));
     if (clock) await ctx.clock.install();
-    await ctx.addInitScript((s) => {
+    await ctx.addInitScript(([s, n]) => {
       if (localStorage.getItem('test:seeded')) return;
       localStorage.setItem('test:seeded', '1');
       localStorage.setItem('bridge-daily:prefs', JSON.stringify({ onboardingDone: true, profession: '架空の職種', role: '架空の立場', purpose: '架空の目的', workStyleResult: '前の分析と、記録の抜き書き' }));
-      localStorage.setItem('bridge-daily:coins', '30');
+      localStorage.setItem('bridge-daily:coins', String(n));
       for (const [k, v] of Object.entries(s)) localStorage.setItem(`bridge-daily:${k}`, v);
-    }, seed);
+    }, [seed, coins]);
     const p = await ctx.newPage();
     p.out = out;
     /* 画面の文字は先に出て、操作の受け口は後から付く。付くまで待ってから押す */
@@ -99,7 +103,7 @@ const START = {
   /* 送ったあと、画面が落ち着く(成功か、失敗の知らせ)まで待つ */
   const settle = (p) => p.waitForTimeout(700);
 
-  test('保存・編集・画面の移動では、何も外へ出ない', { seed: {} }, async (p) => {
+  for (const ai of [false, true]) test(`保存・編集・画面の移動では、何も外へ出ない(${ai ? 'AI を再開したとき' : '出す版のまま'})`, { seed: {}, ai }, async (p) => {
     await p.go('log-edit');
     await p.getByPlaceholder('今日の仕事を、ひとことで').fill('目印0001 架空の会議で、手順を説明した記録');
     for (let i = 0, n = await p.locator('textarea').count(); i < n; i++) await p.locator('textarea').nth(i).fill(`目印000${i} 架空の内容`).catch(() => {});
@@ -117,7 +121,42 @@ const START = {
     assert.deepEqual(p.out, []);
   });
 
-  for (const kind of Object.keys(START)) test(`${kind}: 見せた文と送る文が同じで、選んだときに1回だけ送る`, {}, async (p) => {
+  const OFF = 'いまは AI の機能を止めています';
+  test('AI を止めている間は、どの機能を押しても外への通信が 0 件。止めていることが、押す前に分かる', {}, async (p) => {
+    for (const kind of Object.keys(START)) {
+      await START[kind](p);
+      await p.getByText(OFF).filter({ visible: true }).first().waitFor();
+      assert.ok((await p.evaluate(() => document.body.innerText)).includes('停止中'), `${kind}: 押す前に分かる札が無い`);
+      await settle(p);
+      assert.equal(await p.locator('dialog').count(), 0, `${kind}: 使えないのに確認が出た`);
+      assert.equal(await p.ls('coins'), '30', `${kind}: コインが減った`);
+      if (kind === 'memo' || kind === 'tasks') assert.equal(await p.locator('textarea').last().inputValue(), NASTY, `${kind}: 書いた文が消えた`);
+    }
+    assert.deepEqual(p.out, []);
+    assert.deepEqual(JSON.parse(await p.ls('log_insights')), [insight()], '前の AI の分析が変わった');
+  });
+
+  test('AI を止めている間も、端末の中の分析はやり直せる', { seed: { ...SEED, log_insights: JSON.stringify([insight({ source: 'local', achievement: '直す前の簡単な分析' })]) } }, async (p) => {
+    await START.assetize(p);
+    await p.waitForFunction(() => !(localStorage.getItem('bridge-daily:log_insights') || '').includes('直す前の簡単な分析'));
+    const now = JSON.parse(await p.ls('log_insights'));
+    assert.equal(now.length, 1);
+    assert.equal(now[0].source, 'local');
+    assert.ok(now[0].achievement.includes('架空B'));
+    assert.deepEqual(p.out, []);
+  });
+
+  test('AI を止めている間は、コインが足りなくても、増やすように案内しない', { coins: 0 }, async (p) => {
+    for (const kind of ['memo', 'reflection', 'weekly']) {
+      await START[kind](p);
+      await p.getByText(`${OFF}。外へは何も送っていません`).first().waitFor();
+      assert.equal(await p.locator('dialog').count(), 0);
+    }
+    assert.equal(await p.ls('coins'), '0');
+    assert.deepEqual(p.out, []);
+  });
+
+  for (const kind of Object.keys(START)) test(`${kind}: 見せた文と送る文が同じで、選んだときに1回だけ送る`, { ai: true }, async (p) => {
     await START[kind](p); await p.box.waitFor();
     assert.deepEqual(p.out, [], '選ぶ前に送った');
     assert.equal(await p.evaluate(() => document.activeElement.textContent), '送らない', '最初に選ばれているボタン');
@@ -138,7 +177,7 @@ const START = {
     assert.equal(rest.trim(), '');
   });
 
-  for (const kind of ['memo', 'tasks']) test(`${kind}: Escape は送らず、下の画面と書いた文も残る`, {}, async (p) => {
+  for (const kind of ['memo', 'tasks']) test(`${kind}: Escape は送らず、下の画面と書いた文も残る`, { ai: true }, async (p) => {
     await START[kind](p); await p.box.waitFor();
     await p.keyboard.press('Escape'); await settle(p);
     assert.equal(await p.box.count(), 0);
@@ -148,7 +187,7 @@ const START = {
   });
 
   const BAD = { '中身の無い返事': { json: {} }, 'HTML の返事': { contentType: 'text/html', body: '<html>gateway</html>' }, '500 の返事': { status: 500, json: { error: 'x' } }, '切れた通信': 'cut' };
-  for (const [name, reply] of Object.entries(BAD)) test(`${name}: 知らせが出て、コインと前の分析が残る`, { reply }, async (p) => {
+  for (const [name, reply] of Object.entries(BAD)) test(`${name}: 知らせが出て、コインと前の分析が残る`, { reply, ai: true }, async (p) => {
     for (const kind of Object.keys(START)) {
       const before = p.posts().length;
       await START[kind](p); await p.box.waitFor(); await p.press('この内容を送る');
@@ -161,7 +200,7 @@ const START = {
     assert.deepEqual(JSON.parse(await p.ls('log_insights')), [insight()], '前の分析が変わった');
   });
 
-  test('返事が来ないとき、待ち続けずに終わる', { reply: 'hang', clock: true }, async (p) => {
+  test('返事が来ないとき、待ち続けずに終わる', { reply: 'hang', clock: true, ai: true }, async (p) => {
     await START.memo(p); await p.box.waitFor(); await p.press('この内容を送る'); await settle(p);
     await p.context().clock.fastForward(95000);
     await p.getByText('AI の結果を受け取れませんでした').first().waitFor();
@@ -169,7 +208,7 @@ const START = {
     assert.equal(await p.ls('coins'), '30');
   });
 
-  test('説明できない種類と、見せる送り先と違う宛先へは送らない', {}, async (p) => {
+  test('説明できない種類と、見せる送り先と違う宛先へは送らない', { ai: true }, async (p) => {
     await p.go('');
     const tries = await p.evaluate(async (host) => {
       const ok = `https://${host}/functions/v1/ai`;
@@ -191,7 +230,7 @@ const START = {
     assert.equal(await p.ls('coins'), '30');
   });
 
-  test('端末に残った前の版のページから開いても、いまの版になる', { seed: {} }, async (p) => {
+  test('端末に残った前の版のページから開いても、いまの版になる', { seed: {}, ai: true }, async (p) => {
     await p.go('log-edit?old-page=1');
     await p.getByPlaceholder('今日の仕事を、ひとことで').fill('目印0001 架空の会議で、手順を説明した記録');
     await p.getByText('保存する', { exact: true }).last().click();
@@ -201,7 +240,7 @@ const START = {
     const praise = p.getByText('やったね！', { exact: true });   // はじめての記録のお祝いが重なる
     await praise.last().waitFor();
     while (await praise.count()) { await praise.last().click(); await p.waitForTimeout(600); }
-    await p.getByText('再分析する', { exact: true }).last().click();
+    await p.getByText(/^再分析する/).last().click();
     await p.box.waitFor();
   });
 

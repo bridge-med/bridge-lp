@@ -13,8 +13,12 @@
 (function () {
   'use strict';
 
-  /* 外部の AI を止めるときは true にする。確認も出さず、何も送らない */
-  var AI_OFF = false;
+  /*
+   * true の間は、外部の AI を使わない。確認も出さず、何も送らない(2026-12-23 からの初期値)。
+   * サーバーの側の守り(使う人の確認と、回数の上限)を足すまで false にしない。
+   * 変えたら mobile/scripts/patch-web-build.mjs --write で作り直す。ボタンの「停止中」の札も一緒に変わる
+   */
+  var AI_OFF = true;
 
   var WAIT = 90000; // 返事を待つ長さ(ミリ秒)
   var POLICY = '/bridge-lp/legal/privacy.html';
@@ -50,6 +54,8 @@
 
   var FAILED = 'AI の結果を受け取れませんでした。時間をおいて、もう一度お試しください';
   var KEPT = '送っていません。文章はこの端末に残っています';
+  var OFF = 'いまは AI の機能を止めています。外へは何も送っていません。書いた内容は、この端末に残っています';
+  var OFF_LOCAL = 'いまは AI の機能を止めています。外へは何も送らず、端末の中の簡単な分析だけを使います';
   /* 本体が AI の失敗で出す知らせ。理由は関門が先に伝えるので、重ねて出さない */
   var AI_FAILED = ['生成に失敗', '分析に失敗', '分析に失敗しました', '変換に失敗', '整理に失敗'];
   var quietUntil = 0;
@@ -130,7 +136,7 @@
     if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
     for (var el = e.target, i = 0; el && el !== document.body && i < 4; el = el.parentElement, i++) {
       var t = (el.textContent || '').trim();
-      if (t === '再分析する' || t === '資産化ポイントを分析する') { pressed = Date.now(); return; }
+      if (/^(再分析する(（AI は停止中）)?|資産化ポイントを分析する)$/.test(t)) { pressed = Date.now(); return; }
     }
   }
   document.addEventListener('click', mark, true);
@@ -210,7 +216,10 @@
       if (!byHand) throw refuse('自動では送りません', true);
     }
     var inline = !!body && body.kind === 'tasks'; // タスクの画面は、理由を画面の中に出す。下の知らせを重ねない
-    if (AI_OFF) throw refuse('いまは外部の AI を使えません。' + KEPT, inline);
+    if (AI_OFF) {
+      window.__consentDeclined = false; // 端末の中の簡単な分析は、やり直せるようにする
+      throw refuse(body && body.kind === 'assetize' ? OFF_LOCAL : OFF, inline);
+    }
     /* 何のために何を送るかを説明できない要求と、見せる送り先と違う要求は送らない */
     if (!body || !body.input || !PURPOSE[body.kind] || !isServer(url)) throw refuse(KEPT, inline);
     if (!(await ask(body))) throw refuse(KEPT, inline);
@@ -232,6 +241,7 @@
   /* 本体の知らせ(React Native の Alert)は Web では何もしない。確認と結果を出す */
   window.__appAlert = function (title, message, buttons) {
     if (AI_FAILED.indexOf(title) >= 0 && Date.now() < quietUntil) return;
+    if (AI_OFF && title === 'コインが足りません') { note(OFF); return; } // コインがあっても使えない。増やしてもらわない
     var list = buttons && buttons.length ? buttons : [{ text: '閉じる', style: 'cancel' }];
     modal(title, 'sc small', function (box) { if (message) add(box, 'p', message); }, list.map(function (b) {
       return { text: b.text, look: b.style === 'destructive' ? 'danger' : b.style === 'cancel' ? '' : 'main', focus: b.style === 'cancel' };
