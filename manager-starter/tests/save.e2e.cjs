@@ -31,6 +31,19 @@ const open = async (ctx, init) => {
   await page.waitForSelector('#d90.js');
   return page;
 };
+/* 押して印を付けるシート */
+const PRESS = ['first-7days-checklist', 'manager-selfcheck', 'meeting-improvement-checklist', 'pre-promotion-checklist'];
+const sheet = async (ctx, slug) => {
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(String(e)));
+  page.on('dialog', (d) => d.accept().catch(() => {}));
+  await page.route((u) => !u.href.startsWith(base), (r) => r.abort());
+  await page.goto(`${base}/manager-starter/templates/${slug}/`);
+  await page.waitForSelector('.cl.press input:enabled');
+  return page;
+};
+const marked = (page) => page.$$eval('.cl.press input', (l) => l.filter((b) => b.checked).length);
 const breakSet = (page) => page.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
 const fixSet = (page) => page.evaluate(() => { Storage.prototype.setItem = window.__set; });
 const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
@@ -178,6 +191,120 @@ const tests = {
     await other.click('#dClear');
     await page.waitForFunction(() => !document.querySelector('#dAsk').value);
     assert.equal(await page.isVisible('#dUndo'), false);
+  },
+  '「印を付けて」とあるシートは、画面で押せて、読み直しても残り、控えから戻せて、消せる。印は紙とコピーにも入る': async (ctx) => {
+    await ctx.addInitScript(() => { window.__c = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__c.push(t); } } }); });
+    const { publishedTemplates } = await import(pathToFileURL(path.join(ROOT, 'manager-starter/data/templates.mjs')).href);
+    const press = publishedTemplates().filter((t) => /印を付け|印が付/.test(t.content.intro || ''));
+    assert.deepEqual(press.map((t) => t.slug).sort(), PRESS);
+    let other = null;
+    for (const t of press) {
+      const page = await sheet(ctx, t.slug);
+      await page.setViewportSize({ width: 390, height: 844 });
+      const n = t.content.groups.reduce((s, g) => s + g.items.length, 0);
+      const kept = () => page.evaluate((k) => localStorage.getItem(k), `ms-check-${t.id}`);
+      const inPaper = () => page.locator('.paper :is(.pp-box.on,.pp-on)').count();
+      assert.equal(await page.locator('.cl.press input:enabled').count(), n, t.slug);
+      assert.ok(await page.$$eval('.cl.press label', (l) => l.every((x) => x.getBoundingClientRect().height >= 44)), `${t.slug}: 押せる高さが44pxに足りない`);
+      // 文を押しても、キーボードでも付く
+      await page.locator('.cl.press .tx').first().click();
+      await page.locator('.cl.press input').nth(2).focus();
+      await page.keyboard.press('Space');
+      assert.equal(await marked(page), 2, t.slug);
+      assert.equal(await inPaper(), 2, `${t.slug}: 付けた印が、印刷する紙に入らない`);
+      assert.ok((await page.textContent('#clCount')).endsWith(` 2 / ${n}`));
+      const saved = await kept();
+      assert.ok(saved, `${t.slug}: 端末に残っていない`);
+      await page.reload();
+      await page.waitForSelector('.cl.press input:enabled');
+      assert.equal(await marked(page), 2, `${t.slug}: 読み直すと消えた`);
+      await page.getByRole('button', { name: 'この内容をテキストでコピー' }).click();
+      const text = await page.evaluate(() => window.__c[0]);
+      assert.deepEqual([text.split('☑ ').length - 1, text.split('□ ').length - 1], [2, n - 2]);
+      assert.doesNotMatch(text, /\d\d\/\d\d/, '印を付けた日が、コピーに混ざる');
+      const [d] = await Promise.all([page.waitForEvent('download'), page.click('#dExport')]);
+      const file = fs.readFileSync(await d.path(), 'utf8');
+      await page.click('#dClear');
+      assert.deepEqual([await kept(), await marked(page), await inPaper()], [null, 0, 0]);
+      const load = async (body) => { await page.setInputFiles('#dImport', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(body) }); await page.waitForTimeout(200); };
+      if (other) {
+        await load(other);
+        assert.equal(await marked(page), 0);
+        assert.match(await page.textContent('#dNotice'), /控えではありません。いまの記録は変えていません/);
+      }
+      await load(file);
+      assert.deepEqual([await kept(), await marked(page)], [saved, 2], `${t.slug}: 控えから戻らない`);
+      await page.click('#dUndo');
+      assert.equal(await marked(page), 0, `${t.slug}: 読み込みを戻せない`);
+      other = file;
+      assert.deepEqual(page.errors, []);
+      await page.close();
+    }
+  },
+  '印を付けたシートも A4 1枚で刷れて、紙に印が見える。画面の操作は紙に出ない': async (ctx) => {
+    const MM = 96 / 25.4;
+    for (const slug of PRESS) {
+      const page = await sheet(ctx, slug);
+      const boxes = await page.$$('.cl.press input');
+      for (const b of boxes) await b.check();
+      await page.emulateMedia({ media: 'print' });
+      await page.setViewportSize({ width: Math.floor(186 * MM), height: 900 });
+      const r = await page.evaluate(() => {
+        const seen = (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).length;
+        const box = document.querySelector('.pp-box.on');
+        return {
+          h: document.querySelector('.paper').getBoundingClientRect().height,
+          marks: seen('.paper :is(.pp-box.on,.pp-on)'),
+          ink: box ? getComputedStyle(box, '::after').content : document.querySelector('.pp-on').textContent,
+          ui: seen('.cl-rec,.cl.press,.d-data,.d-save,.tpl-act'),
+        };
+      });
+      assert.ok(r.h <= (273 - 14) * MM, `${slug}: 1枚に収まらない(${Math.round(r.h / MM)}mm)`);
+      assert.equal(r.marks, boxes.length, slug);
+      assert.match(r.ink, /✓/, slug);
+      assert.equal(r.ui, 0, `${slug}: 画面の操作が紙に出る`);
+      await page.close();
+    }
+  },
+  'セルフチェックの印は月で分かれ、先月の数と並び、紙の列になる。開いたまま月が替わっても、今月の印になる': async (ctx) => {
+    const page = await ctx.newPage();
+    page.errors = [];
+    page.on('pageerror', (e) => page.errors.push(String(e)));
+    await page.route((u) => !u.href.startsWith(base), (r) => r.abort());
+    await page.clock.setFixedTime(new Date(2026, 10, 25, 9));
+    await page.goto(`${base}/manager-starter/templates/manager-selfcheck/`);
+    await page.waitForSelector('.cl.press input:enabled');
+    for (const k of ['onlyme', 'time', 'boss']) await page.click(`input[data-k="${k}"]`);
+    assert.equal(await page.textContent('#clCount'), '印の数 11月 3 / 10');
+    await page.clock.setFixedTime(new Date(2026, 11, 25, 9));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    assert.equal(await page.textContent('#clMonth'), '12月');
+    assert.equal(await marked(page), 0, '先月の印が、今月に残っている');
+    await page.click('input[data-k="time"]');
+    assert.equal(await page.textContent('#clCount'), '印の数 12月 1 / 10、11月 3 / 10');
+    const col = async (s) => page.locator(s).allTextContents();
+    assert.deepEqual((await col('.pp-m')).slice(0, 3), ['11月', '12月', '月']);
+    assert.deepEqual((await col('.pp-sum td')).slice(1, 4), ['3', '1', '']);
+    assert.deepEqual((await col('.paper tr[data-k="time"] td')).slice(1, 4), ['✓', '✓', '']);
+    assert.deepEqual(page.errors, []);
+  },
+  '印を保存できないときは知らせ、直れば保存できる。JavaScript が使えないときは、押せない理由を出す': async (ctx) => {
+    const page = await sheet(ctx, PRESS[0]);
+    await breakSet(page);
+    await page.locator('.cl.press input').first().click();
+    assert.match(await page.textContent('#dSaveText'), /保存できていません。閉じる前に、控えを書き出すか、内容をコピー/);
+    assert.equal(await warned(page), true);
+    await fixSet(page);
+    await page.click('#dRetry');
+    assert.equal(await page.isVisible('#dSave'), false);
+    assert.deepEqual(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ms-check-first-7days')).marks.all)), ['boss']);
+    const off = await ctx.browser().newContext({ javaScriptEnabled: false });
+    const p = await off.newPage();
+    await p.route((u) => !u.href.startsWith(base), (r) => r.abort());
+    await p.goto(`${base}/manager-starter/templates/${PRESS[0]}/`);
+    assert.equal(await p.locator('.cl.press input:enabled').count(), 0);
+    assert.match(await p.locator('main noscript').first().innerHTML(), /印を残すには JavaScript が必要です/);
+    await off.close();
   },
   '無料テンプレートは、どれも書き込む欄のある A4 1枚で刷れる': async (ctx) => {
     const { publishedTemplates } = await import(pathToFileURL(path.join(ROOT, 'manager-starter/data/templates.mjs')).href);
