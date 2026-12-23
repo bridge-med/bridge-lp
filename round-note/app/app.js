@@ -429,14 +429,19 @@
     function list(title, arr, fn) {
       return arr.length ? '<h3>' + title + '</h3><ul>' + arr.map(function (i) { return '<li>' + fn(i) + '</li>'; }).join('') + '</ul>' : '';
     }
-    function plain(i) { return esc(i.text); }
+    function dated(i) { return esc(i.text) + ' <span class="doc-on">' + esc(lab(RN.itemDate(i))) + '</span>'; }
+    function finished(i) { return esc(i.text) + ' <span class="doc-on">' + esc(lab(RN.doneDate(i))) + '</span>'; }
+    var by = reportBy();
     var h = (store.sample ? '<p class="doc-sample">架空の見本データで作成</p>' : '') +
-      '<h2 class="doc-title">巡回報告</h2><p class="doc-period">' + esc(lab(r.from)) + '〜' + esc(lab(r.to)) + '　' + r.facilities.length + '拠点</p>';
+      '<h2 class="doc-title">巡回報告</h2><p class="doc-period">' + esc(RN.period(r.from, r.to)) + '　' + r.facilities.length + '拠点</p>' +
+      '<p class="doc-made">作成 ' + esc(r.today.slice(0, 4) + '/' + lab(r.today)) + (by ? '　' + esc(by) : '') + '</p>';
+    if (note) h += '<section><h3>所見・相談</h3><p class="doc-free">' + esc(note) + '</p></section>';
     h += '<dl class="figures"><div><dt>記録を書いた拠点</dt><dd>' + t.visited + '<small>/' + r.facilities.length + '</small></dd></div>' +
       '<div><dt>決定</dt><dd>' + t.decisions + '</dd></div><div><dt>完了した宿題</dt><dd>' + t.done + '</dd></div>' +
       '<div><dt>' + (past ? '期間末に未完了' : '未完了') + '</dt><dd>' + t.open + '</dd></div>' +
       (t.doneLater ? '<div><dt>その後完了</dt><dd>' + t.doneLater + '</dd></div>' : '') + '<div class="' + (t.overdue ? 'over' : '') + '"><dt>うち期限切れ</dt><dd>' + t.overdue + '</dd></div></dl>';
     h += '<p class="doc-note">' + (past ? '期限切れと完了は ' : '未完了と期限切れは ') + esc(lab(r.today)) + ' 時点。</p>';
+    if (r.sections.length > 1) h += list('期限切れの宿題', r.overdue, function (o) { return esc(RN.overdueLine(o, r.today)); });
     if (r.sections.length > 1) {
       h += '<table class="compare"><caption>拠点の比較</caption><thead><tr><th scope="col">拠点</th><th scope="col">書いた<br>日数</th><th scope="col">完了</th><th scope="col">' + (past ? '期間末に<br>未完了' : '未完了') + '</th><th scope="col">期限<br>切れ</th></tr></thead><tbody>' +
         r.sections.map(function (s) {
@@ -446,14 +451,13 @@
         '<p class="doc-note">書いた日数は、記録を書いた日の数です。完了や経過だけの日は含みません。' +
         (past ? '期限切れは ' + esc(lab(r.today)) + ' 時点' + (t.doneLater ? '。期間末に未完了のうち ' + t.doneLater + '件は、その後完了しました' : '') + '。' : '') + '</p>';
     }
-    if (note) h += '<section><h3>所見・相談</h3><p class="doc-free">' + esc(note) + '</p></section>';
     r.sections.forEach(function (sec) {
       h += '<section class="doc-site"><h2>' + esc(sec.facility.name) + '</h2>';
       h += '<p class="doc-note">' + (sec.visits.length ? '記録日 ' + sec.visits.map(function (d) { return esc(lab(d)); }).join('、') : 'この期間に書いた記録はなし') + '</p>';
-      h += list('決めたこと', sec.decisions, plain);
-      h += list('完了', sec.done, plain);
+      h += list('決めたこと', sec.decisions, dated);
+      h += list('完了', sec.done, finished);
       h += list(past ? '期間末に未完了' : '未完了', sec.open, function (i) { return esc(RN.taskLine(i, r.today)); });
-      h += list('気づき', sec.notes, plain);
+      h += list('気づき', sec.notes, dated);
       h += '</section>';
     });
     if (r.good.length) {
@@ -465,6 +469,7 @@
     }
     return h;
   }
+  function reportBy() { return store.sample ? '' : ui.by != null ? ui.by : store.reportBy(); }
   function noteMonth() { return reportState().to.slice(0, 7); }
   function noteLabel() { return '所見・相談(' + (+noteMonth().slice(5)) + '月分・任意)'; }
   function viewReport() {
@@ -480,6 +485,7 @@
     }).join('') + '</fieldset>';
     h += '<label class="tick"><input type="checkbox" data-report="notes"' + (s.notes ? ' checked' : '') + '> 気づきのメモも載せる</label>';
     h += '<label class="field"><span id="note-label">' + noteLabel() + '</span><textarea class="input" rows="3" maxlength="2000" data-report="comment" placeholder="経営者に判断してほしいこと">' + esc(store.reportNote(noteMonth())) + '</textarea></label>';
+    if (!store.sample) h += '<label class="field"><span>作成した人(任意・報告に載ります)</span><input class="input" type="text" maxlength="40" autocomplete="name" data-report="by" value="' + esc(reportBy()) + '"></label>';
     h += '<div class="actions">' + btn('copy-report', '文章をコピー', 'btn small') + btn('print', '印刷・PDF(A4)', 'btn small ghost') + '</div>';
     h += '</div>';
     h += '<div class="paper doc" id="doc">' + reportDoc() + '</div>';
@@ -664,7 +670,7 @@
     'copy-report': function () {
       var s = reportState();
       if (s.from > s.to || (s.ids && !s.ids.length)) return toast('期間と拠点を確認してください');
-      copyText(RN.reportText(buildReport(), { note: store.reportNote(noteMonth()), sample: store.sample }), '報告の文章をコピーしました');
+      copyText(RN.reportText(buildReport(), { note: store.reportNote(noteMonth()), sample: store.sample, by: reportBy() }), '報告の文章をコピーしました');
     },
     'print': function () { window.print(); },
     'sample': function () {
@@ -787,6 +793,10 @@
       if (t.name === 'priority') d.priority = t.checked;
       else if (t.name) d[t.name] = t.value;
       keepDraft();
+    } else if (t.dataset.report === 'by') {
+      ui.by = t.value.trim();
+      if (!store.setReportBy(ui.by)) toast('名前を保存できませんでした。この報告には載ります');
+      refreshDoc();
     } else if (t.dataset.report === 'comment') {
       var box = t.closest('.panel'), err = box.querySelector('.form-error');
       if (!store.setReportNote(noteMonth(), t.value)) failed(box);

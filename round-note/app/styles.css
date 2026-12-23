@@ -216,6 +216,8 @@ details[open] > summary::before { transform: rotate(135deg); }
 .doc .doc-site { border-top: 1px solid var(--line-strong); padding-top: 12px; }
 .doc-period, .doc-note, .doc-sample { font-size: 12px; color: var(--ink-2); }
 .doc-period { font-size: 14px; }
+.doc-made { font-size: 12px; color: var(--ink-2); }
+.doc-on { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
 .doc-free { white-space: pre-wrap; font-size: 14px; }
 .figures { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; padding: 10px 0; border-block: 1px solid var(--line); }
 .figures dt { font-size: 12px; color: var(--ink-2); }

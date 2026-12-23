@@ -4,6 +4,7 @@
  * キー:
  *   round-note:v1          自分の記録(v1 から変えない)
  *   round-note:v1:notes    所見(月ごと)。旧版は知らないキーを消さないので、旧版へ戻しても残る
+ *   round-note:v1:by       報告に載せる作成した人の名前(旧版は使わない)
  *   round-note:v1:v1copy   v1 の形のまま残した控え(最初に書き換える前に一度だけ)
  *   round-note:v1:before   読み込み・全削除の直前の控え(全体を戻すため)
  *   round-note:v1:removed  1件ずつ・拠点ごとに削除した行(削除した分だけを戻すため。直近20回)
@@ -23,6 +24,7 @@
   var REMOVED = KEY + ':removed';
   var SAMPLE = 'round-note:sample';
   var NOTES = ':notes';
+  var BY = KEY + ':by';
   var MODE = 'round-note:mode';
 
   return function createStore(storage, now) {
@@ -348,9 +350,17 @@
       purgeAll: function () {
         if (sample) return false;
         unsavedNotes = {};
-        [KEY, KEY + NOTES, V1COPY, BEFORE, REMOVED].concat(store.brokenCopies().map(function (b) { return b.key; })).forEach(del);
+        [KEY, KEY + NOTES, BY, V1COPY, BEFORE, REMOVED].concat(store.brokenCopies().map(function (b) { return b.key; })).forEach(del);
         load();
-        return ![KEY, KEY + NOTES, V1COPY, BEFORE, REMOVED].some(function (k) { return get(k) !== null; });
+        return ![KEY, KEY + NOTES, BY, V1COPY, BEFORE, REMOVED].some(function (k) { return get(k) !== null; });
+      },
+      /** 報告に載せる作成した人。見本の間は使わない */
+      reportBy: function () { return sample ? '' : get(BY) || ''; },
+      setReportBy: function (v) {
+        if (sample) return true;
+        if (v) return set(BY, v);
+        del(BY);
+        return get(BY) === null;
       },
       hasCopies: function () {
         return !sample && (!!get(V1COPY) || !!get(BEFORE) || !!get(REMOVED) || store.brokenCopies().length > 0);
