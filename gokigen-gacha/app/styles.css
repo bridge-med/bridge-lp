@@ -911,7 +911,7 @@ button:active { transform: scale(0.985); }
   gap: 3px;
   font-size: 0.66rem;
   font-weight: 700;
-  color: var(--cocoa-faint);
+  color: var(--cocoa-soft);
   position: relative;
 }
 .tab-btn svg { width: 23px; height: 23px; position: relative; z-index: 1; }
