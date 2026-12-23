@@ -243,6 +243,18 @@ const START = {
     assert.deepEqual(JSON.parse(await p.ls('log_insights')), [insight()], '前の分析が変わった');
   });
 
+  test('確認の途中で離れて、同じ画面に戻ってきても、コインが戻るのは1回だけ', { ai: true }, async (p) => {
+    await START.memo(p); await p.box.waitFor();
+    assert.equal(await p.ls('coins'), '29');
+    const move = (type) => p.evaluate((t) => { window.dispatchEvent(new PageTransitionEvent(t, { persisted: true })); }, type);
+    await move('pagehide'); await settle(p);
+    assert.equal(await p.ls('coins'), '30', '離れたとき');
+    await move('pageshow'); await settle(p);
+    assert.equal(await p.ls('coins'), '30', '戻ったとき');
+    assert.equal(await p.box.count(), 0, '確認が残った');
+    await p.getByText(/^整える/).last().click(); await p.box.waitFor(); // もう一度、押せる
+    assert.deepEqual(p.out, []);
+  });
   test('返事が来ないとき、待ち続けずに終わる', { reply: 'hang', clock: true, ai: true }, async (p) => {
     await START.memo(p); await p.box.waitFor(); await p.press('この内容を送る'); await settle(p);
     await p.context().clock.fastForward(95000);
@@ -493,7 +505,7 @@ const START = {
     await p.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
     await p.go('');
     await p.evaluate(([l1, l2]) => {
-      localStorage.setItem('bridge-daily:work_logs', JSON.stringify([{ ...l1, did: '長'.repeat(400000) }, l2]));
+      localStorage.setItem('bridge-daily:work_logs', JSON.stringify([{ ...l1, did: '長'.repeat(20000) }, l2]));
       let n = 1 << 22; for (let s = ''; n >= 1; n >>= 1) { try { localStorage.setItem('other-product', s + 'x'.repeat(n)); s += 'x'.repeat(n); } catch { /* 半分にしてもう一度 */ } }
     }, [log('l1', { title: 'いらない長いログ' }), log('l2', { title: '残すログ' })]);
     await WRITE.メモ.open(p); await WRITE.メモ.box(p).fill('いっぱいのときに書いた架空のメモ'); await save(p, 'メモ');

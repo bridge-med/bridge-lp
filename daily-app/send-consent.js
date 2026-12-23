@@ -175,13 +175,20 @@
         resolve(i === 1);
       });
       function back() { finish(-1); }
-      /* 送らずに再読み込み・タブを閉じたときは、本体が先に引いたコインを戻す */
-      function leave() {
+      function repay(n) {
         try {
-          var n = Number(localStorage.getItem(PREFIX + 'coins'));
-          if (COST[body.kind] && isFinite(n)) localStorage.setItem(PREFIX + 'coins', String(n + COST[body.kind]));
+          var now = Number(localStorage.getItem(PREFIX + 'coins'));
+          if (n && isFinite(now)) localStorage.setItem(PREFIX + 'coins', String(now + n));
         } catch (e) {}
-        finish(-1);
+      }
+      /* 送らずに再読み込み・タブを閉じたときは、本体が先に引いたコインを、ここで戻す。
+         「戻る」「進む」でこの画面がそのまま戻ってきたら、取り消してから本体に知らせる(本体も戻すので、二重に増える) */
+      function leave() {
+        repay(COST[body.kind]);
+        window.addEventListener('pageshow', function () {
+          repay(-COST[body.kind]);
+          finish(-1);
+        }, { once: true });
       }
       window.addEventListener('popstate', back);
       window.addEventListener('pagehide', leave);
