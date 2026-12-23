@@ -16,7 +16,7 @@
   };
   const toastEl = document.getElementById('toast');
 
-  // sel: 項目idキーの { f: FREQ id, m: MINS id } / custom: { label, cls, f, m } の配列
+  // sel: 項目idキーの { f: FREQ id, m: MINS id }(選ぶまでは null。選んでいない頻度や時間を、こちらで決めて合計に入れない) / custom: { label, cls, f, m } の配列
   // memo: 渡すときに添える記入者と、相談したいこと
   let state = { dept: null, sel: {}, custom: [], memo: { author: '', ask: '' } };
 
@@ -25,6 +25,7 @@
   /* 保存できないときは成功と言わず、画面の上に出し続ける。チェックは画面に残り、結果は渡せる */
   /* このタブで変えて、まだ保存できていない項目。読み直した同じ部署の内容には、これだけを重ねる */
   const changed = new Map();
+  const known = (list, id) => (list.some((x) => x.id === id) ? id : null);
   function touch(path, apply) {
     changed.delete(path);
     changed.set(path, apply);
@@ -63,13 +64,12 @@
       if (dept && d.sel && typeof d.sel === 'object') {
         TASKS[dept].forEach((t) => {
           const s = d.sel[t.id];
-          if (s && FREQ.some((f) => f.id === s.f) && MINS.some((m) => m.id === s.m)) sel[t.id] = { f: s.f, m: s.m };
+          if (s && typeof s === 'object') sel[t.id] = { f: known(FREQ, s.f), m: known(MINS, s.m) };
         });
       }
       const custom = Array.isArray(d.custom)
-        ? d.custom.filter((c) => c && typeof c.label === 'string' && c.label.trim() && CLASSES[c.cls] &&
-            FREQ.some((f) => f.id === c.f) && MINS.some((m) => m.id === c.m))
-            .map((c) => ({ label: c.label.trim().slice(0, 80), cls: c.cls, f: c.f, m: c.m }))
+        ? d.custom.filter((c) => c && typeof c.label === 'string' && c.label.trim() && CLASSES[c.cls])
+            .map((c) => ({ label: c.label.trim().slice(0, 80), cls: c.cls, f: known(FREQ, c.f), m: known(MINS, c.m) }))
         : [];
       const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
       const memo = { author: text(d.memo && d.memo.author, 40), ask: text(d.memo && d.memo.ask, 200) };
@@ -123,7 +123,21 @@
   }
 
   function monthlyMins(s) {
-    return freqOf(s.f).n * minsOf(s.m).n;
+    return s.f && s.m ? freqOf(s.f).n * minsOf(s.m).n : 0;
+  }
+
+  function estText(e) {
+    if (e.mins) return freqOf(e.f).label + ' × ' + minsOf(e.m).label + ' → ' + fmtMonthly(e.mins);
+    if (e.f) return freqOf(e.f).label + '、時間は未選択';
+    return e.m ? '1回' + minsOf(e.m).label + '、頻度は未選択' : '頻度と時間は未選択';
+  }
+
+  const anyTime = (g) => [...g.a, ...g.b, ...g.c].some((e) => e.mins);
+
+  /* 見直せそうな手作業の合計と、頻度か時間が選ばれていない件数 */
+  function reducibleOf(g) {
+    const items = [...g.a, ...g.b];
+    return { count: items.length, mins: items.reduce((s, e) => s + e.mins, 0), unset: items.filter((e) => !e.mins).length };
   }
 
   /* ---------- ① 入口 ---------- */
@@ -195,7 +209,7 @@
       '<button type="button" class="task-head" data-toggle="' + t.id + '" aria-expanded="' + on + '">' +
         '<span class="task-box" aria-hidden="true"></span>' +
         '<span class="task-label">' + esc(t.label) + '</span>' +
-        (on ? '<span class="task-est">' + fmtMonthly(monthlyMins(s)) + '</span>' : '') +
+        (on && monthlyMins(s) ? '<span class="task-est">' + fmtMonthly(monthlyMins(s)) + '</span>' : '') +
       '</button>' +
       (on
         ? '<div class="task-detail">' +
@@ -224,12 +238,12 @@
       TASKS[state.dept].map((t) => taskRow(t, state.sel[t.id], false)).join('') +
       state.custom.map((c, i) => taskRow({ id: 'c' + i, label: c.label }, { f: c.f, m: c.m }, true)).join('');
 
-    // 行のタップで選択/解除。選択時は目安の初期値(週に数回×15分)を置く
+    // 行のタップで選択/解除。頻度と時間は、選ぶまで空のまま
     listEl.querySelectorAll('[data-toggle]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.toggle;
         if (id.startsWith('c')) return; // 自由追加の行は消すボタンでのみ外す
-        setSel(id, state.sel[id] ? null : { f: 'wfew', m: 'm15' });
+        setSel(id, state.sel[id] ? null : { f: null, m: null });
         save();
         renderCheck();
       });
@@ -292,7 +306,7 @@
     const label = input.value.trim().slice(0, 80);
     if (!label) { toast('手作業をひとことで書いてください'); input.focus(); return; }
     if (!customCls) { toast('三つの分けかたから、近いものを選んでください'); return; }
-    setCustom({ label, cls: customCls, f: 'wfew', m: 'm15' });
+    setCustom({ label, cls: customCls, f: null, m: null });
     input.value = '';
     customCls = null;
     renderCustomCls();
@@ -325,19 +339,26 @@
 
   function renderResult() {
     const g = entriesByCls();
-    const reducible = [...g.a, ...g.b].reduce((sum, e) => sum + e.mins, 0);
+    const r = reducibleOf(g);
 
-    document.getElementById('result-stmt').textContent = reducible
-      ? '見直せそうな手作業が、' + fmtMonthly(reducible) + 'ぶん見つかりました。'
-      : 'チェックが付いたのは、人がやるべき仕事だけでした。';
+    document.getElementById('result-stmt').textContent = r.mins
+      ? '見直せそうな手作業が、' + fmtMonthly(r.mins) + 'ぶん見つかりました。'
+      : r.count ? '見直せそうな手作業が、' + r.count + '件見つかりました。'
+        : 'チェックが付いたのは、人がやるべき仕事だけでした。';
+    const unset = document.getElementById('result-unset');
+    unset.hidden = !r.unset;
+    unset.textContent = r.mins
+      ? r.unset + '件は頻度か時間が未選択のため、合計に入れていません。「チェックにもどる」で選べます。'
+      : '頻度と1回あたりの時間を選ぶと、月の目安が出ます。「チェックにもどる」で選べます。';
 
     const wrap = document.getElementById('result-groups');
+    const timed = anyTime(g); // ひとつも時間が無いときは、行ごとに「未選択」を繰り返さない
     wrap.innerHTML = ['a', 'b', 'c'].map((k) => {
       const items = g[k];
       if (!items.length) return '';
       const cls = CLASSES[k];
-      const sub = k === 'c' ? '' :
-        '<span class="grp-sum">合計 ' + fmtMonthly(items.reduce((s, e) => s + e.mins, 0)) + '</span>';
+      const total = items.reduce((s, e) => s + e.mins, 0);
+      const sub = k === 'c' || !total ? '' : '<span class="grp-sum">合計 ' + fmtMonthly(total) + '</span>';
       return '<section class="grp grp-' + k + '">' +
         '<div class="grp-head"><h3>' + esc(cls.name) + '</h3>' + sub + '</div>' +
         '<p class="grp-desc">' + esc(cls.desc) + '</p>' +
@@ -345,8 +366,7 @@
           '<div class="res-row">' +
             '<div class="res-label">' + esc(e.label) +
               (e.custom ? '<span class="res-mine">自分で足した項目</span>' : '') + '</div>' +
-            '<div class="res-est">' + esc(freqOf(e.f).label) + ' × ' + esc(minsOf(e.m).label) + ' → ' + fmtMonthly(e.mins) +
-              (k === 'c' ? '。ここは削らずに残します' : '') + '</div>' +
+            (timed ? '<div class="res-est">' + esc(estText(e)) + '</div>' : '') +
             '<div class="res-step"><span class="k">理由</span>' + esc(e.why) + '</div>' +
             '<div class="res-step"><span class="k">' + (k === 'c' ? '守りかた' : '最初の一歩') + '</span>' + esc(e.step) + '</div>' +
           '</div>'
@@ -367,20 +387,21 @@
   /* 上司や他部署へ渡す紙。画面の結果を、表1枚に詰め直す */
   function renderSheet(g) {
     const dept = DEPTS.find((d) => d.id === state.dept).name;
-    const reducible = [...g.a, ...g.b].reduce((s, e) => s + e.mins, 0);
+    const r = reducibleOf(g);
+    const timed = anyTime(g);
     const table = (k, stepHead) => !g[k].length ? '' :
       '<h2>' + esc(CLASSES[k].name) + (k === 'c' ? '(削らずに残す)' : '') + '</h2>' +
-      '<table><thead><tr><th>手作業と理由</th><th>月の目安</th><th>' + stepHead + '</th></tr></thead><tbody>' +
-      g[k].map((e) => '<tr><td>' + esc(e.label) + '<span class="why">' + esc(e.why) + '</span></td><td class="num">' +
-        fmtMonthly(e.mins).replace('月およそ', '') + '</td><td>' + esc(e.step) + '</td></tr>').join('') +
+      '<table><thead><tr><th>手作業と理由</th>' + (timed ? '<th class="num">月の目安</th>' : '') + '<th>' + stepHead + '</th></tr></thead><tbody>' +
+      g[k].map((e) => '<tr><td>' + esc(e.label) + '<span class="why">' + esc(e.why) + '</span></td>' +
+        (timed ? '<td class="num">' + (e.mins ? fmtMonthly(e.mins).replace('月およそ', '') : '未選択') + '</td>' : '') + '<td>' + esc(e.step) + '</td></tr>').join('') +
       '</tbody></table>';
     document.getElementById('sheet').innerHTML =
       '<header><h1>' + esc(dept) + 'の手作業の棚卸し</h1><p>' + today() +
       (state.memo.author ? ' 記入: ' + esc(state.memo.author) : '') + '</p></header>' +
-      (reducible ? '<p class="sum">見直せそうな手作業: ' + fmtMonthly(reducible) + '(入力にもとづく目安)</p>' : '') +
+      (r.count ? '<p class="sum">見直せそうな手作業: ' + r.count + '件' + (r.mins ? '、' + fmtMonthly(r.mins) + '(入力にもとづく目安' + (r.unset ? '。時間が未選択の' + r.unset + '件は含まない' : '') + ')' : '') + '</p>' : '') +
       (state.memo.ask ? '<p class="ask"><b>相談したいこと</b> ' + esc(state.memo.ask) + '</p>' : '') +
       table('a', '最初の一歩') + table('b', '最初の一歩') + table('c', '守りかた') +
-      '<p class="note">時間は、選んだ頻度と1回あたりの時間から計算した目安で、測定値ではありません(毎日22回、週に数回12回、週に1回4回、月に数回2回)。</p>';
+      (timed ? '<p class="note">時間は、選んだ頻度と1回あたりの時間から計算した目安で、測定値ではありません(毎日22回、週に数回12回、週に1回4回、月に数回2回)。</p>' : '');
   }
 
   function buildCopyText() {
@@ -392,17 +413,18 @@
     [['a', ''], ['b', ''], ['c', '(削らずに残す)']].forEach(([k, suffix]) => {
       const items = g[k];
       if (!items.length) return;
-      const sum = k === 'c' ? '' : ' — 合計 ' + fmtMonthly(items.reduce((s, e) => s + e.mins, 0));
+      const total = items.reduce((s, e) => s + e.mins, 0);
+      const sum = k === 'c' || !total ? '' : ' 合計 ' + fmtMonthly(total);
       parts.push('■ ' + CLASSES[k].name + suffix + sum);
       if (k === 'c') parts.push('  ' + CLASSES.c.desc);
       items.forEach((e) => {
-        parts.push('・' + e.label + '(' + freqOf(e.f).label + ' × ' + minsOf(e.m).label + ' → ' + fmtMonthly(e.mins) + ')');
+        parts.push('・' + e.label + '(' + estText(e) + ')');
         parts.push('  理由:' + e.why);
         parts.push('  ' + (k === 'c' ? '守りかた' : '最初の一歩') + ':' + e.step);
       });
       parts.push('');
     });
-    parts.push('※時間は入力にもとづく目安です。月の回数は、' +
+    if (anyTime(g)) parts.push('※時間は入力にもとづく目安です。月の回数は、' +
       FREQ.map((f) => f.label + 'を' + f.n + '回').join('、') + 'として計算しています。');
     return parts.join('\n');
   }

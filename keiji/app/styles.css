@@ -422,6 +422,8 @@ h1:focus, h2:focus { outline: none; }
   margin-top: auto;
   padding-top: 1.2em;
 }
+/* 施設の名前は、空白のところでだけ折り返す(「架/空まち」のように途中で切らない) */
+.poster-foot > span { word-break: keep-all; overflow-wrap: anywhere; text-align: right; }
 .poster-signer { font-weight: 400; white-space: nowrap; }
 
 /* --- HP・SNS用 --- */
