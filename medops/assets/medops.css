@@ -358,6 +358,12 @@ h1,h2,h3{word-break:auto-phrase}
 .sheet h3{font-size:15.5px;font-weight:700;margin:30px 0 6px}
 .sheet-intro{font-size:14.5px;color:var(--ink-2);max-width:var(--text-max)}
 .sheet-bar{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:flex-end;margin-top:14px}
+/* 頭書き(どこの・誰の書いたものか)。印刷した日と進み具合は紙だけに出す */
+.sheet-who{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px}
+.sheet-who label{display:flex;align-items:center;gap:12px;font-size:14.5px;font-weight:700}
+.sheet-who .in{width:15em}
+.sheet-printed,.sc-more{display:none}
+.sc-t,.sf-l,.flow .fw,.sc-note{text-wrap:pretty}
 .sheet-base{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 12px;align-items:center;font-weight:700;font-size:14.5px;max-width:34em}
 .sheet-base small{grid-column:1/-1;font-weight:400;font-size:12.5px;color:var(--ink-3);line-height:1.7}
 .sheet-base .in{width:11.5em}
@@ -392,6 +398,14 @@ textarea.in{resize:vertical;display:block;overflow:hidden}
 @media(max-width:860px){.sc{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.sc-in{grid-column:1;grid-row:auto;margin:8px 0 0 32px}.in,.sheet-base .in{font-size:16px}}
 @media(max-width:480px){.sc-in{margin-left:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:360px){.sc-in{grid-template-columns:minmax(0,1fr)}}
+/* 狭い画面: 1項目の期限・担当・メモを1行にまとめ、押したら書く欄を開く */
+@media screen and (max-width:480px){
+  .sheet-who label{width:100%}.sheet-who span{flex:0 0 6em}.sheet-who .in{width:auto;flex:1;min-width:0}
+  .is-ready .sc-more{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:44px;margin-top:2px;padding:4px 0 4px 32px;text-align:left;font-size:13.5px;line-height:1.6;color:var(--ink)}
+  .sc-more b{padding:9px 14px;border:1px solid var(--field);border-radius:6px;font-weight:500;font-size:13px}
+  .is-ready .sc:not(.is-open) .sc-in{display:none}
+  .is-ready .sc.is-open .sc-more [data-sum]{visibility:hidden}
+}
 .sf{border-top:1px solid var(--line)}
 .sf-row{display:grid;grid-template-columns:minmax(0,20em) minmax(0,1fr);gap:4px 24px;padding:12px 0;border-bottom:1px solid var(--line-soft);align-items:start}
 .sf-l{font-size:14.5px;font-weight:500;line-height:1.75}
@@ -405,6 +419,7 @@ textarea.in{resize:vertical;display:block;overflow:hidden}
 .st-del{width:44px;height:44px;font-size:18px;color:var(--ink-3);border-radius:6px}
 .st-del:hover{background:var(--bg-2);color:var(--ink)}
 .st-add{margin-top:8px}
+.st-df{display:block;white-space:pre;min-height:0;font-size:11.5px;line-height:1.55;color:var(--ink-3);font-variant-numeric:tabular-nums}
 @media(max-width:700px){
   .st-head{display:none}
   .st-row{grid-template-columns:repeat(6,minmax(0,1fr));padding:12px 0;border-bottom:1px solid var(--line-soft)}
@@ -465,7 +480,7 @@ textarea.in{resize:vertical;display:block;overflow:hidden}
 /* ===== 印刷(A4 縦) ===== */
 .pv{display:none}
 @media print{
-  @page{size:A4 portrait;margin:13mm 12mm}
+  @page{size:A4 portrait;margin:13mm 12mm;@bottom-right{content:counter(page) " / " counter(pages);font-size:8pt;color:#444}}
   :root,[data-theme="dark"]{--bg:#fff;--bg-2:#fff;--card:#fff;--ink:#000;--ink-2:#222;--ink-3:#444;--ink-4:#888;--line:#777;--line-soft:#bbb;--sand-ink:#333;--navy:#000;--field:#888}
   body{font-size:9.5pt;line-height:1.55}
   .mo-header,.mo-footer,.crumbs,.jump,.skip,.sheet-out,.sheet-move,.sc-dow,.sheet-privacy,.sheet-base small,.sheet-count,.related,.tools-note,.st-del,.st-add,.sl-act,.use,.toc,.doc>section:not(.sheet):not(#judge),.meta-bar,noscript{display:none!important}
@@ -474,6 +489,10 @@ textarea.in{resize:vertical;display:block;overflow:hidden}
   .doc h2,.sheet h3{font-size:11pt;margin:10pt 0 3pt;break-after:avoid}
   .sheet{border-top:none;margin-top:6pt}.sheet>h2{display:none}
   .sheet-base{font-size:10pt}
+  .sheet-printed:not(:empty){display:block;text-align:right;font-size:8.5pt;margin:-12pt 0 0}
+  .sheet-who{margin-top:6pt;gap:2pt 10mm}.sheet-who label{font-size:10pt}
+  .sheet-who .in{width:52mm}.sheet-who .in+.pv{min-width:52mm;font-weight:400;font-size:10pt}
+  .pv-filled .st-row.is-blank,.pv-filled .page-head .lead,.pv-filled #judge,.pv-filled .sheet-intro{display:none!important}
   .sc,.sf-row,.st-row,.jt tr{break-inside:avoid}
   .sc{display:grid;grid-template-columns:minmax(0,1fr) 78mm;gap:0 5mm;padding:4pt 0;grid-template-rows:auto auto auto 1fr}
   .sc-main{font-size:9.5pt;min-height:0;padding:0;gap:6pt}
@@ -488,6 +507,7 @@ textarea.in{resize:vertical;display:block;overflow:hidden}
   .in{border:none;border-bottom:1px solid var(--field);border-radius:0;min-height:15pt;padding:1pt 0;font-size:9pt!important;background:none}
   .in::-webkit-datetime-edit,.in::-webkit-calendar-picker-indicator{opacity:0}
   textarea.in{resize:none}
+  .st-df{font-size:7.5pt;line-height:1.4}
   .sc-src{font-size:7.5pt}
   .sc-file{font-size:8pt;line-height:1.45;padding-left:17pt;margin:1pt 0}.sc-file div{grid-template-columns:22mm minmax(0,1fr)}
   .sheet-intro{font-size:8.5pt;margin:2pt 0 6pt}

@@ -169,6 +169,67 @@ const tests = {
     assert.equal(await li.locator('[data-f="d"]').inputValue(), '2026-09-30');
     assert.match(await li.textContent(), /1日の違い/);
   },
+  '渡す紙: 施設・作成した人・印刷した日・進み具合が載り、使い方の文と助言は載らない。空の書式は、手で書く紙として全部載る': async (ctx) => {
+    const page = await open(ctx, () => { const D = Date; const t = new D('2026-12-23T10:00:00+09:00').getTime(); window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return t; } }; });
+    const go = async () => { await page.goto(base + '/medops/templates/leaving-handover/'); await page.waitForSelector('#sheet.is-ready'); };
+    const print = async () => { await page.emulateMedia({ media: 'print' }); await page.evaluate(() => window.dispatchEvent(new Event('beforeprint'))); };
+    const seen = (s) => page.locator(s).first().isVisible();
+    await go(); await print();
+    for (const s of ['.page-head .lead', '#judge', '[data-table="jobs"] .st-row']) assert.ok(await seen(s), `空の紙に ${s} がない`);
+    assert.equal(await page.textContent('[data-printed]'), '');
+    await page.emulateMedia({ media: 'screen' }); await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await page.fill('[data-field="_org"]', '架空まち整形外科'); await page.fill('[data-field="_by"]', '事務長 甲野'); await page.fill('[data-base]', '2027-01-31');
+    await page.locator('.sc [data-f="c"]').first().check(); await page.locator('.sc [data-f="n"]').first().check();
+    await page.locator('[data-table="jobs"] [data-c="job"]').first().fill('レセプトの点検'); await wait(page);
+    await page.reload(); await page.waitForSelector('#sheet.is-ready'); await print();
+    assert.match(await page.textContent('[data-printed]'), /^2026\/12\/2\d\(.\) 印刷　1 \/ 18 済み\(該当なし 1\)$/);
+    assert.ok(await seen('[data-printed]'));
+    assert.deepEqual(await page.locator('.sheet-who .pv').allTextContents(), ['架空まち整形外科', '事務長 甲野']);
+    assert.equal(await page.locator('.sheet-base .pv').first().textContent(), '2027/1/31(日)');
+    for (const s of ['.page-head .lead', '#judge', '.sheet-intro', '.sheet-out', '.sheet-old']) assert.ok(!(await seen(s)), `渡す紙に ${s} が載っている`);
+    assert.equal(await page.locator('[data-table="jobs"] .st-row').evaluateAll((rows) => rows.filter((r) => r.offsetHeight > 0).length), 1, '空の行が紙に残る');
+  },
+  '退職: 最終出勤日を直すと、返却物の期限はその日、届出の期限は退職日からのまま': async (ctx) => {
+    const page = await open(ctx);
+    await page.goto(base + '/medops/templates/leaving-handover/'); await page.waitForSelector('#sheet.is-ready');
+    const due = (k) => page.locator(`.sc[data-k="${k}"] [data-f="d"]`).inputValue();
+    await page.fill('[data-base]', '2027-01-31');
+    assert.equal(await page.inputValue('[data-end]'), '2027-01-31'); assert.equal(await due('return'), '2027-01-31');
+    await page.fill('[data-end]', '2027-01-22');
+    assert.equal(await due('return'), '2027-01-22'); assert.equal(await due('shaho'), '2027-02-05');
+    assert.equal(await page.textContent('[data-end-odd]'), '', '有給休暇のぶん離れているのは普通なので、知らせない');
+    await page.fill('[data-end]', '2027-02-10');
+    assert.match(await page.textContent('[data-end-odd]'), /退職日より後/);
+  },
+  '狭い画面: 項目は1行にまとまり、押すと書く欄が開く。書いた期限・担当・メモがその1行に出る': async (ctx) => {
+    const page = await open(ctx); await page.setViewportSize({ width: 390, height: 844 });
+    const li = page.locator('.sc[data-k="hokenjo"]'); const more = li.locator('[data-more]');
+    await page.fill('[data-base]', '2027-03-31');
+    assert.equal(await li.locator('[data-f="o"]').isVisible(), false);
+    assert.equal(await li.locator('[data-sum]').textContent(), '期限 2027/4/10(土)');
+    const box = await more.boundingBox(); assert.ok(box.height >= 44, `押す所の高さ ${box.height}`);
+    await more.click();
+    assert.equal(await more.getAttribute('aria-expanded'), 'true');
+    await li.locator('[data-f="o"]').fill('事務長'); await li.locator('[data-f="m"]').fill('4/2に窓口へ'); await wait(page);
+    await more.click();
+    assert.equal(await li.locator('[data-f="m"]').isVisible(), false);
+    assert.equal(await li.locator('[data-sum]').textContent(), '期限 2027/4/10(土) / 担当 事務長 / 4/2に窓口へ');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    assert.equal(await li.locator('[data-f="m"]').isVisible(), true); assert.equal(await more.isVisible(), false);
+    /* 狭い画面のまま刷っても、書いた欄は紙に出る */
+    await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ media: 'print' }); await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    assert.deepEqual(await li.locator('.pv').allTextContents(), ['2027/4/10(土)', '事務長', '4/2に窓口へ']);
+    assert.ok(await li.locator('.pv').last().isVisible());
+  },
+  '月次の数字: 前月・前年同月との差を出し、読めない欄には出さない': async (ctx) => {
+    const page = await open(ctx);
+    await page.goto(base + '/medops/templates/monthly-management/'); await page.waitForSelector('#sheet.is-ready');
+    const row = page.locator('[data-table="nums"] .st-row').nth(5); const df = (k) => row.locator(`[data-df="${k}"]`).textContent();
+    await row.locator('[data-c="prev"]').fill('18,400'); await row.locator('[data-c="now"]').fill('17,600');
+    assert.equal(await df('prev'), '今月は -800 (-4.3%)'); assert.equal(await df('last'), '');
+    await row.locator('[data-c="last"]').fill('16,900'); assert.equal(await df('last'), '今月は +700 (+4.1%)');
+    await row.locator('[data-c="now"]').fill('速報 17,600'); assert.equal(await df('prev'), '');
+  },
 };
 
 (async () => {

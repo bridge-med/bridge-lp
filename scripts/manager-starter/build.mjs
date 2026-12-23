@@ -15,11 +15,11 @@ import { CATEGORIES } from '../../manager-starter/data/categories.mjs';
 import { publishedTemplates, packTemplates, getTemplate } from '../../manager-starter/data/templates.mjs';
 import { publishedArticles } from '../../manager-starter/data/articles.mjs';
 import { PRODUCT, DECISIONS, TOKUSHOHO, COMPAT } from '../../manager-starter/data/product.mjs';
-import { DIAG } from '../../manager-starter/data/diagnosis.mjs';
+import { DIAG, ALL_DONE } from '../../manager-starter/data/diagnosis.mjs';
 import { publishedProfessions } from '../../manager-starter/data/professions.mjs';
 import { PHASES, ITEMS, LAW_NOTES } from '../../manager-starter/data/ninety.mjs';
 import {
-  esc, page, breadcrumbs, breadcrumbLd, tplCard, artCard, contentHtml,
+  esc, page, breadcrumbs, breadcrumbLd, tplCard, artCard, contentHtml, paperHtml, paperPageCss,
   formatLabel, typeFormats, filterFormats, hasCopy, profLabel, expLabel, catName, catShort, dateJp,
 } from './html.mjs';
 
@@ -138,7 +138,7 @@ const REFUND_A = PRODUCT.refundable === false
     ['会議で決まらない', '会議改善チェックリスト', 'templates/meeting-improvement-checklist/index.html'],
     ['仕事を任せられない', '業務書き出しシート(15分版)', 'templates/team-task-writeout/index.html'],
     ['数字の見方が分からない', '管理職が最初に見る数字', 'articles/first-numbers/index.html'],
-    ['打診を受けた、これから就任する', '就任前に確認したい10項目', 'templates/pre-promotion-checklist/index.html'],
+    ['これから就任する', '就任前に確認したい10項目', 'templates/pre-promotion-checklist/index.html'],
     ['就任して1週間以内', '最初の7日チェックリスト', 'templates/first-7days-checklist/index.html'],
   ];
   const body = `
@@ -336,7 +336,7 @@ ${breadcrumbs(root, [['最初の90日', null]])}
 {
   const root = '../';
   /* 結果からおすすめする資料のカードを事前に描画しておく(JSが結果画面で流用) */
-  const recTplIds = [...new Set(DIAG.results.flatMap((r) => r.recommendedTemplateIds || []))];
+  const recTplIds = [...new Set([...DIAG.questions.map((q) => q.tpl), ...ALL_DONE.tpl])];
   const recArtIds = [...new Set(DIAG.results.flatMap((r) => r.recommendedArticleIds || []))];
   const recHtml = recTplIds.map((id) => {
     const t = tplById(id);
@@ -356,7 +356,7 @@ ${breadcrumbs(root, [[DIAG.title, null]])}
 <div class="wrap" style="padding-bottom:50px">
   <div id="diagApp" data-root="${root}"${packAvailable ? ` data-pack-label="管理の型をまとめて整えるなら: スターターパック${PREP}"` : ''}>
     <div class="diag-box" style="text-align:center">
-      <p style="font-size:13.5px;color:var(--ink-2);line-height:2;margin-bottom:6px">質問は12問、選択肢は「できている/一部できている/まだできていない」の3つです。正直に選ぶほど、結果が使いものになります。</p>
+      <p style="font-size:13.5px;color:var(--ink-2);line-height:2;margin-bottom:6px">質問は12問、選択肢は「できている/一部できている/まだできていない」の3つです。「まだ」と「一部」の答えから、今週やることを3つまで出します。</p>
       <button class="btn primary" id="diagStart" style="margin-top:12px">チェックを始める(約3分)</button>
     </div>
     <p class="diag-note">${esc(DIAG.notice)}</p>
@@ -453,7 +453,7 @@ for (const t of tpls) {
   const path = `templates/${t.slug}/index.html`;
   const body = `
 ${breadcrumbs(root, [['テンプレート', 'templates/index.html'], [t.shortTitle || t.title, null]])}
-<div class="wrap page-head" style="border-bottom:none;padding-bottom:0">
+<div class="wrap page-head tpl-head" style="border-bottom:none;padding-bottom:0">
   <p><span class="badge free">無料</span> <span class="badge cat">${esc(catName(t.categoryId))}</span></p>
   <h1>${esc(t.title)}</h1>
   <p class="lead">${esc(t.summary)}</p>
@@ -463,10 +463,11 @@ ${breadcrumbs(root, [['テンプレート', 'templates/index.html'], [t.shortTit
     <span>更新 <b>${dateJp(t.updatedAt)}</b></span>
   </div>
 </div>
-<div class="wrap detail">
+<div class="wrap detail${t.content && t.content.sheet ? ' has-paper' : ''}">
   <div class="prose">
     <p>${esc(t.description)}</p>
-    ${t.content && t.content.groups ? `<p class="tpl-act"><button class="btn ghost small" data-copy-target="tpl-body-${t.id}">この内容をテキストでコピー</button><button class="btn ghost small" data-print>印刷する</button><span>印は印刷して付けます。コピーはWordやメモに貼り付けて編集できます</span></p>` : ''}
+    ${t.content && t.content.groups ? `<p class="tpl-act"><button class="btn ghost small" data-copy-target="tpl-body-${t.id}">この内容をテキストでコピー</button><button class="btn ghost small" data-print>印刷する</button><span>コピーはWordやメールに貼って編集できます</span></p>` : ''}
+    ${paperHtml(t)}
     ${contentHtml(t)}
   </div>
   <aside class="detail-side" aria-label="資料情報">
@@ -495,6 +496,7 @@ ${relatedSection(root, (t.relatedTemplateIds || []).filter((id) => id !== t.id),
     description: t.summary + ' 無料で使えます。',
     pageId: 'templates',
     event: E.FREE_TPL_VIEW,
+    head: paperPageCss(t),
     body,
     ld: [{
       '@context': 'https://schema.org', '@type': 'CreativeWork',

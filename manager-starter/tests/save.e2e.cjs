@@ -2,6 +2,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const assert = require('node:assert/strict');
 const pw = require('playwright');
 
@@ -151,6 +152,53 @@ const tests = {
     await other.click('#dClear');
     await page.waitForFunction(() => !document.querySelector('#dAsk').value);
     assert.equal(await page.isVisible('#dUndo'), false);
+  },
+  '無料テンプレートは、どれも書き込む欄のある A4 1枚で刷れる': async (ctx) => {
+    const { publishedTemplates } = await import(pathToFileURL(path.join(ROOT, 'manager-starter/data/templates.mjs')).href);
+    const page = await ctx.newPage();
+    await page.route((u) => !u.href.startsWith(base), (r) => r.abort());
+    await page.emulateMedia({ media: 'print' });
+    const MM = 96 / 25.4;
+    for (const t of publishedTemplates()) {
+      const land = !!t.content.sheet?.land;
+      await page.setViewportSize({ width: Math.floor((land ? 273 : 186) * MM), height: 900 });
+      await page.goto(`${base}/manager-starter/templates/${t.slug}/`);
+      const r = await page.evaluate(() => {
+        const p = document.querySelector('.paper');
+        const seen = (el) => !!el && el.getClientRects().length > 0;
+        const blanks = p && [...p.querySelectorAll('td:empty,i')].filter((e) => e.getBoundingClientRect().height > 20).length;
+        return { h: p && p.getBoundingClientRect().height, wide: p && p.scrollWidth > p.clientWidth + 1, blanks, body: seen(document.querySelector('.prose .cl')), head: seen(document.querySelector('.mo-header')) };
+      });
+      assert.ok(r.h > 0, `${t.slug}: 紙が出ない`);
+      assert.ok(r.h <= ((land ? 186 : 273) - 4) * MM, `${t.slug}: 1枚に収まらない(${Math.round(r.h / MM)}mm)`);
+      assert.equal(r.wide, false, `${t.slug}: 横にはみ出す`);
+      assert.ok(r.blanks >= 2, `${t.slug}: 書き込む欄が無い`);
+      assert.deepEqual([r.body, r.head], [false, false], `${t.slug}: 画面の説明が紙に出る`);
+    }
+  },
+  '上司や相手の目に触れる紙に、本人向けの助言を刷らない': async (ctx) => {
+    const page = await ctx.newPage();
+    await page.route((u) => !u.href.startsWith(base), (r) => r.abort());
+    for (const [slug, re] of [['boss-report-format', /安心材料|立派な相談|ゼロ報告|逆に組み立てる/], ['first-oneonone-questions', /本音|答えにくそう|約束しない|離れて聞いて/]]) {
+      await page.goto(`${base}/manager-starter/templates/${slug}/`);
+      assert.doesNotMatch(await page.textContent('.paper'), re, slug);
+    }
+  },
+  '文例はそのまま貼れる形、表の見出しはExcelの列に分かれる形でコピーされる': async (ctx) => {
+    await ctx.addInitScript(() => { window.__c = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__c.push(t); } } }); });
+    const page = await ctx.newPage();
+    await page.route((u) => !u.href.startsWith(base), (r) => r.abort());
+    await page.goto(`${base}/manager-starter/templates/boss-report-format/`);
+    await page.getByRole('button', { name: '文例をコピー' }).click();
+    await page.getByRole('button', { name: 'この内容をテキストでコピー' }).first().click();
+    const [sample, all] = await page.evaluate(() => window.__c);
+    assert.match(sample, /^【状況】[^\n]+\n【課題】[^\n]+\n【対応】[^\n]+\n【相談】[^\n]+$/);
+    assert.doesNotMatch(all, /□/);
+    await page.goto(`${base}/manager-starter/templates/team-issue-sheet/`);
+    await page.getByRole('button', { name: /表の見出しをコピー/ }).click();
+    const cols = (await page.evaluate(() => window.__c[0])).split('\n');
+    assert.deepEqual(cols[0].split('\t'), ['課題', '影響', '次の一手', '担当', '期限', '状態']);
+    assert.equal(cols[1].split('\t').length, 6);
   },
 };
 

@@ -50,6 +50,10 @@
     return y + (+p[1]) + '/' + (+p[2]) + '(' + w + ')';
   }
 
+  /** 紙に残す期間。年を付ける: 2026/11/23(月)〜12/22(火) */
+  function period(from, to) { return from.slice(0, 4) + '/' + label(from) + '〜' + label(to, from); }
+  function on(it, today) { return label(itemDate(it), today); }
+
   function itemDate(it) { return isDate(it.date) ? it.date : localDate(it.createdAt); }
   function doneDate(it) { return it.done && it.doneAt ? localDate(it.doneAt) : ''; }
   function logs(it) { return Array.isArray(it.log) ? it.log.filter(function (l) { return l && isDate(l.date); }) : []; }
@@ -166,7 +170,13 @@
       var moved = g.spread.some(function (s) { return shown[s.facility.id] && inRange(s.date); });
       return moved || (shown[g.item.facilityId] && inRange(itemDate(g.item)));
     });
-    return { from: from, to: to, today: today, facilities: facs, totals: totals, sections: sections, good: good };
+    // 期限切れは、どの拠点のものも最初に出す(古い順)
+    var overdue = [];
+    sections.forEach(function (s) {
+      s.open.forEach(function (it) { if (isOverdue(it, today)) overdue.push({ item: it, facility: s.facility }); });
+    });
+    overdue.sort(function (a, b) { return a.item.due < b.item.due ? -1 : a.item.due > b.item.due ? 1 : 0; });
+    return { from: from, to: to, today: today, facilities: facs, totals: totals, sections: sections, overdue: overdue, good: good };
   }
 
   function goodPractices(data) {
@@ -194,10 +204,18 @@
       '(' + parts.join('・') + ')' + (last && !it.done ? ' 経過: ' + last.text : '');
   }
 
+  /** 期限切れの一覧の1行。何日過ぎたかを書く */
+  function overdueLine(o, today) {
+    var it = o.item, last = logs(it).slice(-1)[0];
+    return (it.priority === 'high' ? '【優先】' : '') + o.facility.name + ': ' + it.text + '(' + (OWNERS[it.owner] || OWNERS.site) + (it.who ? ' ' + it.who : '') +
+      '・期限 ' + label(it.due, today) + '、' + daysBetween(it.due, today) + '日過ぎ)' + (last ? ' 経過: ' + last.text : '');
+  }
+
   function reportText(r, opt) {
     var t = r.totals, L = [];
     if (opt.sample) L.push('※架空の見本データで作成');
-    L.push('巡回報告 ' + label(r.from, r.today) + '〜' + label(r.to, r.today));
+    L.push('巡回報告 ' + period(r.from, r.to));
+    L.push('作成 ' + r.today.slice(0, 4) + '/' + label(r.today) + (opt.by ? ' ' + opt.by : ''));
     L.push('対象: ' + r.facilities.map(function (f) { return f.name; }).join('、'));
     L.push('');
     L.push('■ 要点');
@@ -205,6 +223,11 @@
     L.push((r.to < r.today ? '期間末に未完了の宿題 ' : '未完了の宿題 ') + t.open + '件(' + (t.doneLater ? 'その後完了 ' + t.doneLater + '件、' : '') +
       '期限切れ ' + t.overdue + '件、7日以内に期限 ' + t.soon + '件) ※' + label(r.today, r.today) + '時点');
     if (opt.note && opt.note.trim()) { L.push(''); L.push('■ 所見・相談'); L.push(opt.note.trim()); }
+    if (r.overdue.length) {
+      L.push('');
+      L.push('■ 期限切れの宿題');
+      r.overdue.forEach(function (o) { L.push('・' + overdueLine(o, r.today)); });
+    }
     if (r.sections.length > 1) {
       L.push('');
       L.push('■ 拠点の比較');
@@ -217,10 +240,10 @@
     r.sections.forEach(function (s) {
       L.push('');
       L.push('■ ' + s.facility.name + (s.visits.length ? '(記録日 ' + s.visits.map(function (d) { return label(d, r.today); }).join('、') + ')' : '(この期間に書いた記録はなし)'));
-      if (s.decisions.length) { L.push('決めたこと'); s.decisions.forEach(function (it) { L.push('・' + it.text); }); }
-      if (s.done.length) { L.push('完了'); s.done.forEach(function (it) { L.push('・' + it.text); }); }
+      if (s.decisions.length) { L.push('決めたこと'); s.decisions.forEach(function (it) { L.push('・' + it.text + '(' + on(it, r.today) + ')'); }); }
+      if (s.done.length) { L.push('完了'); s.done.forEach(function (it) { L.push('・' + it.text + '(' + label(doneDate(it), r.today) + ')'); }); }
       if (s.open.length) { L.push(r.to < r.today ? '期間末に未完了' : '未完了'); s.open.forEach(function (it) { L.push('・' + taskLine(it, r.today)); }); }
-      if (s.notes.length) { L.push('気づき'); s.notes.forEach(function (it) { L.push('・' + it.text); }); }
+      if (s.notes.length) { L.push('気づき'); s.notes.forEach(function (it) { L.push('・' + it.text + '(' + on(it, r.today) + ')'); }); }
     });
     if (r.good.length) {
       L.push('');
@@ -352,7 +375,7 @@
     itemDate: itemDate, doneDate: doneDate, logs: logs, isOpen: isOpen, isOverdue: isOverdue,
     isDueSoon: isDueSoon, isStale: isStale, lastMoved: lastMoved, sortTasks: sortTasks,
     followUps: followUps, visitDates: visitDates, briefing: briefing, report: report,
-    goodPractices: goodPractices, taskLine: taskLine, reportText: reportText,
+    goodPractices: goodPractices, taskLine: taskLine, overdueLine: overdueLine, reportText: reportText, period: period,
     csvCell: csvCell, toCSV: toCSV, normalize: normalize, sampleData: sampleData
   };
 });

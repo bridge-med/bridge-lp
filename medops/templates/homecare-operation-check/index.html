@@ -89,6 +89,8 @@
 <section class="sheet" id="sheet" aria-labelledby="sheet-h">
   <h2 id="sheet-h">記入する</h2>
   
+  <p class="sheet-printed" data-printed></p>
+  <div class="sheet-who"><label><span>施設・部門</span><input type="text" class="in" data-field="_org" autocomplete="off"></label><label><span>作成した人</span><input type="text" class="in" data-field="_by" autocomplete="off"></label></div>
   <div class="sheet-bar">
     <label class="sheet-base"><span>点検した日</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付と曜日が入ります。祝日は判定していません。期限の日が土日祝のときの扱いは窓口に確かめてください。</small></label>
     
@@ -112,6 +114,7 @@
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 事務長</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 患者に渡している番号へ実際にかけ、何回目で誰が出るかを確かめる"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 患者に渡している番号へ実際にかけ、何回目で誰が出るかを確かめる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 患者に渡している番号へ実際にかけ、何回目で誰が出るかを確かめる" autocomplete="off"></label>
@@ -124,6 +127,7 @@
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 院長</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 当番が出られないときの2人目が、当番表に書いてある"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 当番が出られないときの2人目が、当番表に書いてある"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 当番が出られないときの2人目が、当番表に書いてある" autocomplete="off"></label>
@@ -136,6 +140,7 @@
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 看護</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 当番が、カルテを開けなくても患者の住所・主な病名・連絡先・方針を見られる"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 当番が、カルテを開けなくても患者の住所・主な病名・連絡先・方針を見られる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 当番が、カルテを開けなくても患者の住所・主な病名・連絡先・方針を見られる" autocomplete="off"></label>
@@ -148,6 +153,7 @@
         <p class="sc-meta"><b>1週間以内(目安)</b><span>担当の目安 院長</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 自宅で亡くなったときの連絡の順番と、診断書を書く医師が決まっている"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 自宅で亡くなったときの連絡の順番と、診断書を書く医師が決まっている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 自宅で亡くなったときの連絡の順番と、診断書を書く医師が決まっている" autocomplete="off"></label>
@@ -165,6 +171,7 @@
         <p class="sc-meta"><b>1週間以内(目安)</b><span>担当の目安 医師、看護</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 急変したときの希望(入院するか、どこへ、誰に連絡するか)が、更新日付きで書いてある"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 急変したときの希望(入院するか、どこへ、誰に連絡するか)が、更新日付きで書いてある"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 急変したときの希望(入院するか、どこへ、誰に連絡するか)が、更新日付きで書いてある" autocomplete="off"></label>
@@ -177,6 +184,7 @@
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 医事</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 同意書・計画書の医師名と日付が、いまの担当と合っている"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 同意書・計画書の医師名と日付が、いまの担当と合っている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 同意書・計画書の医師名と日付が、いまの担当と合っている" autocomplete="off"></label>
@@ -189,6 +197,7 @@
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 相談員</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 訪問看護・薬局・ケアマネジャーの連絡先と、連絡の手段が最新"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 訪問看護・薬局・ケアマネジャーの連絡先と、連絡の手段が最新"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 訪問看護・薬局・ケアマネジャーの連絡先と、連絡の手段が最新" autocomplete="off"></label>
@@ -201,6 +210,7 @@
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 医事</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 訪問した日・時間・同じ建物の人数が、請求の担当に抜けなく伝わる"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 訪問した日・時間・同じ建物の人数が、請求の担当に抜けなく伝わる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 訪問した日・時間・同じ建物の人数が、請求の担当に抜けなく伝わる" autocomplete="off"></label>
@@ -218,6 +228,7 @@
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 看護</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 訪問バッグの中身を一覧と照らし、期限の近い薬と材料を替える"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 訪問バッグの中身を一覧と照らし、期限の近い薬と材料を替える"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 訪問バッグの中身を一覧と照らし、期限の近い薬と材料を替える" autocomplete="off"></label>
@@ -230,6 +241,7 @@
         <p class="sc-meta"><b>点検の日</b><span>担当の目安 麻薬管理者</span></p>
         
         <p class="sc-note"><span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/328AC0000000014" target="_blank" rel="noopener noreferrer">麻薬及び向精神薬取締法 第33条第2項、第39条</a></span></p>
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 持ち出す麻薬の数と、戻した数が記録で合う"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 持ち出す麻薬の数と、戻した数が記録で合う"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 持ち出す麻薬の数と、戻した数が記録で合う" autocomplete="off"></label>
@@ -242,6 +254,7 @@
         <p class="sc-meta"><b>1週間以内(目安)</b><span>担当の目安 看護</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 患者宅の人工呼吸器・在宅酸素・輸液ポンプの、業者の緊急連絡先と点検日が分かる"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 患者宅の人工呼吸器・在宅酸素・輸液ポンプの、業者の緊急連絡先と点検日が分かる"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 患者宅の人工呼吸器・在宅酸素・輸液ポンプの、業者の緊急連絡先と点検日が分かる" autocomplete="off"></label>
@@ -254,6 +267,7 @@
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 事務長</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 車検・保険・アルコールの確認・駐車の許可の期限と、担当が決まっている"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 車検・保険・アルコールの確認・駐車の許可の期限と、担当が決まっている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 車検・保険・アルコールの確認・駐車の許可の期限と、担当が決まっている" autocomplete="off"></label>
@@ -266,6 +280,7 @@
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 事務長</span></p>
         
         <p class="sc-note">患者情報の漏えいは、個人情報保護委員会への報告と本人への通知が要る場合があります。<span class="sc-src">根拠 <a href="https://laws.e-gov.go.jp/law/415AC0000000057" target="_blank" rel="noopener noreferrer">個人情報保護法 第26条</a></span></p>
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: タブレットと紙の書類の紛失に備え、画面の鍵、持ち出しの記録、なくしたときの連絡先が決まっている"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: タブレットと紙の書類の紛失に備え、画面の鍵、持ち出しの記録、なくしたときの連絡先が決まっている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: タブレットと紙の書類の紛失に備え、画面の鍵、持ち出しの記録、なくしたときの連絡先が決まっている" autocomplete="off"></label>
@@ -283,6 +298,7 @@
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 院長、看護</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 電気が止まると命に関わる患者の一覧と、確認に行く順番がある"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 電気が止まると命に関わる患者の一覧と、確認に行く順番がある"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 電気が止まると命に関わる患者の一覧と、確認に行く順番がある" autocomplete="off"></label>
@@ -295,6 +311,7 @@
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 事務長</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 電話がつながらないときの、職員と連携先の連絡方法を決めている"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 電話がつながらないときの、職員と連携先の連絡方法を決めている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 電話がつながらないときの、職員と連携先の連絡方法を決めている" autocomplete="off"></label>
@@ -307,6 +324,7 @@
         <p class="sc-meta"><b>1か月以内(目安)</b><span>担当の目安 事務長</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 患者一覧を紙でも持ち、更新日と置き場所を決めている"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 患者一覧を紙でも持ち、更新日と置き場所を決めている"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 患者一覧を紙でも持ち、更新日と置き場所を決めている" autocomplete="off"></label>

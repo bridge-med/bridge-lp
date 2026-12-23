@@ -90,6 +90,8 @@
 <section class="sheet" id="sheet" aria-labelledby="sheet-h">
   <h2 id="sheet-h">記入する</h2>
   
+  <p class="sheet-printed" data-printed></p>
+  <div class="sheet-who"><label><span>施設・部門</span><input type="text" class="in" data-field="_org" autocomplete="off"></label><label><span>作成した人</span><input type="text" class="in" data-field="_by" autocomplete="off"></label></div>
   <div class="sheet-bar">
     <label class="sheet-base"><span>始める日</span><input type="date" class="in" data-base><small>入れると、各行の期限に日付と曜日が入ります。祝日は判定していません。期限の日が土日祝のときの扱いは窓口に確かめてください。</small></label>
     
@@ -118,6 +120,7 @@
         <p class="sc-meta"><b>1週目</b><span>担当の目安 担当</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 題材を1つに絞ったか"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 題材を1つに絞ったか"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 題材を1つに絞ったか" autocomplete="off"></label>
@@ -130,6 +133,7 @@
         <p class="sc-meta"><b>1週目の終わり</b><span>担当の目安 担当</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 始める前の数を5日間、数えたか"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 始める前の数を5日間、数えたか"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 始める前の数を5日間、数えたか" autocomplete="off"></label>
@@ -142,6 +146,7 @@
         <p class="sc-meta"><b>2週目の終わり</b><span>担当の目安 担当</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 話だけでなく、実際の作業を見たか"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 話だけでなく、実際の作業を見たか"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 話だけでなく、実際の作業を見たか" autocomplete="off"></label>
@@ -154,6 +159,7 @@
         <p class="sc-meta"><b>3週目の初め</b><span>担当の目安 現場</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 1か所だけで試し、元に戻す方法を決めたか"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 1か所だけで試し、元に戻す方法を決めたか"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 1か所だけで試し、元に戻す方法を決めたか" autocomplete="off"></label>
@@ -166,6 +172,7 @@
         <p class="sc-meta"><b>4週目の終わり</b><span>担当の目安 担当</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 同じ数え方で5日間、数えたか"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 同じ数え方で5日間、数えたか"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 同じ数え方で5日間、数えたか" autocomplete="off"></label>
@@ -178,6 +185,7 @@
         <p class="sc-meta"><b>4週目の終わり</b><span>担当の目安 現場</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 続けるなら、手順を写真付きの1枚にして、使う場所に置いたか"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 続けるなら、手順を写真付きの1枚にして、使う場所に置いたか"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 続けるなら、手順を写真付きの1枚にして、使う場所に置いたか" autocomplete="off"></label>
@@ -190,6 +198,7 @@
         <p class="sc-meta"><b>3か月後</b><span>担当の目安 担当</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 3か月後に、まだ続いているかを見る日を決めたか"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 3か月後に、まだ続いているかを見る日を決めたか"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 3か月後に、まだ続いているかを見る日を決めたか" autocomplete="off"></label>

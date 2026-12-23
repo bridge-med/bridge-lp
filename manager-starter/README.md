@@ -56,6 +56,8 @@ scripts/manager-starter/
 3. `node scripts/check-site.mjs` で機械検査
 4. `ship` スキルに従って出荷
 
+- 無料テンプレートの「印刷する」は、`templates.mjs` の `content.sheet` から作る紙(A4 1枚、書き込む欄つき)だけを刷る。文は `groups` のものを使い、紙のために別の文を書かない。上司や相手の目に触れる紙に、本人向けの助言を刷らない
+- 現在地チェックの「今週やること」は、「まだ」「一部」と答えた問いの `act` からだけ選ぶ(`diagnosis.mjs` の `resultOf`)
 - 価格変更: `site.mjs` の `pricing` だけ
 - パックの販売の切り替え: `product.mjs` の `purchaseUrl` に note の販売記事の URL を入れる(1か所)。空の間は「決済準備中」の表示のまま
 - 経営者の判断待ちの事項(使える範囲・配り方・特定商取引法に基づく表記の置き場所・実機で確かめた環境): `product.mjs` の `DECISIONS`。既定の値では公開の文は変わらない。特商法の置き場所が決まるまで、販売には切り替えられない(build が止まる)

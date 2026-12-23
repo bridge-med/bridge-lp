@@ -82,6 +82,8 @@
 <section class="sheet" id="sheet" aria-labelledby="sheet-h">
   <h2 id="sheet-h">記入する</h2>
   <p class="sheet-intro">まず20個、思いつくままに書き出します。職種ごとに書くと、誰の仕事でもないものが見えてきます。</p>
+  <p class="sheet-printed" data-printed></p>
+  <div class="sheet-who"><label><span>施設・部門</span><input type="text" class="in" data-field="_org" autocomplete="off"></label><label><span>作成した人</span><input type="text" class="in" data-field="_by" autocomplete="off"></label></div>
   <div class="sheet-bar">
     
     
@@ -123,6 +125,7 @@
         <p class="sc-meta"><span>担当の目安 責任者</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 2人目がいない業務から、手順書か2人目を決めた"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 2人目がいない業務から、手順書か2人目を決めた"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 2人目がいない業務から、手順書か2人目を決めた" autocomplete="off"></label>
@@ -135,6 +138,7 @@
         <p class="sc-meta"><span>担当の目安 責任者</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 移す業務を1〜2個に絞り、移す日を決めた"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 移す業務を1〜2個に絞り、移す日を決めた"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 移す業務を1〜2個に絞り、移す日を決めた" autocomplete="off"></label>
@@ -147,6 +151,7 @@
         <p class="sc-meta"><span>担当の目安 責任者</span></p>
         
         
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: 1か月後に、回っているか確かめる日を決めた"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: 1か月後に、回っているか確かめる日を決めた"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: 1か月後に、回っているか確かめる日を決めた" autocomplete="off"></label>

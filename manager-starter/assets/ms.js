@@ -111,7 +111,7 @@
       g.querySelectorAll('.cl li').forEach((li) => {
         const note = li.querySelector('.note');
         const main = li.textContent.replace(note ? note.textContent : '', '').trim();
-        text += '□ ' + main + (note ? '(' + note.textContent.trim() + ')' : '') + '\n';
+        text += (g.dataset.mark ?? '□ ') + main + (note ? '(' + note.textContent.trim() + ')' : '') + '\n';
       });
       text += '\n';
     });
@@ -130,6 +130,21 @@
       } catch (e) {
         btn.textContent = 'コピーできませんでした(手動で選択してください)';
       }
+    });
+  });
+
+  /* 表の見出し・文例だけのコピー(数えない) */
+  document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+    const label = btn.textContent;
+    btn.setAttribute('aria-live', 'polite');
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById(btn.dataset.copyText).textContent);
+        btn.textContent = 'コピーしました';
+      } catch (e) {
+        btn.textContent = 'コピーできませんでした(手動で選択してください)';
+      }
+      setTimeout(() => { btn.textContent = label; }, 1800);
     });
   });
 
@@ -256,7 +271,7 @@
      端末内で完結。保存も送信もしない。 ---- */
   const diagRoot = document.getElementById('diagApp');
   if (diagRoot) {
-    import('../data/diagnosis.mjs').then(({ DIAG }) => {
+    import('../data/diagnosis.mjs').then(({ DIAG, resultOf }) => {
       const answers = new Array(DIAG.questions.length).fill(null);
       let idx = 0;
       let started = false;
@@ -297,23 +312,16 @@
 
       const renderResult = () => {
         track('diagnosis_complete', {});
-        /* 領域ごとの得点(各領域 満点6) */
-        const scores = DIAG.areas.map((a) => {
-          const qs = DIAG.questions.map((q, i) => ({ q, i })).filter((x) => x.q.area === a.id);
-          const got = qs.reduce((s, x) => s + (answers[x.i] || 0), 0);
-          return { area: a, got, max: qs.length * 2 };
-        });
-        const lowest = scores.reduce((min, s) => (s.got < min.got ? s : min), scores[0]);
-        const highest = scores.reduce((max, s) => (s.got > max.got ? s : max), scores[0]);
-        const result = DIAG.results.find((r) => r.areaId === lowest.area.id) || DIAG.results[0];
-        track('diagnosis_result_view', { area: lowest.area.id });
+        const result = resultOf(answers);
+        const { scores } = result;
+        track('diagnosis_result_view', { area: result.lowest || 'none' });
 
         const root = diagRoot.dataset.root || '../';
-        const recTpl = (result.recommendedTemplateIds || []).map((id) => {
+        const recTpl = result.tpl.map((id) => {
           const el = document.querySelector('#diagRec [data-tpl="' + id + '"]');
           return el ? el.outerHTML : '';
         }).join('');
-        const recArt = (result.recommendedArticleIds || []).map((id) => {
+        const recArt = result.articles.map((id) => {
           const el = document.querySelector('#diagRec [data-art="' + id + '"]');
           return el ? el.outerHTML : '';
         }).join('');
@@ -325,13 +333,13 @@
           '<p style="font-size:13.5px;line-height:2;color:var(--ink-2)">' + esc(result.description) + '</p>' +
           '<div class="diag-scores" aria-label="領域ごとの結果">' +
           scores.map((s) =>
-            '<div class="diag-score' + (s.area.id === lowest.area.id ? ' low' : '') + '">' +
-            '<span>' + esc(s.area.name) + (s.area.id === lowest.area.id ? '(いまここ)' : s.area.id === highest.area.id && highest.got > lowest.got ? '(強み)' : '') + '</span>' +
+            '<div class="diag-score' + (s.area.id === result.lowest ? ' low' : '') + '">' +
+            '<span>' + esc(s.area.name) + (s.area.id === result.lowest ? '(いまここ)' : '') + '</span>' +
             '<div class="bar"><span style="width:' + Math.round((s.got / s.max) * 100) + '%"></span></div>' +
             '<span class="v">' + s.got + '/' + s.max + '</span></div>').join('') +
           '</div>' +
-          '<div class="diag-week"><div class="h">今週やること(3つだけ)</div><ol>' +
-          result.thisWeek.map((w) => '<li>' + esc(w) + '</li>').join('') + '</ol></div>' +
+          '<div class="diag-week"><div class="h">今週やること</div><ol>' +
+          result.week.map((w) => '<li>' + esc(w) + '</li>').join('') + '</ol></div>' +
           '<p style="font-size:12px;color:var(--ink-3);line-height:1.9">結果は目安です。どの段階でも、他の領域の道具を先に使って構いません。' + esc(DIAG.notice) + '</p>' +
           '<div style="margin:18px 0"><button class="diag-restart" id="diagRestart">最初からやり直す</button></div>' +
           '<div class="related" style="border-top:1px solid var(--line-soft)"><div class="h">この結果におすすめの資料</div><div class="grid c2">' + recTpl + recArt + '</div></div>' +

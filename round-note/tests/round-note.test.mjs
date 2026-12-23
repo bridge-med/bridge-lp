@@ -122,6 +122,15 @@ test('報告は期間と拠点で絞り、展開状況を載せる', () => {
   assert.match(text, /^※架空の見本データで作成/);
   assert.match(text, /■ 所見・相談\n人員の相談/);
   assert.match(text, /展開: 見本クリニックA 実施中、見本訪問看護C 検討中/);
+  // 紙に残る報告: 期間に年が付き、作成日と作成した人、期限切れが拠点の明細より先に出る
+  assert.match(text, /^巡回報告 2026\/11\/23\(月\)〜12\/22\(火\)$/m);
+  const by = RN.reportText(all, { by: '架空 花子' });
+  assert.match(by, /^作成 2026\/12\/22\(火\) 架空 花子$/m);
+  assert.equal(all.overdue.length, all.totals.overdue);
+  assert.ok(by.indexOf('■ 期限切れの宿題') > 0 && by.indexOf('■ 期限切れの宿題') < by.indexOf('■ 見本クリニックA'));
+  assert.match(by, /■ 期限切れの宿題\n・(【優先】)?見本クリニックA: .+・期限 12\/\d+\(.\)、\d+日過ぎ\)/);
+  // 年をまたぐ期間は、終わりにも年が付く
+  assert.equal(RN.period('2026-12-05', '2027-01-04'), '2026/12/5(土)〜2027/1/4(月)');
   const one = RN.report(data, { from: '2026-12-20', to: TODAY, today: TODAY, facilityIds: ['s_f3'], notes: false });
   assert.equal(one.facilities.length, 1);
   assert.equal(one.sections[0].decisions.length, 0);
@@ -227,6 +236,19 @@ test('控えに戻す前に、日時と消える件数が分かる', () => {
   s.addItem({ facilityId: f.id, text: '新しい' });
   const b = s.beforeInfo();
   assert.deepEqual([b.facilities, b.items, b.lost, b.at], [1, 3, 1, NOW().toISOString()]);
+});
+
+test('作成した人の名前は別のキーに残り、完全に削除すると消える', () => {
+  const st = memory();
+  const store = createStore(st, NOW);
+  assert.equal(store.setReportBy('架空 花子'), true);
+  assert.equal(createStore(st, NOW).reportBy(), '架空 花子');
+  assert.equal(st.getItem('round-note:v1'), null);
+  store.startSample();
+  assert.equal(store.reportBy(), '');
+  store.endSample();
+  assert.equal(store.purgeAll(), true);
+  assert.equal(createStore(st, NOW).reportBy(), '');
 });
 
 test('完全に削除すると控えも退避も残らない', () => {

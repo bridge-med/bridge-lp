@@ -71,8 +71,25 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
     await page.reload();
     await page.goto(page.url().split('#')[0] + '#/report');
     assert.equal(await page.inputValue('[data-report="comment"]'), '相談がある');
-    assert.deepEqual(errors, []);
     console.log('ok: save failure keeps input and shows no success');
+
+    // 報告は、作成した人・作成日・期限切れが最初に出て、名前は次に開いたときも残る
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('round-note:v1'));
+      d.facilities.push({ id: 'f_2', name: '二つ目', leader: '', kind: 'クリニック', createdAt: '2020-01-01T00:00:00.000Z' });
+      d.items.push({ id: 'i_x', facilityId: 'f_2', type: 'task', text: '点検表を出す', owner: 'site', due: '2020-01-10', done: false, createdAt: '2020-01-01T00:00:00.000Z', date: '2020-01-01' });
+      localStorage.setItem('round-note:v1', JSON.stringify(d));
+    });
+    await page.reload();
+    await page.fill('[data-report="by"]', '架空 花子');
+    await page.reload();
+    assert.equal(await page.inputValue('[data-report="by"]'), '架空 花子');
+    const doc = (await page.innerText('#doc')).replace(/\u200b/g, ''); // 折り返しの目印は読まない
+    assert.match(doc, /作成 20\d\d\/\d+\/\d+\(.\)\s*架空 花子/);
+    assert.match(doc, /二つ目: 点検表を出す\(施設側・期限 2020\/1\/10\(金\)、\d+日過ぎ\)/);
+    assert.ok(doc.indexOf('相談がある') < doc.indexOf('期限切れの宿題') && doc.indexOf('期限切れの宿題') < doc.indexOf('拠点の比較'));
+    assert.deepEqual(errors, []);
+    console.log('ok: the report leads with author, remarks and overdue tasks');
   } finally {
     await browser.close();
     server.close();

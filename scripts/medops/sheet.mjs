@@ -3,7 +3,7 @@
    入力欄はすべてここで書き出す。JS が動かない環境でも、読むことと、空欄のままの印刷はできる。
    ================================================================ */
 import { SOURCES } from '../../medops/data/sources.mjs';
-import { dueIn, dateLabel, defaultRows } from '../../medops/assets/sheet-core.mjs';
+import { dueIn, dateLabel, baseText, defaultRows, diffText, HEAD } from '../../medops/assets/sheet-core.mjs';
 import { filingOf } from '../../medops/data/filings.mjs';
 import { publishedTemplates } from '../../medops/data/templates.mjs';
 import { esc, dateJp } from './html.mjs';
@@ -27,6 +27,8 @@ export function validateSheet(id, S) {
     for (const k of ks) { if (seen.has(k)) errs.push(`書式 ${id}: 項目の k「${k}」が重複`); seen.add(k); }
   }
   for (const i of S.blocks.flatMap((b) => b.items || [])) if (i.from && !(i.from === 'end' && S.end)) errs.push(`書式 ${id}: 「${i.k}」の from に当たる日がない`);
+  /* 前もって済ませる日付は、決まった期限なのか目安なのかを、行に書く */
+  for (const i of S.blocks.flatMap((b) => b.items || [])) if ((i.d < 0 || i.m < 0) && !/目安|前まで|より前/.test(i.when || '')) errs.push(`書式 ${id}: 「${i.k}」の日付が、期限か目安か分からない`);
   for (const [s] of allSrc(S)) if (!SOURCES[s]) errs.push(`書式 ${id}: 出典「${s}」が sources.mjs にない`);
   if (S.ex) {
     for (const [k] of [...(S.ex.rows || []), ...(S.ex.fields || [])]) if (!seen.has(k)) errs.push(`書式 ${id}: 記入例の「${k}」に当たる項目がない`);
@@ -40,10 +42,10 @@ const toDoc = (id, k) => { const f = filingOf(id, k); return f ? { to: f[0], doc
 
 /* ブラウザへ渡す最小の中身(入出力に要るものだけ) */
 export const sheetModel = (t, S) => ({
-  id: t.id, title: t.title, baseLabel: S.baseLabel || '', end: S.end && { label: S.end.label, off: S.end.off },
+  id: t.id, title: t.title, baseLabel: S.baseLabel || '', baseMonth: S.baseMonth, end: S.end && { label: S.end.label, off: S.end.off, before: S.end.before },
   blocks: S.blocks.map((b) => b.type === 'table'
-    ? { type: b.type, id: b.id, title: b.title, cols: b.cols.map(({ k, label, num }) => ({ k, label, num })), rows: b.rows, seeds: b.seeds }
-    : { type: b.type, title: b.title, items: b.items.map(({ k, t: x, when, d, m, nextMonth, from, only, who, note, src, body }) => ({ k, t: x, when, d, m, nextMonth, from, only, who, note, src: srcText(src) || undefined, body, ...toDoc(t.id, k) })) }),
+    ? { type: b.type, id: b.id, title: b.title, cols: b.cols.map(({ k, label, num }) => ({ k, label, num })), diff: b.diff, rows: b.rows, seeds: b.seeds }
+    : { type: b.type, title: b.title, items: b.items.map(({ k, t: x, when, d, m, incl, nextMonth, inMonth, from, only, who, note, src, body }) => ({ k, t: x, when, d, m, incl, nextMonth, inMonth, from, only, who, note, src: srcText(src) || undefined, body, ...toDoc(t.id, k) })) }),
 });
 
 const checks = (b, id) => `
@@ -54,6 +56,7 @@ const checks = (b, id) => `
         ${i.when || i.who ? `<p class="sc-meta">${i.when ? `<b>${esc(i.when)}</b>` : ''}${i.who ? `<span>担当の目安 ${esc(i.who)}</span>` : ''}</p>` : ''}
         ${filingOf(id, i.k) ? `<dl class="sc-file"><div><dt>提出先</dt><dd>${esc(filingOf(id, i.k)[0])}</dd></div><div><dt>持っていくもの</dt><dd>${esc(filingOf(id, i.k)[1])}</dd></div></dl>` : ''}
         ${i.note || i.src ? `<p class="sc-note">${rich(i.note || '')}${i.src ? `<span class="sc-src">根拠 ${srcLinks(i.src)}</span>` : ''}</p>` : ''}
+        <button type="button" class="sc-more" data-more aria-expanded="false" aria-label="期限・担当・メモ: ${esc(i.t)}"><span data-sum></span><b>書く</b></button>
         <div class="sc-in">
           <label><span>期限</span><input class="in" type="date" data-f="d" aria-label="期限: ${esc(i.t)}"><small class="sc-dow" data-dow></small></label>
           <label><span>担当</span><input class="in" type="text" data-f="o" aria-label="担当: ${esc(i.t)}" autocomplete="off"></label>
@@ -87,14 +90,16 @@ const letters = (b, gc) => b.items.map((l) => `
 export function sheetHtml(t, S, gc) {
   const only = S.blocks.every((b) => b.type === 'letters');
   const hasChecks = S.blocks.some((b) => b.type === 'checks');
-  const dated = S.blocks.some((b) => (b.items || []).some((i) => i.d !== undefined || i.m !== undefined));
+  const dated = S.blocks.some((b) => (b.items || []).some((i) => i.d !== undefined || i.m !== undefined || i.inMonth !== undefined));
   const json = JSON.stringify(sheetModel(t, S)).replace(/</g, '\\u003c');
   return `
 <section class="sheet" id="sheet" aria-labelledby="sheet-h">
   <h2 id="sheet-h">${only ? '文例' : '記入する'}</h2>
   ${S.intro ? `<p class="sheet-intro">${esc(S.intro)}</p>` : ''}
+  ${only ? '' : `<p class="sheet-printed" data-printed></p>
+  <div class="sheet-who">${HEAD.map((h) => `<label><span>${h.t}</span><input type="text" class="in" data-field="${h.k}" autocomplete="off"></label>`).join('')}</div>`}
   <div class="sheet-bar">
-    ${S.baseLabel ? `<label class="sheet-base"><span>${esc(S.baseLabel)}</span><input type="date" class="in" data-base>${dated ? '<small>入れると、各行の期限に日付と曜日が入ります。祝日は判定していません。期限の日が土日祝のときの扱いは窓口に確かめてください。</small>' : ''}</label>` : ''}
+    ${S.baseLabel ? `<label class="sheet-base"><span>${esc(S.baseLabel)}</span><input type="date" class="in" data-base>${dated ? `<small>${esc(S.baseNote || '入れると、各行の期限に日付と曜日が入ります。')}祝日は判定していません。期限の日が土日祝のときの扱いは窓口に確かめてください。</small>` : ''}</label>` : ''}
     ${S.end ? `<label class="sheet-base sheet-end"><span>${esc(S.end.label)}</span><input type="date" class="in" data-end><small>${esc(S.end.note)}</small><b class="sheet-odd" role="status" data-end-odd></b></label>` : ''}
     ${hasChecks ? '<p class="sheet-count"><span data-count></span><label><input type="checkbox" data-only>済んでいない項目だけ見る</label></p>' : ''}
   </div>
@@ -141,7 +146,7 @@ export const exampleHtml = (S) => {
   const tableOf = (id) => S.blocks.find((b) => b.type === 'table' && b.id === id);
   return `
 <section id="example"><h2>記入例</h2>
-  <p class="small">${esc(x.note)}${x.base ? `。${esc(S.baseLabel)}は ${dateLabel(x.base)}` : ''}</p>
+  <p class="small">${esc(x.note)}${x.base ? `。${esc(S.baseLabel)}は ${baseText(model, x.base)}` : ''}</p>
   ${x.fields ? `<dl class="ex-f">${x.fields.map(([k, v]) => `<div><dt>${esc(item(k).t)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
   ${x.rows ? `<ul class="ex-r">${x.rows.map(([k, c, o, m]) => { const i = item(k); const due = dueIn(model, { base: x.base || '', end: '' }, i); return `
     <li><span class="ex-c">${c ? '済み' : 'まだ'}</span><div><b>${esc(i.t)}</b><p>${[due ? dateLabel(due) : i.when, o].filter(Boolean).map(esc).join('・')}</p>${m ? `<p class="ex-m">${esc(m)}</p>` : ''}</div></li>`; }).join('')}
@@ -150,7 +155,7 @@ export const exampleHtml = (S) => {
   <div class="tw" tabindex="0" role="region" aria-label="記入例: ${esc(b.title)}"><table class="jt">
     <caption>${esc(b.title)}</caption>
     <thead><tr>${b.cols.map((c) => `<th scope="col">${esc(c.label)}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map((r) => `<tr>${b.cols.map((c, i) => i ? `<td data-h="${esc(c.label)}">${esc(r[c.k] || '')}</td>` : `<th scope="row">${esc(r[c.k])}</th>`).join('')}</tr>`).join('')}</tbody>
+    <tbody>${rows.map((r) => `<tr>${b.cols.map((c, i) => i ? `<td data-h="${esc(c.label)}">${esc(r[c.k] || '')}${(b.diff || []).filter((d) => d[1] === c.k).map((d) => diffText(r, d, `${b.cols.find((q) => q.k === d[0]).label}は`)).filter(Boolean).map((v) => `<small class="st-df">${esc(v)}</small>`).join('')}</td>` : `<th scope="row">${esc(r[c.k])}</th>`).join('')}</tr>`).join('')}</tbody>
   </table></div>`; }).join('')}
 </section>`;
 };

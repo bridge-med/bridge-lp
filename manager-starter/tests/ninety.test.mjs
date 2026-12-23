@@ -73,3 +73,30 @@ test('項目の id は重ならず、時期と紹介先がそろっている', (
     if (i.link) assert.ok(existsSync(new URL('../' + i.link[1], import.meta.url)), i.link[1]);
   }
 });
+
+/* 現在地チェックの結果 */
+test('現在地チェック: 今週やることは「まだ」「一部」の答えからだけ選び、できていることを挙げない', async () => {
+  const { DIAG, resultOf } = await import('../data/diagnosis.mjs');
+  const act = Object.fromEntries(DIAG.questions.map((q) => [q.act, q]));
+  for (let seed = 0; seed < 400; seed += 1) {
+    const a = DIAG.questions.map((_, i) => Math.floor(Math.abs(Math.sin(seed * 31.7 + i * 7.3)) * 3) % 3);
+    const r = resultOf(a);
+    const open = a.filter((v) => v < 2).length;
+    if (!open) continue;
+    assert.equal(r.week.length, Math.min(3, open));
+    r.week.forEach((w) => assert.ok(a[DIAG.questions.indexOf(act[w])] < 2, `できている項目を挙げた: ${w}`));
+    const least = Math.min(...r.scores.map((s) => s.got));
+    assert.equal(r.scores.find((s) => s.area.id === r.lowest).got, least);
+  }
+});
+
+test('現在地チェック: 全部できているときに「現状把握から」と返さず、ほかの領域を決めつけない', async () => {
+  const { DIAG, resultOf } = await import('../data/diagnosis.mjs');
+  const all = resultOf(DIAG.questions.map(() => 2));
+  assert.equal(all.lowest, null);
+  assert.doesNotMatch(all.title + all.description + all.week.join(''), /現状把握|空振り|メンバー情報/);
+  DIAG.results.forEach((r) => assert.doesNotMatch(r.description, /できている一方|つかめている一方|できつつある/));
+  const { publishedTemplates } = await import('../data/templates.mjs');
+  const ids = new Set(publishedTemplates().map((t) => t.id));
+  [...DIAG.questions.map((q) => q.tpl), ...all.tpl].forEach((id) => assert.ok(ids.has(id), `無いテンプレート: ${id}`));
+});
