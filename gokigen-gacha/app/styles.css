@@ -866,16 +866,6 @@ button:active { transform: scale(0.985); }
 .toggle.on { background: var(--navy); }
 .toggle.on::after { left: 25px; }
 
-.time-input {
-  font-family: inherit;
-  font-size: var(--fs-md);
-  font-weight: 700;
-  color: var(--cocoa);
-  background: var(--paper-2);
-  border: 1px solid var(--soft-border-strong);
-  border-radius: 10px;
-  padding: 6px 10px;
-}
 .about-text { font-size: var(--fs-sm); color: var(--cocoa-soft); line-height: 1.85; }
 .about-text strong { color: var(--cocoa); font-family: var(--font-display); }
 

@@ -777,13 +777,7 @@
     }
     return '' +
       '<div class="page-head"><h2>じぶんに合わせる</h2></div>' +
-      '<p class="page-desc">通知や表示を、自分に合う形に調整できます。</p>' +
-
-      '<div class="eyebrow">🔔 通知</div>' +
-      '<div class="paper setting-group">' +
-      '<div class="setting-row"><span class="ic">🔔</span><span class="lbl">毎日のリマインダー<small>「少し戻る時間です」とお知らせします</small></span>' + toggle('notifyEnabled', s.notifyEnabled) + '</div>' +
-      '<div class="setting-row"><span class="ic">🕘</span><label class="lbl" for="notifyTime">リマインダー時刻</label><input type="time" class="time-input" id="notifyTime" value="' + esc(s.notifyTime) + '"' + (s.notifyEnabled ? '' : ' disabled') + '></div>' +
-      '</div>' +
+      '<p class="page-desc">表示と音を、自分に合う形に調整できます。</p>' +
 
       '<div class="eyebrow">🎨 表示・サウンド</div>' +
       '<div class="paper setting-group">' +
@@ -840,13 +834,6 @@
       el.dataset.bound = '1';
       el.addEventListener('click', function () { handle(el.dataset.action, el); });
     });
-    var timeInput = document.getElementById('notifyTime');
-    if (timeInput) {
-      timeInput.addEventListener('change', function () {
-        Store.updateSettings({ notifyTime: timeInput.value || '21:00' });
-        showSaved('リマインダー時刻を保存しました');
-      });
-    }
   }
 
   function handle(action, el) {
@@ -1019,10 +1006,6 @@
         var cur = Store.settings();
         var next = !cur[key];
         Store.updateSettings((function () { var p = {}; p[key] = next; return p; })());
-        if (key === 'notifyEnabled' && next) {
-          // 端末通知はUIのみ(静的ホスティングのため)。設定は保存され、将来の実装で使える。
-          showSaved('リマインダーをONにしました(端末通知は準備中です)');
-        }
         render();
         break;
       }

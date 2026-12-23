@@ -69,10 +69,28 @@ export const SOURCES = {
     title: '基本診療料の施設基準等及びその届出に関する手続きの取扱いについて',
     url: 'https://kouseikyoku.mhlw.go.jp/kyushu/000456074.pdf', checkedOn: '2026-12-22',
   },
+  tokkei: {
+    short: '特掲診療料の届出通知',
+    issuer: '厚生労働省保険局医療課長通知', issued: '令和8年3月5日 保医発0305第8号',
+    title: '特掲診療料の施設基準等及びその届出に関する手続きの取扱いについて',
+    url: 'https://kouseikyoku.mhlw.go.jp/kyushu/000476242.pdf', checkedOn: '2026-12-24',
+  },
+  /* 医科の無床診療所の版。歯科の版(000494868.pdf)は、届出が要るものの例が違う */
   kyushu: {
     short: '九州厚生局の留意事項',
-    issuer: '九州厚生局', title: '施設基準の届出状況等の報告に係る留意事項(令和8年度)',
-    url: 'https://kouseikyoku.mhlw.go.jp/kyushu/000494868.pdf', checkedOn: '2026-12-22',
+    issuer: '九州厚生局', title: '令和8年度 施設基準の届出状況等の報告(定例報告)の留意事項(無床診療所・医科)',
+    url: 'https://kouseikyoku.mhlw.go.jp/kyushu/000494863.pdf', checkedOn: '2026-12-24',
+  },
+  shiharai: {
+    short: '請求から支払までの流れ',
+    issuer: '厚生労働省保険局', issued: '令和3年1月22日 資料4',
+    title: '支払スケジュールの柔軟化等の現状と課題',
+    url: 'https://www.mhlw.go.jp/content/12401000/000725058.pdf', checkedOn: '2026-12-24',
+  },
+  shiharaibi: {
+    short: '支払予定日の表',
+    issuer: '医療情報基盤・診療報酬審査支払機構', title: '診療報酬等の支払予定日',
+    url: 'https://www.hpdx.or.jp/seikyushiharai/shiharai_r02.html', checkedOn: '2026-12-24',
   },
   kinki: {
     short: '近畿厚生局の案内',
