@@ -127,7 +127,7 @@ export const TEMPLATES = [
     isFree: true,
     version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-12-23',
+    updatedAt: '2026-12-24',
     relatedTemplateIds: ['meeting-improvement', 'boss-report-format'],
     relatedArticleIds: ['team-issues-list'],
     priority: 3,
@@ -135,7 +135,7 @@ export const TEMPLATES = [
     status: 'published',
     content: {
       sheet: { land: true, rows: 10, w: [27, 17, 24, 12, 10, 10], head: ['部署', '書いた日'] },
-      intro: 'まず、いま頭の中にある課題を10個書き出すところから始めてください。書き出した時点で、半分は「思っていたより小さい」と分かります。',
+      intro: 'まず、いま頭の中にある課題を10個書き出すところから始めてください。',
       groups: [
         { title: '表の列(この6つだけ)', as: 'cols', items: [
           { t: '課題', note: '「◯◯が困る」ではなく「◯◯が起きている」と事実で書く' },
@@ -211,7 +211,7 @@ export const TEMPLATES = [
     title: '管理職業務セルフチェック',
     shortTitle: 'セルフチェック',
     summary: '抱え込みすぎていないかを10項目で確認する。月1回、自分のための5分。',
-    description: '管理職は、チームの状態は気にしても自分の状態を確認する習慣がありません。このセルフチェックは、抱え込み・時間・相談相手の3つの観点から、月1回5分で自分を点検するための10項目です。当てはまる数を数えて競うものではなく、「増えてきたら手を打つ」ための定点観測です。',
+    description: 'チームの状態は見ていても、自分の状態は後回しになりがちです。このセルフチェックは、抱え込み・時間・相談相手の3つの観点から、月1回5分で自分を点検するための10項目です。当てはまる数を数えて競うものではなく、「増えてきたら手を打つ」ための定点観測です。',
     categoryId: 'self',
     targetProfessions: ['all'],
     experience: ['month3', 'year1', 'over'],
@@ -219,14 +219,14 @@ export const TEMPLATES = [
     isFree: true,
     version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-12-23',
+    updatedAt: '2026-12-24',
     relatedTemplateIds: ['task-writeout', 'boss-report-format'],
     relatedArticleIds: ['delegation-escape', 'overload-signs'],
     priority: 5,
     status: 'published',
     content: {
       sheet: { marks: 6, markHead: '月', markSum: '印の数', head: ['始めた月'] },
-      intro: '月1回、同じ日に確認してください。3つ以上に印が付く状態が2か月続いたら、業務の任せ方か上司への相談を検討するサインです。',
+      intro: '月1回、同じ日に確認してください。3つ以上に印が付く状態が2か月続いたら、任せ方の見直しや上司への相談を考える目安にしてください。',
       groups: [
         { title: '抱え込みのサイン', as: 'check', items: [
           '自分にしかできない業務が先月より増えた',
@@ -302,7 +302,7 @@ export const TEMPLATES = [
     isFree: true,
     version: '1.1',
     publishedAt: '2026-07-18',
-    updatedAt: '2026-12-23',
+    updatedAt: '2026-12-24',
     relatedTemplateIds: ['first-oneonone-questions', 'first-7days'],
     relatedArticleIds: ['first-30days-manager'],
     priority: 7,
@@ -321,7 +321,7 @@ export const TEMPLATES = [
         ]},
         { title: '書かないこと', as: 'tips', items: [
           '性格の評価・印象(「気が強い」など)',
-          '健康・家庭・私生活の情報(本人が業務調整のために共有した事実のみ、必要最小限で)',
+          '健康・家庭・私生活の情報(本人が業務の調整のために伝えた事実だけは、必要な範囲で書いてかまいません)',
           '他のメンバーから聞いたうわさ',
         ]},
         { title: '保管の注意', as: 'tips', items: [
