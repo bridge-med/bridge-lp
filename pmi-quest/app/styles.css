@@ -300,6 +300,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* 回答傾向チャート */
+.sec-text + .score-chart { margin-top: 10px; }
 .score-chart { display: flex; flex-direction: column; gap: 8px; }
 .score-row {
   display: grid;
