@@ -71,7 +71,7 @@ export default function GrowthScreen() {
     : `いいペースだね！今日の記録が未来のあなたの力になるよ`;
 
   function openName() { setNameDraft(buddyName); setNameOpen(true); }
-  function saveName() { void prefs.set({ buddyName: nameDraft.trim().slice(0, 12) }); setNameOpen(false); }
+  function saveName() { prefs.set({ buddyName: nameDraft.trim().slice(0, 12) }).then(() => setNameOpen(false), () => {}); }
 
   return (
     <>

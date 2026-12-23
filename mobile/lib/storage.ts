@@ -1,17 +1,28 @@
-// Persistence layer. Everything goes through `readCollection` / `writeCollection`
-// so the backend can be swapped (AsyncStorage -> Supabase/REST) in one place.
+// Persistence layer. Everything goes through `readJson` / `writeJson` so the
+// backend can be swapped (AsyncStorage -> Supabase/REST) in one place.
 //
 // 読めない中身は黙って上書きしない。別の名前へ退避し、退避できないキーは書き込みを止める。
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from './alert';
 
-const PREFIX = 'bridge-daily:';
 const locked = new Set<string>();
 const told = new Set<string>();
 
-export function notifySaveFailed(): void {
-  Alert.alert('保存できませんでした', 'いまの操作は保存されていません。端末の空き容量やブラウザの設定を確かめて、もう一度試してください。');
+/** 保存できなかったことを、理由と、次にできることと一緒に知らせる */
+export function notifySaveFailed(what: string, key: string, e: unknown): void {
+  const { name, message } = (e ?? {}) as Partial<Error>;
+  const keep = '画面に残っている文は、閉じる前にコピーして控えてください。';
+  let text = `この端末に書き込めませんでした。ブラウザや端末の設定で、保存が止められていることがあります。\n${keep}`;
+  if (locked.has(key)) text = `前からあるデータを読めないため、消さないように保存を止めています。\n${keep}`;
+  else if (/quota|full|space/i.test(`${name} ${message}`)) {
+    text =
+      'この端末の保存場所がいっぱいです。\n\n' +
+      '1. 画面に残っている文を、コピーして控えます。\n' +
+      '2. 設定の「バックアップを書き出す」で、いまの記録を控えます。\n' +
+      '3. いらない記録を消して、もう一度保存します。';
+  }
+  Alert.alert(`${what}を保存できませんでした`, text);
 }
 
 async function quarantine(key: string, raw: string): Promise<void> {
@@ -19,6 +30,7 @@ async function quarantine(key: string, raw: string): Promise<void> {
   try {
     if ((await AsyncStorage.getItem(backup)) === null) await AsyncStorage.setItem(backup, raw);
     else if ((await AsyncStorage.getItem(backup)) !== raw) await AsyncStorage.setItem(`${backup}:${Date.now()}`, raw);
+    locked.delete(key);
   } catch {
     locked.add(key);
   }
@@ -46,35 +58,48 @@ export async function readJson(key: string, valid: (v: unknown) => boolean): Pro
 }
 
 export async function writeJson(key: string, value: unknown): Promise<void> {
-  if (locked.has(key)) throw new Error('読めないデータが残っているため、保存を止めています');
+  if (locked.has(key)) throw new Error('locked');
   await AsyncStorage.setItem(key, JSON.stringify(value));
 }
 
-export async function readCollection<T>(name: string): Promise<T[]> {
-  const items = await readJson(PREFIX + name, Array.isArray);
-  // 壊れた要素(null など)は画面を落とすので除く。元の中身は次に書くまで残る
-  return ((items as unknown[] | null) ?? []).filter((x) => !!x && typeof x === 'object') as T[];
+export async function removeKey(key: string): Promise<void> {
+  await AsyncStorage.removeItem(key);
+  locked.delete(key);
 }
 
-export async function writeCollection<T>(name: string, items: T[]): Promise<void> {
-  await writeJson(PREFIX + name, items);
-}
-
-export async function clearCollection(name: string): Promise<void> {
-  await AsyncStorage.removeItem(PREFIX + name);
-}
-
-/** いまの中身をそのまま控え、失敗したときに戻せるようにする */
-export async function snapshotCollections(names: string[]): Promise<() => Promise<void>> {
-  const before = await Promise.all(names.map(async (n) => [PREFIX + n, await AsyncStorage.getItem(PREFIX + n)] as const));
+/** いまの中身をそのまま控える。返す関数を呼ぶと、変わった所だけを元に戻し、全部戻せたかを返す */
+export async function snapshotKeys(keys: string[]): Promise<() => Promise<boolean>> {
+  const read = () => Promise.all(keys.map((key) => AsyncStorage.getItem(key)));
+  const before = await read();
   return async () => {
-    for (const [key, raw] of before) {
-      try {
-        if (raw === null) await AsyncStorage.removeItem(key);
-        else await AsyncStorage.setItem(key, raw);
-      } catch {
-        // 戻せないキーがあっても、残りは戻す
-      }
+    const now = await read();
+    const size = (raw: string | null) => raw?.length ?? 0;
+    const changed = keys
+      .map((key, i) => ({ key, raw: before[i], growth: size(before[i]) - size(now[i]), same: before[i] === now[i] }))
+      .filter((x) => !x.same)
+      // 小さくなるものから戻す。途中の合計が元の大きさを超えないので、いっぱいで失敗したあとでも入る
+      .sort((a, b) => a.growth - b.growth);
+    let all = true;
+    for (const { key, raw } of changed) {
+      await (raw === null ? AsyncStorage.removeItem(key) : AsyncStorage.setItem(key, raw)).catch(() => (all = false));
     }
+    return all;
   };
+}
+
+const watching = new Map<string, () => void>();
+
+/**
+ * 別のタブがそのキーを書いたら呼ぶ。
+ * iOS・Android にはこの知らせがないので、何もしない。書く直前に必ず読み直すので、知らせがなくても記録は消えない。
+ */
+export function watchKey(key: string, changed: () => void): void {
+  watching.set(key, changed);
+  if (watching.size > 1 || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+  const all = () => watching.forEach((f) => f());
+  window.addEventListener('storage', (e) => (e.key === null ? all() : watching.get(e.key)?.()));
+  // 「戻る」で控えの画面が出たときは、止まっていた間の知らせを受け取っていない
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) all();
+  });
 }

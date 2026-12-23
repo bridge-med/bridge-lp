@@ -1,9 +1,8 @@
 // Companion cosmetics — buy with coins, equip per category. The single coin
 // currency now has a real sink ("育てよう＝コインを使おう"). Persisted & reactive.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useSyncExternalStore } from 'react';
 import { credits } from './credits';
+import { Cell, useCell } from './store';
 
 export type CosmeticCat = 'species' | 'hat' | 'pot' | 'bg' | 'acc';
 
@@ -69,77 +68,41 @@ interface CosmeticsData {
   equipped: Outfit;
 }
 
-const DEFAULT: CosmeticsData = { owned: [...FREE_ITEMS], equipped: { ...DEFAULT_OUTFIT } };
-
-type Listener = () => void;
-
-class CosmeticsStore {
-  private data: CosmeticsData = { owned: [...FREE_ITEMS], equipped: { ...DEFAULT_OUTFIT } };
-  private loaded = false;
-  private loadPromise: Promise<void> | null = null;
-  private listeners = new Set<Listener>();
-
-  subscribe = (fn: Listener): (() => void) => {
-    this.listeners.add(fn);
-    if (!this.loaded && !this.loadPromise) void this.load();
-    return () => this.listeners.delete(fn);
-  };
-  getSnapshot = (): CosmeticsData => this.data;
-
-  private emit() {
-    this.listeners.forEach((l) => l());
-  }
-
-  async load(): Promise<void> {
-    if (this.loadPromise) return this.loadPromise;
-    this.loadPromise = AsyncStorage.getItem(KEY).then((raw) => {
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw) as Partial<CosmeticsData>;
-          this.data = {
-            owned: Array.from(new Set([...FREE_ITEMS, ...(parsed.owned ?? [])])),
-            equipped: { ...DEFAULT_OUTFIT, ...(parsed.equipped ?? {}) },
-          };
-        } catch {
-          this.data = { ...DEFAULT, owned: [...FREE_ITEMS] };
-        }
-      }
-      this.loaded = true;
-      this.emit();
+class CosmeticsStore extends Cell<CosmeticsData> {
+  constructor() {
+    super(KEY, 'きせかえ', (saved) => {
+      const { owned = [], equipped } = (saved ?? {}) as Partial<CosmeticsData>;
+      return { owned: Array.from(new Set([...FREE_ITEMS, ...owned])), equipped: { ...DEFAULT_OUTFIT, ...equipped } };
     });
-    return this.loadPromise;
-  }
-
-  private async persist() {
-    await AsyncStorage.setItem(KEY, JSON.stringify(this.data));
-    this.emit();
   }
 
   owns(id: string): boolean {
-    return this.data.owned.includes(id);
+    return this.getSnapshot().owned.includes(id);
   }
 
   /** Buy an item with coins. Returns true on success. Auto-equips. */
   async buy(id: string): Promise<boolean> {
     const item = COSMETICS.find((c) => c.id === id);
+    await this.reload().catch(() => {}); // 別のタブで買ったものに、もう一度払わない
     if (!item || this.owns(id)) return false;
     if (!(await credits.spend(item.price))) return false;
-    this.data.owned = [...this.data.owned, id];
-    this.data.equipped = { ...this.data.equipped, [item.cat]: id };
-    await this.persist();
+    try {
+      await this.change((now) => ({ owned: [...now.owned, id], equipped: { ...now.equipped, [item.cat]: id } }));
+    } catch (e) {
+      await credits.add(item.price); // 渡せなかったので、コインを戻す
+      throw e;
+    }
     return true;
   }
 
-  async equip(id: string): Promise<void> {
-    const item = COSMETICS.find((c) => c.id === id);
-    if (!item || !this.owns(id)) return;
-    this.data.equipped = { ...this.data.equipped, [item.cat]: id };
-    await this.persist();
+  equip(id: string): Promise<void> {
+    const cat = COSMETICS.find((c) => c.id === id)?.cat;
+    return this.change((now) => (cat && now.owned.includes(id) ? { ...now, equipped: { ...now.equipped, [cat]: id } } : now));
   }
 }
 
 export const cosmetics = new CosmeticsStore();
 
 export function useCosmetics(): CosmeticsData {
-  return useSyncExternalStore(cosmetics.subscribe, cosmetics.getSnapshot, cosmetics.getSnapshot);
+  return useCell(cosmetics);
 }

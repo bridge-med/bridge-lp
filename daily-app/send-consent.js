@@ -241,6 +241,7 @@
   /* 本体の知らせ(React Native の Alert)は Web では何もしない。確認と結果を出す */
   window.__appAlert = function (title, message, buttons) {
     if (AI_FAILED.indexOf(title) >= 0 && Date.now() < quietUntil) return;
+    if (/を保存できませんでした$/.test(title)) quietUntil = Date.now() + 1000; // 理由はこの知らせで伝わる。本体が続けて出す「分析に失敗しました」を重ねない
     if (AI_OFF && title === 'コインが足りません') { note(OFF); return; } // コインがあっても使えない。増やしてもらわない
     var list = buttons && buttons.length ? buttons : [{ text: '閉じる', style: 'cancel' }];
     modal(title, 'sc small', function (box) { if (message) add(box, 'p', message); }, list.map(function (b) {

@@ -3,8 +3,7 @@
 // review interval, so well-known words resurface less often. Progress is keyed by
 // `${course}:${word}` and kept local (AsyncStorage), separate from the wordbank.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useSyncExternalStore } from 'react';
+import { Cell, useCell } from './store';
 import type { VocabWord } from './vocab';
 
 const KEY = 'bridge-daily:vocabdeck';
@@ -20,65 +19,23 @@ interface WordProg {
 }
 
 type Data = Record<string, WordProg>;
-type Listener = () => void;
 
 const vkey = (course: string, word: string) => `${course}:${word}`;
 
-class VocabDeck {
-  private data: Data = {};
-  private loaded = false;
-  private loadPromise: Promise<void> | null = null;
-  private listeners = new Set<Listener>();
-
-  subscribe = (fn: Listener): (() => void) => {
-    this.listeners.add(fn);
-    if (!this.loaded && !this.loadPromise) void this.load();
-    return () => this.listeners.delete(fn);
-  };
-  getSnapshot = (): Data => this.data;
-
-  private emit() {
-    this.listeners.forEach((l) => l());
-  }
-
-  async load(): Promise<void> {
-    if (this.loadPromise) return this.loadPromise;
-    this.loadPromise = AsyncStorage.getItem(KEY).then((raw) => {
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw) as Data;
-          // Migrate legacy English keys (plain word -> "en:word").
-          const migrated: Data = {};
-          for (const [k, v] of Object.entries(parsed)) {
-            migrated[k.includes(':') ? k : vkey('en', k)] = v;
-          }
-          this.data = migrated;
-        } catch {
-          this.data = {};
-        }
-      }
-      this.loaded = true;
-      this.emit();
-    });
-    return this.loadPromise;
-  }
-
-  private async persist() {
-    await AsyncStorage.setItem(KEY, JSON.stringify(this.data));
-    this.emit();
+class VocabDeck extends Cell<Data> {
+  constructor() {
+    // Migrate legacy English keys (plain word -> "en:word").
+    super(KEY, '学習の進み', (saved) => Object.fromEntries(Object.entries((saved ?? {}) as Data).map(([k, v]) => [k.includes(':') ? k : vkey('en', k), v])));
   }
 
   boxOf(course: string, word: string): number {
-    return this.data[vkey(course, word)]?.box ?? 0;
+    return this.getSnapshot()[vkey(course, word)]?.box ?? 0;
   }
 
   /** Grade a card: known advances a box, unknown resets to 0. */
-  async review(course: string, word: string, known: boolean): Promise<void> {
+  review(course: string, word: string, known: boolean): Promise<void> {
     const k = vkey(course, word);
-    const cur = this.data[k]?.box ?? 0;
-    const box = known ? Math.min(MAX_BOX, cur + 1) : 0;
-    this.data = { ...this.data, [k]: { box, last: Date.now() } };
-    await this.persist();
+    return this.change((now) => ({ ...now, [k]: { box: known ? Math.min(MAX_BOX, (now[k]?.box ?? 0) + 1) : 0, last: Date.now() } }), 'once');
   }
 }
 
@@ -122,5 +79,5 @@ export function buildSession(words: VocabWord[], course: string, data: Data, lim
 }
 
 export function useVocabDeck(): Data {
-  return useSyncExternalStore(vocabDeck.subscribe, vocabDeck.getSnapshot, vocabDeck.getSnapshot);
+  return useCell(vocabDeck);
 }
