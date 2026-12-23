@@ -64,6 +64,19 @@ const server = http.createServer((q, r) => {
       await q.goto(`http://127.0.0.1:${server.address().port}/products/index.html`, { waitUntil: 'load' }); await q.waitForTimeout(700);
       const cls = await q.evaluate(() => window.__cls); assert.ok(cls < 0.05, `${width}px で開いたあとのずれ ${cls.toFixed(3)}`); await q.close();
     }
+    // 1つの条件を、行の途中で割らない。語の区切りの指定(auto-phrase)が効かない Safari と同じ状態でも、320px でも見る
+    for (const width of [320, 390]) {
+      const q = await b.newPage({ viewport: { width, height: 844 }, locale: 'ja-JP' });
+      await q.route(/\.(css|html)$/, async r => { const res = await r.fetch(); return r.fulfill({ response: res, body: (await res.text()).replace(/word-break:\s*auto-phrase/g, 'word-break:normal') }); });
+      await q.goto(`http://127.0.0.1:${server.address().port}/products/index.html`); await q.waitForSelector('#catalog .item .facts li');
+      const cut = await q.$$eval('#catalog .item .facts li', l => l.filter(e => { const w = e.parentElement.clientWidth, r = document.createRange(); r.selectNodeContents(e); const c = getComputedStyle(e);
+        return e.getBoundingClientRect().height > parseFloat(c.lineHeight) * 1.5 && [...e.textContent.replace(/\u200b/g, '')].length * parseFloat(c.fontSize) < w; }).map(e => e.textContent));
+      assert.deepEqual(cut, [], `${width}px: 1行に収まる長さの条件が、途中で割れている`);
+      assert.equal(await q.isVisible('#plainNote'), true); assert.ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px で横にはみ出さない`);
+      assert.deepEqual(await q.$$eval('#catalog .item-name', l => l.filter(e => { const t = [...e.childNodes].find(n => n.nodeType === 3), r = document.createRange(); r.selectNodeContents(t); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1; }).map(e => e.firstChild.textContent)), ['現場のことば 言いかえ帳'].filter(() => width === 320), `${width}px: 道具の名前が途中で割れている`);
+      await q.fill('#findQ', '面接'); await q.waitForSelector('#results .item'); assert.equal(await q.isVisible('#plainNote'), true, '探した結果の上でも、省いた条件が読める');
+      await q.click('#findView'); assert.equal(await q.isVisible('#plainNote'), false, '条件を全部書く表では、1行を出さない'); await q.close();
+    }
     // find.js が読めないときは、動かない窓を見せず、一覧だけを使える
     { const q = await b.newPage({ viewport: { width: 390, height: 844 } }); await q.route(/products\/find\.js/, r => r.abort());
       await q.goto(`http://127.0.0.1:${server.address().port}/products/index.html`); await q.waitForTimeout(300);
