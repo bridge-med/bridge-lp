@@ -61,15 +61,20 @@ test('HIM Quiz の1問: 選択肢の値と、説明にある割り算が合い�
   }
 });
 
-/* 本体の新しい版(study-board d3eafd3・interview-kit 4b80693)に合わせた事実 */
-for (const p of ['study-board', 'interview-kit']) {
+/* 本体の新しい版(study-board d3eafd3・interview-kit 4b80693・him-quiz 9dca2ae)に合わせた事実 */
+for (const p of ['study-board', 'interview-kit', 'him-quiz']) {
   test(`${p}: 保存の説明と同じ段落に、Safari で記録が消えることと控えの書き出しを書く(閉じた注記の中だけにしない)`, () => {
     const open = main(p).replace(/<details[\s\S]*?<\/details>/g, '');
-    const para = [...open.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])).find((t) => /ブラウザ(の中)?にだけ保存/.test(t));
+    const para = [...open.matchAll(/<(p|dd)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => text(m[2])).filter((t) => /ブラウザ(の中)?にだけ保存/.test(t)).join('\n');
     assert.ok(para, '保存の説明がない');
     assert.match(para, /iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。間が空くときは、控えを書き出しておいてください。/);
   });
 }
+test('Reha Checklist の案内: 保存の説明と同じ段落に、Safari で回答が消えることと書き出しを書く', () => {
+  const g = readFileSync(join(ROOT, 'products/guide/reha-checklist/index.html'), 'utf8');
+  const para = [...g.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])).find((t) => t.includes('ブラウザの中にだけ保存'));
+  assert.match(para ?? '', /Safari では、7日ほど開かないと、回答が自動で消えることがあります。.*書き出しておいてください。/);
+});
 test('StudyBoard・面接官の手帖: いまの本体にない画面や、変わる前の言葉を書かない', () => {
   assert.doesNotMatch(html['study-board'], /ヒートマップ|円グラフ|手薄|ダッシュボード|科目バランス/);
   assert.doesNotMatch(html['interview-kit'], /5軸|文化適合|物理的に/);
