@@ -1,7 +1,7 @@
 /* ================================================================
    Products の「探す」。言葉の言いかえ・職種・できあがるもの・関連と、並べ替えの計算(画面には触れない)。
    名前・一行・誰向け・利用条件の正は products/index.html の PRODUCTS。ここは探すためだけに足す情報を持つ。
-     k    : 使う人が打ちそうな語。実際の用途に合うものだけ(できないことを書かない)
+     k    : 使う人が打ちそうな語。実際の用途に合うものだけ(できないことを書かない)。最初の3つは、その道具がいちばん応えられる語(点が同じとき、先に出す)
      who  : 主にどなた向けか(WHO のキー。多くて3つ)。決まった職種向けでなければ空
      make : 使うと分かること・できるもの(比べる表の1列)
      rel  : あわせて使う道具(1〜3点)
@@ -37,7 +37,7 @@
     'consult-simulator': { who: ['chief'], make: '診察体制ごとの待ち時間の比較', rel: ['medboard', 'clinic-flow-3d'],
       k: ['待ち時間', '混雑', '診察室', '2診', '二診', '診察体制', '外来', 'シミュレーション', 'クリニック', 'コンサルトシム', '理事長', '医師'] },
     'round-note': { who: ['chief'], make: '施設ごとの宿題と、次の訪問の議題', rel: ['medboard', 'medops', 'pmi-quest'],
-      k: ['巡回', '訪問記録', '多拠点', '分院', '拠点', '本部', '課題管理', '宿題', '議題', '会議', 'pmi', '統合', 'エリアマネージャー', 'ラウンド', 'ラウンドノート', '理事長', '議事録', '多店舗', '施設比較'] },
+      k: ['巡回', '訪問記録', '多拠点', '分院', '拠点', '本部', '課題管理', '宿題', '議題', 'pmi', '統合', 'エリアマネージャー', 'ラウンド', 'ラウンドノート', '理事長', '議事録', '多店舗', '施設比較'] },
     'manager-starter': { who: ['manager', 'rehab', 'clinical'], make: '着任後に確かめることと、記入式のシート', rel: ['medops', 'interview-kit', 'rehaboard'],
       k: ['昇進', '新任', '主任', '科長', '師長', '看護師長', '看護部長', '係長', 'リーダー', 'マネジメント', '1on1', 'ワンオンワン', '面談', '部下', '人材育成', '教育', '会議', '引き継ぎ', '着任', '管理者', '新人', '退職相談', '離職', '部下の退職', '課題管理', '報告', 'ai', '何から', '議事録', 'マネージャー', '看護主任', '中間管理職', '残業', '抱え込み', '年上の部下'] },
     medops: { who: ['chief', 'manager'], make: '手順と、担当・期限を書き込む表', rel: ['round-note', 'manager-starter', 'pmi-quest'],
@@ -53,13 +53,13 @@
     compass: { who: ['clinical', 'rehab'], make: '経験の言いかえと、3つの方向', rel: ['tanaoroshi', 'iikae'],
       k: ['キャリア', '転職', '強み', '自己分析', '働き方', '看護師', '理学療法士', '作業療法士', '柔道整復師', '診断', '将来', '適職', '向いている', 'コンパス', '薬剤師', '技師', '言語聴覚士', '自己理解'] },
     tanaoroshi: { who: ['clinical', 'rehab', 'office'], make: '職務経歴書と面接に使う材料', rel: ['iikae', 'compass'],
-      k: ['棚おろし', '職務経歴書', '履歴書', '転職', '面接対策', '自己pr', '志望動機', '実績', 'キャリア', '強み', '看護師', '理学療法士', '薬剤師', '技師', '作業療法士'] },
+      k: ['職務経歴書', '履歴書', '転職', '棚おろし', '面接対策', '自己pr', '志望動機', '実績', 'キャリア', '強み', '看護師', '理学療法士', '薬剤師', '技師', '作業療法士'] },
     iikae: { who: ['clinical', 'rehab', 'office'], make: '履歴書で通じる言い方と、使える条件', rel: ['tanaoroshi', 'compass'],
       k: ['職務経歴書', '履歴書', '転職', '言い換え', '言葉', '専門用語', '自己pr', 'キャリア', '看護師', '理学療法士'] },
     moyamoya: { who: ['clinical', 'rehab', 'office'], make: '引っかかりやすい場面の整理', rel: ['karte', 'compass'],
       k: ['人間関係', 'ストレス', '辞めたい', '退職', '悩み', 'しんどい', 'つらい', '疲れ', '相談', '看護師', '理学療法士', 'メンタル', 'モヤモヤ'] },
     karte: { who: ['clinical', 'rehab'], make: '架空のカルテの読みもの', rel: ['moyamoya', 'compass'],
-      k: ['人間関係', 'ストレス', '悩み', 'しんどい', '若手', '調整役', '責任者', '読み物'] },
+      k: ['読み物', '若手', '調整役', '責任者', '人間関係', 'ストレス', '悩み', 'しんどい'] },
     'daily-app': { who: ['clinical', 'rehab', 'office'], make: '日々の仕事の記録', rel: ['tanaoroshi', 'growth-76a805'],
       k: ['日報', '日記', '振り返り', '1on1', '面談', '記録', 'キャリア', '実績', 'キャリアログ'] },
     'growth-76a805': { who: ['manager', 'rehab', 'clinical'], make: '仕事のメモと、企画のたね', rel: ['tanaoroshi', 'study-board'],
@@ -67,7 +67,7 @@
     'him-quiz': { who: ['office', 'clinical'], make: '正誤と自信度から絞った復習', rel: ['study-board'],
       k: ['診療情報管理士', '試験', '資格', '問題集', '模試', '国際疾病分類', 'icd', 'コーディング', '勉強', '通信教育', 'icd10', 'icd11', 'dpc', '退院時要約', '退院時サマリー', '医学用語', '医療統計', '人口動態', 'がん登録', '疾病分類', '死因統計', 'ヒムクイズ'] },
     'study-board': { who: [], make: '科目ごとの学習時間の記録', rel: ['him-quiz', 'english-trainer'],
-      k: ['勉強', '資格', '試験', '学習記録', '勉強時間', '習慣', '通信教育', '大学院', 'スタディボード', '続かない', '三日坊主'] },
+      k: ['勉強', '資格', '試験', '国家試験', '学習記録', '記録帳', '勉強時間', '習慣', '通信教育', '大学院', 'スタディボード', '続かない', '三日坊主'] },
     'english-trainer': { who: [], make: '英作文と単語の練習', rel: ['study-board'],
       k: ['英語', '英会話', '英単語', '英作文', '勉強', '通勤', 'デイリーイングリッシュ', '続かない'] },
     'gokigen-gacha': { who: [], make: '今日できそうな行動をひとつ', rel: ['ittan-horyu', 'madoakari'],
@@ -75,7 +75,7 @@
     'ittan-horyu': { who: [], make: '見直す日を決めた買い物のメモ', rel: ['gokigen-gacha'],
       k: ['買い物', '衝動買い', '無駄遣い', 'むだづかい', '節約', '家計', 'お金'] },
     madoakari: { who: [], make: '眺める作品', rel: ['futatsume', 'clinic-flow-3d'], k: ['病院', '夜勤', '作品', '癒やし', '風景'] },
-    futatsume: { who: [], make: '水面のパズル', rel: ['madoakari'], k: ['パズル', 'ゲーム', '息抜き', '暇つぶし'] },
+    futatsume: { who: [], make: '水面のパズル', rel: ['madoakari'], k: ['パズル', '息抜き', '暇つぶし', 'ゲーム'] },
   };
 
   /* 同じ意味で使われる語。1行の中のどれで探しても、残りの語でも当てる */
@@ -109,7 +109,8 @@
     ['売上', '収益', '収支', '損益', '利益', '黒字', '赤字', '経営改善'],
     ['転職', '職務経歴書', '職歴書', '履歴書', 'キャリア'],
     ['返信', '返事', 'メール', 'クレーム', '苦情'],
-    ['勉強', '学習', '学ぶ', '学び', '資格', '試験', '模試'],
+    ['勉強', '学習', '学ぶ', '学び'],
+    ['資格', '試験', '模試', '受験', '検定', '国家試験', '資格試験', '試験勉強', '資格勉強', '受験勉強'],   // 学びの語と分ける(経営のゲームは「勉強」で当たるが、試験の道具ではない)
     ['看護師', '看護', '看護職', 'ナース'],
     ['医療事務', '受付', '事務'],
     ['事務長', '事務部長'],
@@ -137,7 +138,7 @@
   };
 
   /* これだけでは絞れない語。ほかの語があるときは使わない */
-  const WEAK = ['くりにっく', '病院', '医療機関', '診療所', '仕事', '職場', '方法', '書き方', '作り方', 'やり方', '自分'];
+  const WEAK = ['くりにっく', '病院', '医療機関', '診療所', '仕事', '職場', '方法', '書き方', '作り方', 'やり方', '進め方', '自分'];
   /* どの道具にも当てはまる広い語。これだけなら絞らずに全部見せる */
   const BROAD = ['病院', '医療機関', '診療所', '仕事', '職場'];
   /* 人の立場を指す語。「誰向け」に書いてある道具を先に出す */
@@ -235,7 +236,10 @@
       if (n === whole && !generic) s = Math.max(s, 100);
       else if (generic ? hasTerm(n, w) : hasTerm(n, w) || (isAscii(w) && n.startsWith(w))) s = Math.max(s, generic ? 58 : 80);
     }
-    if (ROLE.includes(w) && ix.who.split(w === '院長' ? '分院長' : '\n').join('').includes(w)) s = Math.max(s, 70);
+    if (ROLE.includes(w)) {   // 「誰向け」に書いてある立場。最初に書いてあれば、少しだけ先に(事務長 → 「新任の事務長・医療管理職に」が「院長・事務長に」より先)
+      const who = ix.who.split(w === '院長' ? '分院長' : '\n').join(''), at = who.indexOf(w);
+      if (at >= 0) s = Math.max(s, ROLE.some(r => r !== w && who.includes(r) && who.indexOf(r) < at) ? 70 : 72);
+    }
     if (ix.keys.includes(w)) s = Math.max(s, 60);
     else if (ix.keys.some(k => terms.includes(k) || (hasTerm(k, w) && !splitsKana(k, w)))) s = Math.max(s, ROLE.includes(w) ? 20 : 45);
     if (s < 40 && !ROLE.includes(w) && hasTerm(ix.line.replace(/事務長/g, w === '事務' ? '' : '事務長'), norm(raw))) s = 40;
@@ -248,8 +252,9 @@
   /* 同じ点なら、仕事で使う道具を、学ぶ・楽しむ道具より先に */
   const LATER = { learn: 1, play: 1 };
 
-  /* 探す。返すのは { ids, partial }。すべての語に当たるものがなければ、一部に当たるものを partial: true で返す */
-  function search(products, uses, query) {
+  /* 探す。返すのは { ids, partial }。すべての語に当たるものがなければ、一部に当たるものを partial: true で返す。
+     near(id) は、点が同じときに先に出す道具か */
+  function search(products, uses, query, near) {
     const ws = words(query), f = ws.map(fold), all = { ids: products.map(p => p.id), partial: false };
     if (!ws.length || f.every(w => BROAD.includes(w))) return all;
     const reads = ws.map((w, i) => fromReading(f[i]));
@@ -263,7 +268,7 @@
       const main = table[i].filter((v, k) => v && subject[k]);
       return { id: p.id, i, later: LATER[p.use] || 0, main: main.length, m: main.reduce((a, b) => a + b, 0), hit: table[i].filter(Boolean).length, s: table[i].reduce((a, b) => a + b, 0) };
     });
-    const order = (a, b) => b.main - a.main || b.hit - a.hit || b.s - a.s || a.later - b.later || a.i - b.i;
+    const order = (a, b) => b.main - a.main || b.hit - a.hit || b.s - a.s || a.later - b.later || (near ? near(b.id) - near(a.id) : 0) || a.i - b.i;
     const total = subject.filter(Boolean).length, ids = list => list.sort(order).map(r => r.id);
     const full = rows.filter(r => r.main === total);
     if (full.length || total === 1) return { ids: ids(full), partial: false };
@@ -292,21 +297,26 @@
       const x = { name: fold(t), keys: String(k || '').split(' ').filter(Boolean).map(fold) };
       const v = f.map(w => Math.max(score(x, w), ...fromReading(w).map(r => score(x, fold(r)))));
       const main = v.filter((n, j) => subject[j]);
-      out.push({ id: g.id, kind: g.kind, t, u: '../' + g.dir + '/' + slug + '/index.html', part: !main.every(Boolean), hit: main.filter(n => n >= 35).length, min: Math.min(...main), s: v.reduce((a, b) => a + b, 0), n: gi * 1000 + i });
+      out.push({ id: g.id, kind: g.kind, t, u: '../' + g.dir + '/' + slug + '/index.html', part: !main.every(Boolean), title: main.some(n => n >= 60) && !f.every(w => WEAK.includes(w)), hit: main.filter(n => n >= 35).length, min: Math.min(...main), s: v.reduce((a, b) => a + b, 0), n: gi * 1000 + i });
     }));
     const full = out.filter(h => !h.part), most = Math.max(...out.map(h => h.hit), 0);
     return (full.length ? full : out.filter(h => most && h.hit === most)).sort((a, b) => b.s - a.s || a.n - b.n);
   }
 
-  /* 道具と、その中の書式・記事を合わせて探す。書式だけが当たる道具は、名前で当たった道具の後ろ(道具に全部は当たらないときは前)に置く */
+  /* 道具と、その中の書式・記事を合わせて探す。書式だけが当たる道具は、名前で当たった道具の後ろ(道具に全部は当たらないときは前)に置く。
+     top は、書式への入口を行の上に出す道具。書式の題に語が入っている(会議 → 会議改善チェックリスト)か、書式だけが当たって並んでいる道具 */
   function searchAll(products, uses, groups, query) {
-    const a = search(products, uses, query), hits = inside(groups, query), by = {};
+    const hits = inside(groups, query), by = {};
     hits.forEach(h => (by[h.id] = by[h.id] || []).push(h));
-    const part = hits.length > 0 && hits[0].part, plus = l => [...a.ids, ...l.filter(id => !a.ids.includes(id))];
-    const own = [...new Set(hits.filter(h => part || !a.ids.length || h.min >= 35).map(h => h.id))];
-    if (part) return { ids: a.partial || !a.ids.length ? plus(own) : a.ids, partial: a.partial || !a.ids.length, inside: by };
-    if (a.partial || !a.ids.length) return own.length ? { ids: own, partial: false, inside: by } : { ...a, inside: by };
-    return { ids: plus(own), partial: false, inside: by };
+    const f = words(query).map(fold).flatMap(w => [w, ...fromReading(w).map(fold)]), titled = id => (by[id] || []).some(h => h.title);
+    const named = id => { const p = products.find(x => x.id === id); return [p.name, p.en].filter(Boolean).some(n => f.some(w => hasTerm(fold(n), w))); };
+    // 点が同じなら、書式の題に語が入っている道具と、その語にいちばん応えられる道具を先に
+    const a = search(products, uses, query, id => titled(id) || (META[id] || { k: [] }).k.slice(0, 3).some(k => f.includes(fold(k))));
+    const part = hits.length > 0 && hits[0].part, none = a.partial || !a.ids.length;   // none: 全部の語に当たる道具がない
+    const own = [...new Set(hits.filter(h => part || !a.ids.length || h.min >= 35).map(h => h.id))], plus = [...a.ids, ...own.filter(id => !a.ids.includes(id))];
+    const [ids, partial] = part ? (none ? [plus, true] : [a.ids, false]) : !none ? [plus, false] : own.length ? [own, false] : [a.ids, a.partial];
+    const top = ids.filter(id => by[id] && (!a.ids.includes(id) || ((none || !part) && titled(id) && !named(id))));
+    return { ids, partial, inside: by, top };
   }
 
   /* 費用の区分。表示は PRODUCTS の facts の語のまま使い、ここでは絞り込みのためだけに分ける。

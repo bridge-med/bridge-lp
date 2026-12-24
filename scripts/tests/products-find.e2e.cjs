@@ -51,9 +51,15 @@ const server = http.createServer((q, r) => {
     assert.equal(await zero(), false); assert.deepEqual(await names(), ['医療管理実務ライブラリ']);
     const link = p.locator('#results .it-in a').first(), box = await link.boundingBox();
     assert.ok(box && box.y + box.height <= 844 && Math.round(box.height * 10) >= 440, '書式への入口が最初の画面にあり、押せる大きさ ' + JSON.stringify(box));
-    assert.match(await p.textContent('#findN'), /道具 1点・中の書式 1件/);
+    assert.match(await p.textContent('#findN'), /^道具 1点・書式 1件$/);
     await Promise.all([p.waitForURL(/medops\/templates\/homecare-operation-check\//), link.tap()]);
     await p.goBack(); await p.waitForSelector('#results .it-in a'); assert.equal(await p.inputValue('#findQ'), '訪問診療', '戻ると、探した言葉が残っている');
+    // 題に当たった書式は行の上、探すときの語に当たっただけの書式は行の下。どちらも、読む順と見た目の順が同じ
+    for (const [q, id, above] of [['会議', 'manager-starter', true], ['事務長', 'medops', true], ['保健所', 'medops', false]]) {
+      await p.fill('#findQ', q); const it = p.locator('#results .it').first(); assert.equal(await it.getAttribute('data-id'), id, q);
+      const [a, b] = await it.evaluate(e => ['.it-in', '.item'].map(s => e.querySelector(s).getBoundingClientRect().top)); assert.equal(a < b, above, `「${q}」の書式の位置`);
+      assert.equal(await it.evaluate(e => e.firstElementChild.classList.contains('it-in')), above, `「${q}」の読む順`);
+    }
     await p.fill('#findQ', '保健所'); await p.click('#results .it-in li:last-child a'); await p.waitForURL(/medops\/templates\/index\.html/);
     await p.waitForFunction(() => document.querySelector('#fQ')?.value, null, { timeout: 5000 }).catch(() => {});
     assert.equal(await p.inputValue('#fQ'), '保健所', '「ほか○件も見る」は、ライブラリの中で同じ言葉を探した状態で開く');

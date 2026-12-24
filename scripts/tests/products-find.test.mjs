@@ -182,6 +182,26 @@ test('中の書式・記事: 書式だけが当たる道具は、名前で当た
   assert.ok(ids('会議').length >= 2);
 });
 
+test('中の書式・記事: 題がその語に当たる道具を先頭にし、書式への入口を行の上に出す', () => {
+  const top = (q) => find(q).top;
+  for (const [q, id] of [['会議', 'manager-starter'], ['会議の進め方', 'manager-starter'], ['かいぎ', 'manager-starter'], ['訪問診療', 'medops']]) { assert.equal(ids(q)[0], id, q); assert.ok(top(q).includes(id), q + ' は書式が先'); }
+  assert.ok(find('会議').inside['manager-starter'][0].t.includes('会議'), '題に当たったものが先');
+  // 道具の名前に当たるときは、道具が先。その中の書式は行の下
+  assert.equal(ids('面接')[0], 'interview-kit'); assert.equal(ids('管理職')[0], 'manager-starter'); assert.ok(!top('管理職').includes('manager-starter'));
+  assert.ok(!top('保健所').includes('medops'), '探すときの語に当たっただけなら、行の下');
+  assert.equal(ids('').length, PRODUCTS.length);
+});
+
+test('探す: 資格・試験の言葉に、経営のゲームを混ぜない', () => {
+  const play = new Set(PRODUCTS.filter((p) => p.use === 'learn' || p.use === 'play').map((p) => p.id));
+  for (const q of ['資格', '試験', '国家試験', '試験勉強', '資格試験', '受験', '受験勉強', '模試', 'しけん', '資格の勉強', '試験対策']) {
+    const l = Array.from(ids(q)); assert.deepEqual(l.filter((id) => play.has(id)), [], q); assert.ok(l.includes('study-board'), q + ' → ' + l);
+  }
+  assert.equal(ids('国家試験')[0], 'study-board', '診療情報管理士は国家資格ではないので、科目を選ばない道具を先に');
+  assert.ok(Array.from(ids('経営の勉強')).some((id) => play.has(id)), '経営を学ぶ言葉では、いままでどおり出す');
+  assert.equal(ids('記録帳')[0], 'study-board');
+});
+
 test('中の書式・記事: 似た字の語や、立場の語だけでは当てない', () => {
   assert.equal(ids('シフト').length, 0, 'シフト を タスクシフト に当てない');
   assert.ok(!find('院長').inside.medops, '院長 で「院長交代」の書式を出さない');

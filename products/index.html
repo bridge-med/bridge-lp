@@ -123,6 +123,7 @@
 /* 行に条件を書いていない道具の条件(1行) */
 .plain-note{max-width:var(--max);margin:0 auto;padding:clamp(20px,3vh,32px) var(--pad-x) 0;box-sizing:content-box;font-size:13px;line-height:1.9;color:var(--ink-2)}
 .plain-note~#catalog .cat-sec:first-child{padding-top:clamp(24px,3.6vh,36px)}
+.plain-note.near{padding-top:0;padding-bottom:16px}   /* 探した結果の上では、窓に寄せて、結果を先に見せる */
 .plain-note[hidden]{display:none}
 
 /* ===== 用途ごとの一覧(行型・密度のある一覧) ===== */
@@ -134,10 +135,11 @@
 .cat-head p{font-size:13.5px;line-height:2.1;color:var(--ink-2);max-width:34em;justify-self:end}
 @media(max-width:860px){.cat-head{grid-template-columns:1fr}.cat-head p{justify-self:start}}
 .items{max-width:var(--max);margin:0 auto;border-top:1px solid var(--line)}
-.it{position:relative;border-bottom:1px solid var(--line)}
+.it{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--line)}
+.item,.item-guide{grid-area:2/1}   /* 1行目は .it-in.top、3行目は .it-in */
 .item{display:grid;grid-template-columns:168px minmax(0,1fr) auto;gap:8px 28px;align-items:center;padding:16px 0;transition:background .3s}
 .item-cta{margin-bottom:34px}
-.item-guide{position:absolute;right:0;top:calc(50% + 2px);display:inline-flex;align-items:center;min-height:44px;font-size:12.5px;color:var(--ink-2);text-decoration:underline;text-underline-offset:4px}
+.item-guide{justify-self:end;align-self:center;position:relative;top:24px;display:inline-flex;align-items:center;min-height:44px;font-size:12.5px;color:var(--ink-2);text-decoration:underline;text-underline-offset:4px}
 .item-guide:hover{color:var(--blue)}
 .item-guide:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .item:hover{background:color-mix(in srgb,var(--blue) 4%,transparent)}
@@ -153,7 +155,9 @@
 .item .facts li:not(:last-child)::after{content:'・'}
 .item-name,.item-t,.item-for,.item .facts,.pick .who,.pick .nm,.pick .d,.it-in a{text-wrap:pretty;word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 /* 探した言葉に当たる、道具の中の書式・記事 */
-.it-in{display:grid;grid-template-columns:minmax(0,1fr);margin:-4px 0 14px 196px;padding-left:14px;border-left:1px solid var(--line)}
+.it-in{grid-area:3/1;display:grid;grid-template-columns:minmax(0,1fr);margin:-4px 0 14px 196px;padding-left:14px;border-left:1px solid var(--line)}
+.it-in.top{grid-area:1/1;margin:18px 0 0 196px}   /* 打った語が書式の題にある。道具の行より先に、その書式を出す */
+.it-in.top a{font-size:16px}
 .it-in p{font:600 12px/1.6 var(--sans);color:var(--ink-3)}
 .it-in ul{list-style:none;display:flex;flex-wrap:wrap;gap:0 24px}
 .it-in a{display:inline-flex;align-items:center;min-height:44px;font:600 14px/1.6 var(--sans);color:var(--blue);text-decoration:underline;text-underline-offset:4px}
@@ -170,7 +174,9 @@
   .item{padding-bottom:0}
   .item-cta{grid-column:2;min-height:0;padding-top:4px;margin-bottom:0}
   .it{display:flex;flex-direction:column;align-items:stretch}
-  .it-in{order:1;margin:12px 0 8px}
+  .it-in{order:3;margin:4px 0 12px}
+  .it-in.top{order:0;margin:18px 0 0}
+  .item{order:1}
   .item-guide{order:2;align-self:flex-start}
 }
 @media(max-width:360px){ /* 写しを小さくして、道具の名前が語の途中で割れない幅を残す */
@@ -228,7 +234,7 @@
 </section>
 
 <!-- 行には、ここに書いた条件と違うものだけを出す(中身は PLAIN と同じ。products-static.test が PRODUCTS と照合する) -->
-<p class="plain-note" id="plainNote">条件を書いていない道具は、<span class="nowrap">無料・登録不要で、</span><span class="nowrap">記録は端末の中だけに残ります。</span></p>
+<p class="plain-note" id="plainNote">条件を書いていない道具は、<span class="nowrap">無料・登録不要で、</span><wbr><span class="nowrap">記録は端末の中だけに残ります。</span></p>
 
 <!-- 探した結果。JavaScript が、窓・用途・職種・費用の条件に合う道具をここに描く -->
 <section class="results" id="results" aria-labelledby="resTitle" hidden><h2 class="sr-only" id="resTitle">探した結果</h2><div class="res-in" id="resIn"></div></section>
@@ -438,12 +444,12 @@ window.addEventListener('DOMContentLoaded', () => {
   const condOf = p => p.facts.filter(f => !PLAIN.includes(f) && !EXTRA.includes(f));
   const ctaOf = p => esc(p.cta) + (p.ext ? ' ↗' : ' <span class="ar" aria-hidden="true">→</span>');
 
-  // 探した言葉に当たる、道具の中の書式・記事(products/inside.js)。3件まで。多いときは、道具の中の検索へ
+  // 探した言葉に当たる、道具の中の書式・記事(products/inside.js)。3件まで。多いときは、道具の中の検索へ。題に当たったものは、行の上に出す(find.js の top)
   const INSIDE_ALL = { medops: '../medops/templates/index.html#q=', 'manager-starter': '../manager-starter/templates/index.html#q=' };   // 「#」から後ろは、サイトの置き場へ送られない
-  function inRow(p, hits, text) {
+  function inRow(p, hits, text, top) {
     const d = document.createElement('div');
-    d.className = 'it-in';
-    d.innerHTML = '<p>この中の' + [...new Set(hits.map(h => h.kind))].join('と') + '</p><ul>' +
+    d.className = 'it-in' + (top ? ' top' : '');
+    d.innerHTML = '<p>' + esc(p.name) + 'の中の' + [...new Set(hits.map(h => h.kind))].join('と') + '</p><ul>' +
       hits.slice(0, 3).map(h => '<li><a href="' + esc(h.u) + '">' + esc(h.t) + '</a></li>').join('') +
       (hits.length > 3 ? '<li><a href="' + esc(INSIDE_ALL[p.id] + encodeURIComponent(text)) + '">ほか' + (hits.length - 3) + '件も見る</a></li>' : '') + '</ul>';
     return d;
@@ -525,10 +531,10 @@ window.addEventListener('DOMContentLoaded', () => {
     who.classList.toggle('on', !!who.value); fee.classList.toggle('on', !!fee.value);
 
     results.hidden = !flat;
-    $('plainNote').hidden = table || !list.length;   // 表には条件を全部書いてある
+    $('plainNote').classList.toggle('near', flat); $('plainNote').hidden = table || !list.length;   // 表には条件を全部書いてある
     resIn.textContent = '';
     if (flat && table) resIn.innerHTML = tableOf(list);
-    else if (flat) { const box = document.createElement('div'); box.className = 'items'; box.append(...list.map(p => { const it = row(p), hits = typed && found.inside[p.id]; if (hits) it.append(inRow(p, hits, text.trim())); return it; })); resIn.append(box); }
+    else if (flat) { const box = document.createElement('div'); box.className = 'items'; box.append(...list.map(p => { const it = row(p), hits = typed && found.inside[p.id]; if (hits) { const top = found.top.includes(p.id); it[top ? 'prepend' : 'append'](inRow(p, hits, text.trim(), top)); } return it; })); resIn.append(box); }
     if (flat && typed && list.length <= 3) {   // 少ないときだけ、あわせて使う道具を添える
       const rel = [...new Set(list.flatMap(p => F.META[p.id].rel))].filter(id => !list.some(p => p.id === id)).slice(0, 3).map(byId);
       if (rel.length) { const d = document.createElement('p'); d.className = 'res-rel'; d.innerHTML = 'あわせて使う道具<br>' + rel.map(p => '<a href="' + esc(p.href) + '"' + (p.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(p.name) + (p.ext ? ' ↗' : '') + '</a>').join(''); resIn.append(d); }
@@ -551,7 +557,7 @@ window.addEventListener('DOMContentLoaded', () => {
     all.hidden = !filtering;
     view.setAttribute('aria-pressed', String(table)); view.textContent = table ? '一覧に戻す' : '表で比べる'; view.hidden = !table && list.length < 2;   // 1点だけなら、比べる相手がない
    
-    n.textContent = !filtering ? '全' + PRODUCTS.length + '点' : !list.length ? '条件に合う道具はありません' : (found.partial ? 'すべての語に合う道具はありません。一部が合うもの ' : '条件に合う道具 ') + list.length + '点' + (() => { const k = typed ? list.reduce((a, p) => a + (found.inside[p.id] || []).length, 0) : 0; const kinds = [...new Set(list.flatMap(p => (found.inside[p.id] || []).map(h => h.kind)))]; return k ? '・中の' + kinds.join('と') + ' ' + k + '件' : ''; })();
+    n.textContent = !filtering ? '全' + PRODUCTS.length + '点' : !list.length ? '条件に合う道具はありません' : (found.partial ? 'すべての語に合う道具はありません。一部が合うもの ' : typed ? '道具 ' : '条件に合う道具 ') + list.length + '点' + (() => { const k = typed ? list.reduce((a, p) => a + (found.inside[p.id] || []).length, 0) : 0; const kinds = [...new Set(list.flatMap(p => (found.inside[p.id] || []).map(h => h.kind)))]; return k ? '・' + kinds.join('と') + ' ' + k + '件' : ''; })();
     say(n.textContent);
     if (flat && window.BRIDGE) window.BRIDGE.applyBudoux(resIn);   // 描き直した行にも、語の区切りを付ける(Safari には、CSS の指定が効かない)
   }
