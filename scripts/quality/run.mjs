@@ -203,11 +203,26 @@ const CHECKS = {
       await close();
     }
     const { page, log, close } = await open(t, { init: FULL });
-    const { pressed } = await fillAndPress(page);
-    const r = await page.evaluate(() => ({ said: window.__said || [], writes: window.__writes || 0 })).catch(() => ({ said: [], writes: 0 }));
-    [...new Set(r.said.filter(isFalseSuccess))].slice(0, 4).forEach((s) => fail(t, 'fault', `保存できないのに成功の知らせ: 「${s.slice(0, 80)}」`));
+    const said = []; let writes = 0;
+    page.on('dialog', (d) => said.push(d.message()));   // 知らせの窓(alert)の文も見る。閉じるのは fillAndPress
+    const hear = async () => {
+      const r = await page.evaluate(() => { const x = { said: window.__said || [], writes: window.__writes || 0 }; window.__said = []; window.__writes = 0; return x; }).catch(() => ({ said: [], writes: 0 }));
+      said.push(...r.said); writes += r.writes;
+    };
+    let { pressed } = await fillAndPress(page); await hear();
+    // 順に押すだけでは保存に届かない製品は、products.mjs の steps の画面で、書いて押す
+    if (t.steps) await page.addInitScript((seed) => { window.__allow = true; for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); window.__allow = false; }, t.seed || {});
+    for (const [p, button] of t.steps || []) {
+      await page.goto(new URL(p, t.url).href, { waitUntil: 'load' }); await page.waitForTimeout(900);
+      const fields = page.locator('input:visible,textarea:visible');
+      for (let i = 0, n = await fields.count(); i < n; i++) await fields.nth(i).fill('検査の入力').catch(() => {});
+      await page.getByText(button, { exact: true }).last().click(); pressed++;
+      await page.waitForTimeout(900); await hear();
+    }
+    if (!writes) fail(t, 'fault', '一度も保存を試していないので、検査が効いていない(products.mjs の steps に、保存に届く画面とボタンを書く)');
+    [...new Set(said.filter(isFalseSuccess))].slice(0, 4).forEach((s) => fail(t, 'fault', `保存できないのに成功の知らせ: 「${s.slice(0, 80)}」`));
     log.errors.forEach((e) => fail(t, 'fault', `保存できないとき、JavaScript のエラー: ${e}`));
-    notes.push(`${t.id}: ボタン ${pressed} 個、失敗させた保存 ${r.writes} 回`);
+    notes.push(`${t.id}: ボタン ${pressed} 個、失敗させた保存 ${writes} 回`);
     await close();
   },
   // 書いた文が、どこへも出ていかないか。目印を入れて回り、出ていくすべてのリクエスト(URL・ヘッダー・本文)と読み上げに目印がないことを見る。
