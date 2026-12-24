@@ -28,7 +28,7 @@ export const ITEMS = [
     who: '上司と、勤務表を作る人', done: '次の4週の予定表に枠が入った' },
   { id: 'people', phase: 'p30', theme: '人', title: 'メンバー全員と、一度ずつ15分話す',
     check: 'いまの担当、困っていること、変えてほしくないこと',
-    who: 'メンバー本人(非常勤・夜勤の人から日程を取る)', done: '全員と話したか、残りの日程が決まった',
+    who: 'メンバー本人(非常勤・夜勤の人を先に)', done: '全員と話したか、残りの日程が決まった',
     link: ['初回の1on1の質問', 'templates/first-oneonone-questions/index.html'] },
   { id: 'numbers', phase: 'p30', theme: '数字', title: '毎月の数字が、どこにあるかを確かめる',
     check: '仕事量(件数・単位など)、残業と休み、インシデント報告の3つの出どころ',

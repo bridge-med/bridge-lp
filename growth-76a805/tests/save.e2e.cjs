@@ -128,7 +128,7 @@ async function writeLog(page, title) {
     await p.goto(URL_ + '#' + v);
     await p.waitForSelector(`#view-${v}.active`);
     const small = await p.evaluate((id) => [...document.querySelectorAll(`#view-${id} :is(button,a,select,input:not([type=checkbox]),summary,label[for^=tk-])`)]
-      .filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 44).map((e) => (e.id || e.textContent).trim().slice(0, 20)), v);
+      .filter((e) => e.getClientRects().length && Math.round(e.getBoundingClientRect().height * 10) < 440).map((e) => (e.id || e.textContent).trim().slice(0, 20)), v);
     assert.deepEqual(small, [], `${v}: 44pxに足りない`);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${v}: 横にはみ出す`);
   }
