@@ -28,7 +28,7 @@ test('静的な一覧: PRODUCTS の全件が、用途ごとに、名前と行き
   assert.match(html, /<span class="n">2点<\/span>/);
   assert.match(html, /<a class="item" href="\.\.\/a\/index\.html" data-use="work">/);
   assert.match(html, /href="https:\/\/example\.com\/b\/" data-use="work" target="_blank" rel="noopener noreferrer"/);
-  assert.match(html, /道具B<small>外部サイト<\/small><span class="chip">更新休止<\/span>/);
+  assert.match(html, /<span class="item-name"><span>道具B<\/span><small>外部サイト<\/small><span class="chip">更新休止<\/span><\/span>/);
   assert.match(html, /一行 &lt;b&gt;/, '文字は逃がす');
   assert.match(html, /src="\.\.\/images\/products\/thumbs\/a\.webp"/);
 });
@@ -97,4 +97,10 @@ test('案内ページの写し: 代替テキストは写っているものを書
     const alt = html.match(/<figure class="profile-screen[^"]*">[\s\S]*?alt="([^"]*)"/)?.[1] || '';
     assert.ok(alt.length >= 20, `${f}: 代替テキストが短い「${alt}」`); assert.ok(!alts.has(alt), `${f} と ${alts.get(alt)} が同じ文`); alts.set(alt, f);
   }
+});
+
+test('長い名前には、折ってよい所を漢字・英字と片仮名の間に置く。ページの JavaScript と同じ決まり', () => {
+  const real = read('products/index.html'), rule = (s) => s.match(/const nameOf = [^\n]*?\.replace\((.*?)\)(?: \+|\}<)/)?.[1];
+  for (const n of ['医療管理実務<wbr>ライブラリ', '医療管理職<wbr>スターター', 'クリニックPMI<wbr>クエスト', '現場のカルテ']) assert.ok(renderCatalog(readData(real)).includes(`<span class="item-name"><span>${n}</span>`), n);
+  assert.ok(rule(real)); assert.equal(rule(read('scripts/products-static.mjs')), rule(real));
 });
