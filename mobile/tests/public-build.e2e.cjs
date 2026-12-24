@@ -263,5 +263,5 @@ const server = http.createServer((req, res) => {
   await browser.close();
   server.close();
   if (!process.env.SITE) fs.rmSync(path.dirname(SITE), { recursive: true, force: true });
-  if (failures.length) { console.log(`\n失敗 ${failures.length}`); process.exit(1); }
+  if (failures.length) { console.log(`\n失敗 ${failures.length}\n${failures.map((f) => `  - ${f}`).join('\n')}`); process.exit(1); }
 })();
