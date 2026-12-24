@@ -163,7 +163,7 @@ export default function SettingsScreen() {
       <View>
         <SectionTitle>毎日のリマインダー</SectionTitle>
         <Card style={{ gap: spacing.md }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
             <View style={{ flex: 1 }}>
               <Text style={type.title}>記録のリマインド</Text>
               <Text style={type.muted}>

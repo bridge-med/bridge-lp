@@ -17,21 +17,35 @@ const text = (id) => {
 };
 const script = new vm.Script([...new Set(REAL)].map(text).join('\n'));
 
-/** 端末の保存場所。タブどうしで共有し、書き込みを失敗させられる(full は全部か1つの鍵、room は入る文字数の上限) */
-function device({ events = true, slow = false } = {}) {
+/**
+ * 端末の保存場所。タブどうしで共有し、書き込みを失敗させられる(full は全部か1つの鍵、room は入る文字数の上限)。
+ * late は、別のタブの書き込みが遅れて届くブラウザー(WebKit の StorageAreaMap と同じ動き)。
+ * タブごとに写しを持ち、書き込みは自分の写しに先に入り、late ミリ秒あとに保存先とほかのタブへ届く。自分の書き込みが届くまで、ほかのタブの変更は写しに入れない。
+ */
+function device({ events = true, slow = false, late = 0 } = {}) {
   const store = new Map();
   const tabs = [];
   const d = { store, full: false, room: Infinity, said: [], json: (k) => JSON.parse(store.get(`bridge-daily:${k}`) ?? 'null') };
   const size = () => [...store].reduce((n, [k, v]) => n + k.length + v.length, 0);
   const fails = (k, v) => (d.full === true || `bridge-daily:${d.full}` === k || size() - (store.get(k)?.length ?? 0) + v.length > d.room) && Object.assign(new Error(`Setting the value of '${k}' exceeded the quota.`), { name: 'QuotaExceededError' });
   d.tab = () => {
-    const heard = [];
-    const tell = (key) => events && tabs.forEach((t) => t !== heard && t.forEach(([type, fn]) => type === 'storage' && fn({ key })));
+    const heard = [], mine = new Map(), sending = new Map();
+    const hear = (key) => {
+      if (!sending.get(key)) mine.delete(key);
+      if (events) heard.forEach(([type, fn]) => type === 'storage' && fn({ key }));
+    };
+    const read = (k) => { if (late && !mine.has(k)) mine.set(k, store.get(k) ?? null); return late ? mine.get(k) : store.get(k) ?? null; };
+    const arrive = (k, v) => { if (v === null) store.delete(k); else store.set(k, v); tabs.forEach((t) => t !== hear && t(k)); };
+    const write = (k, v) => {
+      if (!late) return arrive(k, v);
+      mine.set(k, v); sending.set(k, (sending.get(k) ?? 0) + 1);
+      setTimeout(() => { arrive(k, v); sending.set(k, sending.get(k) - 1); }, late);
+    };
     const wait = () => (slow ? new Promise((r) => setTimeout(r, Math.random() * 3)) : undefined);
     const storage = {
-      getItem: async (k) => { await wait(); if (d.blocked) throw new Error('blocked'); return store.get(k) ?? null; },
-      setItem: async (k, v) => { await wait(); const e = d.blocked ? new Error('blocked') : fails(k, v); if (e) throw e; store.set(k, v); tell(k); },
-      removeItem: async (k) => { await wait(); store.delete(k); tell(k); },
+      getItem: async (k) => { await wait(); if (d.blocked) throw new Error('blocked'); return read(k); },
+      setItem: async (k, v) => { await wait(); const e = d.blocked ? new Error('blocked') : fails(k, v); if (e) throw e; write(k, v); },
+      removeItem: async (k) => { await wait(); write(k, null); },
     };
     const defs = new Map([
       [39, { exports: { useSyncExternalStore: (_, get) => get() } }],
@@ -45,7 +59,7 @@ function device({ events = true, slow = false } = {}) {
       if (!m.exports) { m.exports = {}; m.make(null, load, null, null, m, m.exports, m.deps); }
       return m.exports;
     };
-    tabs.push(heard);
+    tabs.push(hear);
     const t = Object.fromEntries(Object.entries(ID).map(([name, id]) => [name, load(id)]));
     t.lists = [t.data.workLogs, t.data.quickMemos, t.data.tasks, t.data.reflections, t.data.careerOutputs, t.data.langCards, t.data.logInsights, t.data.assetCandidates, ...t.modules.MODULES.map((m) => t.modules.moduleCollection(m.key))];
     return t;
@@ -56,9 +70,10 @@ const idle = () => new Promise((r) => setTimeout(r, 60));
 const DAY = '2026-01-01';
 const rec = (id, x) => ({ id, date: DAY, title: id, content: id, logId: id, tags: [], ...x });
 const plain = (v) => JSON.parse(JSON.stringify(v)); // vm の中で作った値を、比べられる形にする
-const PLACES = { 'ブラウザのタブ': {}, '知らせの届かないタブ': { events: false }, 'アプリ(知らせがなく、読み書きに時間がかかる)': { events: false, slow: true } };
+const PLACES = { 'ブラウザのタブ': {}, '知らせの届かないタブ': { events: false }, '別のタブの書き込みが遅れて届くタブ(Safari)': { late: 15 }, 'アプリ(知らせがなく、読み書きに時間がかかる)': { events: false, slow: true } };
 
 for (const [place, how] of Object.entries(PLACES)) {
+  const switched = () => how.late && idle(); // 人がタブを替える間。遅れて届くブラウザーでも、この間に届く。間のない書き込みは mobile/README.md「わかっている限界」
   test(`19 種類の一覧: 2つのタブの追加・変更・削除が全部残る — ${place}`, async () => {
     const d = device(how);
     const [a, b] = [d.tab(), d.tab()];
@@ -66,8 +81,10 @@ for (const [place, how] of Object.entries(PLACES)) {
     for (const [i, c] of a.lists.entries()) {
       await c.load(); // 画面が開いているのと同じ状態
       for (const id of ['消す', '直す', '残す']) await c.upsert(rec(id));
+      await switched();
       await b.lists[i].load(); // b は 3 件を読んだところ
       await Promise.all([c.remove('消す'), c.upsert({ id: '直す', note: 'A' }), c.upsert(rec('A が足した'))]);
+      await switched();
       await Promise.all([b.lists[i].upsert(rec('B が足した')), b.lists[i].upsert({ id: '残す', note: 'B' })]);
       await idle();
       const saved = JSON.parse(d.store.get(c.key));
@@ -80,22 +97,23 @@ for (const [place, how] of Object.entries(PLACES)) {
   test(`コイン・設定・成長・きせかえ・学習・単語も、2つのタブの変更が合わさる — ${place}`, async () => {
     const d = device(how);
     const [a, b] = [d.tab(), d.tab()];
+    const did = async (work) => { const r = await work; await switched(); return r; };
     for (const t of [a, b]) await Promise.all([t.credits.credits, t.prefs.prefs, t.progress.progress, t.cosmetics.cosmetics, t.vocabdeck.vocabDeck, t.wordbank.wordbank].map((s) => s.load()));
-    await a.credits.credits.add(100); await b.credits.credits.add(50); assert.equal(await a.credits.credits.spend(3), true); await b.credits.credits.add(1);
+    await did(a.credits.credits.add(100)); await did(b.credits.credits.add(50)); assert.equal(await did(a.credits.credits.spend(3)), true); await did(b.credits.credits.add(1));
     assert.equal(d.json('coins'), 3 + 100 + 50 - 3 + 1);
-    await a.prefs.prefs.set({ buddyName: '架空の相棒' }); await b.prefs.prefs.set({ accent: 'ai', profession: '架空の職種' });
+    await did(a.prefs.prefs.set({ buddyName: '架空の相棒' })); await did(b.prefs.prefs.set({ accent: 'ai', profession: '架空の職種' }));
     assert.deepEqual([d.json('prefs').buddyName, d.json('prefs').profession], ['架空の相棒', '架空の職種']);
     const coins = d.json('coins');
-    await a.cosmetics.cosmetics.buy('hat_ribbon'); await b.cosmetics.cosmetics.buy('pot_sky'); await b.cosmetics.cosmetics.buy('hat_ribbon'); // 3 つめは a が買ったので、払わない
+    await did(a.cosmetics.cosmetics.buy('hat_ribbon')); await did(b.cosmetics.cosmetics.buy('pot_sky')); await did(b.cosmetics.cosmetics.buy('hat_ribbon')); // 3 つめは a が買ったので、払わない
     assert.deepEqual(d.json('cosmetics').owned.slice(-2), ['hat_ribbon', 'pot_sky']);
     assert.equal(d.json('coins'), coins - 25 - 30);
-    await a.vocabdeck.vocabDeck.review('en', 'make', true); await b.vocabdeck.vocabDeck.review('en', 'take', true); await b.vocabdeck.vocabDeck.review('en', 'make', true);
+    await did(a.vocabdeck.vocabDeck.review('en', 'make', true)); await did(b.vocabdeck.vocabDeck.review('en', 'take', true)); await did(b.vocabdeck.vocabDeck.review('en', 'make', true));
     assert.deepEqual(Object.entries(d.json('vocabdeck')).map(([k, v]) => k + v.box), ['en:make2', 'en:take1']);
-    await a.wordbank.wordbank.add('会議'); await b.wordbank.wordbank.collectFrom('資料を作った'); await a.wordbank.wordbank.remove('会議'); await b.wordbank.wordbank.review('資料', true);
+    await did(a.wordbank.wordbank.add('会議')); await did(b.wordbank.wordbank.collectFrom('資料を作った')); await did(a.wordbank.wordbank.remove('会議')); await did(b.wordbank.wordbank.review('資料', true));
     assert.deepEqual(Object.keys(d.json('wordbank').words), ['資料']);
-    await Promise.all(['log', 'memo'].map((x) => a.progress.progress.recordActivity(x))); // 続けて呼んでも、両方が入る
+    await did(Promise.all(['log', 'memo'].map((x) => a.progress.progress.recordActivity(x)))); // 続けて呼んでも、両方が入る
     const { xp } = d.json('progress');
-    await b.progress.progress.recordActivity('log');
+    await did(b.progress.progress.recordActivity('log'));
     const p = d.json('progress');
     assert.deepEqual([p.logsCount, p.streak, p.badges.includes('first_log'), p.xp > xp], [2, 1, true, true]);
     assert.deepEqual(d.said, []);

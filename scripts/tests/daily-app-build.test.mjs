@@ -53,9 +53,31 @@ test('前に公開した本体の名前は、いまの版を読む入口にな�
 
 test('実際と違う説明が、画面の文に戻っていない', () => {
   const text = plain(entry);
-  for (const s of ['AIはアプリ内で完結', 'データは端末内だけに保存', 'AIが発信ネタ', 'プレビューではデモ購入']) {
+  for (const s of ['AIはアプリ内で完結', 'データは端末内だけに保存', 'AIが発信ネタ', 'プレビューではデモ購入', '！']) { // 「！」は憲法 第19条
     assert.equal(text.includes(s), false, s);
     for (const p of pages) assert.equal(read(p).includes(s), false, `${p}: ${s}`);
+  }
+});
+
+test('先に表示される HTML に、本体が濃くする前の色が残っていない', () => {
+  // 字のオレンジ・薄い茶と、題名の上の小さい英字。本体が動くまでの間に、薄い字が出て色が変わるのを防ぐ
+  for (const p of pages) for (const c of ['rgba(232,131,60,1.00)', 'rgba(154,138,116,1.00)', 'rgba(255,253,248,0.66)', 'Color:#DCCDB4']) assert.equal(read(p).includes(c), false, `${p}: ${c}`);
+});
+
+test('最初に読み込む書体は、画面で使うものだけ。使う書体は、どの画面でも読み込む', () => {
+  // 日本語の書体は 1 本で 1〜4MB(圧縮後)ある。使わない 4 本まで読み込んでいて、開くのが遅くなっていた
+  const fonts = [...read('mobile/lib/theme.ts').matchAll(/^  (\w+): '((?:Zen|Shippori)\w+)',$/gm)];
+  assert.ok(fonts.length >= 6, `書体が ${fonts.length} 本しか見つからない`);
+  for (const [, key] of fonts) assert.ok(new RegExp(`\\.fonts\\.${key}\\b`).test(entry), `どの画面でも使っていない: ${key}`);
+  const want = fonts.map(([, , name]) => name).sort();
+  const loads = entry.slice(entry.indexOf('.useFonts)({'), entry.indexOf('.font})', entry.indexOf('.useFonts)({')));
+  assert.deepEqual([...loads.matchAll(/(\w+):\w\.\1/g)].map((m) => m[1]).sort(), want, '本体が読み込む書体');
+  for (const p of pages) {
+    const html = read(p);
+    const got = [...html.matchAll(/@font-face\{font-family:"([^"]+)"/g)].map((m) => m[1]).filter((n) => n !== 'feather').sort();
+    if (!got.length && /404|\+not-found|_sitemap/.test(p)) continue; // 部品が作る画面。書体の宣言がない
+    assert.deepEqual(got, want, `${p}: 書体の宣言`);
+    assert.deepEqual([...html.matchAll(/rel="preload"[^>]*\/((?:Zen|Shippori)\w+)\./g)].map((m) => m[1]).sort(), want, `${p}: 先に読み込む書体`);
   }
 });
 

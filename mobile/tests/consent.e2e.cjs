@@ -92,6 +92,13 @@ const SEED = { 'bridge-daily:prefs': JSON.stringify({ onboardingDone: true, prof
     return { page, field };
   }
 
+  await run('どの画面も、書き出しのときの描画に失敗していない', async () => {
+    // React は、書き出しで描けなかった所にこの印を残して先へ進む。書き出しは成功と出て、開いた端末で例外になる
+    const pages = fs.readdirSync(dist, { recursive: true }).filter((f) => f.endsWith('.html'));
+    assert.ok(pages.length > 20, `ページが ${pages.length} 枚しかない`);
+    assert.deepEqual(pages.filter((f) => fs.readFileSync(path.join(dist, f), 'utf8').includes('<!--$!-->')), []);
+  });
+
   await run('開くだけでは外へ通信せず、画面の読み込みで例外も出ない', async () => {
     for (const route of ['', 'settings', 'tasks', 'reflection', 'timeline', 'hub', 'career', 'workstyle', 'lang', 'log-edit', 'coins', 'words']) {
       const page = await open(route);
@@ -266,5 +273,5 @@ const SEED = { 'bridge-daily:prefs': JSON.stringify({ onboardingDone: true, prof
 
   await browser.close();
   server.close();
-  if (failures.length) { console.log(`\n失敗 ${failures.length}`); process.exit(1); }
+  if (failures.length) { console.log(`\n失敗 ${failures.length}\n${failures.map((f) => `  - ${f}`).join('\n')}`); process.exit(1); }
 })();

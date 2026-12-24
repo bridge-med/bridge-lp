@@ -198,7 +198,7 @@ function FlashcardModal({ visible, lang, onClose }: { visible: boolean; lang: La
           ) : (
             <View style={{ alignItems: 'center', paddingVertical: spacing.xl, gap: spacing.sm }}>
               <Feather name="check-circle" size={40} color={c.primary} />
-              <Text style={type.h2}>おつかれさま！</Text>
+              <Text style={type.h2}>おつかれさま</Text>
               <Text style={type.muted}>{done} 語を復習しました</Text>
               <View style={{ height: spacing.md }} />
               <Button label="とじる" onPress={onClose} />

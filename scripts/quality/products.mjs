@@ -27,11 +27,8 @@ export const PRODUCTS = [
     pages: ['', 'log-edit', 'tasks', 'reflection', 'career', 'workstyle', 'lang', 'weekly', 'settings'],
     steps: [['log-edit', '保存する']],
     known: {
-      why: '更新を休止中。公開版はビルド済みで、作り直しの可否は経営者の判断待ち',
-      items: [
-        { suite: 'weight', has: /./ }, { suite: 'a11y', has: /^color-contrast/ },
-        { suite: 'load', has: /React error #418/ }, { suite: 'fault', has: /React error #418|エラー: (QuotaExceededError: )?quota|エラー: (SecurityError: )?denied/ },
-      ],
+      why: '日本語の書体を丸ごと 6 本(圧縮して約 11MB)読み込む。前の版の 10 本から減らした。減らすには、使う字だけの書体に作り直す(mobile/README.md「わかっている限界」)',
+      items: [{ suite: 'weight', has: /^最初の読み込みが/ }],
     },
   }),
   own('growth-76a805', 'Growth OS', { backup: true }),

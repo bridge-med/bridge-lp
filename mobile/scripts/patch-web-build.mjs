@@ -11,6 +11,7 @@ import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'no
 import { stripTypeScriptTypes } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const BASE = 'cfb5d5cf';
@@ -50,6 +51,32 @@ export const CODE = [
     to: 'function L(){return(0,l.useSyncExternalStore)(C.workLogs.subscribe,()=>C.workLogs.isLoaded(),()=>!1)?(0,I.jsx)(LogEdit,{}):null}function LogEdit(){const e=(0,f.useSafeAreaInsets)(),u=(0,S.useColors)(),{id:L,seed:M,memoId:W}=' },
   { why: '「戻る」: 前の画面がないとき(読み込み直したあとなど)、保存しても画面が変わらず、押し直して二重に保存していた。ホームへ行く',
     from: 'replace:w,back:()=>k(),canGoBack:R', to: "replace:w,back:()=>R()?k():w('/'),canGoBack:R" },
+  { why: '明朝の書体 3 本(25MB)を、どの画面でも使わないのに、最初に読み込ませていた。HTML のほうは dropFonts で外す',
+    from: ['400Regular', '600SemiBold', '800ExtraBold'].map((w) => `ShipporiMincho_${w}:o.ShipporiMincho_${w},`).join(''), to: '' },
+  { why: '丸ゴシックの細い 1 本(3.7MB)も、どの画面でも使っていない',
+    from: 'ZenMaruGothic_400Regular:t.ZenMaruGothic_400Regular,', to: '' },
+  { why: '書体が全部届くまで画面を出さない作りだった。Firefox では何も出ない時間があり、12 秒で届かないと出ないままになる',
+    from: '[e]),e?(0,E.jsx)(f.ErrorBoundary,', to: '[e]),!0?(0,E.jsx)(f.ErrorBoundary,' },
+];
+
+// 見た目。字の色は、使う地の上で 4.5:1 以上にする(docs/design-system.md §5)。もとの色は mobile/lib/theme.ts にあり、下の FROM_SOURCE で入る
+export const LOOK = [
+  { why: '画面の上の、小さい英字',
+    from: "letterSpacing:3,color:'rgba(255,253,248,0.66)'", to: "letterSpacing:3,color:'rgba(255,253,248,0.9)'" },
+  { why: 'コインの数の札(きせかえ)',
+    from: "j.colors.bg},coinPill:{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'rgba(255,253,248,0.2)'", to: "j.colors.bg},coinPill:{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'rgba(59,48,38,0.25)'" },
+  { why: 'コインの数の札(学習カード)',
+    from: "L.colors.bg},coinPill:{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'rgba(255,253,248,0.2)'", to: "L.colors.bg},coinPill:{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'rgba(59,48,38,0.25)'" },
+  { why: 'ログの題名の見本', from: 'placeholder:"今日の仕事を、ひとことで",placeholderTextColor:H.colors.line2', to: 'placeholder:"今日の仕事を、ひとことで",placeholderTextColor:H.colors.hint' },
+  { why: 'ログのほかの欄の見本', from: "placeholder:n??'—',placeholderTextColor:H.colors.line2", to: "placeholder:n??'—',placeholderTextColor:H.colors.muted" },
+  { why: 'ホームの「キャリアログ」。選んだ色の薄い地に、いつも杏の字を載せていた', from: 'style:v.wordmark,children:"キャリアログ"', to: 'style:[v.wordmark,{color:e.primary}],children:"キャリアログ"' },
+  { why: 'ホームのコインの数', from: 'label:"コイン",tint:D.colors.gold}', to: 'label:"コイン",tint:D.colors.goldInk}' },
+  { why: '資産候補の種類の名前(札の地にも使い、白い字を載せる)',
+    from: "{x:'#5B83A6',note:'#6FA86A',template:'#E0A640',product:'#E8654E',career_story:'#9A6A86'}", to: "{x:'#446B8D',note:'#3F763B',template:'#8B6002',product:'#B63722',career_story:'#875874'}" },
+  { why: 'リマインドのスイッチが、説明の文に接していた',
+    from: "style:{flexDirection:'row',alignItems:'center'},children:[(0,I.jsxs)(h.default,{style:{flex:1},children:[(0,I.jsx)(x.default,{style:E.type.title,children:\"記録のリマインド\"",
+    to: "style:{flexDirection:'row',alignItems:'center',gap:E.spacing.md},children:[(0,I.jsxs)(h.default,{style:{flex:1},children:[(0,I.jsx)(x.default,{style:E.type.title,children:\"記録のリマインド\"" },
+  { why: 'ホームのあいさつの「！」(HTML は recolor の下で直す)', from: "さん`:'',\"！\"]", to: "さん`:'']" },
 ];
 
 // 書いた画面を閉じる・「できました」と出すのは、保存できたときだけにする。できなければ、知らせが出て、文は画面に残る
@@ -80,9 +107,9 @@ export const AFTER_SAVE = [
   ['slice(0,10))}),l()}', 'slice(0,10))}).then(l,()=>{})}'],
 ];
 
-// 保存の道具は、mobile/lib のソースをそのまま本体に入れる。アプリと Web 版で、記録を守る決まりを 1 つにする。
+// 保存の道具と色は、mobile/lib のソースをそのまま本体に入れる。アプリと Web 版で、記録を守る決まりと見た目を 1 つにする。
 // 数字は、本体の中でのモジュールの番号
-const STORES = { storage: 894, store: 892, data: 890, prefs: 847, credits: 878, cosmetics: 877, progress: 882, vocabdeck: 1039, wordbank: 895 };
+const FROM_SOURCE = { theme: 853, storage: 894, store: 892, data: 890, prefs: 847, credits: 878, cosmetics: 877, progress: 882, vocabdeck: 1039, wordbank: 895 };
 const IMPORTS = { react: 39, '@react-native-async-storage/async-storage': 1150, './alert': 164, './date': 883, './dict': 896, './id': 893, './leveling': 881, './modules': 891 };
 
 /** TypeScript のソースから型と注記を除き、本体のモジュールの形にする */
@@ -92,7 +119,7 @@ function compile(name) {
   const code = stripTypeScriptTypes(readFileSync(join(ROOT, `mobile/lib/${name}.ts`), 'utf8'))
     .replace(/('(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|\/\/.*|\s+/g, (m, text) => text ?? (m.includes('\n') && !m.startsWith('/') ? '\n' : ' '))
     .replace(/^import (.+) from '(.+)';$/gm, (_, what, from) => {
-      const id = IMPORTS[from] ?? STORES[from.slice(2)];
+      const id = IMPORTS[from] ?? FROM_SOURCE[from.slice(2)];
       if (!id) throw new Error(`${name}.ts が読む ${from} の番号が分からない`);
       deps.push(id);
       const list = from === './alert' ? '{ default: Alert }' : what.startsWith('{') ? what : `{ default: ${what} }`;
@@ -101,15 +128,41 @@ function compile(name) {
     .replace(/^export ((?:async )?(?:const|class|function) (\w+))/gm, (_, rest, id) => (names.push(id), rest));
   if (/^\s*(import|export)\b/m.test(code)) throw new Error(`${name}.ts に、移せない import / export がある`);
   const out = names.map((n) => `Object.defineProperty(e,'${n}',{enumerable:!0,get:()=>${n}});`).join('\n');
-  return `__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0});\n${out}\n${code.trim()}\n},${STORES[name]},[${deps}]);`;
+  return `__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0});\n${out}\n${code.trim()}\n},${FROM_SOURCE[name]},[${deps}]);`;
+}
+
+/** 本体の中で、番号 id のモジュールがある範囲 */
+function moduleAt(js, id) {
+  const ends = [...js.matchAll(new RegExp(`\\},${id},\\[[\\d,]*\\]\\);`, 'g'))];
+  if (ends.length !== 1) throw new Error(`モジュール ${id} の終わりが ${ends.length} か所にある`);
+  return [js.lastIndexOf('\n__d(function', ends[0].index) + 1, ends[0].index + ends[0][0].length];
 }
 
 /** 本体の中の、番号 id のモジュールを入れ替える */
 function replaceModule(js, id, code) {
-  const ends = [...js.matchAll(new RegExp(`\\},${id},\\[[\\d,]*\\]\\);`, 'g'))];
-  if (ends.length !== 1) throw new Error(`モジュール ${id} の終わりが ${ends.length} か所にある`);
-  const start = js.lastIndexOf('\n__d(function', ends[0].index) + 1;
-  return js.slice(0, start) + code + js.slice(ends[0].index + ends[0][0].length);
+  const [start, end] = moduleAt(js, id);
+  return js.slice(0, start) + code + js.slice(end);
+}
+
+/** ほかを読まないモジュールを動かして、中身を取り出す */
+function run(code) {
+  const out = {};
+  vm.runInNewContext(code, { __d: (make) => make(null, null, null, null, null, out, []) });
+  return out;
+}
+
+/** 先に表示される HTML の色を、本体の色(LOOK と theme.ts)に合わせる。相棒の絵(fill)は変えない */
+const dropFonts = (html) => html.replace(/@font-face\{font-family:"(ShipporiMincho_|ZenMaruGothic_400)[^}]*\}/g, '').replace(/<link rel="preload"[^>]*(ShipporiMincho_|ZenMaruGothic_400)[^>]*>/g, '');
+
+function recolor(html, was, now) {
+  const rgba = (hex) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',')},1.00)`;
+  html = html.replace(`--placeholderTextColor:${was.line2}`, `--placeholderTextColor:${now.hint}`); // 最初の1つが、ログの題名(大きい字)
+  for (const k of Object.keys(was)) {
+    html = html.replaceAll(rgba(was[k]), rgba(now[k])).replaceAll(`stroke="${was[k]}"`, `stroke="${now[k]}"`).replaceAll(`--placeholderTextColor:${was[k]}`, `--placeholderTextColor:${now[k === 'line2' ? 'muted' : k]}`);
+  }
+  return html.replaceAll('color:rgba(255,253,248,0.66)', 'color:rgba(255,253,248,0.90)').replaceAll('background-color:rgba(255,253,248,0.20)', 'background-color:rgba(59,48,38,0.25)')
+    .replace(new RegExp(`color:${lit(rgba(now.gold))}">(?=\\d)`, 'g'), `color:${rgba(now.goldInk)}">`)
+    .replace('おかえりなさい<!-- -->！', 'おかえりなさい');
 }
 
 // 画面の文。本体と、先に表示される HTML の両方で差し替える
@@ -124,6 +177,16 @@ export const TEXT = [
     '仕事ログ・メモ・タスク・振り返りのほか、プロフィール、学習の進み、コインも、この端末からすべて消します。取り消せません。残したい記録は、先に書き出してください。'],
   ['仕事ログを書くと、AIが発信ネタ・テンプレ・\nプロダクトの種を自動で抽出します。', '仕事ログを書くと、発信ネタ・テンプレ・\nプロダクトの種の候補が、ここに並びます。'],
   ['をAIが抽出します。', 'を取り出します。AI に送る前に、内容を確かめられます。'],
+  // 「！」を使わない(憲法 第19条)
+  ['日連続！小さな', '日連続。小さな'],
+  ['いいペースだね！', 'いいペースだね。'],
+  ["'おつかれさま！'", "'おつかれさま'"],
+  ['"おつかれさま！"', '"おつかれさま"'],
+  ['」に！', '」になった'],
+  ['} に！', '} になった'],
+  ['日連続、達成！', '日連続、達成'],
+  ['新しい称号を手に入れた！', '新しい称号を手に入れた'],
+  ['やったね！', 'やったね'],
   ['※ プレビューではデモ購入です。製品版ではアプリ内課金に接続します。', '※ Web 版では購入できません。コインは、記録を続けると増えます。'],
 ];
 
@@ -199,9 +262,11 @@ export function build(aiOff = aiIsOff()) {
   const texts = aiOff ? TEXT.concat(OFF) : TEXT;
   const files = git('ls-tree', '-r', '--name-only', BASE, '--', 'daily-app').trim().split('\n');
   let js = git('show', `${BASE}:${JS_DIR}${PUBLISHED[0]}`);
-  for (const p of CODE) js = swap(js, p.from instanceof RegExp ? p.from : esc(p.from), esc(p.to), p.why);
+  const was = run(js.slice(...moduleAt(js, FROM_SOURCE.theme))).colors;
+  const now = run(compile('theme')).colors;
+  for (const p of CODE.concat(LOOK)) js = swap(js, p.from instanceof RegExp ? p.from : esc(p.from), esc(p.to), p.why);
   for (const [from, to] of AFTER_SAVE) js = swap(js, esc(from), esc(to), from);
-  for (const name of Object.keys(STORES)) js = replaceModule(js, STORES[name], esc(compile(name)));
+  for (const name of Object.keys(FROM_SOURCE)) js = replaceModule(js, FROM_SOURCE[name], esc(compile(name)));
   for (const [from, to] of texts) js = swap(js, from.includes('{}') ? inJs(from) : esc(from).replace(/\n/g, '\\n'), esc(to).replace(/\n/g, '\\n'), from);
   if (aiOff) for (const p of OFF_CODE) js = swap(js, esc(p.from), esc(p.to), p.why);
   const entry = `entry-${md5(js)}.js`;
@@ -226,6 +291,7 @@ globalThis.__EXPO_ROUTER_HYDRATE__ = false;
     html = swap(html, `<script src="/bridge-lp/${JS_DIR}${PUBLISHED[0]}" defer></script>`, `<script src="${gate}"></script>\n<script src="/bridge-lp/${JS_DIR}${entry}" defer></script>`, path);
     for (const [from, to] of texts) html = from.includes('{}') ? html.replace(inHtml(from), to) : html.split(from).join(to);
     if (aiOff) html = paleButtons(html);
+    html = dropFonts(recolor(html, was, now));
     out.set(path, html);
   }
   // 既知の接続情報の登録は、行の指紋で縛ってある。本体の名前が変わったら、道だけ合わせる(指紋は変えない)

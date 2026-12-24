@@ -80,8 +80,9 @@ export class Cell<T> {
   }
 
   load(): Promise<void> {
-    // 読めないときは空で開く。書くときに読み直すので、そこで失敗して知らせる(上書きしない)
-    this.loading ??= this.reload().catch(() => this.show(this.value));
+    // 読めないときは空で開く。書くときに読み直すので、そこで失敗して知らせる(上書きしない)。
+    // 中身は新しく作る。同じものを出すと「読み終えた」ことが画面に伝わらず、はじめの画面が、あとで急に出ることがある
+    this.loading ??= this.reload().catch(() => this.show(this.open(null)));
     return this.loading;
   }
 
