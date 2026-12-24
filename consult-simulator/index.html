@@ -46,7 +46,7 @@
 @keyframes queue-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .queue-key{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:var(--ink-2)}
 .queue-key i{display:inline-block;margin-right:4px;width:12px;height:9px}
-.queue-end{font-size:13px;color:var(--ink-2);margin:8px 0 0}
+.queue-end{font-size:13px;color:var(--ink-2);margin:8px 0 0;word-break:keep-all}
 .queue-note{font-size:13px;color:var(--ink-3);margin-top:12px;max-width:65ch}
 .queue-reading{margin:.65em 0 0;font-size:15px}
 .queue-live{position:absolute;clip-path:inset(50%)}
@@ -104,7 +104,7 @@
   <div class="s-inner">
     <div class="s-head" data-reveal>
       <div class="eyebrow kicker">01 / The Problem</div>
-      <h2><span class="nowrap">院長の意思決定、</span><span class="em nowrap">経験頼みになっていませんか?</span></h2>
+      <h2><span class="nowrap">院長の意思決定、</span><wbr><span class="em nowrap">経験頼みになっていませんか?</span></h2>
       <p>院長・事務長との対話で繰り返し聞く、4つの課題です。</p>
     </div>
     <div class="problems">
@@ -119,7 +119,7 @@
         <div class="problem-num">02</div>
         <div class="problem-content">
           <h3>曜日ごとの偏りが、感覚値</h3>
-          <p>金曜は混む、月曜は空いている。それが事実か、印象か、確かめる方法がない。</p>
+          <p>金曜は混む、月曜は空いている。それが事実か、印象か、確かめる<span class="nowrap">方法がない。</span></p>
         </div>
       </div>
       <div class="problem-item" data-reveal>
@@ -144,7 +144,7 @@
   <div class="s-inner">
     <div class="s-head" data-reveal>
       <div class="eyebrow kicker">02 / Before & After</div>
-      <h2><span class="nowrap">ConsultSimを使うと、</span><span class="em nowrap">こうなります</span></h2>
+      <h2><span class="nowrap">ConsultSimを使うと、</span><wbr><span class="em nowrap">こうなります</span></h2>
     </div>
     <div class="ba-grid" data-reveal>
       <div class="ba-col before">
@@ -180,7 +180,7 @@
   <div class="s-inner">
     <div class="s-head" data-reveal>
       <div class="eyebrow kicker">03 / Schedule Heatmap</div>
-      <h2><span class="nowrap">曜日 × 時間帯の</span><span class="em nowrap">需給を、可視化</span></h2>
+      <h2><span class="nowrap">曜日 × 時間帯の</span><wbr><span class="em nowrap">需給を、可視化</span></h2>
       <p>曜日ごと・時間帯ごとの患者数予測と、診察キャパの差が一目で見えます。</p>
     </div>
     <div class="mock-wrap" data-reveal>
@@ -216,7 +216,7 @@
   <div class="s-inner">
     <div class="s-head" data-reveal>
       <div class="eyebrow kicker">04 / Simulation</div>
-      <h2><span class="nowrap">「もし変えたら」を、</span><span class="em nowrap">画面で試す</span></h2>
+      <h2><span class="nowrap">「もし変えたら」を、</span><wbr><span class="em nowrap">画面で試す</span></h2>
       <p>1診→2診への切替、曜日の診察時間変更、休診日の調整。シミュレーション結果がその場で更新されます。</p>
     </div>
     <div class="mock-wrap" data-reveal>
@@ -224,7 +224,7 @@
       <div class="mock-content">
         <table class="cmp-table">
           <thead>
-            <tr><th>シナリオ</th><th>平均待ち時間</th><th>スタッフ稼働率</th><th>1日の診察可能数</th></tr>
+            <tr><th>シナリオ</th><th>平均<wbr>待ち時間</th><th>スタッフ<wbr>稼働率</th><th>1日の<wbr>診察<wbr>可能数</th></tr>
           </thead>
           <tbody>
             <tr><td>現状(火曜のみ2診)</td><td class="num">28分</td><td class="num">72%</td><td class="num">82人</td></tr>
@@ -243,7 +243,7 @@
   <div class="s-inner">
     <div class="s-head" data-reveal>
       <div class="eyebrow kicker">05 / Philosophy</div>
-      <h2><span class="nowrap">数字は意思決定の補助。</span><span class="em nowrap">決定は、人間が</span></h2>
+      <h2><span class="nowrap">数字は意思決定の補助。</span><wbr><span class="em nowrap">決定は、人間が</span></h2>
     </div>
     <div class="phil-grid" data-reveal>
       <div class="phil-card"><h3>勘を否定しない</h3><p>院長の経験には、数字に出ない暗黙知がある。本ツールは「数字を補完する」もので、判断を奪うものではない。</p></div>
@@ -256,7 +256,7 @@
 <section class="buy">
   <div data-reveal>
     <div class="eyebrow kicker" style="display:inline-flex;justify-content:center;color:var(--ink-3);margin-bottom:14px">Try Now</div>
-    <h2 class="cta-h"><span class="nowrap">いまブラウザで、</span><span class="em nowrap">シミュレーション</span></h2>
+    <h2 class="cta-h"><span class="nowrap">いまブラウザで、</span><wbr><span class="em nowrap">シミュレーション</span></h2>
     <p style="font:500 13px/1.85 var(--sans-jp);color:var(--ink-2);max-width:560px;margin:0 auto 36px">ConsultSim はデモ版を無料公開中。<br class="br-pc">サンプル施設で、1診/2診切替・曜日カスタムを実体験してください。</p>
     <div class="cta-actions-c">
       <a class="buy-btn primary" href="https://bridge-med.github.io/consult-simulator/" target="_blank" data-link="demo">デモを開く ↗</a>
@@ -362,7 +362,7 @@ if(details) details.addEventListener('toggle',()=>{
     row.append(plot,el('span','queue-time',v.wait+'分'));
     timeline.append(row);
    }
-   const footer=el('p','queue-end','最後の診察終了：開始 '+run.end+'分後');
+   const footer=el('p','queue-end','最後の診察終了：開始 '+run.end+'分後');footer.dataset.bx='1';
    box.append(caption,timeline,footer);return box;
   }
   function update(animate=false){

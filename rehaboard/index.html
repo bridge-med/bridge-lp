@@ -39,7 +39,7 @@
 .rb-cmp th,.rb-cmp td{padding:14px 16px 14px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
 .rb-cmp thead th:first-child{width:24%}
 .rb-cmp thead th{border-top:none;font-weight:700;color:var(--ink)}
-.rb-cmp tbody th{width:24%;font-weight:700;color:var(--ink)}
+.rb-cmp tbody th{width:24%;word-break:keep-all;font-weight:700;color:var(--ink)}
 .rb-cmp td{width:38%}
 .rb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:760px){
@@ -189,7 +189,7 @@
       <tbody>
         <tr><th scope="row">入力したデータ</th><td>読み込み直すと消える</td><td>ブラウザに残り、続きから使える</td></tr>
         <tr><th scope="row">月</th><td>2026年1〜4月のサンプル</td><td>2026年1月から今月まで</td></tr>
-        <tr><th scope="row">担当者・患者</th><td>5名・30名まで</td><td>上限なし</td></tr>
+        <tr><th scope="row">担当者・<wbr>患者</th><td>5名・30名まで</td><td>上限なし</td></tr>
         <tr><th scope="row">印刷</th><td>できない(画面で見る)</td><td>朝礼サマリーと、院長報告 A4</td></tr>
         <tr><th scope="row">書き出しと復元</th><td>できない</td><td>JSON で書き出し・読み込み</td></tr>
         <tr><th scope="row">初回の設定</th><td>なし</td><td>施設名・担当者・今月の目標</td></tr>

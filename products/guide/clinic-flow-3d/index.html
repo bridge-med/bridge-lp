@@ -73,7 +73,7 @@
 .cg-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--cg-soft);padding:12px;margin:22px 0 25px}
 .cg-metrics div{min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:8px 17px;flex-wrap:wrap;padding:8px clamp(10px,1.75vw,25px);border-inline-end:1px solid var(--line)}
 .cg-metrics div:last-child{border:0}
-.cg-metrics div>span{font-size:.83rem;font-weight:700;line-height:1.45}
+.cg-metrics div>span{font-size:.83rem;font-weight:700;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 .cg-metrics small{font-size:.7em;color:var(--cg-muted);white-space:nowrap}
 .cg-metrics strong{font-size:clamp(1.31rem,2.36vw,2.35rem);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0;line-height:1.15;white-space:nowrap}
 .cg-metrics strong span{font-size:.44em;margin-left:3px}
@@ -187,9 +187,9 @@
    <p class="cg-find" id="cg-result" role="status" aria-live="polite">10分に変えると、先に来た人と後から来た人の待ち時間はどう変わるでしょう？</p>
   </div>
   <div class="cg-metrics">
-    <div><span>平均待ち時間 <small>４人全員</small></span><strong id="cg-mean">4.8<span>分</span></strong></div>
-    <div><span>最後に来た人の待ち時間</span><strong id="cg-last">9<span>分</span></strong></div>
-    <div><span>４人目の診察終了</span><strong id="cg-end">9:24</strong></div>
+    <div><span>平均<wbr>待ち時間 <small>４人全員</small></span><strong id="cg-mean">4.8<span>分</span></strong></div>
+    <div><span>最後に来た人の<wbr>待ち時間</span><strong id="cg-last">9<span>分</span></strong></div>
+    <div><span>４人目の<wbr>診察終了</span><strong id="cg-end">9:24</strong></div>
   </div>
   <div class="cg-timeline" role="group" aria-label="来院から診察終了までの時間">
    <div class="cg-axis" aria-hidden="true"><span>9:00</span><span>9:10</span><span>9:20</span><span>9:30</span><span>9:40</span></div>
