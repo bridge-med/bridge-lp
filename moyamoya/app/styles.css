@@ -331,7 +331,7 @@ a { color: inherit; text-decoration: none; }
   color: var(--ink-2);
   margin: -4px 0 10px;
 }
-.result-catch { font: 700 14px/1.8 var(--sans); color: var(--ink); margin-bottom: 12px; }
+.result-catch { text-wrap: balance; word-break: auto-phrase; font: 700 14px/1.8 var(--sans); color: var(--ink); margin-bottom: 12px; }
 .result-desc { font: 500 13px/2 var(--sans); color: var(--ink-2); text-align: left; }
 /* 語の途中で折らない */
 .ph { display: inline-block; }

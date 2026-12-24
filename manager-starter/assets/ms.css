@@ -31,6 +31,7 @@
   --radius:10px;
 }
 [data-theme="dark"]{
+  color-scheme:dark; /* チェックの空の箱・日付欄の印を、暗い地の色にそろえる */
   --bg:#111521; --bg-2:#161B2B; --bg-3:#1D2436;
   --ink:#EDEAE2; --ink-2:#C2BFB6; --ink-3:#979AA4; --ink-4:#565A68;
   --line:rgba(237,234,226,0.14); --line-soft:rgba(237,234,226,0.08);

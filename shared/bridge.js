@@ -123,7 +123,7 @@ document.documentElement.classList.add('js');
   /* ---- 日本語の改行制御(BudouX)----
      word-break:auto-phrase はChrome限定のため、Safari等でも
      文節単位で折り返すよう、テキストに改行機会(ZWSP)を挿入する。 ---- */
-  const BX_SELECTOR = 'h1,h2,h3,p,li,dd,figcaption,summary,q,blockquote,.eyebrow,.stmt,.pull,.hero-h,.hero-sub,.sec-h,.card-t,.path-t,.way-t,.story-t,.road-t,.tf-t,.tl-t,.mani-line,.mani-final,.closing-h,.princ-jp,.pj .t,.prod-name,.prod-jp,.j-t,.j-lead .j-ex,.proj-name,.drawer-item .t,.walk-card .t,.story-q,.belief-t,.story-after,.branch-cap,.founder-q,.info-row .v,.pub-t,.pub-m,.item-t,.item-for,.pick .who,.pick .nm,.pick .d,.it-in a,.lp-sec th,.lp-sec td,.cmp-table th,.cmp-table td,.alert-body,.six-d,.six-foot,.toolbox-for,.topics .d,.lab-row .d,.guide-places strong';
+  const BX_SELECTOR = 'h1,h2,h3,p,li,dd,figcaption,summary,q,blockquote,.eyebrow,.stmt,.pull,.hero-h,.hero-sub,.sec-h,.card-t,.path-t,.way-t,.story-t,.road-t,.tf-t,.tl-t,.mani-line,.mani-final,.closing-h,.princ-jp,.pj .t,.prod-name,.prod-jp,.j-t,.j-lead .j-ex,.proj-name,.drawer-item .t,.walk-card .t,.story-q,.belief-t,.story-after,.branch-cap,.founder-q,.info-row .v,.pub-t,.pub-m,.item-t,.item-for,.row-p,.pick .who,.pick .nm,.pick .d,.it-in a,.lp-sec th,.lp-sec td,.cmp-table th,.cmp-table td,.alert-body,.six-d,.six-foot,.toolbox-for,.topics .d,.lab-row .d,.guide-places strong';
   let bxParser = null;
   const applyBudoux = (root) => {
     if (!bxParser) return;
