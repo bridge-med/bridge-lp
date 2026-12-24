@@ -69,7 +69,7 @@
 html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;scroll-behavior:smooth}
 body{font-family:var(--sans-jp);background:var(--paper);color:var(--ink);overflow-x:hidden;line-height:1.85;font-feature-settings:"palt" 1}
 h1,h2,h3,.hero-h{text-wrap:balance;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word}
-p{text-wrap:pretty;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word}
+p,li,dd,figcaption,summary,.six-d,.six-foot,.alert-body{text-wrap:pretty;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word} /* bridge.css と同じ決まり */
 .nowrap{white-space:nowrap}
 .br-pc{display:none}
 @media(min-width:720px){.br-pc{display:inline}}
@@ -370,6 +370,18 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 .cmp-table td.num.mark{font-weight:700}
 .cmp-table tr.hl{background:var(--paper-2)}
 .cmp-note{font:500 11px/1.7 var(--sans-jp);color:var(--ink-3);margin-top:18px}
+/* 見本の表と札: 短い語をマスの中で折らない。スマホでは余白を詰めて、語が入る幅を残す */
+.cmp-table td.num,.sched-table th,.sched-table td,.sched-leg span{white-space:nowrap}
+.cmp-table th{word-break:keep-all}
+.cmp-table td{word-break:auto-phrase;line-break:strict;text-wrap:pretty}
+.cmp-table th,.cmp-table td{overflow-wrap:break-word!important} /* !important: bridge.js の文節の処理が style に書く anywhere では、列が語より狭くなる */
+@media(max-width:600px){
+  .mock-content{padding:20px 14px}
+  .cmp-table{font-size:clamp(11px,3.1vw,12px)}
+  .cmp-table th,.cmp-table td{padding-left:clamp(5px,1.8vw,7px);padding-right:clamp(5px,1.8vw,7px)}
+  .cmp-table th{line-height:1.5;letter-spacing:0.02em}
+  .alert-item{flex-direction:column;gap:12px;padding:18px}
+}
 
 /* philosophy */
 .phil-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
@@ -404,7 +416,8 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 .sched-table td.busy{background:var(--paper-3);color:var(--navy);font-weight:900} /* 同上: 800→実描画の900 */
 .sched-table td.med{background:var(--paper-2);color:var(--blue);font-weight:700}
 .sched-table td.calm{background:var(--card);color:var(--ink-2)}
-.sched-leg{display:flex;gap:14px;margin-top:14px;font:600 10px/1 var(--sans-en);letter-spacing:0.08em;color:var(--ink-3);text-transform:uppercase}
+@media(max-width:600px){.sched-table th,.sched-table td{padding:10px 2px}}
+.sched-leg{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;font:600 10px/1 var(--sans-en);letter-spacing:0.08em;color:var(--ink-3);text-transform:uppercase}
 .sched-leg span{display:inline-flex;align-items:center;gap:6px}
 .sched-leg span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid var(--ink-4)}
 .sched-leg .l-busy::before{background:var(--paper-3)}

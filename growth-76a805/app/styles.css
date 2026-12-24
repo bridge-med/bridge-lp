@@ -350,18 +350,9 @@ th.num { text-align: right; }
   }
   .brand .brand-eyebrow { display: none; }
   .nav-list { flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .nav-list a { flex: none; padding: 12px; min-height: 44px; align-items: center; }
+  .nav-list a { flex: none; padding: 12px; }
   .row-actions { gap: 16px; }
   input, select, textarea { font-size: 1rem; } /* iOS で入力のたびに拡大しないように */
-  /* 押せる高さは 44px。行の中の文字だけのボタンは、はみ出す分を余白に重ねて、行を高くしない */
-  .btn, .chip, select, input:not([type="checkbox"]), .task-add button, .row-actions button { min-height: 44px; }
-  .chip { padding-inline: 14px; }
-  .panel-head .more { display: inline-flex; }
-  .panel-head .more, .rowitem .t button { align-items: center; min-height: 44px; margin-block: -4px; }
-  .brand a { display: flex; align-items: center; min-height: 44px; margin-block: -6px; }
-  .focus-card input { margin-block: -8px -12px; }
-  .task-line input[type="checkbox"] { width: 20px; height: 20px; margin-top: 12px; }
-  .task-line label { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; min-height: 44px; }
   .nav-list a .jp { display: none; }
   .nav-list a.active { box-shadow: inset 0 -2px 0 var(--dawn); background: none; }
   .nav-foot { position: absolute; top: 10px; right: 14px; flex-direction: row; }
@@ -371,6 +362,20 @@ th.num { text-align: right; }
   .dash-grid { grid-template-columns: 1fr; }
   .form-grid { grid-template-columns: 1fr; }
   .project-grid { grid-template-columns: 1fr; }
+}
+
+/* 押せる高さは 44px。狭い幅と、指で触る画面(横に持ったタブレットも)に効かせる。
+   行の中の文字だけのボタンは、はみ出す分を余白に重ねて、行を高くしない */
+@media (max-width: 50em), (pointer: coarse) {
+  .nav-list a { min-height: 44px; align-items: center; }
+  .btn, .chip, select, input:not([type="checkbox"]), .task-add button, .row-actions button { min-height: 44px; }
+  .chip { padding-inline: 14px; }
+  .panel-head .more { display: inline-flex; }
+  .panel-head .more, .rowitem .t button { align-items: center; min-height: 44px; margin-block: -4px; }
+  .brand a { display: flex; flex-direction: column; justify-content: center; min-height: 44px; margin-block: -6px; }
+  .focus-card input { margin-block: -8px -12px; }
+  .task-line input[type="checkbox"] { width: 20px; height: 20px; margin-top: 12px; }
+  .task-line label { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; min-height: 44px; }
 }
 
 /* サンプル表示中・読めないデータの知らせ */

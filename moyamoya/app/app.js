@@ -73,6 +73,11 @@
     return items.map((i) => `<li>${esc(i)}</li>`).join('');
   }
 
+  // 「、」ごとにまとめて、語の途中で折れないようにする
+  const phrases = (s) => String(s).match(/[^、]+、?/g).map((x) => `<span class="ph">${esc(x)}</span>`).join('');
+  const keep = (s) => esc(s).replace(/モヤモヤ|タイプです。/g, (x) => `<span class="nb">${x}</span>`);
+  const typeTitle = (s) => esc(s).replace(/「.+」/, (x) => `<span class="ph">${x}</span>`);
+
   function shareText(result) {
     const type = MOYA_TYPES[result.primaryId];
     const name = result.isComposite
@@ -223,9 +228,9 @@
       return `
       <div class="card result-hero">
         <div class="result-emblem" aria-hidden="true">${type.emblem}</div>
-        <h2 class="result-type">${esc(type.typeName)}</h2>
-        <p class="result-catch">${esc(type.catch)}</p>
-        <p class="result-desc">${esc(type.description)}</p>
+        <h2 class="result-type">${typeTitle(type.typeName)}</h2>
+        <p class="result-catch">${phrases(type.catch)}</p>
+        <p class="result-desc">${keep(type.description)}</p>
       </div>`;
     }
     const second = MOYA_TYPES[result.secondaryId];
@@ -234,8 +239,8 @@
       <div class="result-emblem" aria-hidden="true">${MOYA_COMPOSITE.emblem}</div>
       <h2 class="result-type">${esc(MOYA_COMPOSITE.typeName)}</h2>
       <p class="result-combo">${esc(type.name)} × ${esc(second.name)}</p>
-      <p class="result-catch">${esc(MOYA_COMPOSITE.catch)}</p>
-      <p class="result-desc">${esc(MOYA_COMPOSITE.description)}</p>
+      <p class="result-catch">${phrases(MOYA_COMPOSITE.catch)}</p>
+      <p class="result-desc">${keep(MOYA_COMPOSITE.description)}</p>
     </div>`;
   }
 
@@ -254,66 +259,42 @@
       </div>`;
     }).join('');
 
-    const compositeSecond = result.isComposite ? MOYA_TYPES[result.secondaryId] : null;
-    const secondCard = compositeSecond ? `
-      <div class="card result-sec result-second">
-        <h3 class="has-mark"><span class="sec-ico">${compositeSecond.emblem}</span>もうひとつの傾向:${esc(compositeSecond.name)}</h3>
-        <p class="sec-text">${esc(compositeSecond.catch)}</p>
-        <p class="sec-text">${esc(compositeSecond.description)}</p>
-      </div>` : '';
-
+    const second = result.isComposite ? MOYA_TYPES[result.secondaryId] : null;
     const also = result.alsoId ? MOYA_TYPES[result.alsoId] : null;
-    const primaryLabel = also ? `「${esc(also.name)}」も、ほぼ同じ強さで出ています。` : result.isComposite ? `(特に強く出ている「${esc(type.name)}」より)` : '';
+    // 読む所は1枚にまとめて畳む。見出しだけで、何が入っているかが分かるようにする
+    const fold = (title, body, open) => `
+        <details${open ? ' open' : ''}>
+          <summary><h3>${title}</h3></summary>
+          <div class="fold-body">${body}</div>
+        </details>`;
+    const text = (t) => `<p class="sec-text">${keep(t)}</p>`;
 
     return `
     <section class="screen screen-result">
       <p class="quest-eyebrow">YOUR RESULT — あなたのモヤモヤタイプ</p>
       ${resultHero(result)}
-      ${secondCard}
-      ${primaryLabel ? `<p class="result-primary-label">${primaryLabel}</p>` : ''}
-
-      <div class="card result-sec">
-        <h3>あなたが大事にしていること</h3>
-        <ul>${list(type.values)}</ul>
-      </div>
-
-      <div class="card result-sec">
-        <h3>モヤモヤしやすい場面</h3>
-        <ul>${list(type.scenes)}</ul>
-      </div>
-
-      <div class="card result-sec">
-        <h3>本当は求めている環境</h3>
-        <p class="sec-text">${esc(type.environment)}</p>
-      </div>
+      ${also ? `<p class="result-primary-label">「${esc(also.name)}」も、ほぼ同じ強さで出ています。</p>` : ''}
 
       <div class="card result-sec">
         <h3>明日からできる小さな行動</h3>
+        ${second ? `<p class="sec-from">特に強く出ている「${esc(type.name)}」から</p>` : ''}
         <ol class="action-list">${list(type.actions)}</ol>
       </div>
 
-      <div class="card result-sec">
-        <h3>転職・異動を考える前に整理したいこと</h3>
-        <p class="sec-text">${esc(type.beforeMove)}</p>
-      </div>
-
-      <div class="card result-sec">
-        <h3>相性の良い働き方</h3>
-        <p class="sec-text">${esc(type.workstyle)}</p>
-      </div>
-
-      <div class="card result-sec">
-        <h3>伸ばすと楽になるスキル</h3>
-        <p class="sec-text">${esc(type.skills)}</p>
-      </div>
-
-      <div class="card result-sec">
-        <h3>回答の傾向</h3>
-        <p class="sec-text">選んだ回数/選べた回数です。答えの選択肢に出てくる回数が型によって違うため、割合で比べています。</p>
-        <div class="score-chart">${bars}</div>
-      </div>
-
       ${supportHtml()}
+
+      <div class="card result-more">
+        ${second ? fold(`もうひとつの傾向:${esc(second.name)}`, text(second.catch) + text(second.description), true) + `
+        <p class="fold-from">ここからは、特に強く出ている「${esc(type.name)}」の内容です。</p>` : ''}
+        ${fold('あなたが大事にしていること', `<ul>${list(type.values)}</ul>`)}
+        ${fold('モヤモヤしやすい場面', `<ul>${list(type.scenes)}</ul>`)}
+        ${fold('本当は求めている環境', text(type.environment))}
+        ${fold('転職・異動を考える前に整理したいこと', text(type.beforeMove))}
+        ${fold('相性の良い働き方', text(type.workstyle))}
+        ${fold('伸ばすと楽になるスキル', text(type.skills))}
+        ${fold('回答の傾向', `<p class="sec-text">選んだ回数/選べた回数です。答えの選択肢に出てくる回数が型によって違うため、割合で比べています。</p>
+          <div class="score-chart">${bars}</div>`)}
+      </div>
 
       <div class="print-row">
         <button class="btn btn-secondary" data-action="print">結果を印刷・PDFで保存</button>
@@ -406,6 +387,10 @@
         break;
     }
   }
+
+  // 印刷のときは、畳んだ所も開いて紙に出す(終わったら元に戻す)
+  window.addEventListener('beforeprint', () => appEl.querySelectorAll('details:not([open])').forEach((d) => { d.open = true; d.dataset.closed = ''; }));
+  window.addEventListener('afterprint', () => appEl.querySelectorAll('details[data-closed]').forEach((d) => { d.open = false; delete d.dataset.closed; }));
 
   function boot() {
     const done = loadResult();

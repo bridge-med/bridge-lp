@@ -195,7 +195,7 @@ const REFUND_A = PRODUCT.refundable === false
     </div>
     <div>
       ${packAvailable ? `<h2 class="sec-h">有料のスターターパック</h2>
-      <p class="plain-p">記入して使う Excel・Word のファイル${packItems.length}点です。${fmtPrice(P.launch)}(税込)。${packOnSale ? 'note の有料記事で購入できます。' : 'オンライン決済は準備中です。'}無料の道具だけでも90日は進められます。</p>
+      <p class="plain-p">記入して使う Excel・Word のファイル${packItems.length}点です。<span class="nb">${fmtPrice(P.launch)}(税込)。</span>${packOnSale ? 'note の有料記事で購入できます。' : 'オンライン決済は準備中です。'}無料の道具だけでも90日は進められます。</p>
       <p class="more-links"><a href="pack/index.html">収録内容とサンプルを見る</a></p>` : ''}
       <h2 class="sec-h"${packAvailable ? ' style="margin-top:28px"' : ''}>作っている人</h2>
       <p class="plain-p">理学療法士として約40名規模のリハビリ部門の管理職を務め、いまは医療機関の経営支援をしています。当事者だったのはリハビリ部門です。ほかの職種のページには、立場の違いを書いています。</p>
@@ -462,7 +462,7 @@ ${breadcrumbs(root, [['テンプレート', 'templates/index.html'], [t.shortTit
       <p class="note">この資料は登録なしで使えます。Word・Excel版はありません。内容をページ上でコピーし、職場に合わせて編集してください。</p>
       <a class="btn ghost" href="${root}90days/index.html">最初の90日の道具を開く</a>
       <a class="btn ghost" href="${root}templates/index.html">他のテンプレートを探す</a>
-      ${packAvailable ? `<p class="note"><a href="${root}pack/index.html"${TO_PACK}>有料のスターターパック(20ファイル)の内容を見る${PREP}</a></p>` : ''}
+      ${packAvailable ? `<p class="note"><a class="tap" href="${root}pack/index.html"${TO_PACK}>有料のスターターパック(20ファイル)の内容を見る${PREP}</a></p>` : ''}
     </div>
     <div class="side-box">
       <div class="h">この資料について</div>
@@ -513,7 +513,7 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
     <div class="pack-meta">
       <span>収録 <b>${packItems.length}ファイル</b></span>
       <span>形式 <b>Excel・Word</b></span>
-      <span>価格 <b>${fmtPrice(P.launch)}</b> <span style="color:var(--ink-3)">税込</span></span>
+      <span class="nb">価格 <b>${fmtPrice(P.launch)}</b> <span style="color:var(--ink-3)">税込</span></span>
       <span>更新 <b>${dateJp(PRODUCT.updatedAt)}</b></span>
     </div>
   </div>
@@ -592,7 +592,7 @@ ${relatedSection(root, ['first-7days', 'first-oneonone-questions', 'boss-report-
 ${packOnSale ? '' : `<dialog class="mo-dialog" id="buyDialog" aria-labelledby="buyDialogTitle">
   <div class="dh"><span id="buyDialogTitle">オンライン決済は準備中です</span><button data-close aria-label="閉じる">✕</button></div>
   <div class="db">
-    <p>このパックの構成は確定していますが、オンライン決済と実ファイルの提供体制をまだ用意できていません。</p>
+    <p>まだ販売していません。20点の構成は決まっていて、決済とファイルの受け渡しを準備しています。</p>
     <p>先行して利用したい場合は、お問い合わせからその旨を送ってください。提供時期と支払い方法を個別に案内します。販売開始の告知は${esc(SITE.parent.name)}のnote・Xで行います。</p>
   </div>
   <div class="df">

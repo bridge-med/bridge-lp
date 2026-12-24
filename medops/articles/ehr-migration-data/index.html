@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/medops.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Crect x='16' y='12' width='32' height='40' rx='5' fill='none' stroke='%2316233E' stroke-width='3.4'/%3E%3Cpath d='M23 26h12M23 34h18M23 42h9' stroke='%2316233E' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M38 24l4 4 7-8' stroke='%23A98F63' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"電子カルテ移行で移せる情報と移せない情報","description":"電子カルテの移行では、すべてのデータが新システムへ移るわけではありません。移行の可否をデータ種別ごとに整理し、ベンダーへの確認項目をまとめます。","inLanguage":"ja","datePublished":"2026-07-18","dateModified":"2026-12-22","author":{"@type":"Person","name":"橋本渉"},"publisher":{"@type":"Organization","name":"BRIDGE"},"mainEntityOfPage":"https://bridge-med.github.io/bridge-lp/medops/articles/ehr-migration-data/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"電子カルテ移行で移せる情報と移せない情報","description":"電子カルテの移行では、すべてのデータが新システムへ移るわけではありません。移行の可否をデータ種別ごとに整理し、ベンダーへの確認項目をまとめます。","inLanguage":"ja","datePublished":"2026-07-18","dateModified":"2026-12-24","author":{"@type":"Person","name":"橋本渉"},"publisher":{"@type":"Organization","name":"BRIDGE"},"mainEntityOfPage":"https://bridge-med.github.io/bridge-lp/medops/articles/ehr-migration-data/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://bridge-med.github.io/bridge-lp/medops/"},{"@type":"ListItem","position":2,"name":"記事","item":"https://bridge-med.github.io/bridge-lp/medops/articles/"},{"@type":"ListItem","position":3,"name":"電子カルテ移行で移せる情報と移せない情報","item":"https://bridge-med.github.io/bridge-lp/medops/articles/ehr-migration-data/"}]}</script>
 </head>
 <body data-page="articles" data-event="view_article">
@@ -75,7 +75,7 @@
   <h1>電子カルテ移行で移せる情報と移せない情報</h1>
   <div class="meta-bar">
     <span>公開 <b>2026/07/18</b></span>
-    <span>更新 <b>2026/12/22</b></span>
+    <span>更新 <b>2026/12/24</b></span>
     <span>制度基準日 <b>2026/07/01</b></span>
     <span>執筆 <b>橋本渉(BRIDGE)</b></span>
   </div>
@@ -84,9 +84,9 @@
   <div class="text-wrap">
     <p class="for">電子カルテの入れ替え・統合を控えたクリニックの事務長、システム担当を兼ねる管理職。</p>
     <div class="use"><h2>使う書式</h2><ul><li><a href="../../templates/inquiry-letter-templates/index.html">行政・ベンダー問い合わせ文テンプレート</a></li></ul></div>
-    <details class="toc"><summary>目次</summary><ol><li><a href="#sec-1">結論 — 「全部移る」を前提にしない</a></li><li><a href="#sec-2">データ種別ごとの一般的な傾向</a></li><li><a href="#sec-3">移行できないデータの扱い — 3つの選択肢</a></li><li><a href="#sec-4">ベンダーへの確認項目</a></li><li><a href="#sec-5">切り替え日の決め方</a></li><li><a href="#sec-6">よくある抜け漏れ</a></li><li><a href="#revisions">更新の記録</a></li></ol></details>
+    <details class="toc"><summary>目次</summary><ol><li><a href="#sec-1">移るデータは一部なので、残るデータの見方を先に決める</a></li><li><a href="#sec-2">データ種別ごとの一般的な傾向</a></li><li><a href="#sec-3">移行できないデータの扱い — 3つの選択肢</a></li><li><a href="#sec-4">ベンダーへの確認項目</a></li><li><a href="#sec-5">切り替え日の決め方</a></li><li><a href="#sec-6">よくある抜け漏れ</a></li><li><a href="#revisions">更新の記録</a></li></ol></details>
     <div class="prose">
-      <h2 id="sec-1">結論 — 「全部移る」を前提にしない</h2>
+      <h2 id="sec-1">移るデータは一部なので、残るデータの見方を先に決める</h2>
 <div class="point"><p>電子カルテの移行では、<strong>移行できるデータは一部</strong>というのが現実的な前提です。大事なのは「何が移るか」を早期にベンダーへ確認し、<strong>移らないデータをどう参照するか</strong>を先に決めておくことです。切り替えた後で「見られない」と気づくと、旧システムの契約がもう切れていることがあります。</p></div>
       <h2 id="sec-2">データ種別ごとの一般的な傾向</h2>
 <table><thead><tr><th>データ</th><th>移行の傾向</th><th>備考</th></tr></thead><tbody><tr><td>患者基本情報</td><td>移行できることが多い</td><td>氏名・生年月日・保険情報など。標準的な移行対象</td></tr><tr><td>病名</td><td>移行できることが多い</td><td>コードの対応関係の確認が必要</td></tr><tr><td>処方歴</td><td>条件付き</td><td>マスタの違いで変換精度に差が出る</td></tr><tr><td>カルテ記事(SOAP)</td><td>条件付き</td><td>テキストとして移っても、書式・構造は失われがち</td></tr><tr><td>シェーマ・画像・添付ファイル</td><td>移行できないことが多い</td><td>形式・容量・費用の制約が大きい</td></tr><tr><td>検査結果</td><td>条件付き</td><td>検査会社との連携形式に依存</td></tr><tr><td>文書(紹介状・同意書等)</td><td>移行できないことが多い</td><td>PDF等での書き出しは可能な場合あり</td></tr></tbody></table><p>あくまで一般的な傾向です。実際の可否は現行・移行先の組み合わせで決まるため、必ず両ベンダーに確認してください。</p>
@@ -100,6 +100,7 @@
 <ul><li><strong>検査会社・薬局など外部連携の切り替え</strong> — カルテ本体に気を取られ、検査オーダーや処方箋の連携設定が漏れがちです。連携先の一覧を先に作ります。</li><li><strong>権限・マスタ設定の準備不足</strong> — 職員アカウント、セット(定型処方等)、文書テンプレートは移行されません。稼働前の設定作業として工数を見込みます。</li><li><strong>旧システムの解約時期</strong> — 参照が必要な期間を決めてから解約日を設定します。解約した後では、書き出しや閲覧を頼めないことがあります。</li></ul>
       <h2 id="revisions">更新の記録</h2>
       <ul class="revisions">
+        <li><b>2026/12/24 改訂</b> — 見出しを、答えがそのまま分かる形に直した。</li>
         <li><b>2026/12/22 改訂</b> — 表現を直した。</li>
       </ul>
       <div class="notice"><div class="h">注意事項</div>この記事は一般的な進め方の整理であり、法的・行政的な判断を保証するものではありません。個別の要件は所管の保健所・厚生局・自治体・専門家に確認してください。</div>
@@ -141,7 +142,7 @@
         <a href="../../categories/management/index.html">マネジメント</a>
         <a href="../../categories/writing/index.html">文例・AI</a>
       </div>
-      <div>
+      <div class="fl">
         <div class="fh">サイトについて</div>
         <a href="../../about/index.html">運営者について</a>
         <a href="../../../index.html">BRIDGE(運営プロジェクト)</a>

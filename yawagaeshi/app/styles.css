@@ -154,7 +154,9 @@ h2.section .hint { font-weight: 600; color: var(--mint-deep); font-size: 12px; m
   position: relative; background: var(--mint-soft);
   border-radius: 14px; padding: 10px 12px; font-size: 13.5px; line-height: 1.55;
   color: var(--ink); font-weight: 500; flex: 1;
+  text-wrap: pretty; word-break: auto-phrase;
 }
+.buddy .speech span { display: inline-block; } /* 句読点ごとにまとめ、語の途中で折らない */
 .buddy .speech::before {
   content: ''; position: absolute; left: -6px; top: 18px;
   border: 6px solid transparent; border-right-color: var(--mint-soft); border-left: 0;

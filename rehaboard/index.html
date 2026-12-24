@@ -39,7 +39,7 @@
 .rb-cmp th,.rb-cmp td{padding:14px 16px 14px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
 .rb-cmp thead th:first-child{width:24%}
 .rb-cmp thead th{border-top:none;font-weight:700;color:var(--ink)}
-.rb-cmp tbody th{width:24%;font-weight:700;color:var(--ink)}
+.rb-cmp tbody th{width:24%;word-break:keep-all;font-weight:700;color:var(--ink)}
 .rb-cmp td{width:38%}
 .rb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:760px){
@@ -62,6 +62,7 @@
 .walk-image{position:relative;background:var(--paper-2);aspect-ratio:8/5;border:1px solid var(--line);overflow:hidden;isolation:isolate}
 .walk-image img{display:block;width:100%;height:100%;object-fit:fill}
 .walk-frame figcaption{font-size:13px;color:var(--ink-3);margin-top:6px}
+.walk-preview summary,.walk-frame figcaption,.walk-list h3,.walk-list p{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere;text-wrap:pretty}
 .walk-ring{position:absolute;pointer-events:none;top:8.6%;left:17.8%;width:78%;height:31%;border:2px solid var(--blue);box-shadow:0 0 0 500px color-mix(in srgb,var(--ink-solid) 12%,transparent);transition:top .32s ease,left .32s ease,width .32s ease,height .32s ease;opacity:0}
 .walk-image.ready .walk-ring{opacity:1}
 .walk-preview[data-active="1"] .walk-ring{top:72%;height:27%}
@@ -188,7 +189,7 @@
       <tbody>
         <tr><th scope="row">入力したデータ</th><td>読み込み直すと消える</td><td>ブラウザに残り、続きから使える</td></tr>
         <tr><th scope="row">月</th><td>2026年1〜4月のサンプル</td><td>2026年1月から今月まで</td></tr>
-        <tr><th scope="row">担当者・患者</th><td>5名・30名まで</td><td>上限なし</td></tr>
+        <tr><th scope="row">担当者・<wbr>患者</th><td>5名・30名まで</td><td>上限なし</td></tr>
         <tr><th scope="row">印刷</th><td>できない(画面で見る)</td><td>朝礼サマリーと、院長報告 A4</td></tr>
         <tr><th scope="row">書き出しと復元</th><td>できない</td><td>JSON で書き出し・読み込み</td></tr>
         <tr><th scope="row">初回の設定</th><td>なし</td><td>施設名・担当者・今月の目標</td></tr>
@@ -200,23 +201,25 @@
 <section class="lp-sec lp-end">
   <div class="s-inner">
     <h2>買う前に</h2>
-    <details class="lp-more"><summary>データは、どこに保存されますか</summary><div><p>入力したデータは、BRIDGE のサーバにもほかの場所にも送りません。HTML 1ファイル + ブラウザの LocalStorage で完結する設計です。画面の書体だけは、書体の配信(Google Fonts)から読み込みます。</p></div></details>
-    <details class="lp-more"><summary>クラウドに上げない</summary><div><p>入力したデータを送る処理を持ちません。データは、開いた端末のブラウザにだけ残ります。電子カルテやレセプトコンピュータとはつながらず、数字は毎日、手で入れます。院内の情報セキュリティ規程に照らすときは、ここまでの説明と、次の二つを材料にお使いください。</p></div></details>
-    <details class="lp-more"><summary>実名を入れるかは、施設の規程で</summary><div><p>データは開いた端末のブラウザに残り、同じ端末・同じブラウザを使う人は誰でも開けます。PT の名前や患者 ID に実名・カルテ番号を使うかは、各施設の個人情報保護の規程に従って決めてください。匿名の ID でも、すべての機能が使えます。</p></div></details>
-    <details class="lp-more"><summary>1台のブラウザで使い、移すときは JSON</summary><div><p>使えるのは、1つの端末の1つのブラウザです。複数の端末から同時に入力して共有することはできません。端末を移すときは、設定画面の「JSON エクスポート」で書き出し → 移った先で note の記事の専用リンクを開き、購入後の版で「JSON インポート」。ブラウザの履歴やサイトのデータを消したとき、Safari でしばらく開かなかったとき、端末が壊れたときなどは、入力したデータも消え、画面はデモ版に戻ります。専用リンクから開き直し、書き出したファイルを読み込むと戻せます。書き出していない分は戻せないので、定期的に書き出しておいてください。</p></div></details>
+    <details class="lp-more"><summary>データは、どこに保存されますか</summary><div><p>入力したデータは、BRIDGE のサーバにもほかの場所にも送りません。開いた端末のブラウザの中(LocalStorage)にだけ残ります。RehaBoard は HTML 1ファイルで動き、画面の書体だけを、書体の配信(Google Fonts)から読み込みます。院内の情報セキュリティ規程に照らすときは、この説明と、次の二つを材料にお使いください。</p></div></details>
+    <details class="lp-more"><summary>実名を入れてもよいですか</summary><div><p>PT の名前や患者 ID に実名・カルテ番号を使うかは、各施設の個人情報保護の規程に従って決めてください。同じ端末・同じブラウザを使う人は、誰でも開けます。匿名の ID でも、すべての機能が使えます。</p></div></details>
+    <details class="lp-more"><summary>複数のパソコンや、複数の人で使えますか</summary><div><p>使えるのは、1つの端末の1つのブラウザです。複数の端末から同時に入力して共有することはできません。</p></div></details>
+    <details class="lp-more"><summary>端末を移すときは、どうしますか</summary><div><p>設定の「JSON エクスポート」で書き出します。移った先で note の記事の専用リンクを開き、購入後の版で「JSON インポート」をします。</p></div></details>
+    <details class="lp-more"><summary>記録が消えることは、ありますか</summary><div><p>あります。ブラウザの履歴やサイトのデータを消したとき、Safari でしばらく開かなかったとき、端末が壊れたときなどです。画面はデモ版に戻ります。専用リンクから開き直し、書き出したファイルを読み込むと戻せます。書き出していない分は戻せないので、定期的に書き出しておいてください。</p></div></details>
     <details class="lp-more"><summary>どんな部門に向いていますか</summary><div><p>整形外科クリニックなど、運動器リハビリテーションを中心にした外来のリハ部門です。単位数・月次報告・朝礼の機能は疾患別リハビリテーション料の種類に関係なく使えます。残日数の表示が数えるのは、運動器リハビリテーション料の150日だけです。脳血管疾患等リハビリテーション料などの日数には対応していません。</p></div></details>
-    <details class="lp-more"><summary>予約システムやリハビリ管理システムとは、何が違いますか</summary><div><p>RehaBoard は予約や電子カルテとつながらず、単位数を自動では数えません。数字は毎日、手で入れます。そのかわり、問い合わせや契約、サーバーの用意なしに、買い切りの ¥1,980 で、購入したその日から使えます。データは開いた端末のブラウザの中にだけ置きます。予約やリハビリ管理のシステムで単位数をすでに数えている部門には、向きません。</p></div></details>
+    <details class="lp-more"><summary>予約システムやリハビリ管理システムとは、何が違いますか</summary><div><p>RehaBoard は予約や電子カルテとつながらず、単位数を自動では数えません。数字は毎日、手で入れます。そのかわり、問い合わせや契約、サーバーの用意なしに、買い切りの ¥1,980 で、購入したその日から使えます。予約やリハビリ管理のシステムで単位数をすでに数えている部門には、向きません。</p></div></details>
     <details class="lp-more"><summary>残日数で、算定できるかどうかが分かりますか</summary><div><p>分かりません。残日数は、起算日を1日目として150日目までを数える確認の目安です。150日を超えて算定できる場合があり、要介護認定の有無や入院・外来の別などで条件が変わります。算定の可否は、点数表の H002 注1・注6・注7 と公式の通知に基づいて、各施設で判断してください。</p></div></details>
-    <details class="lp-more"><summary>複数のパソコンや、複数の人で使えますか</summary><div><p>1つの端末の1つのブラウザで使う道具です。複数の端末から同時に入力して共有することはできません。同じ端末・同じブラウザを使う人は、誰でも開けます。端末を移すときは、JSON で書き出し、新しい端末で専用リンクから開いた購入後の版に読み込みます。</p></div></details>
     <details class="lp-more"><summary>電子カルテやレセプトコンピュータの数字を取り込めますか</summary><div><p>電子カルテやレセプトコンピュータからは、直接は取り込めません。数字は毎日、担当者ごとに入れます。表計算ソフトにまとめてある数字は、範囲を選んで入力の表に貼り付けられます。ファイルで読み込めるのは、RehaBoard で書き出した JSON だけです。</p></div></details>
-    <details class="lp-more"><summary>買い方と開き方、返金と問い合わせ先を教えてください</summary><div><p>note の有料記事で購入します(¥1,980・税込・買い切り)。購入すると、記事の続きに購入後の版を開く専用リンクが出ます。初めて開いたときだけ、施設名・担当者・今月の目標を入れる設定があり、その日から入力できます。次からは、同じブラウザで同じアドレスを開けば続きから使えます。返金は、購入から24時間以内に note の購入履歴から申請できます。note の審査があり、会員登録をせずに購入した場合は対象になりません。動作や購入についての質問は、ページ下の Mail で受けます。ひとりで運営しているため、返信に時間がかかることがあります。</p></div></details>
+    <details class="lp-more"><summary>買い方と開き方を教えてください</summary><div><p>note の有料記事で購入します(¥1,980・税込・買い切り)。購入すると、記事の続きに購入後の版を開く専用リンクが出ます。初めて開いたときだけ、施設名・担当者・今月の目標を入れる設定があり、その日から入力できます。次からは、同じブラウザで同じアドレスを開けば続きから使えます。</p></div></details>
+    <details class="lp-more"><summary>返金はできますか</summary><div><p>購入から24時間以内なら、note の購入履歴から申請できます。note の審査があり、会員登録をせずに購入した場合は対象になりません。</p></div></details>
+    <details class="lp-more"><summary>質問は、どこへ送ればよいですか</summary><div><p>動作や購入についての質問は、ページ下の Mail で受けます。ひとりで運営しているため、返信に時間がかかることがあります。</p></div></details>
   </div>
 </section>
 
 <section class="buy">
   <div data-reveal>
     <div class="eyebrow kicker" style="display:inline-flex;justify-content:center;color:var(--ink-3);margin-bottom:14px">Pricing</div>
-    <h2 class="cta-h"><span class="nowrap">買い切り、</span><span class="em nowrap">¥1,980</span></h2>
+    <h2 class="cta-h"><span class="nowrap">買い切り、</span><wbr><span class="em nowrap">¥1,980</span></h2>
     <p style="font:500 13px/1.85 var(--sans-jp);color:var(--ink-2);max-width:580px;margin:0 auto 36px">
       明日から使えるかどうかが、買う理由のすべてだと思います。<br class="br-pc">
       サブスクではなく、買い切りです(¥1,980・税込)。アップデートは購入者向けに無償提供します。
@@ -253,7 +256,6 @@
         <p class="p">経営・運営から学習まで、公開中の道具の一覧です。</p>
       </a>
     </div>
-    <p class="walk-note" data-reveal>明日の朝礼で見ている数字が、少し違って見えたなら、それで十分です。ダッシュボードを立てるのは、そのあとの話です。</p>
   </div>
 </aside>
 

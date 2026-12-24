@@ -84,8 +84,8 @@ a { color: inherit; text-decoration: none; }
 }
 
 .quest-eyebrow {
-  font: 700 11px/1 var(--en);
-  letter-spacing: 0.22em;
+  font: 700 12px/1.6 var(--en);
+  letter-spacing: 0.18em;
   color: var(--blue-deep);
   text-transform: uppercase;
   text-align: center;
@@ -271,8 +271,7 @@ a { color: inherit; text-decoration: none; }
   -webkit-text-fill-color: transparent;
   margin-bottom: 10px;
 }
-.result-catch { font: 700 14px/1.8 var(--sans); color: var(--ink); margin-bottom: 12px; }
-.result-desc { font: 500 13px/2 var(--sans); color: var(--ink-2); text-align: left; }
+.result-catch { font: 700 14px/1.8 var(--sans); color: var(--ink); }
 
 .result-sec h3 {
   display: flex;
@@ -299,6 +298,11 @@ a { color: inherit; text-decoration: none; }
   border-radius: 999px;
   padding: 7px 12px;
 }
+
+/* 講評は1枚に。見出しの間は線で分ける */
+.review h4 { font: 800 13px/1.6 var(--sans); color: var(--ink); margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); margin-bottom: 4px; }
+.review .kpi-tags { margin-top: 8px; }
+.review .score-chart { margin-top: 10px; }
 
 /* 回答傾向チャート */
 .sec-text + .score-chart { margin-top: 10px; }
@@ -337,14 +341,15 @@ a { color: inherit; text-decoration: none; }
   border-radius: 12px;
   padding: 14px 16px;
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
   margin-bottom: 12px;
 }
 .share-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .share-btns .btn { width: auto; flex: 1 1 auto; white-space: nowrap; }
 
 .result-note {
-  font: 500 11px/1.8 var(--sans);
+  font: 500 12px/1.8 var(--sans);
   color: var(--ink-3);
   text-align: center;
   margin-top: 4px;
@@ -377,6 +382,7 @@ a { color: inherit; text-decoration: none; }
   .card { padding: 26px 30px; }
   .top-title { letter-spacing: 0.04em; }
   .choice-label { font-size: 15px; }
+  .review-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
 }
 
 /* BRIDGE への戻り道(タイトル画面だけ。44px) */
@@ -401,7 +407,9 @@ h1:focus, h2:focus { outline: none; }
   .checklist { border: none; box-shadow: none; padding: 0; margin: 0; }
   .check-list li { break-inside: avoid; font-size: 10pt; line-height: 1.5; padding-top: 4px; padding-bottom: 4px; }
 }
-.result-type, .top-sub { text-wrap: balance; word-break: auto-phrase; }
+.result-type, .top-sub, .result-catch, .result-note, .check-link { text-wrap: balance; word-break: auto-phrase; }
+.screen li, .sec-text { text-wrap: pretty; line-break: strict; }
+.screen li, .sec-text { word-break: auto-phrase; }
 @media (prefers-reduced-motion: reduce) { .app.enter .screen { animation: none; } }
 
 .save-warn { margin: 0 0 10px; padding: 8px 10px; border: 2px solid currentColor; border-radius: 8px; font-size: 14px; font-weight: 700; }

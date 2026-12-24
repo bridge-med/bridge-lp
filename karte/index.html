@@ -80,12 +80,12 @@ h1,h2,h3{text-wrap:balance;word-break:auto-phrase;overflow-wrap:break-word}
 p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 
 /* ===== NAV ===== */
-.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad);transition:all .3s}
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:5px var(--pad);transition:all .3s}
 .nav.scrolled{background:var(--nav-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.nav-logo{font:700 15px/1 var(--serif);letter-spacing:0.2em}
+.nav-logo{display:inline-flex;align-items:center;min-height:44px;font:700 15px/1 var(--serif);letter-spacing:0.2em}
 .nav-logo .dot{color:var(--sand)}
-.nav-r{display:flex;gap:18px;font:600 10px/1 var(--mono);letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-2)}
-.nav-r a{padding:6px 0;transition:color .15s}
+.nav-r{display:flex;gap:4px;margin-right:-7px;font:600 10px/1 var(--mono);letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-2)}
+.nav-r a,.foot-links a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 7px;transition:color .15s}
 .nav-r a:hover{color:var(--stamp)}
 
 /* ===== COVER(表紙)===== */
@@ -96,7 +96,7 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .cover-en{font:500 clamp(9px,1.6vw,12px)/1 var(--mono);letter-spacing:0.42em;text-transform:uppercase;color:var(--ink-2);margin-bottom:44px}
 .cover-sub{font:600 clamp(15px,2.6vw,20px)/2 var(--hand);color:var(--pen);max-width:520px;margin-bottom:14px}
 .cover-note{font:500 12.5px/2 var(--sans);color:var(--ink-2);max-width:460px}
-.cover-note em{font-style:normal;color:var(--stamp);font-weight:700}
+.cover-note em{display:inline-block;font-style:normal;color:var(--stamp);font-weight:700}
 /* 受付印 */
 .stamp-uke{position:absolute;top:clamp(84px,14vh,130px);right:clamp(18px,9vw,120px);width:104px;height:104px;border:2.5px solid var(--stamp);border-radius:50%;color:var(--stamp);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;transform:rotate(7deg);opacity:0;font-family:var(--serif)}
 .stamp-uke .t{font-size:13px;font-weight:700;letter-spacing:0.3em;border-bottom:1.5px solid var(--stamp);padding:0 6px 3px;margin-bottom:3px}
@@ -135,6 +135,9 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .role-btn.on .box::after{opacity:1;transform:scale(1) rotate(-4deg)}
 .role-btn .r-name{font:700 14px/1.5 var(--sans);color:var(--ink);display:block;margin-bottom:3px}
 .role-btn .r-desc{font:600 12px/1.7 var(--hand);color:var(--pen);display:block;opacity:.85}
+/* 短い文が語の途中で折れないように。Safari は auto-phrase が効かないので、句読点ごとにまとめる(.ph) */
+.role-btn .r-desc,.line,.o-v,.a-note,.plan-line,.rp-item .dose,.rp-foot,.k-body,.foot-tag{text-wrap:pretty;word-break:auto-phrase}
+.ph{display:inline-block}
 
 /* ===== カルテ本体 ===== */
 .chart{padding:26px var(--pad) 10px}
@@ -227,10 +230,10 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .outro-h{font:900 clamp(20px,3.6vw,30px)/1.7 var(--serif);margin:6px auto 30px;max-width:640px}
 .outro-h .em{color:var(--stamp)}
 .outro-support{font:500 12px/2 var(--sans);color:var(--ink-2);max-width:520px;margin:-10px auto 30px}
-.outro-support a{display:inline-block;min-height:44px;line-height:44px;margin:0 10px;text-decoration:underline;text-underline-offset:3px}
+.outro-support a{display:inline-block;min-height:44px;padding:11px 0;line-height:1.9;margin:0 10px;text-decoration:underline;text-underline-offset:3px}
 .outro-support span{font-size:12px;color:var(--ink-3)}
 .outro-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.o-btn{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border:1px solid var(--ink);border-radius:2px;font:700 12.5px/1 var(--sans);color:var(--ink);transition:all .2s;background:transparent;cursor:pointer;font-family:var(--sans)}
+.o-btn{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:14px 24px;border:1px solid var(--ink);border-radius:2px;font:700 12.5px/1 var(--sans);color:var(--ink);transition:all .2s;background:transparent;cursor:pointer;font-family:var(--sans)}
 .o-btn:hover{background:var(--ink);color:var(--sheet)}
 .o-btn.fill{background:var(--stamp);border-color:var(--stamp);color:var(--btn-ink)}
 .o-btn.fill:hover{background:var(--stamp-deep);border-color:var(--stamp-deep)}
@@ -240,7 +243,7 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 .foot{padding:34px var(--pad) 44px;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .foot-brand{font:700 15px/1 var(--serif);letter-spacing:0.2em}
 .foot-brand .dot{color:var(--sand)}
-.foot-links{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font:600 10px/1 var(--mono);letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-2)}
+.foot-links{display:flex;gap:0 4px;flex-wrap:wrap;margin-block:-10px;justify-content:center;font:600 10px/1 var(--mono);letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-2)}
 .foot-links a:hover{color:var(--stamp)}
 .foot-tag{font:500 11px/1.8 var(--sans);color:var(--ink-3)}
 
@@ -321,7 +324,7 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
   <div class="paper">
     <div class="holes" aria-hidden="true"><i></i><i></i></div>
     <div class="intake-tag">Intake Sheet — 問診票</div>
-    <h2 class="intake-h">まず、あなたの<span class="em">立場</span>を教えてください。</h2>
+    <h2 class="intake-h">まず、あなたの<span class="em">立場</span>を教えてください</h2>
     <p class="intake-lead">職場の“しんどさ”は、立場によって出る場所が違います。近いものをひとつ。</p>
     <div class="roles" id="roleBtns" role="group" aria-label="立場の選択"></div>
   </div>
@@ -426,7 +429,7 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
 <!-- ============ OUTRO ============ -->
 <section class="outro">
   <p class="outro-note" data-r>※ 本カルテはフィクションです。診断名は実在しません。<br>ただし——</p>
-  <h2 class="outro-h" data-r>処方箋は、<span class="em">すべて実在します。</span><br>今日から使えます。</h2>
+  <h2 class="outro-h" data-r>処方箋の道具は、<br><span class="em">どれも公開しています</span></h2>
   <p class="outro-support" data-r>眠れない、食べられないなど、心や体に影響が出ているときは、医療機関や公的な窓口に相談してください。<br>
     <a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener">まもろうよ こころ(厚生労働省。切迫した気持ちのときの窓口)</a>
     <a href="https://kokoro.mhlw.go.jp/agency/" target="_blank" rel="noopener">こころの耳の相談窓口一覧(厚生労働省)</a>
@@ -448,7 +451,7 @@ p{text-wrap:pretty;word-break:auto-phrase;overflow-wrap:break-word}
     <a href="../journal/index.html">Journal</a>
     <a href="../about/index.html">Founder</a>
   </div>
-  <div class="foot-tag">Concept Model 04 “KARTE” — 現場の「面倒くさい」を、自分ごととして解く。</div>
+  <div class="foot-tag">Concept Model 04 “KARTE” — <span class="ph">現場の「面倒くさい」を、</span><span class="ph">自分ごととして解く。</span></div>
 </footer>
 
 <noscript><style>.roles::after{content:'※ このページの問診には JavaScript が必要です。';font:500 12px/1.8 sans-serif;color:var(--navy)}</style></noscript>
@@ -653,7 +656,7 @@ function render(key, { scroll = false } = {}) {
 $('roleBtns').innerHTML = Object.entries(ROLES).map(([k, r]) => `
   <button class="role-btn" data-key="${k}" aria-pressed="false">
     <span class="box" aria-hidden="true"></span>
-    <span><span class="r-name">${r.tab}</span><span class="r-desc">${r.hook}</span></span>
+    <span><span class="r-name">${r.tab}</span><span class="r-desc">${r.hook.replace(/[^、。]+[、。]?/g, '<span class="ph">$&</span>')}</span></span>
   </button>`).join('');
 document.querySelectorAll('.role-btn').forEach((b) => {
   b.addEventListener('click', () => render(b.dataset.key, { scroll: true }));

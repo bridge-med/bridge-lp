@@ -74,13 +74,13 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:90;opa
 body.cursor-on .cur{display:block}
 
 /* ===== NAV ===== */
-.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);background:linear-gradient(180deg,rgba(7,10,14,0.92),rgba(7,10,14,0));backdrop-filter:blur(2px)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:6px var(--pad);background:linear-gradient(180deg,rgba(7,10,14,0.92),rgba(7,10,14,0));backdrop-filter:blur(2px)}
 .nav-l{display:flex;align-items:baseline;gap:14px}
-.nav-logo{font:700 15px/1 var(--grot);letter-spacing:0.22em;color:var(--tx)}
+.nav-logo{font:700 15px/44px var(--grot);letter-spacing:0.22em;color:var(--tx)}
 .nav-logo b{color:var(--pulse)}
 .nav-tag{font:500 9px/1 var(--mono);letter-spacing:0.16em;color:var(--tx-3);text-transform:uppercase}
 .nav-r{display:flex;align-items:center;gap:18px;font:600 10px/1 var(--mono);letter-spacing:0.14em;text-transform:uppercase}
-.nav-r a{color:var(--tx-2);padding:8px 0;transition:color .15s}
+.nav-r a{display:inline-flex;align-items:center;min-height:44px;color:var(--tx-2);transition:color .15s}
 .nav-r a:hover{color:var(--pulse)}
 .nav-r .cta{border:1px solid var(--line-2);padding:10px 16px;border-radius:999px;color:var(--tx);transition:all .2s;white-space:nowrap}
 .nav-r .cta:hover{background:var(--pulse);border-color:var(--pulse);color:var(--bg)}
@@ -128,6 +128,7 @@ section{padding:130px var(--pad);position:relative;z-index:1}
 .s-tag::after{content:'';flex:1;height:1px;background:var(--line)}
 .s-h{font:900 clamp(30px,4.8vw,58px)/1.3 var(--disp);letter-spacing:0.005em;margin-bottom:18px;text-wrap:balance}
 .s-h .g{color:var(--pulse)}
+p{text-wrap:pretty}
 .s-p{font:500 13.5px/2.05 var(--body);color:var(--tx-2);max-width:600px}
 
 /* 心電図の区切り線 */
@@ -154,7 +155,7 @@ section{padding:130px var(--pad);position:relative;z-index:1}
 .inst{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .inst-list{margin-top:56px;border-top:1px solid var(--line);position:relative}
 .inst-row{display:grid;grid-template-columns:70px 1fr auto auto;gap:22px;align-items:baseline;padding:24px 8px;border-bottom:1px solid var(--line);position:relative;transition:background .2s,padding .25s}
-@media(max-width:760px){.inst-row{grid-template-columns:44px 1fr;row-gap:6px}.inst-row .inst-tag{grid-column:2}.inst-row .inst-go{display:none}}
+@media(max-width:760px){.inst-row{grid-template-columns:44px 1fr;row-gap:6px}.inst-row .inst-tag{grid-column:2;justify-self:start}.inst-row .inst-go{display:none}}
 .inst-row:hover{background:rgba(61,245,176,0.045);padding-left:18px}
 .inst-row .idx{font:400 12px/1 var(--mono);color:var(--tx-3)}
 .inst-row .name{font:900 clamp(20px,3.2vw,38px)/1.25 var(--disp);letter-spacing:0.01em;color:var(--tx);transition:color .2s;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
@@ -264,7 +265,7 @@ section{padding:130px var(--pad);position:relative;z-index:1}
     <div class="hero-eyebrow boot">BRIDGE — Medical Tool Studio / Monitoring</div>
     <h1 class="hero-h">
       <span class="boot d1">現場の<span class="pulse-word">鼓動</span>を、</span><br>
-      <span class="boot d2">数字にする<span class="dim">。</span></span>
+      <span class="boot d2">数字にする</span>
     </h1>
     <p class="hero-sub boot d3">
       忙しさに埋もれた医療現場の「面倒くさい」は、放っておくと現場の心音を消していく。BRIDGEは理学療法士がひとりで営む道具屋。<em>現場のバイタルサインを、対話できる数字に変換する</em>——それが、すべての道具に共通する処方です。
@@ -276,7 +277,7 @@ section{padding:130px var(--pad);position:relative;z-index:1}
       </div>
       <div>
         <div class="v-label"><span>Tools</span></div>
-        <div class="v-num green"><span data-count="11">0</span><i>live</i></div>
+        <div class="v-num green"><span data-count="11">0</span><i>on this page</i></div>
       </div>
       <div>
         <div class="v-label"><span>Entry</span></div>
@@ -316,7 +317,7 @@ section{padding:130px var(--pad);position:relative;z-index:1}
       <div class="diag-note" data-reveal>
         <div class="n">SYMPTOM_03</div>
         <h3>触ったことのない現場のための道具が多すぎる</h3>
-        <p>机上の空論で設計されたプロダクトは、現場の導線を知らない。BRIDGEの道具は全部、作った本人が現場で毎日使うことから始まる。</p>
+        <p>机上の空論で設計されたプロダクトは、現場の導線を知らない。BRIDGEの道具は、作った本人の仕事と学習の経験から生まれている。</p>
       </div>
     </div>
   </div>
@@ -330,8 +331,8 @@ section{padding:130px var(--pad);position:relative;z-index:1}
 <section class="inst" id="instruments">
   <div class="s-inner">
     <div class="s-tag"><b>02</b>Instruments — 器具棚</div>
-    <h2 class="s-h">全11本、<span class="g">現場で消毒済み。</span></h2>
-    <p class="s-p">すべて橋本の日常業務・学習・課題から生まれ、本人が毎日使っている道具。行にカーソルを合わせると、器具が浮かび上がります。</p>
+    <h2 class="s-h"><span style="display:inline-block">仕事と学習から</span><span class="g" style="display:inline-block">生まれた道具</span></h2>
+    <p class="s-p">橋本の仕事と学習の経験から生まれた道具のうち、11点を並べています。行にカーソルを合わせると、画面の写しが出ます。</p>
 
     <div class="inst-list" id="instList">
       <a class="inst-row" href="../rehaboard/index.html" target="_blank" data-thumb="../images/products/rehaboard.png" data-tag="経営・運営" data-cursor="OPEN">
@@ -366,7 +367,7 @@ section{padding:130px var(--pad);position:relative;z-index:1}
       </a>
       <a class="inst-row" href="../study-board/index.html" target="_blank" data-thumb="../images/products/studyboard.png" data-tag="学習" data-cursor="OPEN">
         <span class="idx">06</span>
-        <span class="name">StudyBoard<span class="jp">並行学習のストリークとヒートマップ</span></span>
+        <span class="name">StudyBoard<span class="jp">複数科目の学習時間を、月の表に残す記録帳</span></span>
         <span class="inst-tag">学習</span>
         <span class="inst-go">↗</span>
       </a>
@@ -396,7 +397,7 @@ section{padding:130px var(--pad);position:relative;z-index:1}
       </a>
       <a class="inst-row" href="https://bridge-med.github.io/reha-checklist-lp/" target="_blank" data-thumb="../images/products/reha-checklist.png" data-tag="無料配布" data-cursor="GET">
         <span class="idx">11</span>
-        <span class="name">Reha Checklist<span class="jp">外来リハKPI 18項目、PDF+シート雛形</span></span>
+        <span class="name">Reha Checklist<span class="jp">リハ部門を33項目で点検し、直す順を3つ出す</span></span>
         <span class="inst-tag free">無料配布</span>
         <span class="inst-go">↗</span>
       </a>
@@ -422,12 +423,12 @@ section{padding:130px var(--pad);position:relative;z-index:1}
 <section id="readings">
   <div class="s-inner">
     <div class="s-tag"><b>03</b>Readings — 計測値</div>
-    <h2 class="s-h">誇張なしの、<span class="g">実測値。</span></h2>
-    <p class="s-p">大きな資金調達も、大きなチームもない。ひとりの理学療法士が、現場の合間に積み上げた数字です。</p>
+    <h2 class="s-h">いまの<span class="g">数字</span></h2>
+    <p class="s-p">大きな資金調達も、大きなチームもない。ひとりの理学療法士が、仕事の合間に作ってきた道具の、数と値段です。</p>
     <div class="reads-grid">
-      <div class="read" data-reveal><span class="r-tag">Tools</span><div class="r-num"><span data-count="11">0</span><span class="u">本</span></div><div class="r-cap">公開中のプロダクト。</div></div>
-      <div class="read" data-reveal><span class="r-tag">Quiz</span><div class="r-num"><span data-count="1592">0</span><span class="u">問</span></div><div class="r-cap">HIM Quiz の専門課程の問題(2026-12-12 時点)。</div></div>
-      <div class="read" data-reveal><span class="r-tag">KPI</span><div class="r-num"><span data-count="18">0</span><span class="u">項目</span></div><div class="r-cap">無料配布のリハ部門KPIチェックリスト。</div></div>
+      <div class="read" data-reveal><span class="r-tag">Tools</span><div class="r-num"><span data-count="11">0</span><span class="u">本</span></div><div class="r-cap">このページに並べた道具。全部は<a href="../products/index.html" style="text-decoration:underline;text-underline-offset:3px">一覧</a>に。</div></div>
+      <div class="read" data-reveal><span class="r-tag">Quiz</span><div class="r-num"><span data-count="1592">0</span><span class="u">問</span></div><div class="r-cap">HIM Quiz の専門課程の問題(2026-12-22 時点)。</div></div>
+      <div class="read" data-reveal><span class="r-tag">Check</span><div class="r-num"><span data-count="33">0</span><span class="u">項目</span></div><div class="r-cap">Reha Checklist の、リハ部門の点検項目。</div></div>
       <div class="read" data-reveal><span class="r-tag">Entry</span><div class="r-num">¥<span data-count="1980">0</span></div><div class="r-cap">RehaBoard買い切り。導入会議はいらない。</div></div>
     </div>
   </div>
@@ -437,16 +438,16 @@ section{padding:130px var(--pad);position:relative;z-index:1}
 <section id="protocol" style="padding-top:0">
   <div class="s-inner">
     <div class="s-tag"><b>04</b>Protocol — 行動規範</div>
-    <h2 class="s-h">道具づくりの<span class="g">プロトコル。</span></h2>
+    <h2 class="s-h">道具づくりの<span class="g">プロトコル</span></h2>
     <div class="proto-term" data-io>
       <div class="proto-bar"><i></i><i></i><i></i><span>bridge://stance — 6 principles loaded</span></div>
       <div class="proto-body">
-        <div class="proto-line"><span class="ok">[OK] 01</span><div><h3>机上の空論は作らない。</h3><p>触ったことのない現場に、プロダクトは設計できない。自分で使い続けるのが前提。</p></div></div>
-        <div class="proto-line"><span class="ok">[OK] 02</span><div><h3>数字は対話のためにある。</h3><p>「責める数字」ではなく「考える数字」を設計する。</p></div></div>
-        <div class="proto-line"><span class="ok">[OK] 03</span><div><h3>横断して考える。</h3><p>運営・採用・評価・診療報酬・現場導線。組織は分業でも、課題は繋がっている。</p></div></div>
-        <div class="proto-line"><span class="ok">[OK] 04</span><div><h3>軽さが正義。</h3><p>導入会議が要らないくらい軽く。中小の医療機関がすぐ使える形で。</p></div></div>
-        <div class="proto-line"><span class="ok">[OK] 05</span><div><h3>1→10が得意。</h3><p>現場には既に答えがある。整理・型化・仕組み化して磨くのが仕事。</p></div></div>
-        <div class="proto-line"><span class="ok">[OK] 06</span><div><h3>「現場で使える」が最上位の判断基準。</h3><p>技術的に美しくても、現場の人が嫌がるなら作り直す。</p></div></div>
+        <div class="proto-line"><span class="ok">[OK] 01</span><div><h3>机上の空論は作らない</h3><p>触ったことのない現場に、プロダクトは設計できない。自分で使い続けるのが前提。</p></div></div>
+        <div class="proto-line"><span class="ok">[OK] 02</span><div><h3>数字は対話のためにある</h3><p>「責める数字」ではなく「考える数字」を設計する。</p></div></div>
+        <div class="proto-line"><span class="ok">[OK] 03</span><div><h3>横断して考える</h3><p>運営・採用・評価・診療報酬・現場導線。組織は分業でも、課題は繋がっている。</p></div></div>
+        <div class="proto-line"><span class="ok">[OK] 04</span><div><h3>軽さが正義</h3><p>導入会議が要らないくらい軽く。中小の医療機関がすぐ使える形で。</p></div></div>
+        <div class="proto-line"><span class="ok">[OK] 05</span><div><h3>1→10が得意</h3><p>現場には既に答えがある。整理・型化・仕組み化して磨くのが仕事。</p></div></div>
+        <div class="proto-line"><span class="ok">[OK] 06</span><div><h3>「現場で使える」が最上位の判断基準</h3><p>技術的に美しくても、現場の人が嫌がるなら作り直す。</p></div></div>
         <span class="proto-cursor" aria-hidden="true"></span>
       </div>
     </div>
@@ -461,7 +462,7 @@ section{padding:130px var(--pad);position:relative;z-index:1}
 <section class="consult" id="consult">
   <div class="s-inner">
     <div class="s-tag" style="justify-content:center"><b>05</b>Contact — 連絡</div>
-    <h2 class="big" data-reveal>使ってみた<span class="g">“感想”</span>を、<br class="nowrap">聞かせてください。</h2>
+    <h2 class="big" data-reveal>使ってみた<span class="g">“感想”</span>を、<br class="nowrap">聞かせてください</h2>
     <p class="s-p" data-reveal>異論も、言葉の違和感も、そのまま送ってください。返信はできるだけ早く。仕事の依頼は、いまは受けていません。</p>
     <div class="consult-actions" data-reveal>
       <a class="c-btn primary" href="mailto:h.w19961013@gmail.com" data-cursor="MAIL">メールを書く</a>

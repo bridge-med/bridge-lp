@@ -54,6 +54,8 @@ a.lab-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .lab-shot{width:168px;height:auto;aspect-ratio:1440/900;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:3px;background:var(--bg-3);display:block}
 .lab-row .nm{font:600 16px/1.5 var(--mincho);display:flex;align-items:center;gap:10px;flex-wrap:wrap} /* 一覧の題は明朝(第23条 v1.7) */
 .lab-row .d{font-size:13px;line-height:1.9;color:var(--ink-2);margin-top:4px}
+.j-t,.j-ex,.lab-row .d{text-wrap:pretty;word-break:auto-phrase;line-break:strict}
+.j-t{text-wrap:balance}
 .lab-row .go{font:700 12.5px/1.4 var(--sans);color:var(--blue);white-space:nowrap}
 @media(max-width:860px){.lab-row{grid-template-columns:104px minmax(0,1fr)}.lab-shot{width:104px}.lab-row .go{grid-column:2}}
 </style>

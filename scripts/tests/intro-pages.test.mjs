@@ -51,6 +51,9 @@ test('4つの紹介は、章の見出しと並びを互いに写さない', () =
   for (const h of heads) assert.ok(h.length <= 5, h.join(' / '));
 });
 
+test('「それで十分」の一文は、4ページのうち1ページだけ(第29条: 同じ一文を別のページへ写さない)', () => {
+  assert.deepEqual(PAGES.filter((p) => text(html[p]).includes('それで十分')), ['interview-kit']);
+});
 test('HIM Quiz の1問: 選択肢の値と、説明にある割り算が合い、正解は1つ', () => {
   const opts = [...main('him-quiz').matchAll(/<button type="button" data-note="([^"]*)"( data-ok)?>([\d.]+)％<\/button>/g)];
   assert.equal(opts.length, 5);
