@@ -58,13 +58,20 @@ test('何もしなくてもよい、の一文が各ページに1つあり、同�
 });
 
 /* 憲法 第22条 v1.14(写しの枚数の但し書き)の条件 */
-test('2段の章: 説明と写しの間に、表・一覧・別の見出しを挟まない(スマホで、写しが説明のすぐ下に来る)', () => {
+test('2段の章: 説明と写しの間に、表・一覧・小見出し・注記を挟まない(スマホで、写しが説明のすぐ下に来る)', () => {
   let n = 0;
   for (const p of PAGES) for (const m of main(p).matchAll(/<div class="[^"]*\blp-pair\b[^"]*"[^>]*>([\s\S]*?)<figure/g)) {
     n += 1;
-    assert.doesNotMatch(m[1], /<(table|ul|ol|h3)\b/, `${p}: ${text(m[1]).trim().slice(0, 20)}`);
+    assert.doesNotMatch(m[1], /<(table|ul|ol|h3|details)\b/, `${p}: ${text(m[1]).trim().slice(0, 20)}`);
   }
   assert.ok(n >= 6, `${n}章`);
+});
+test('2段の章: スマホでの説明と写しのすき間は、続きのある章も、ない章も同じ(続きのある章だけ 0 にならない)', () => {
+  const css = readFileSync(join(ROOT, 'shared/subpage.css'), 'utf8');
+  const phone = css.slice(css.indexOf('@media(max-width:760px){\n  .lp-show'), css.indexOf('@media print{.lp-more'));
+  const gap = (sel) => phone.match(new RegExp(`\\n  ${sel.replace(/\./g, '\\.')}\\{[^}]*row-gap:([^;}]+)`))?.[1];
+  assert.ok(gap('.lp-pair'), '.lp-pair の row-gap がない');
+  assert.equal(gap('.lp-pair.with-rest'), gap('.lp-pair'));
 });
 for (const p of PAGES) {
   test(`${p}: 写しに、撮った日と、架空・見本の断りがある(冒頭の1文でまとめるか、1枚ずつ)`, () => {

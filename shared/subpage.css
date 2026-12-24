@@ -197,7 +197,7 @@ img,svg{display:block;max-width:100%}
   .lp-body .lp-cta{order:-1;margin-bottom:18px}
   .lp-body .lp-use{margin-top:0}
   .lp-sec{padding:60px var(--pad-x)}
-  .lp-pair{grid-template-columns:minmax(0,1fr)}
+  .lp-pair{grid-template-columns:minmax(0,1fr);row-gap:20px}
   .lp-pair.with-rest{grid-template-rows:none;row-gap:20px}
   .lp-pair.with-rest>.lp-shot,.lp-pair.with-rest>.lp-rest{grid-area:auto}
 }
