@@ -49,6 +49,10 @@
   });
   let state = empty();
   let listeners = [];
+  let lastRaw = null;   // 最後に読み書きした保存内容。別のタブの書き込みを見分ける
+  let heldRaw = null;   // 上書きしてはいけない元データ(退避できない・新しい版)
+  let status = 'ok';    // 'ok' | 'nostorage' | 'held' | 'newer'
+  let error = '';       // 直近の操作が失敗した理由 'save' | 'held' | 'missing'
 
   /* ---- ユーティリティ ---- */
   const uid = (p) => (p || 'g_') + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -56,61 +60,147 @@
   const todayStr = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD(端末ローカル)
 
   /* ---- 永続化 ---- */
-  function load() {
-    try {
-      const raw = global.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return false;
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.worklogs)) return false;
-      const base = empty();
-      for (const k of ['worklogs', 'projects', 'tasks', 'ideas', 'content', 'revenue', 'aiLogs']) {
-        if (Array.isArray(parsed[k])) base[k] = parsed[k];
-      }
-      if (parsed.settings && typeof parsed.settings === 'object') {
-        base.settings = Object.assign(base.settings, parsed.settings);
-      }
-      state = base;
-      return true;
-    } catch (e) {
-      return false; // 壊れていたら初期化にフォールバック
+  const KEYS = ['worklogs', 'projects', 'tasks', 'ideas', 'content', 'revenue', 'aiLogs'];
+  const BROKEN_KEY = STORAGE_KEY + '.broken';
+
+  const isItem = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+
+  // 型が崩れた項目で画面が止まらないようにする
+  function tidy(x) {
+    const item = Object.assign({}, x);
+    if ('tags' in item && !Array.isArray(item.tags)) item.tags = item.tags ? [String(item.tags)] : [];
+    for (const k of ['date', 'dueDate', 'updatedAt']) {
+      if (k in item && typeof item[k] !== 'string') item[k] = item[k] == null ? '' : String(item[k]);
     }
+    return item;
   }
 
-  function save() {
-    try {
-      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      /* ストレージ不可(プライベートモード等)でも UI は動かす */
+  // 保存の形(worklogs が配列)なら state を作って返す。違えば null
+  function restore(parsed) {
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.worklogs)) return null;
+    const base = empty();
+    for (const k of KEYS) {
+      if (Array.isArray(parsed[k])) base[k] = parsed[k].filter(isItem).map(tidy);
     }
+    if (isItem(parsed.settings)) base.settings = Object.assign(base.settings, parsed.settings);
+    return base;
+  }
+
+  // 読み込むと落ちる中身があるか
+  const lossy = (parsed) => KEYS.some((k) => parsed[k] !== undefined &&
+    (!Array.isArray(parsed[k]) || !parsed[k].every(isItem)));
+  const newer = (parsed) => !!parsed && Number(parsed.v) > 1;
+  const parse = (raw) => { try { return JSON.parse(raw); } catch (e) { return null; } };
+
+  // 元のデータを別の鍵へ写す(黙って消さない。前の退避も残す)
+  function backup(raw) {
+    try {
+      if (!brokenKeys().some((k) => global.localStorage.getItem(k) === raw)) {
+        const key = global.localStorage.getItem(BROKEN_KEY) !== null ? BROKEN_KEY + '.' + Date.now() : BROKEN_KEY;
+        global.localStorage.setItem(key, raw);
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // 保存済みのデータがあれば true。なければ false(サンプルから始める)
+  function load() {
+    let raw;
+    try { raw = global.localStorage.getItem(STORAGE_KEY); } catch (e) { status = 'nostorage'; return false; }
+    if (!raw) return false;
+    const parsed = parse(raw);
+    const base = restore(parsed);
+    if (newer(parsed)) { status = 'newer'; heldRaw = raw; state = base || empty(); return true; }
+    // 読めないデータは、上書きする前に退避する。退避できないときは書き換えない
+    if ((!base || lossy(parsed)) && !backup(raw)) { status = 'held'; heldRaw = raw; state = base || empty(); return true; }
+    if (!base) return false;
+    state = base; lastRaw = raw;
+    return true;
+  }
+
+  function brokenKeys() {
+    const ls = global.localStorage;
+    return Array.from({ length: ls.length }, (_, i) => ls.key(i)).filter((k) => k.startsWith(BROKEN_KEY)).sort();
+  }
+
+  // 退避が1件ならそのまま、複数なら文字列の配列(JSON)にして返す
+  const brokenData = () => {
+    if (heldRaw !== null) return heldRaw;
+    try {
+      const list = brokenKeys().map((k) => global.localStorage.getItem(k));
+      return list.length > 1 ? JSON.stringify(list) : list[0] || null;
+    } catch (e) { return null; }
+  };
+
+  function write() {
+    const raw = JSON.stringify(state);
+    try { global.localStorage.setItem(STORAGE_KEY, raw); } catch (e) { error = 'save'; return false; }
+    lastRaw = raw;
+    return true;
+  }
+
+  // 別のタブが書いた内容を取り込む。書き換えてはいけない状態なら false
+  function sync() {
+    if (status === 'held' || status === 'newer') { error = 'held'; return false; }
+    let raw;
+    try { raw = global.localStorage.getItem(STORAGE_KEY); } catch (e) { error = 'save'; return false; }
+    if (raw === null || raw === lastRaw) return true;
+    const parsed = parse(raw);
+    const base = restore(parsed);
+    if (!base || newer(parsed) || (lossy(parsed) && !backup(raw))) { error = 'held'; return false; }
+    state = base; lastRaw = raw;
+    return true;
+  }
+
+  /* 変更はすべてここを通す。最新を読んでから当て、保存できなければ元に戻して null を返す。
+     change が null を返したら、対象がもうない */
+  function commit(change) {
+    error = '';
+    if (!sync()) return null;
+    const before = JSON.stringify(state);
+    const result = change();
+    if (result === null) { error = 'missing'; emit(); return null; }
+    if (!write()) { state = JSON.parse(before); return null; }
+    status = 'ok';
+    emit();
+    return result;
   }
 
   /* ---- 汎用CRUD ----
-     コレクション名で操作を共通化する。add/updateはタイムスタンプを自動で押す。 */
+     コレクション名で操作を共通化する。add/updateはタイムスタンプを自動で押す。
+     保存できなかったときは null / false を返す */
   function coll(name) {
     if (!Array.isArray(state[name])) throw new Error('unknown collection: ' + name);
     return state[name];
   }
 
-  function add(name, data) {
+  function make(name, data) {
     const item = Object.assign({}, data, { id: uid(), createdAt: nowIso(), updatedAt: nowIso() });
     if (name === 'revenue' || name === 'aiLogs') delete item.updatedAt;
-    coll(name).unshift(item);
-    save(); emit();
     return item;
+  }
+
+  function add(name, data) {
+    return commit(() => { const item = make(name, data); coll(name).unshift(item); return item; });
+  }
+
+  // まとめて足す。全部入るか、1件も入らないか
+  function addMany(name, list) {
+    return commit(() => list.map((data) => { const item = make(name, data); coll(name).unshift(item); return item; }));
   }
 
   function update(name, id, patch) {
-    const item = get(name, id);
-    if (!item) return null;
-    Object.assign(item, patch);
-    if (name !== 'revenue' && name !== 'aiLogs') item.updatedAt = nowIso();
-    save(); emit();
-    return item;
+    return commit(() => {
+      const item = get(name, id);
+      if (!item) return null;
+      Object.assign(item, patch);
+      if (name !== 'revenue' && name !== 'aiLogs') item.updatedAt = nowIso();
+      return item;
+    });
   }
 
   function remove(name, id) {
-    state[name] = coll(name).filter((x) => x.id !== id);
-    save(); emit();
+    return commit(() => { state[name] = coll(name).filter((x) => x.id !== id); return true; }) === true;
   }
 
   function get(name, id) {
@@ -175,16 +265,17 @@
   }
 
   function addAiLog(entry) {
-    state.aiLogs.unshift(Object.assign({ id: uid('ai_'), at: nowIso() }, entry));
-    if (state.aiLogs.length > 100) state.aiLogs.length = 100; // 実行ログは直近100件だけ持つ
-    save(); emit();
+    return commit(() => {
+      state.aiLogs.unshift(Object.assign({ id: uid('ai_'), at: nowIso() }, entry));
+      if (state.aiLogs.length > 100) state.aiLogs.length = 100; // 実行ログは直近100件だけ持つ
+      return true;
+    }) === true;
   }
 
   /* ---- 設定 ---- */
   function settings() { return Object.assign({}, state.settings); }
   function setSettings(patch) {
-    Object.assign(state.settings, patch);
-    save(); emit();
+    return commit(() => { Object.assign(state.settings, patch); return true; }) === true;
   }
 
   /* ---- 集計(ダッシュボード・右パネル用) ---- */
@@ -274,13 +365,17 @@
 
   /* ---- デモデータ(初回のみ。すべて架空の汎用サンプル。実在の業務・人物・数字は含めない) ---- */
   function seed() {
-    const now = Date.now();
+    state = buildSample(Date.now());
+    if (status === 'nostorage' || !write()) status = 'nostorage';
+  }
+
+  function buildSample(now) {
     const DAY = 24 * 60 * 60 * 1000;
     const d = (n) => new Date(now - n * DAY);
     const ds = (n) => d(n).toLocaleDateString('sv-SE');
     const iso = (n) => d(n).toISOString();
 
-    state = empty();
+    const state = empty();
     state.settings = { monthlyGoal: 30000, todayFocus: '500円noteの構成を1本つくる' };
 
     const pBridge = { id: uid(), title: 'Bridge本体', description: 'BRIDGEサイトとプロダクト群の開発・改善。', status: '進行中', priority: '高', goal: 'Growth OSを毎日開く道具として定着させる', nextAction: 'Worklogを1週間つけて運用を確かめる', revenuePotential: '中', tags: ['プロダクト'], createdAt: iso(30), updatedAt: iso(1) };
@@ -375,20 +470,65 @@
       { id: uid(), title: 'Worklogを今日から1週間つける', description: '', status: '進行中', priority: '高', dueDate: '', projectId: pBridge.id, sourceType: '', sourceId: '', createdAt: iso(4), updatedAt: iso(1) }
     ];
 
-    save();
+    state.settings.demo = true;
+    return state;
+  }
+
+  /* ---- サンプルだけを消す。作ったときから手を加えていないものに限る ---- */
+  const SKIP = ['id', 'createdAt', 'updatedAt', 'date', 'dueDate', 'projectId', 'sourceId'];
+  const fingerprint = (x) => {
+    const made = new Date(x.createdAt);
+    return JSON.stringify([
+      Object.keys(x).filter((k) => !SKIP.includes(k)).sort().map((k) => [k, x[k]]),
+      x.updatedAt ? new Date(x.updatedAt) - made : null, // 編集すると変わる
+      x.date ? x.date === made.toLocaleDateString('sv-SE') : null
+    ]);
+  };
+
+  function sampleIds() {
+    const sample = buildSample(Date.now());
+    const ids = new Set();
+    for (const k of KEYS) {
+      const marks = new Set(sample[k].map(fingerprint));
+      state[k].forEach((x) => { if (x.createdAt && marks.has(fingerprint(x))) ids.add(x.id); });
+    }
+    // 本人の記録から参照されているサンプルは残す
+    for (const k of KEYS) {
+      state[k].forEach((x) => {
+        if (ids.has(x.id)) return;
+        ids.delete(x.projectId);
+        ids.delete(x.sourceId);
+      });
+    }
+    return ids;
+  }
+
+  function removeSamples() {
+    return commit(() => {
+      const ids = sampleIds();
+      for (const k of KEYS) state[k] = state[k].filter((x) => !ids.has(x.id));
+      if (state.settings.todayFocus === buildSample(Date.now()).settings.todayFocus) state.settings.todayFocus = '';
+      delete state.settings.demo;
+      return true;
+    }) === true;
   }
 
   /* ---- エクスポート / インポート ---- */
   function exportJson() {
+    if (heldRaw !== null) return heldRaw;
+    try { sync(); } catch (e) {}
     return JSON.stringify(state, null, 2);
   }
   function importJson(text) {
     const parsed = JSON.parse(text); // 失敗は呼び出し側でcatchする
-    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.worklogs)) {
-      throw new Error('Growth OSのエクスポート形式ではありません');
-    }
-    state = Object.assign(empty(), parsed);
-    save(); emit();
+    const base = restore(parsed);
+    if (!base || newer(parsed)) throw new Error('Growth OSのエクスポート形式ではありません');
+    return commit(() => { state = base; return true; }) === true;
+  }
+
+  // サンプルを含むすべてを消して、空の台帳にする
+  function clearAll() {
+    return commit(() => { state = empty(); return true; }) === true;
   }
 
   /* ---- 購読 ---- */
@@ -403,9 +543,14 @@
   /* ---- 初期化 ---- */
   function init() {
     if (!load()) seed();
+    if (global.addEventListener) {
+      global.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY && e.newValue !== null && sync()) emit();
+      });
+    }
   }
   function resetAll() {
-    seed(); emit();
+    return commit(() => { state = buildSample(Date.now()); return true; }) === true;
   }
 
   /* ---- 公開API ---- */
@@ -413,12 +558,15 @@
     CATEGORIES, POTENTIALS, PROJECT_STATUSES, PRIORITIES, IDEA_STATUSES,
     SALES_CHANNELS, CONTENT_TYPES, CONTENT_STATUSES, TASK_STATUSES, SOURCE_KINDS,
     init, subscribe, resetAll,
-    add, update, remove, get, all,
+    status: () => status,
+    error: () => error,
+    add, addMany, update, remove, get, all,
     worklogs, projects, ideas, contentItems, revenueRecords, tasks,
     aiLogs, addAiLog,
     settings, setSettings,
     weeklyOutput, monthRevenue, nextActions, suggestions, revenueHints,
-    exportJson, importJson,
+    exportJson, importJson, clearAll, removeSamples, brokenData,
+    sampleCount: () => sampleIds().size,
     todayStr
   };
 })(window);

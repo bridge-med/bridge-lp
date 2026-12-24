@@ -272,8 +272,9 @@
       /* 08 シェア */
       '<div class="cp-r-act">' +
         '<button type="button" class="btn primary" data-act="share">結果をシェア <span aria-hidden="true">↗</span></button>' +
+        '<button type="button" class="btn ghost" data-act="print">印刷・PDFで保存</button>' +
         '<button type="button" class="btn ghost" data-act="restart">はじめからやり直す</button>' +
-        '<p class="cp-share-note">共有する文章には、橋の名前だけが入ります。自由記述の答えは入りません。</p>' +
+        '<p class="cp-share-note">共有する文章には、橋の名前だけが入ります。自由記述の答えは入りません。<br>結果はこのタブを閉じると消えます。残すときは、印刷かPDFで保存してください。印刷には自由記述の答えも入ります。</p>' +
       '</div>' +
       '</section>';
   }
@@ -396,7 +397,8 @@
       if (act === 'next') return advance();
       if (act === 'skip') { state.answers[step] = ''; save(); return advance(); }
       if (act === 'share') return share();
-      if (act === 'restart') { town = null; state = { step: 'intro', answers: {} }; save(); return go('profession'); }
+      if (act === 'print') return window.print();
+      if (act === 'restart') { if (!window.confirm('この結果と、書いた答えを消してやり直します。残すときは、先に印刷かPDFで保存してください。よろしいですか。')) return; town = null; state = { step: 'intro', answers: {} }; save(); return go('profession'); }
       const id = btn.dataset.opt;
       if (id) choose(el, step, id);
     });
@@ -468,7 +470,7 @@
     const ta = document.createElement('textarea');
     ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした。お手数ですが手動で選択してください'); }
+    try { if (!document.execCommand('copy')) throw new Error('copy'); done(); } catch (e) { toast('コピーできませんでした。残すときは、印刷・PDFで保存してください'); }
     ta.remove();
   }
   let toastTimer = null;
@@ -478,6 +480,14 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2600);
   }
+
+  /* ---- 印刷。閉じている「この橋について知る」も紙に載せ、終わったら元に戻す ---- */
+  let opened = [];
+  window.addEventListener('beforeprint', () => {
+    opened = Array.from(main.querySelectorAll('.cp-result details:not([open])'));
+    opened.forEach(d => { d.open = true; });
+  });
+  window.addEventListener('afterprint', () => { opened.forEach(d => { d.open = false; }); opened = []; });
 
   /* ---- 起動 ---- */
   const introLines = $('.cp-intro-lines');

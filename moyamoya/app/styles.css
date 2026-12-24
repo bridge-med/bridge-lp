@@ -32,7 +32,7 @@
   --en:   'Inter', sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --bg:        #111521;
     --bg-2:      #161B2B;
@@ -120,7 +120,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .quest-eyebrow {
-  font: 700 11px/1 var(--en);
+  font: 700 12px/1 var(--en);
   letter-spacing: 0.22em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -204,7 +204,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .top-note {
-  font: 500 11.5px/1.9 var(--sans);
+  font: 500 12px/1.9 var(--sans);
   color: var(--ink-3);
   text-align: left;
   background: var(--bg-2);
@@ -376,6 +376,7 @@ a { color: inherit; text-decoration: none; }
 
 /* 回答傾向チャート */
 .score-chart { display: flex; flex-direction: column; gap: 8px; }
+.sec-text + .score-chart { margin-top: 10px; }
 .score-row {
   display: grid;
   grid-template-columns: 8.5em 1fr 1.5em;
@@ -397,6 +398,7 @@ a { color: inherit; text-decoration: none; }
   opacity: 0.35;
 }
 .score-num { font: 700 12px/1 var(--en); color: var(--ink-3); text-align: right; }
+.score-num small { font-weight: 500; font-size: 11px; }
 /* あなたの型 = 到達 = 砂 */
 .score-row.is-top .score-name { color: var(--navy); font-weight: 800; }
 .score-row.is-top .score-bar i { background: var(--sand); opacity: 1; }
@@ -418,7 +420,7 @@ a { color: inherit; text-decoration: none; }
 .share-btns .btn { width: auto; flex: 1 1 auto; white-space: nowrap; }
 
 .result-note {
-  font: 500 11px/1.8 var(--sans);
+  font: 500 12px/1.8 var(--sans);
   color: var(--ink-3);
   text-align: center;
   margin-top: 4px;
@@ -446,7 +448,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- ダークでの反転調整 ---------- */
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   .choice:hover { background: var(--bg-2); }
 }
 
@@ -471,3 +473,24 @@ a { color: inherit; text-decoration: none; }
 .top-bridge { margin-top: 18px; text-align: center; }
 .top-bridge a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 12.5px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 .top-bridge a:hover { color: var(--ink); }
+
+/* ---------- 相談先・印刷 ---------- */
+[tabindex="-1"]:focus { outline: none; }
+.support { text-align: left; font: 500 12.5px/1.9 var(--sans); color: var(--ink-2); border-top: 1px solid var(--ink-4); padding-top: 14px; }
+.support ul { list-style: none; margin-top: 4px; }
+.support a { display: inline-block; min-height: 44px; line-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.support li span { display: block; margin-top: -8px; color: var(--ink-3); font-size: 12px; }
+.support-date { margin-top: 8px; color: var(--ink-3); font-size: 12px; }
+.print-row { display: grid; gap: 6px; text-align: center; }
+.print-row p { font: 500 12px/1.7 var(--sans); color: var(--ink-3); }
+
+@media print {
+  @page { margin: 14mm; }
+  :root { --bg: #fff; --card: #fff; --ink: #1B1B1E; --ink-2: #45464C; --ink-3: #63646B; --ink-4: #B6B3AB; }
+  body { min-height: 0; background: #fff; }
+  .app { max-width: none; padding: 0; min-height: 0; }
+  .app.enter, .app.enter * { animation: none !important; }
+  .progress-track, .toast, .share-sec, .print-row, .screen-result > .btn { display: none !important; }
+  .card { box-shadow: none; break-inside: avoid; }
+  .score-bar, .score-bar i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

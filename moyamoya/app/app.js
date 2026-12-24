@@ -4,6 +4,7 @@
 
 (function () {
   const STORAGE_KEY = 'moyamoyaShindan_v1';
+  const RESULT_KEY = 'moyamoyaShindan_result';
   const TOTAL = MOYA_QUESTIONS.length;
 
   const appEl = document.getElementById('app');
@@ -30,40 +31,31 @@
 
   function loadSaved() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const data = JSON.parse(raw);
-      if (!Array.isArray(data.answers)) return null;
-      const valid = data.answers.every((t) => MOYA_TYPES[t]);
-      if (!valid || data.answers.length === 0 || data.answers.length >= TOTAL) return null;
-      return data.answers;
+      return MOYA_ENGINE.parseAnswers(localStorage.getItem(STORAGE_KEY), MOYA_TYPES, 1, TOTAL - 1);
     } catch (e) {
       return null;
     }
   }
 
-  /* ---------- 診断ロジック ---------- */
-
-  // 各回答で該当タイプに1点加算し、最高点タイプを返す。
-  // 同点時は「最後に選んだタイプ」を優先。
-  // 3タイプ以上が同点の場合は複合モヤモヤ型(上位2タイプの組み合わせ)と判定する。
-  function computeResult(answers) {
-    const scores = {};
-    MOYA_TYPE_ORDER.forEach((id) => { scores[id] = 0; });
-    answers.forEach((t) => { scores[t] += 1; });
-
-    const max = Math.max(...Object.values(scores));
-    const tied = MOYA_TYPE_ORDER.filter((id) => scores[id] === max);
-    // 最後に選んだものほど優先(最高点タイプは必ず1回以上選ばれている)
-    tied.sort((a, b) => answers.lastIndexOf(b) - answers.lastIndexOf(a));
-
-    return {
-      primaryId: tied[0],
-      secondaryId: tied.length >= 3 ? tied[1] : null,
-      isComposite: tied.length >= 3,
-      scores
-    };
+  // 結果は同じタブの再読み込みで消えないように置く(タブを閉じると消える)
+  function saveResult() {
+    try {
+      if (state.screen === 'result') sessionStorage.setItem(RESULT_KEY, JSON.stringify({ answers: state.answers }));
+      else sessionStorage.removeItem(RESULT_KEY);
+    } catch (e) {}
   }
+  function loadResult() {
+    try {
+      return MOYA_ENGINE.parseAnswers(sessionStorage.getItem(RESULT_KEY), MOYA_TYPES, TOTAL, TOTAL);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* ---------- 診断ロジック(engine.js。テストは tests/) ---------- */
+
+  const OFFERS = MOYA_ENGINE.countOffers(MOYA_QUESTIONS, MOYA_TYPE_ORDER);
+  const computeResult = (answers) => MOYA_ENGINE.computeResult(answers, MOYA_TYPE_ORDER, OFFERS);
 
   /* ---------- ユーティリティ ---------- */
 
@@ -132,6 +124,7 @@
   function render() {
     setProgress();
     saveState();
+    saveResult();
     const screens = { top: renderTop, story: renderStory, quiz: renderQuiz, result: renderResult };
     appEl.innerHTML = screens[state.screen]();
     appEl.classList.remove('enter');
@@ -139,6 +132,25 @@
     appEl.classList.add('enter');
     window.scrollTo(0, 0);
     bind();
+  }
+
+  // 画面が替わったら見出しへ(押したボタンは消えるので、読み上げとキーボードの位置を移す)
+  function focusHeading() {
+    const h = appEl.querySelector('.scene-title, .story-title, .result-type, .top-title');
+    if (!h) return;
+    h.setAttribute('tabindex', '-1');
+    h.focus({ preventScroll: true });
+  }
+
+  function supportHtml() {
+    if (typeof MOYA_SUPPORT === 'undefined') return ''; // 古い data.js が残っている場合
+    return `
+    <div class="support">
+      <p>${esc(MOYA_SUPPORT.lead)}</p>
+      <ul>${MOYA_SUPPORT.links.map((l) =>
+        `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a><span>${esc(l.note)}</span></li>`).join('')}</ul>
+      <p class="support-date">リンク先の確認日 ${esc(MOYA_SUPPORT.checked)}</p>
+    </div>`;
   }
 
   function renderTop() {
@@ -163,6 +175,7 @@
       <button class="btn btn-primary" data-action="start">診断スタート</button>
       ${saved ? `<button class="btn btn-ghost" data-action="resume">続きから再開する(${saved.length}問回答済み)</button>` : ''}
       <p class="top-note">${esc(MOYA_APP.disclaimer)}</p>
+      ${supportHtml()}
       <p class="top-bridge"><a href="../products/index.html">BRIDGE のほかの道具を見る →</a></p>
     </section>`;
   }
@@ -230,15 +243,14 @@
     const result = computeResult(state.answers);
     const type = MOYA_TYPES[result.primaryId];
 
-    const maxScore = Math.max(1, ...Object.values(result.scores));
     const bars = MOYA_TYPE_ORDER.map((id) => {
       const t = MOYA_TYPES[id];
       const isTop = id === result.primaryId || id === result.secondaryId;
       return `
       <div class="score-row${isTop ? ' is-top' : ''}">
         <span class="score-name">${esc(t.name)}</span>
-        <span class="score-bar"><i style="width:${(result.scores[id] / maxScore) * 100}%"></i></span>
-        <span class="score-num">${result.scores[id]}</span>
+        <span class="score-bar"><i style="width:${(result.scores[id] / OFFERS[id]) * 100}%"></i></span>
+        <span class="score-num">${result.scores[id]}<small>/${OFFERS[id]}</small></span>
       </div>`;
     }).join('');
 
@@ -250,7 +262,8 @@
         <p class="sec-text">${esc(compositeSecond.description)}</p>
       </div>` : '';
 
-    const primaryLabel = result.isComposite ? `(特に強く出ている「${esc(type.name)}」より)` : '';
+    const also = result.alsoId ? MOYA_TYPES[result.alsoId] : null;
+    const primaryLabel = also ? `「${esc(also.name)}」も、ほぼ同じ強さで出ています。` : result.isComposite ? `(特に強く出ている「${esc(type.name)}」より)` : '';
 
     return `
     <section class="screen screen-result">
@@ -296,7 +309,15 @@
 
       <div class="card result-sec">
         <h3>回答の傾向</h3>
+        <p class="sec-text">選んだ回数/選べた回数です。答えの選択肢に出てくる回数が型によって違うため、割合で比べています。</p>
         <div class="score-chart">${bars}</div>
+      </div>
+
+      ${supportHtml()}
+
+      <div class="print-row">
+        <button class="btn btn-secondary" data-action="print">結果を印刷・PDFで保存</button>
+        <p>結果は、このタブを閉じると消えます。</p>
       </div>
 
       <div class="card result-sec share-sec">
@@ -322,7 +343,9 @@
         const action = el.dataset.action;
         if (action === 'tweet') return; // aタグはそのまま遷移
         e.preventDefault();
+        if (action === 'choose' && e.detail > 1) return; // 二度押しで次の問いまで答えてしまわない
         handle(action, el);
+        if (['start', 'begin', 'home', 'choose', 'back', 'retry', 'resume'].includes(action)) focusHeading();
       });
     });
   }
@@ -340,6 +363,7 @@
         break;
       }
       case 'begin':
+        if (loadSaved() && !window.confirm('途中まで答えた内容を消して、最初から始めます。よろしいですか。')) break;
         state = { screen: 'quiz', answers: [] };
         render();
         break;
@@ -360,6 +384,9 @@
         }
         render();
         break;
+      case 'print':
+        window.print();
+        break;
       case 'copy': {
         const text = document.getElementById('shareText').textContent;
         copyText(text)
@@ -373,11 +400,24 @@
         break;
       }
       case 'retry':
+        if (!window.confirm('この結果を消して、もう一度答えます。よろしいですか。')) break;
         state = { screen: 'quiz', answers: [] };
         render();
         break;
     }
   }
 
-  render();
+  function boot() {
+    const done = loadResult();
+    if (done) state = { screen: 'result', answers: done };
+    render();
+  }
+  // 古い index.html が残っていると engine.js を読んでいないので、ここで読み込んでから始める
+  if (window.MOYA_ENGINE) boot();
+  else {
+    const script = document.createElement('script');
+    script.src = 'app/engine.js';
+    script.onload = boot;
+    document.head.appendChild(script);
+  }
 })();

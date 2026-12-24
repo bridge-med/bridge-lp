@@ -104,6 +104,7 @@ export const SITE = {
 
 /* サブサイト内ナビ(料金ページは前例どおり載せない) */
 export const NAV = [
+  { id: 'days', label: '最初の90日', href: '90days/index.html' },
   { id: 'templates', label: 'テンプレート', href: 'templates/index.html' },
   { id: 'articles', label: '記事', href: 'articles/index.html' },
   { id: 'diagnosis', label: '現在地チェック', href: 'check/index.html' },
@@ -112,6 +113,7 @@ export const NAV = [
 
 export const FOOTER_LINKS = {
   content: [
+    { label: '最初の90日', href: '90days/index.html' },
     { label: 'テンプレート一覧', href: 'templates/index.html' },
     { label: '記事一覧', href: 'articles/index.html' },
     { label: '現在地チェック', href: 'check/index.html' },

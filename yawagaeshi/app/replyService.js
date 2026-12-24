@@ -98,7 +98,8 @@
     // generateReplies 経由なので remote 有効時は自動で Gemini を使う
     return generateReplies(tweaked).then(function (res) {
       var list = res.suggestions || [];
-      var picked = find(list, function (s) { return s.label === label; }) || list[mode === 'short' ? 2 : 0] || list[0];
+      // 丁寧にはいちばん丁寧な案、短くはいちばん短い案の形にする(見出しの名前は変えない)
+      var picked = list[mode === 'short' ? 2 : 0] || list[0];
       return {
         label: label,
         text: (picked && picked.text) || '',
@@ -144,7 +145,8 @@
     var orig = (req.originalMessage || '').trim();
 
     // 敬語レベル（keigo）は関係・チャネルで決める
-    var formal = rel === '取引先' || rel === '上司' || ch === 'メール';
+    var patient = rel === '患者・ご家族';
+    var formal = patient || rel === '取引先' || rel === '上司' || ch === 'メール';
     // あいさつ口調は「チャネル」基準：メール/取引先のみメール挨拶、
     // Slack/LINE/DM など社内チャットは「おつかれさまです。」が自然。
     var emailStyle = ch === 'メール' || rel === '取引先';
@@ -152,10 +154,10 @@
     var neutral = has(tones, '感情を抜く');
 
     var kind = primaryKind(tones);              // 'apology'|'decline'|'remind'|'plain'
-    var body = composeBody(req.userIntent, kind);
+    var body = composeBody(req.userIntent, kind, rel, casual);
     var lenBias = len === '短め' ? -1 : (len === '丁寧に長め' ? 1 : 0);
 
-    var base = { soft: false, formal: formal, emailStyle: emailStyle, casual: casual, neutral: neutral, kind: kind, body: body, orig: orig, ch: ch };
+    var base = { soft: false, patient: patient, formal: formal, emailStyle: emailStyle, casual: casual, neutral: neutral, kind: kind, body: body, orig: orig, ch: ch };
     // 3つの案：やわらかめ / ちょうどいい / 短め
     var soft = buildVariant(assign({}, base, { rich: 2 + lenBias, soft: true }));
     var mid = buildVariant(assign({}, base, { rich: 1 + lenBias }));
@@ -175,19 +177,19 @@
 
     // あいさつ
     if (!o.terse && rich >= 2) {
-      var g = greeting(o.emailStyle, o.casual);
+      var g = o.patient ? '' : greeting(o.emailStyle, o.casual);
       if (g) lines.push(g);
     }
     // 相手の文への受け止め（お礼など）
     if (o.orig && rich >= 1 && !o.casual) {
-      var ack = acknowledge(o.kind, o.neutral);
+      var ack = o.patient && !o.neutral ? 'ご連絡いただきありがとうございます。' : acknowledge(o.kind, o.neutral);
       if (ack) lines.push(ack);
     }
 
     // 本文（クッション言葉＋伝えたいこと）
     var bodyLine = '';
     if (rich >= 1 && !o.neutral) {
-      var cu = cushion(o.kind, o.soft, o.casual);
+      var cu = cushion(o.kind, o.soft, o.casual, o.body);
       if (cu) bodyLine += cu;
     }
     bodyLine += o.body;
@@ -213,13 +215,12 @@
 
   function acknowledge(kind, neutral) {
     if (neutral) return '';
-    if (kind === 'decline') return 'ご提案いただきありがとうございます。';
     if (kind === 'remind') return '';
     if (kind === 'apology') return 'ご連絡ありがとうございます。';
     return 'ご連絡ありがとうございます。';
   }
 
-  function cushion(kind, soft, casual) {
+  function cushion(kind, soft, casual, body) {
     if (casual) {
       if (kind === 'apology') return 'ごめんね、';
       if (kind === 'decline') return 'ごめん、';
@@ -229,7 +230,8 @@
     if (kind === 'apology') return 'この度はご迷惑をおかけし、申し訳ありません。';
     if (kind === 'decline') return soft ? '大変申し訳ないのですが、' : '申し訳ありませんが、';
     if (kind === 'remind') return soft ? 'お忙しいところ恐れ入りますが、' : '恐れ入りますが、';
-    return soft ? '恐れ入りますが、' : '';
+    // 「参加します」のような返事には付けない。お願いや、できない話のときだけ。
+    return soft && /(ください|でしょうか|ません)。$/u.test(body) ? '恐れ入りますが、' : '';
   }
 
   function extraLine(kind) {
@@ -252,9 +254,25 @@
     return rich >= 1 ? 'どうぞよろしくお願いいたします。' : 'よろしくお願いします。';
   }
 
-  // 「伝えたいこと」を本文へ整える。
-  // メタ表現（〜と伝えたい 等）を取り除き、文末を整える。
-  function composeBody(intent, kind) {
+  // 句点や改行で1文ずつに分ける。かぎかっこの中に句点があるときは、引用を崩さないよう分けない。
+  function sentences(text) {
+    text = (text || '').trim();
+    if (/「[^」]*[。！？!?][^」]*」/u.test(text)) return [text];
+    return (text.match(/[^。！？!?\n]+[。！？!?]*[」』）)]*/gu) || []).map(function (x) { return x.replace(/\s+/g, ' ').trim(); })
+      .filter(function (x) { return /[^。！？!?\s]/u.test(x); });
+  }
+
+  // 「伝えたいこと」を本文へ整える。最後の文だけ直すと、言い切りと「です・ます」が混ざるので、1文ずつ直す。
+  function composeBody(intent, kind, rel, casual) {
+    var parts = sentences(intent);
+    var last = parts.pop();
+    return parts.map(function (x) {
+      return /[?？!！]$/u.test(x) ? x : politeTail(x.replace(/[。\s]+$/u, ''), kind) + '。';
+    }).join('') + composeLast(last, kind, rel, casual);
+  }
+
+  // 最後の1文。メタ表現（〜と伝えたい 等）を取り除き、文末を整える。
+  function composeLast(intent, kind, rel, casual) {
     var s = (intent || '').replace(/\s+/g, ' ').trim();
     if (!s) {
       if (kind === 'apology') return '先ほどの件、こちらの不手際でご迷惑をおかけしました。';
@@ -262,36 +280,149 @@
       if (kind === 'remind') return '先日の件、その後いかがでしょうか。';
       return 'ご連絡いたします。';
     }
+    s = s.replace(/[。.!！\s]+$/u, '');
     // 末尾の「返信する行為」を表すメタ表現だけを除去する（例：「〜と伝えたい」）。
     // 「確認したい」「知りたい」などは“内容そのもの”なので残し、politeTail でていねい化する。
-    s = s.replace(/(、|。)?\s*(という旨を?|旨を?|ことを|と|を)?\s*(伝えたい|伝えたいです|返したい|返信したい|言いたい|話したい|連絡したい|謝りたい|詫びたい|お詫びしたい)(です|と思います|と思う)?\s*[。.!！]?$/u, '');
+    // 「断りたい」は「〜と断りたい」の形だけを削り、ほかは断りの言葉に置き換える（消すと意味がなくなる）。
+    s = s.replace(/(、)?\s*(という旨を?|と)\s*(丁寧に|やんわり(と)?)?\s*(お断りしたい|断りたい)(です|と思います|と思う)?$/u, '');
+    var friend = rel === '友人' || rel === '家族';
+    var refuse = /(、)?\s*(丁寧に|やんわり(と)?)?\s*(お断りしたい|お断りをしたい|断りたい)(です|と思います|と思う)?$/u;
+    if (refuse.test(s)) {
+      var head = s.replace(refuse, '').replace(/[、\s]+$/u, '');
+      var word = casual ? '遠慮しておくね' : friend ? '遠慮しておきます'
+        : (rel === '患者・ご家族' || rel === '取引先') ? 'お断りいたします' : 'お断りさせてください';
+      if (/を$/u.test(head) && friend) head = head.replace(/を$/u, 'は');
+      if (!head) return (friend ? '今回は' : '') + word + '。';
+      return head + (/(ので|から|ため)$/u.test(head) ? '、' : '') + word + '。';
+    }
+    var apologize = /\s*(丁寧に)?(謝りたい|詫びたい|お詫びしたい)(です|と思います|と思う)?$/u;
+    var m = s.match(/^(.*?)を\s*(丁寧に)?(謝りたい|詫びたい|お詫びしたい)(です|と思います|と思う)?$/u);
+    if (m && m[1]) {
+      // 前にお詫びの言葉が付く型なら、「〜たことを謝りたい」は「〜ました」にする。付かない型では「お詫びいたします」を残す
+      if (kind === 'apology' && /こと$/u.test(m[1])) {
+        var said = politeTail(m[1].replace(/こと$/u, ''), kind);
+        if (POLITE_END.test(said)) return said + '。';
+      }
+      return m[1] + (casual ? '、ごめんね。' : 'をお詫びいたします。');
+    }
+    if (/と\s*(丁寧に)?(謝りたい|詫びたい|お詫びしたい)/u.test(s)) s = s.replace(apologize, '').replace(/と$/u, '');
+    // 「お礼を伝えたい」「日程の変更を伝えたい」は、削ると名詞だけが残るので、言い切りに直す
+    var tell = s.match(/^(.*[^とて])を\s*(丁寧に)?(伝えたい|言いたい|連絡したい)(です|と思います|と思う)?$/u);
+    if (tell && !/(こと|旨)$/u.test(tell[1])) {
+      if (/(お礼|御礼|感謝)$/u.test(tell[1])) return tell[1] + (friend ? 'を言わせてください。' : 'を申し上げます。');
+      return tell[1] + 'をお伝えします。';
+    }
+    s = s.replace(/(、)?\s*(という旨を?|旨を?|ことを|と|を)?\s*(伝えたい|返したい|返信したい|言いたい|話したい|連絡したい)(です|と思います|と思う)?$/u, '');
+    s = s.replace(apologize, '');
     s = s.replace(/[。.\s]+$/u, '');
     if (!s) return 'ご連絡いたします。';
     // 文末の言い切り（辞書形）を、ていねいな「ます/です」調へ寄せる（安全な範囲のみ）
-    s = politeTail(s);
+    s = politeTail(s, kind);
     // 文末を整える（句点で終わるように）
-    return s + '。';
+    return /[?？]$/u.test(s) ? s : s + '。';
   }
 
+  var POLITE_END = /(です|ます|ました|でした|ません|ください|でしょうか|でしょう)(か|ね|よ)?$/u;
+
+  // 直せずに言い切りのまま残った文（画面で、どの文かを知らせる）
+  function plainSentences(req) {
+    var rel = req.relationship || '';
+    if ((rel === '友人' || rel === '家族') && req.channel !== 'メール') return [];
+    var intent = (req.userIntent || '').trim();
+    if (!intent) return [];
+    return sentences(composeBody(intent, primaryKind(req.tones || []), rel, false)).filter(function (x) {
+      return !POLITE_END.test(x.replace(/[。?？!！\s]+$/u, ''));
+    });
+  }
+  function plainEnding(req) { return plainSentences(req).length > 0; }
+
+  // 「〜ない」を「〜ません」にする。直せない形（少ない、もったいない など）は空を返す
+  var A_TO_I = { 'か': 'き', 'が': 'ぎ', 'さ': 'し', 'た': 'ち', 'な': 'に', 'ば': 'び', 'ま': 'み', 'ら': 'り', 'わ': 'い' };
+  function negative(s) {
+    var stem = s.replace(/ない$/u, '');
+    if (/(もったい|情け|くだら|きた)$/u.test(stem)) return '';
+    if (/(急|防|繋|継|注|騒|泳)が$/u.test(stem)) return stem.slice(0, -1) + 'ぎません';
+    if (/(しか|ほか|違い|問題|関係|必要|仕方|しかた|予定|異常|変わり|申し訳|差し支え|[がはもく])$/u.test(stem)) return stem + 'ありません';
+    if (/[出来見寝得いきぎしじちにびみりえけげせぜてでねべめれ]$/u.test(stem)) return stem + 'ません';
+    var a = A_TO_I[stem.slice(-1)];
+    return a ? stem.slice(0, -1) + a + 'ません' : '';
+  }
+
+  // 規則どおりに直せる言い切りを「です・ます」にする。読み方が決まらない形（行った、読んだ、急いだ）は直さず、画面で知らせる
+  var REGULAR = [
+    [/(しかった|たかった|良かった|よかった)$/u, '$1です'],
+    [/くださった$/u, 'くださいました'],
+    [/([てで])きた$/u, '$1きました'],
+    [/(て|んで)ある$/u, '$1あります'],
+    [/([えけげせぜてでねべめれ]|起き|過ぎ|見|来|感じ|足り|借り|降り|応じ|信じ|閉じ|生じ|み)た$/u, '$1ました'],
+    [/(終わ|変わ|分か|わか|送|戻|困|残|断|作|取|入|帰|決ま|始ま|集ま|止ま|回|承|かか|助か|見つか|くな)った$/u, '$1りました'],
+    [/(もら|しま|使|違|会|合|払|言|扱|伺|買|手伝|願)った$/u, '$1いました'],
+    [/(待|持|立|経)った$/u, '$1ちました'],
+    [/(届|聞|着|書|続|驚|気づ|気付|いただ|頂|働|動|空|開|置|引|招|てお|でお)いた$/u, '$1きました'],
+    [/(くださ|なさ|いらっしゃ|おっしゃ)る$/u, '$1います'],
+    [/([てでがにへもはと]|から)くる$/u, '$1きます'],
+    [/([一-龠々][えけげせぜてでねべめれ]|られ|され|くれ|かけ|つけ|あげ|まとめ|そろえ|あわせ|いれ|わけ|やめ|いただけ|もらえ|[さらた]せ)る$/u, '$1ます'],
+    [/(起き|過ぎ|足り|借り|降り|感じ|応じ|信じ|閉じ|生じ|用い|み|[見出寝着得似経診観来居])る$/u, '$1ます'],
+    [/([一-龠々かがさざただなばまやらわくぐすずつづぬふぶむゆおこごそぞとどのほぼもよろ])る$/u, '$1ります'],
+    [/([一-龠々])す$/u, '$1します'],
+    [/([一-龠々])む$/u, '$1みます'],
+    [/([一-龠々])ぶ$/u, '$1びます'],
+    [/([一-龠々]|もら|しま|うかが)う$/u, '$1います'],
+    [/([待持立経打勝])つ$/u, '$1ちます'],
+    [/(急|防|継)ぐ$/u, '$1ぎます'],
+    [/(行|聞|届|書|働|着|動|開|置|続|引|省|歩|向|付|招|頂|除|いただ|気づ|[てで][おい])く$/u, '$1きます'],
+    [/(大丈夫|未定|不明|不在|不要|満席|欠席|出席|休み|休診)$/u, '$1です'],
+    [/(少な|危な|もったいな|情けな|ひど|つら|低|弱|強|深|浅|広|狭|古|若|暗|明る|辛|眠|寒|暑|熱|大き|小さ|うま|すご|きつ)い$/u, '$1いです']
+  ];
+
   // よくある言い切りだけを控えめにていねい化する。該当しなければそのまま。
-  function politeTail(s) {
-    // 否定形(〜ない)・すでにていねいな形は、誤変換を避けてそのまま返す。
-    if (/(ない|ません|です|ます|ください|でしょうか)$/u.test(s)) return s;
+  function politeTail(s, kind) {
+    // すでに「ました」「でした」で終わる文は、手を付けない（二重に直さない）。
+    if (/(ました|でした)$/u.test(s)) return s;
+    // 依頼・希望の言い切りは、相手に向けた言い方に直す。
+    var requests = [
+      [/せて(ほしい|欲しい|もらいたい|いただきたい)$/u, kind === 'decline' ? 'せていただきます' : 'せてください'],
+      [/(て|で)(ほしい|欲しい|もらいたい|いただきたい)$/u, '$1いただけますでしょうか'],
+      [/お願いしたい$/u, 'お願いいたします'],
+      [/(確認|相談|共有)したい$/u, '$1させてください'],
+      // 否定と過去は、形が決まっているものだけを直す
+      [/(でき|いけ|られ|しれ|かね|え|け|れ|め|せ|べ|げ|て|し)ない$/u, '$1ません'],
+      [/できなかった$/u, 'できませんでした'],
+      [/(遅れ|忘れ|られ|でき|間違え|[^あ]し|てい|でい)た$/u, '$1ました'],
+      [/だった$/u, 'でした'],
+      [/(に|と)なった$/u, '$1なりました'],
+      [/(が|は|も)あった$/u, '$1ありました'],
+      [/かかった$/u, 'かかりました']
+    ];
+    for (var j = 0; j < requests.length; j++) {
+      if (requests[j][0].test(s)) return s.replace(requests[j][0], requests[j][1]);
+    }
+    // すでにていねいな形は、そのまま返す。
+    if (POLITE_END.test(s)) return s;
+    if (/なかった$/u.test(s)) { var past = negative(s.replace(/なかった$/u, 'ない')); return past ? past + 'でした' : s + 'です'; }
+    if (/ない$/u.test(s)) return negative(s) || s + 'です';
     var rules = [
       [/できる$/u, 'できます'],
       [/可能$/u, '可能です'],
+      [/(無理|不可|困難|必要|予定)$/u, '$1です'],
       [/する$/u, 'します'],
       [/いる$/u, 'います'],
       [/なる$/u, 'なります'],
-      [/思う$/u, 'と思います'],
-      [/だ$/u, 'です']
+      [/かかる$/u, 'かかります'],
+      [/([がはも])ある$/u, '$1あります'],
+      [/(変わ|終わ|分か|わか)る$/u, '$1ります'],
+      [/思う$/u, '思います'],
+      // 「まだ」「読んだ」「急いだ」は「です」にしない
+      [/([^んいま])だ$/u, '$1です']
     ];
     for (var i = 0; i < rules.length; i++) {
       if (rules[i][0].test(s)) return s.replace(rules[i][0], rules[i][1]);
     }
-    // い形容詞の言い切り（難しい・厳しい 等）は「です」を添える。
-    // 注: 辞書形の動詞は「う段」で終わるため、ここに来る「〜い」はほぼ形容詞。
-    if (/[ぁ-んァ-ヶ一-龠]い$/u.test(s)) return s + 'です';
+    for (var k = 0; k < REGULAR.length; k++) {
+      if (REGULAR[k][0].test(s)) return s.replace(REGULAR[k][0], REGULAR[k][1]);
+    }
+    // 形容詞の言い切りは「です」を添える。「お支払い」などの名詞を避けるため、形の決まったものだけ。
+    if (/(しい|たい|にくい|やすい|づらい|高い|遅い|早い|速い|近い|遠い|多い|良い|よい|いい|悪い|痛い|長い|短い|安い|重い|軽い)$/u.test(s)) return s + 'です';
     return s;
   }
 
@@ -328,16 +459,16 @@
     coldness = clamp(coldness, 1, 3);
     pressure = clamp(pressure, 1, 3);
 
-    return { coldness: coldness, pressure: pressure, length: length, comment: riskComment(coldness, pressure, length) };
+    return { coldness: coldness, pressure: pressure, length: length, comment: plainEnding(req) ? '言い切りのまま残した文があります。「です・ます」にするか確かめてください。' : riskComment(coldness, pressure, length) };
   }
 
   function riskComment(cold, press, len) {
     if (press >= 3) return '少し圧が強いかもしれません。一言そえると、印象がやわらぎます。';
     if (cold >= 3) return '少し冷たく見えるかもしれません。あいさつや気づかいを足すと安心です。';
-    if (press >= 2) return '少し急かす印象があるかもしれません。送信前にもう一度確認しましょう。';
+    if (press >= 2) return '少し強く受け取られるかもしれません。送信前にもう一度確認しましょう。';
     if (len >= 3) return 'やや長めです。要点が伝わるか、ざっと読み返してみましょう。';
-    if (cold <= 1 && press <= 1) return 'やわらかく整っています。そのまま送れそうです。';
-    return '落ち着いた印象に整っています。送信前に、もう一度だけ確認しましょう。';
+    if (cold <= 1 && press <= 1) return 'やわらかめの設定です。強い言葉が残っていないか、読み返してから送りましょう。';
+    return '落ち着いた設定です。強い言葉が残っていないか、読み返してから送りましょう。';
   }
 
   // ---- 小物 ---------------------------------------------------------------
@@ -375,6 +506,8 @@
     generateReplies: generateReplies,
     regenerate: regenerate,
     assessRisk: assessRisk,
+    plainEnding: plainEnding,
+    plainSentences: plainSentences,
     // テスト/将来用に内部関数も公開
     _generateMockReplies: generateMockReplies,
     _buildUserPrompt: buildUserPrompt

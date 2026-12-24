@@ -1,7 +1,8 @@
 name: Check
 
 # Claude Code の hook と独立した機械検査。PR と master への push で走る。
-# 中身は現場の hook と同じ check-site(shiplog の検査を含む)と既存テスト。
+# 中身は現場の hook と同じ check-site(shiplog の検査を含む)、リポジトリにある単体テストの全部、点数データと分岐点の検査。
+# 走らせるテストを名前で並べない。抜けは scripts/tests/ci-coverage.test.mjs が見つける。
 # deploy.yml も配信の直前に check-site だけを走らせる(2026-11-11)。master が無保護で、bot の push ではこの check が起きないため。
 # master の保護でこの check が必須になれば、deploy.yml 側の1ステップは二重の網として残してよい。
 # master のブランチ保護で、この check を必須にする(設定は社長。Settings → Rules)。
@@ -22,10 +23,12 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0 # sw.js の版名の検査で base と比べる
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
@@ -33,8 +36,17 @@ jobs:
         env:
           CHECK_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/check-site.mjs
-      - name: テスト(compass・clinic-flow-3d・ハーネスの scripts/tests)
-        run: node --test compass/tests/*.test.mjs clinic-flow-3d/tests/*.test.mjs scripts/tests/*.test.mjs
+      - name: 単体テスト(*.test.mjs を全部。名前で並べない)
+        if: ${{ !cancelled() }}
+        run: node scripts/quality/unit.mjs
+      - name: 点数データの検査(medical-kb。根拠のない点数・参照の切れ・年度の混入)
+        if: ${{ !cancelled() }}
+        run: node medical-kb/scripts/validate_kb.mjs --rev r08
+      - name: 経営の分岐点の検査(clinic-flow-3d。発生条件・参照先・見込みと確定の一致)
+        if: ${{ !cancelled() }}
+        run: node clinic-flow-3d/scripts/check-decisions.mjs
       - name: 出荷の段階(参考。PR のときだけ)
         if: github.event_name == 'pull_request'
-        run: node scripts/ship-tier.mjs --base ${{ github.event.pull_request.base.sha }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/ship-tier.mjs --base "$BASE"

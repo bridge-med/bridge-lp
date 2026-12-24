@@ -37,20 +37,24 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: mobile
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+      # 依存の導入は、EXPO_TOKEN が環境に入る前に、導入のときのスクリプトを走らせずに行う(取り込んだ部品の側に鍵を見せない)
+      - run: npm ci --legacy-peer-deps --ignore-scripts
       # 第三者の action はコミットで固定する(2026-12-19 のセキュリティ再点検 N7)。c7b66a9 は v8 のタグの指す先。上げるときは版と SHA を一緒に確かめる
       - uses: expo/expo-github-action@c7b66a9c327a43a8fa7c0158e7f30d6040d2481e # v8
         with:
           eas-version: 28.5.0
           token: ${{ secrets.EXPO_TOKEN }}
-      - run: npm ci --legacy-peer-deps
       - name: Build
         # 入力はシェルの文に直接展開せず、環境変数で渡す(式の展開によるコマンドの差し込みを避ける)
         env:

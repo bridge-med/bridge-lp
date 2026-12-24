@@ -14,18 +14,21 @@
   // state.screen: 'top' | 'story' | 'quiz' | 'result'
   // state.answers: 回答済み設問のタイプID配列(answers.length が現在の設問index)
   let state = { screen: 'top', answers: [] };
+  let rendered = false;
 
   /* ---------- 途中保存 ---------- */
 
   function saveState() {
     try {
-      if (state.screen === 'quiz' && state.answers.length > 0) {
+      // 結果も残す(確認リストを後で開き直せるように)
+      if (state.screen !== 'top' && state.screen !== 'story' && state.answers.length > 0) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: state.answers }));
-      } else if (state.screen === 'result' || state.screen === 'quiz') {
-        // 診断完了時と設問リセット時のみクリア(トップ表示では保存データを残す)
+      } else if (state.screen === 'quiz') {
+        // 設問リセット時のみクリア(トップ表示では保存データを残す)
         localStorage.removeItem(STORAGE_KEY);
       }
-    } catch (e) { /* プライベートモード等では保存しない */ }
+      return true;
+    } catch (e) { return false; }
   }
 
   function loadSaved() {
@@ -35,7 +38,7 @@
       const data = JSON.parse(raw);
       if (!Array.isArray(data.answers)) return null;
       const valid = data.answers.every((t) => PMI_TYPES[t]);
-      if (!valid || data.answers.length === 0 || data.answers.length >= TOTAL) return null;
+      if (!valid || data.answers.length === 0 || data.answers.length > TOTAL) return null;
       return data.answers;
     } catch (e) {
       return null;
@@ -128,14 +131,19 @@
 
   function render() {
     setProgress();
-    saveState();
+    const saved = saveState();
     const screens = { top: renderTop, story: renderStory, quiz: renderQuiz, result: renderResult };
     appEl.innerHTML = screens[state.screen]();
+    if (!saved) appEl.insertAdjacentHTML('afterbegin', '<p class="save-warn" role="alert">この端末に進み具合を保存できていません。閉じると、ここまでの内容は残りません。</p>');
     appEl.classList.remove('enter');
     void appEl.offsetWidth; // アニメーション再生のためのreflow
     appEl.classList.add('enter');
     window.scrollTo(0, 0);
     bind();
+    // 画面が替わったことを読み上げとキーボード操作に伝える(初回は動かさない)
+    const heading = appEl.querySelector('h2, h1');
+    if (rendered && heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+    rendered = true;
   }
 
   function renderTop() {
@@ -157,8 +165,8 @@
         <span>全${TOTAL}問</span>
         <span>登録不要</span>
       </div>
-      <button class="btn btn-primary" data-action="start">診断スタート</button>
-      ${saved ? `<button class="btn btn-ghost" data-action="resume">続きから再開する(${saved.length}問回答済み)</button>` : ''}
+      ${saved ? `<button class="btn btn-primary" data-action="resume">${saved.length === TOTAL ? '前回の結果と確認リストを見る' : `続きから再開する(${saved.length}問回答済み)`}</button>` : ''}
+      <button class="btn ${saved ? 'btn-ghost' : 'btn-primary'}" data-action="start">${saved ? '最初から診断する' : '診断スタート'}</button>
       <p class="top-bridge"><a href="../products/index.html">BRIDGE のほかの道具を見る →</a></p>
     </section>`;
   }
@@ -200,11 +208,22 @@
     </section>`;
   }
 
+  function chosenLabel(i) {
+    const c = PMI_QUESTIONS[i].choices.find((x) => x.type === state.answers[i]);
+    return c ? c.label : '';
+  }
+
+  function checklistText() {
+    return `着任30日の確認リスト(${PMI_APP.title})\n\n` + PMI_CHECKS.concat(PMI_EXTRA_CHECKS).map((c) => `□ ${c}`).join('\n');
+  }
+
   function renderResult() {
     const { typeId, scores } = computeResult(state.answers);
     const type = PMI_TYPES[typeId];
     const maxScore = Math.max(1, ...Object.values(scores));
-    const bars = PMI_TIE_PRIORITY.slice().reverse().map((id) => {
+    // バランサー型は、選んだ数ではなく「1つの型に偏らなかった」ことで決まる。0 と並べず、理由を書く
+    const spread = typeId === 'balancer' && scores.balancer < PMI_BALANCER_THRESHOLD;
+    const bars = PMI_TIE_PRIORITY.slice().reverse().filter((id) => id !== 'balancer' || scores.balancer > 0).map((id) => {
       const t = PMI_TYPES[id];
       return `
       <div class="score-row${id === typeId ? ' is-top' : ''}">
@@ -218,49 +237,60 @@
     <section class="screen screen-result">
       <p class="quest-eyebrow">QUEST CLEAR — あなたの医療経営スタイル</p>
       <div class="card result-hero">
-        <div class="result-emblem" aria-hidden="true">${type.emblem}</div>
         <h2 class="result-type">${esc(type.typeName)}</h2>
         <p class="result-catch">${esc(type.catch)}</p>
         <p class="result-desc">${esc(type.description)}</p>
       </div>
 
       <div class="card result-sec">
-        <h3><span class="sec-ico">💪</span>強み</h3>
+        <h3>強み</h3>
         <ul>${list(type.strengths)}</ul>
       </div>
 
       <div class="card result-sec">
-        <h3><span class="sec-ico">⚠️</span>注意点</h3>
+        <h3>注意点</h3>
         <ul>${list(type.cautions)}</ul>
       </div>
 
       <div class="card result-sec">
-        <h3><span class="sec-ico">📈</span>最初に見るべきKPI</h3>
+        <h3>最初に見るべきKPI</h3>
         <div class="kpi-tags">${type.kpis.map((k) => `<span class="kpi-tag">${esc(k)}</span>`).join('')}</div>
       </div>
 
       <div class="card result-sec">
-        <h3><span class="sec-ico">🗓️</span>初月にやるべきアクション</h3>
+        <h3>初月にやるべきアクション</h3>
         <ol class="action-list">${list(type.actions)}</ol>
       </div>
 
+      <div class="card result-sec checklist">
+        <h3>着任30日の確認リスト</h3>
+        <p class="sec-text">10の場面から、実際の承継で確かめることをまとめ、場面に出てこない引き継ぎの確認を2つ足しました。自分が選ばなかった行動の項目も含みます。</p>
+        <ul class="check-list">${PMI_CHECKS.map((c, i) => `<li><span class="check-scene">${esc(PMI_QUESTIONS[i].scene)}</span>${esc(c)}<span class="check-mine">自分の選択: ${esc(chosenLabel(i))}</span></li>`).join('')}${PMI_EXTRA_CHECKS.map((c) => `<li><span class="check-scene">引き継ぎ</span>${esc(c)}</li>`).join('')}</ul>
+        <div class="share-btns">
+          <button class="btn btn-primary btn-sm" data-action="copylist">確認リストをコピー</button>
+          <button class="btn btn-secondary btn-sm" data-action="print">印刷する</button>
+        </div>
+        <p class="check-link"><a href="../medops/categories/integration/index.html">統合・承継・閉院の段取りとチェックリスト(医療管理実務ライブラリ)</a></p>
+      </div>
+
       <div class="card result-sec">
-        <h3><span class="sec-ico">🧩</span>相性の良い役割</h3>
+        <h3>相性の良い役割</h3>
         <p class="sec-text">${esc(type.roles)}</p>
       </div>
 
       <div class="card result-sec">
-        <h3><span class="sec-ico">🌱</span>伸ばすと良いスキル</h3>
+        <h3>伸ばすと良いスキル</h3>
         <p class="sec-text">${esc(type.skills)}</p>
       </div>
 
       <div class="card result-sec">
-        <h3><span class="sec-ico">🔍</span>回答の傾向</h3>
+        <h3>回答の傾向</h3>
+        ${spread ? `<p class="sec-text">いちばん多い型でも${PMI_BALANCER_THRESHOLD}回までで、1つの型に偏りませんでした。そのため「PMIバランサー型」としています。</p>` : ''}
         <div class="score-chart">${bars}</div>
       </div>
 
       <div class="card result-sec share-sec">
-        <h3><span class="sec-ico">🕊️</span>結果をシェアする</h3>
+        <h3>結果をシェアする</h3>
         <pre class="share-text" id="shareText">${esc(shareText(type))}</pre>
         <div class="share-btns">
           <button class="btn btn-primary btn-sm" data-action="copy">シェア文をコピー</button>
@@ -295,7 +325,7 @@
         break;
       case 'resume': {
         const saved = loadSaved();
-        state = saved ? { screen: 'quiz', answers: saved } : { screen: 'story', answers: [] };
+        state = saved ? { screen: saved.length === TOTAL ? 'result' : 'quiz', answers: saved } : { screen: 'story', answers: [] };
         render();
         break;
       }
@@ -332,6 +362,14 @@
         navigator.share({ text }).catch(() => { /* ユーザーキャンセルは無視 */ });
         break;
       }
+      case 'copylist':
+        copyText(checklistText())
+          .then(() => showToast('確認リストをコピーしました'))
+          .catch(() => showToast('コピーできませんでした'));
+        break;
+      case 'print':
+        window.print();
+        break;
       case 'retry':
         state = { screen: 'quiz', answers: [] };
         render();

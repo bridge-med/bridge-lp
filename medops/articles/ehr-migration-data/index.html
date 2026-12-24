@@ -21,24 +21,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/medops.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Crect x='16' y='12' width='32' height='40' rx='5' fill='none' stroke='%2316233E' stroke-width='3.4'/%3E%3Cpath d='M23 26h12M23 34h18M23 42h9' stroke='%2316233E' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M38 24l4 4 7-8' stroke='%23A98F63' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"電子カルテ移行で移せる情報と移せない情報","description":"電子カルテの移行では、すべてのデータが新システムへ移るわけではありません。移行の可否をデータ種別ごとに整理し、ベンダーへの確認項目をまとめます。","inLanguage":"ja","datePublished":"2026-07-18","dateModified":"2026-07-18","author":{"@type":"Person","name":"橋本渉"},"publisher":{"@type":"Organization","name":"BRIDGE"},"mainEntityOfPage":"https://bridge-med.github.io/bridge-lp/medops/articles/ehr-migration-data/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"電子カルテ移行で移せる情報と移せない情報","description":"電子カルテの移行では、すべてのデータが新システムへ移るわけではありません。移行の可否をデータ種別ごとに整理し、ベンダーへの確認項目をまとめます。","inLanguage":"ja","datePublished":"2026-07-18","dateModified":"2026-12-22","author":{"@type":"Person","name":"橋本渉"},"publisher":{"@type":"Organization","name":"BRIDGE"},"mainEntityOfPage":"https://bridge-med.github.io/bridge-lp/medops/articles/ehr-migration-data/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://bridge-med.github.io/bridge-lp/medops/"},{"@type":"ListItem","position":2,"name":"記事","item":"https://bridge-med.github.io/bridge-lp/medops/articles/"},{"@type":"ListItem","position":3,"name":"電子カルテ移行で移せる情報と移せない情報","item":"https://bridge-med.github.io/bridge-lp/medops/articles/ehr-migration-data/"}]}</script>
 </head>
 <body data-page="articles" data-event="view_article">
+<a class="skip" href="#main">本文へ</a>
 
 <header class="mo-header">
   <div class="mo-header-in">
-    <a class="mo-brand" href="../../index.html" aria-label="医療管理実務ライブラリ トップへ">
+    <a class="mo-brand" href="../../index.html">
       <span class="name">医療管理実務ライブラリ</span>
       <span class="by">by BRIDGE</span>
     </a>
     <nav class="mo-nav" aria-label="メインナビゲーション">
-      <a href="../../templates/index.html">テンプレート</a>
+      <a href="../../templates/index.html">書式</a>
       <a href="../../articles/index.html" aria-current="page">記事</a>
-      <a href="../../guide/index.html">初めての方へ</a>
+      <a href="../../guide/index.html">使い方</a>
     </nav>
     <form class="mo-search-form" data-search action="../../templates/index.html" method="get" role="search">
-    <input type="search" name="q" placeholder="困りごとで検索" aria-label="サイト内検索" id="hSearch">
+    <input type="search" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="hSearch">
     <button type="submit" aria-label="検索する"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   </form>
     <button class="mo-theme" id="moTheme" aria-label="ライト/ダークモード切り替え"><svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -46,12 +47,12 @@
   </div>
   <nav class="mo-drawer" aria-label="モバイルメニュー">
     <form class="mo-search-form" data-search action="../../templates/index.html" method="get" role="search">
-    <input type="search" name="q" placeholder="困りごとで検索" aria-label="サイト内検索" id="dSearch">
+    <input type="search" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="dSearch">
     <button type="submit" aria-label="検索する"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   </form>
-    <a href="../../templates/index.html">テンプレート</a>
+    <a href="../../templates/index.html">書式</a>
     <a href="../../articles/index.html">記事</a>
-    <a href="../../guide/index.html">初めての方へ</a>
+    <a href="../../guide/index.html">使い方</a>
     <div class="sub">実務テーマ</div>
     <a href="../../categories/integration/index.html">統合・承継・閉院</a>
     <a href="../../categories/admin/index.html">行政手続き・施設基準</a>
@@ -66,34 +67,27 @@
     <a href="../../../index.html">BRIDGE(運営プロジェクト)</a>
   </nav>
 </header>
-<main>
+<main id="main">
 
 <nav class="crumbs wrap" aria-label="パンくず"><a href="../../index.html">ホーム</a><span class="sep" aria-hidden="true">/</span><a href="../../articles/index.html">記事</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">電子カルテ移行で移せる情報と移せない情報</span></nav>
-<div class="wrap page-head" style="border-bottom:none;padding-bottom:0">
-  <p><span class="badge cat">電子カルテ・レセプト移行</span> <span class="chip">電子カルテ</span> <span class="chip">データ移行</span> <span class="chip">ORCA</span> <span class="chip">ベンダー確認</span></p>
+<div class="wrap page-head flat">
+  
   <h1>電子カルテ移行で移せる情報と移せない情報</h1>
   <div class="meta-bar">
     <span>公開 <b>2026/07/18</b></span>
-    <span>更新 <b>2026/07/18</b></span>
+    <span>更新 <b>2026/12/22</b></span>
     <span>制度基準日 <b>2026/07/01</b></span>
     <span>執筆 <b>橋本渉(BRIDGE)</b></span>
   </div>
 </div>
 <div class="wrap" style="padding-bottom:50px">
   <div class="text-wrap">
-    <div class="lead-box">
-      <div class="h">この記事で分かること</div>
-      <ul><li>データ種別ごとの移行可否の一般的な傾向</li><li>移行できないデータの現実的な扱い方</li><li>ベンダーに確認する項目</li></ul>
-      <div class="h">このような方向け</div>
-      <p>電子カルテの入れ替え・統合を控えたクリニックの事務長、システム担当を兼ねる管理職。</p>
-    </div>
-    <nav class="toc" aria-label="目次">
-      <div class="h">目次</div>
-      <ol><li><a href="#sec-1">結論 — 「全部移る」を前提にしない</a></li><li><a href="#sec-2">データ種別ごとの一般的な傾向</a></li><li><a href="#sec-3">移行できないデータの扱い — 3つの選択肢</a></li><li><a href="#sec-4">ベンダーへの確認項目</a></li><li><a href="#sec-5">切り替え日の決め方</a></li><li><a href="#sec-6">よくある抜け漏れ</a></li></ol>
-    </nav>
+    <p class="for">電子カルテの入れ替え・統合を控えたクリニックの事務長、システム担当を兼ねる管理職。</p>
+    <div class="use"><h2>使う書式</h2><ul><li><a href="../../templates/inquiry-letter-templates/index.html">行政・ベンダー問い合わせ文テンプレート</a></li></ul></div>
+    <details class="toc"><summary>目次</summary><ol><li><a href="#sec-1">結論 — 「全部移る」を前提にしない</a></li><li><a href="#sec-2">データ種別ごとの一般的な傾向</a></li><li><a href="#sec-3">移行できないデータの扱い — 3つの選択肢</a></li><li><a href="#sec-4">ベンダーへの確認項目</a></li><li><a href="#sec-5">切り替え日の決め方</a></li><li><a href="#sec-6">よくある抜け漏れ</a></li><li><a href="#revisions">更新の記録</a></li></ol></details>
     <div class="prose">
       <h2 id="sec-1">結論 — 「全部移る」を前提にしない</h2>
-<div class="point"><p>電子カルテの移行では、<strong>移行できるデータは一部</strong>というのが現実的な前提です。大事なのは「何が移るか」を早期にベンダーへ確認し、<strong>移らないデータをどう参照するか</strong>を先に決めておくことです。切り替え後に「見られない」と気づくのが最悪のパターンです。</p></div>
+<div class="point"><p>電子カルテの移行では、<strong>移行できるデータは一部</strong>というのが現実的な前提です。大事なのは「何が移るか」を早期にベンダーへ確認し、<strong>移らないデータをどう参照するか</strong>を先に決めておくことです。切り替えた後で「見られない」と気づくと、旧システムの契約がもう切れていることがあります。</p></div>
       <h2 id="sec-2">データ種別ごとの一般的な傾向</h2>
 <table><thead><tr><th>データ</th><th>移行の傾向</th><th>備考</th></tr></thead><tbody><tr><td>患者基本情報</td><td>移行できることが多い</td><td>氏名・生年月日・保険情報など。標準的な移行対象</td></tr><tr><td>病名</td><td>移行できることが多い</td><td>コードの対応関係の確認が必要</td></tr><tr><td>処方歴</td><td>条件付き</td><td>マスタの違いで変換精度に差が出る</td></tr><tr><td>カルテ記事(SOAP)</td><td>条件付き</td><td>テキストとして移っても、書式・構造は失われがち</td></tr><tr><td>シェーマ・画像・添付ファイル</td><td>移行できないことが多い</td><td>形式・容量・費用の制約が大きい</td></tr><tr><td>検査結果</td><td>条件付き</td><td>検査会社との連携形式に依存</td></tr><tr><td>文書(紹介状・同意書等)</td><td>移行できないことが多い</td><td>PDF等での書き出しは可能な場合あり</td></tr></tbody></table><p>あくまで一般的な傾向です。実際の可否は現行・移行先の組み合わせで決まるため、必ず両ベンダーに確認してください。</p>
       <h2 id="sec-3">移行できないデータの扱い — 3つの選択肢</h2>
@@ -103,36 +97,21 @@
       <h2 id="sec-5">切り替え日の決め方</h2>
 <p>切り替え日はレセプトの締めに合わせて<strong>月初</strong>に置くのが基本です。月の途中で切り替えると、1か月分の請求が新旧2システムにまたがり、請求業務の負荷が大きく上がります。切り替え直前の週は新規の予約を抑える、紙の運用手順を用意しておくなど、現場の逃げ道も同時に設計します。</p>
       <h2 id="sec-6">よくある抜け漏れ</h2>
-<ul><li><strong>検査会社・薬局など外部連携の切り替え</strong> — カルテ本体に気を取られ、検査オーダーや処方箋の連携設定が漏れがちです。連携先の一覧を先に作ります。</li><li><strong>権限・マスタ設定の準備不足</strong> — 職員アカウント、セット(定型処方等)、文書テンプレートは移行されません。稼働前の設定作業として工数を見込みます。</li><li><strong>旧システムの解約時期</strong> — 参照が必要な期間を決めてから解約日を設定します。早すぎる解約は取り返しがつきません。</li></ul>
+<ul><li><strong>検査会社・薬局など外部連携の切り替え</strong> — カルテ本体に気を取られ、検査オーダーや処方箋の連携設定が漏れがちです。連携先の一覧を先に作ります。</li><li><strong>権限・マスタ設定の準備不足</strong> — 職員アカウント、セット(定型処方等)、文書テンプレートは移行されません。稼働前の設定作業として工数を見込みます。</li><li><strong>旧システムの解約時期</strong> — 参照が必要な期間を決めてから解約日を設定します。解約した後では、書き出しや閲覧を頼めないことがあります。</li></ul>
+      <h2 id="revisions">更新の記録</h2>
+      <ul class="revisions">
+        <li><b>2026/12/22 改訂</b> — 表現を直した。</li>
+      </ul>
       <div class="notice"><div class="h">注意事項</div>この記事は一般的な進め方の整理であり、法的・行政的な判断を保証するものではありません。個別の要件は所管の保健所・厚生局・自治体・専門家に確認してください。</div>
     </div>
   </div>
 </div>
 
   <section class="related wrap">
-    <div class="h">関連するテンプレート</div><div class="grid c2"><a class="tpl-card" href="../../templates/inquiry-letter-templates/index.html"
-   data-cat="writing" data-free="1"
-   data-roles="jimucho honbu" data-formats="letter"
-   data-phases="gyosei vendor" data-text="行政・ベンダー問い合わせ文テンプレート 行政への事前相談・ベンダーへの移行確認など、書くのに悩む問い合わせ文の下書き4本。 文例・ai活用 文例集"
-   data-priority="9" data-pub="20260718" data-upd="20260718"
-   data-price="0">
-    <span class="top">
-      <span class="badge free">無料</span>
-      <span class="badge cat">文例・AI活用</span>
-    </span>
-    <span class="t">行政・ベンダー問い合わせ文テンプレート</span>
-    <span class="d">行政への事前相談・ベンダーへの移行確認など、書くのに悩む問い合わせ文の下書き4本。</span>
-    <span class="meta">
-      <span class="chip">文例集</span><span class="chip">コピーして使える</span>
-      <span>更新 2026/07/18</span>
-      <span class="price">無料</span>
-    </span>
-  </a></div>
-    <div class="h" style="margin-top:22px">関連する記事</div><div class="grid c2"><a class="art-card" href="../../articles/clinic-integration-first-10/index.html" data-cat="integration">
-    <span class="meta"><span class="badge cat">統合・承継・閉院</span></span>
+    
+    <h2 class="h">関連する記事</h2><div class="li"><a class="li-row" href="../../articles/clinic-integration-first-10/index.html" data-cat="integration" data-text="クリニック統合で最初に整理すべき10項目 統合を任された直後に、先に決める5つと、先に調べる5つ。3か月前に来る締切もまとめました。 クリニック統合 PMI 初動 WBS 統合・承継・閉院 記事">
     <span class="t">クリニック統合で最初に整理すべき10項目</span>
-    <span class="d">統合を任された直後に、WBSを作る前へ整理しておく10項目。ここが曖昧なままだとタスク表は何度も作り直しになります。</span>
-    <span class="meta"><span>更新 2026/07/18</span><span>制度基準日 2026/07/01</span></span>
+    <span class="d">統合を任された直後に、先に決める5つと、先に調べる5つ。3か月前に来る締切もまとめました。</span>
   </a></div>
   </section>
 </main>
@@ -142,14 +121,14 @@
     <div class="mo-footer-grid">
       <div class="fb">
         <div class="name">医療管理実務ライブラリ</div>
-        <p>クリニック統合、管理医師変更、採用、業務分担。医療管理職が迷いやすい実務を、担当者・期限・確認先まで整理したテンプレートと進め方にまとめています。</p>
+        <p>診療所の開業・承継・統合・閉院、採用と退職、経営会議、医療安全、在宅医療、リハビリ。医療管理の用事ごとに、期限・担当・確認先まで画面で記入できる書式をまとめています。</p>
         <p class="parent">BRIDGE(理学療法士・橋本渉の個人プロジェクト)が公開している道具のひとつです。<a href="../../../products/index.html">ほかの道具の一覧 →</a></p>
       </div>
       <div>
         <div class="fh">コンテンツ</div>
-        <a href="../../templates/index.html">テンプレート一覧</a>
+        <a href="../../templates/index.html">書式の一覧</a>
         <a href="../../articles/index.html">記事一覧</a>
-        <a href="../../guide/index.html">初めての方へ</a>
+        <a href="../../guide/index.html">使い方</a>
         <a href="../../faq/index.html">よくある質問</a>
       </div>
       <div>
@@ -180,6 +159,6 @@
   </div>
 </footer>
 <script src="../../../shared/usage.js" defer></script>
-<script src="../../assets/medops.js" defer></script>
+<script src="../../assets/medops.js" type="module"></script>
 </body>
 </html>

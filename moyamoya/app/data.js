@@ -314,6 +314,17 @@ const MOYA_TYPES = {
   }
 };
 
+// 相談先は厚生労働省の一次情報だけを載せる(リンクと内容の確認日は checked)
+const MOYA_SUPPORT = {
+  checked: '2026-12-22',
+  lead: '眠れない、食べられないなど、心や体に影響が出ているときは、この道具より先に、医療機関や公的な窓口に相談してください。',
+  links: [
+    { label: 'まもろうよ こころ(厚生労働省)', note: '死にたい気持ちなど、切迫しているときの電話・SNS相談', href: 'https://www.mhlw.go.jp/mamorouyokokoro/' },
+    { label: 'こころの耳の相談窓口一覧(厚生労働省)', note: '働く人向けの電話・SNS・メール相談', href: 'https://kokoro.mhlw.go.jp/agency/' },
+    { label: '総合労働相談コーナー(厚生労働省)', note: '職場のトラブル全般。無料・予約不要', href: 'https://www.mhlw.go.jp/general/seido/chihou/kaiketu/soudan.html' }
+  ]
+};
+
 // 3タイプ以上が同点のときに使う「複合モヤモヤ型」の共通文言
 const MOYA_COMPOSITE = {
   emblem: '<svg class="mk" viewBox="0 0 40 40" fill="none" stroke-width="2" stroke-linecap="round"><path class="n" d="M9 31 L31 9 M9 9 L31 31 M20 7 L20 33"/><circle class="sd" cx="20" cy="20" r="3.4"/></svg>',

@@ -1,0 +1,131 @@
+name: Quality
+
+# 製品と公式サイトを、3つのブラウザで実際に開いて確かめる(中身は scripts/quality/)。
+# check.yml(機械検査と単体テスト)とは別に走り、マージの必須条件にはしない。
+# 公開リポジトリの標準ランナーだけを使う。定期実行は入れていない(足すかは経営者の判断)。
+# 手動の実行(workflow_dispatch)では、公開中のサイトを読むだけの検査もできる。
+
+on:
+  pull_request:
+    paths-ignore: ['medical-kb/**', 'cockpit-76a805/**', 'proto/**', 'docs/**']
+  workflow_dispatch:
+    inputs:
+      live:
+        description: '公開中のサイト(別リポジトリの製品も)を見る'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: '1.63.0'
+  AXE_VERSION: '4.14.1'
+
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: ブラウザと書体の用意(リポジトリには何も残さない)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION" "axe-core@$AXE_VERSION"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps "$BROWSER"
+          sudo apt-get install -y -q fonts-noto-cjk
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: 公開されるものを作る(公開のときと同じ手順。どこにも出さない)
+        if: ${{ !inputs.live }}
+        run: node scripts/prepare-pages.mjs https://bridge-med.jp "$RUNNER_TEMP/pages"
+      - name: 横断検査
+        run: node scripts/quality/run.mjs --out quality-report ${{ inputs.live && '--live --suite load,layout,claims' || format('--root {0}/pages', runner.temp) }}
+      - name: 製品ごとの通しのテスト(*.e2e.cjs)
+        if: ${{ !cancelled() && !inputs.live }}
+        run: node scripts/quality/e2e.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: report-${{ matrix.browser }}
+          path: quality-report
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # キャリアログ(mobile/)の Web 版を書き出し、利用者の文が確認なしに外へ出ないこと・記録が消えないことを確かめる。
+  # 通信はテストの中ですべて止める(架空の接続先)。依存の導入と書き出しに数分かかるので、mobile/ を変えたときと手動のときだけ。
+  careerlog:
+    if: ${{ !inputs.live }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: mobile/ に変更があるか
+        id: changed
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && git diff --quiet HEAD^1 HEAD -- mobile .github/workflows/quality.yml; then
+            echo "mobile/ に変更がないので、書き出しのテストは走らせません"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.changed.outputs.run
+        with:
+          node-version: '22'
+      - name: 依存とブラウザの用意(導入のときのスクリプトは走らせない)
+        if: steps.changed.outputs.run
+        run: |
+          npm ci --prefix mobile --ignore-scripts --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: 送る前の確認と、記録の保存のテスト
+        if: steps.changed.outputs.run
+        run: node mobile/tests/consent.e2e.cjs
+
+  shots:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: after
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: before
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: ブラウザと書体の用意
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y -q fonts-noto-cjk
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: 画面の前と後
+        run: node after/scripts/quality/shots.mjs --before before --after after --out shots | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shots
+          path: shots
+          retention-days: 14

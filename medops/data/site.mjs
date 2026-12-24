@@ -20,7 +20,7 @@ export const SITE = {
   shortName: '実務ライブラリ',
   slug: 'medops',
   tagline: '医療現場の曖昧な実務を、動ける形に',
-  description: 'クリニック統合、管理医師変更、採用、業務分担。医療管理職が迷いやすい実務を、担当者・期限・確認先まで整理したテンプレートと進め方にまとめています。',
+  description: '診療所の開業・承継・統合・閉院、採用と退職、経営会議、医療安全、在宅医療、リハビリ。医療管理の用事ごとに、期限・担当・確認先まで画面で記入できる書式をまとめています。',
 
   /* URL(GitHub Pages) */
   baseUrl: 'https://bridge-med.github.io/bridge-lp/medops/',
@@ -56,7 +56,7 @@ export const SITE = {
         name: '無料',
         price: 0,
         unit: '',
-        features: ['無料記事の閲覧', '無料テンプレートの利用', '新着・更新の告知(note・X)'],
+        features: ['記事を読む', '書式に記入し、印刷・CSV・文字で持ち出す'],
         note: '登録は不要です。',
         status: 'available',
       },
@@ -94,16 +94,16 @@ export const SITE = {
 /* サブサイト内ナビ(料金ページは意図的に載せない。
    決済が動くまでの間、導線はテンプレート詳細と「初めての方へ」からのみ) */
 export const NAV = [
-  { id: 'templates', label: 'テンプレート', href: 'templates/index.html' },
+  { id: 'templates', label: '書式', href: 'templates/index.html' },
   { id: 'articles', label: '記事', href: 'articles/index.html' },
-  { id: 'guide', label: '初めての方へ', href: 'guide/index.html' },
+  { id: 'guide', label: '使い方', href: 'guide/index.html' },
 ];
 
 export const FOOTER_LINKS = {
   content: [
-    { label: 'テンプレート一覧', href: 'templates/index.html' },
+    { label: '書式の一覧', href: 'templates/index.html' },
     { label: '記事一覧', href: 'articles/index.html' },
-    { label: '初めての方へ', href: 'guide/index.html' },
+    { label: '使い方', href: 'guide/index.html' },
     { label: 'よくある質問', href: 'faq/index.html' },
   ],
   about: [
@@ -119,7 +119,7 @@ export const FOOTER_LINKS = {
   ],
 };
 
-/* 対象者・業務フェーズ・形式(絞り込みの選択肢) */
+/* 対象者(絞り込みの選択肢)と形式(検索の言葉) */
 export const ROLES = [
   { id: 'jimucho', label: '事務長・事務長補佐' },
   { id: 'honbu', label: '医療法人本部・経営支援' },
@@ -127,17 +127,6 @@ export const ROLES = [
   { id: 'reha', label: 'リハビリ管理職' },
   { id: 'saiyo', label: '採用担当' },
   { id: 'incho', label: '院長・管理者' },
-];
-
-export const PHASES = [
-  { id: 'research', label: '情報収集' },
-  { id: 'hearing', label: '現場ヒアリング' },
-  { id: 'planning', label: '計画作成' },
-  { id: 'gyosei', label: '行政確認' },
-  { id: 'vendor', label: 'ベンダー確認' },
-  { id: 'execution', label: '実行管理' },
-  { id: 'sharing', label: '院内共有' },
-  { id: 'handover', label: '引き継ぎ・運用' },
 ];
 
 export const FORMATS = [

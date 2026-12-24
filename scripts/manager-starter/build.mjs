@@ -15,10 +15,11 @@ import { CATEGORIES } from '../../manager-starter/data/categories.mjs';
 import { publishedTemplates, packTemplates, getTemplate } from '../../manager-starter/data/templates.mjs';
 import { publishedArticles } from '../../manager-starter/data/articles.mjs';
 import { PRODUCT, DECISIONS, TOKUSHOHO, COMPAT } from '../../manager-starter/data/product.mjs';
-import { DIAG } from '../../manager-starter/data/diagnosis.mjs';
+import { DIAG, ALL_DONE } from '../../manager-starter/data/diagnosis.mjs';
 import { publishedProfessions } from '../../manager-starter/data/professions.mjs';
+import { PHASES, ITEMS, LAW_NOTES } from '../../manager-starter/data/ninety.mjs';
 import {
-  esc, page, breadcrumbs, breadcrumbLd, tplCard, artCard, contentHtml,
+  esc, page, breadcrumbs, breadcrumbLd, tplCard, artCard, contentHtml, paperHtml, paperPageCss, isPress, tplActions, recordNotice, recordTools,
   formatLabel, typeFormats, filterFormats, hasCopy, profLabel, expLabel, catName, catShort, dateJp,
 } from './html.mjs';
 
@@ -126,275 +127,86 @@ const REFUND_A = PRODUCT.refundable === false
   : '返金は、販売先の note の返金の仕組みによります。条件は note の販売記事とヘルプをご確認ください。';
 
 /* ================================================================
-   トップページ
+   トップページ — 誰のため・何が残るか・実際の画面・最初の一歩を最初の画面で
    ================================================================ */
 {
   const root = '';
-  const featuredT = tpls.filter((t) => t.isFeatured).slice(0, 4);
-  const featuredA = arts.filter((a) => a.isFeatured).slice(0, 4);
-  const worries = [
-    'メンバーとの面談で何を話せばよいか分からない',
-    '上司へチーム状況をうまく報告できない',
-    '会議をしても何も決まらない',
-    '誰が何をしているか把握できていない',
-    '数字で説明するよう言われても分からない',
-    '自分で対応した方が早く、仕事を任せられない',
-  ];
-  const features = [
-    ['最初に確認することが分かる', '最初の7日・30日・90日で確認する項目を、チェックリストと計画表にしています。'],
-    ['メンバーとの対話を整える', '初回1on1の質問、面談の記録、次回確認することまで、対話の型を用意しています。'],
-    ['チームの課題を見える化する', '口頭で流れやすい問題を、6列の課題一覧で管理できるようにします。'],
-    ['上司への報告を短くする', '状況・課題・対応・相談の4項目で、週次報告もトラブル報告も同じ型で書けます。'],
-    ['業務分担を見直す', '自分や特定の職員へ偏った仕事を書き出し、任せる手順へつなげます。'],
-    ['AIを安全に活用する', '個人情報を入力しない線引きを決めたうえで、議事メモや報告文の下書きに使います。'],
-  ];
-  const profHref = (id) => {
-    const p = profs.find((x) => x.id === id);
-    return p ? `professions/${p.slug}/index.html` : null;
-  };
-  const profCards = [
-    ['リハビリ職の管理職', '臨床を続けながら実績管理・教育・会議が積み重なりやすい立場です。単位数などの数字と新人教育の割り当てが最初の壁になります。', profHref('reha')],
-    ['看護管理職', '業務分担と勤務調整の悩みが集中します。看護師が物品や雑務まで抱えている構造の整理が最初のテーマになりがちです。', profHref('nurse')],
-    ['訪問看護管理者', '訪問を続けながら採用・教育・請求・シフトまで。管理業務の種類が最も多く、月1回の型に収める工夫が必要です。', profHref('homon')],
-    ['医療事務責任者', '他部署・他職種との調整と新人教育が課題になりやすい立場です。決定事項の記録が特に効きます。', profHref('jimu')],
-    ['クリニックの管理職', '院長との距離が近く、報告と相談の型があるだけで運営が変わります。少人数ゆえの属人化も課題です。', null],
-    ['管理職を育てる上司・教育担当', '新任管理職へ「何を渡して何から始めてもらうか」の共通の型として使えます。院内や研修で使うときの範囲をまとめています。', 'corporate/index.html'],
+  const troubles = [
+    ['面談が決まった', '初めての1on1質問シート', 'templates/first-oneonone-questions/index.html'],
+    ['上司へ報告する', '上司報告の基本フォーマット', 'templates/boss-report-format/index.html'],
+    ['課題が口頭で流れる', 'チーム課題整理シート', 'templates/team-issue-sheet/index.html'],
+    ['会議で決まらない', '会議改善チェックリスト', 'templates/meeting-improvement-checklist/index.html'],
+    ['仕事を任せられない', '業務書き出しシート(15分版)', 'templates/team-task-writeout/index.html'],
+    ['数字の見方が分からない', '管理職が最初に見る数字', 'articles/first-numbers/index.html'],
+    ['これから就任する', '就任前に確認したい10項目', 'templates/pre-promotion-checklist/index.html'],
+    ['就任して1週間以内', '最初の7日チェックリスト', 'templates/first-7days-checklist/index.html'],
   ];
   const body = `
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="eyebrow">${esc(SITE.name)}</p>
       <h1>${SITE.taglineLines.map(esc).join('<br>')}</h1>
-      <p class="sub">${esc(SITE.description)}無料のチェックリストとセルフチェックから始められます。</p>
-      <div class="hero-tags">
-        <span>医療専門職の新任管理職向け</span><span>記入して使う実務シート</span><span>無料で試せる</span>
-      </div>
+      <p class="sub">医療専門職から初めて管理職になった人へ。最初の30日・60日・90日にやることを確かめながら進め、上司との面談に持っていく1枚を作ります。</p>
       <div class="hero-cta">
-        <a class="btn cta" href="templates/first-7days-checklist/index.html">最初の7日チェックリストを見る</a>
-        <a class="btn ghost" href="check/index.html">管理職の現在地を確認する</a>
+        <a class="btn primary" href="90days/index.html">最初の90日を始める</a>
+        <a class="btn ghost" href="check/index.html">現在地チェック(約3分)</a>
       </div>
-      <p style="font-size:12px;color:var(--ink-3);margin-top:12px">登録不要・無料ですぐ使えます</p>
-      <p class="sibling-note">迷ったら: ${esc(SITE.sibling.lead)}は姉妹サイト<a href="${root}${SITE.sibling.href}">${esc(SITE.sibling.name)}</a>へ。${esc(SITE.sibling.self)}には、このサイトが合います。</p>
+      <p class="hero-note">無料・登録不要。着任日とメモは、お使いの端末にだけ保存します。</p>
     </div>
-    <div class="hero-minis" aria-label="テンプレートの例">
-      <div class="mini">
-        <div class="mt">1on1質問シート(例)</div>
-        <ul>
-          <li><span class="bx on" aria-hidden="true"></span><span>今の業務量は率直にどうですか</span></li>
-          <li><span class="bx on" aria-hidden="true"></span><span>困っていることは何ですか</span></li>
-          <li><span class="bx" aria-hidden="true"></span><span>手伝ってほしいことは</span></li>
+    <figure class="shot">
+      <div class="shot-body">
+        <p class="shot-status">着任12日目。いまは「知る」時期です。</p>
+        <p class="shot-h">先にやる3つ</p>
+        <ol class="d-next">${ITEMS.slice(0, 3).map((i) => `<li><b>${esc(i.title)}</b><span>聞く相手: ${esc(i.who)}</span></li>`).join('')}</ol>
+        <p class="shot-h">上司との面談メモ</p>
+        <ul class="shot-memo">
+          <li>報告は毎週金曜に1枚で、と合意</li>
+          <li>全員と面談。残り2名は来週</li>
+          <li>相談: 管理の時間を週に半日とりたい</li>
         </ul>
       </div>
-      <div class="mini">
-        <div class="mt">チーム課題ボード</div>
-        <ul>
-          <li><span class="bx on" aria-hidden="true"></span><span>情報共有が漏れる — 対応中</span></li>
-          <li><span class="bx" aria-hidden="true"></span><span>新人の教え方に差 — 今週</span></li>
-          <li><span class="bx" aria-hidden="true"></span><span>発注の属人化 — 待ち</span></li>
-        </ul>
-      </div>
-      <div class="mini wide">
-        <div class="mt">90日アクションプラン</div>
-        <ul>
-          <li><span class="bx on" aria-hidden="true"></span><span>0-30日: 全員と1on1・数字を集める</span></li>
-          <li><span class="bx" aria-hidden="true"></span><span>31-60日: 課題を一覧化して優先順位</span></li>
-          <li><span class="bx" aria-hidden="true"></span><span>61-90日: 1つ仕組みにして手を離す</span></li>
-        </ul>
-      </div>
+      <figcaption>画面の例です。記入内容は架空です。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap home-cols">
+    <div>
+      <h2 class="sec-h">30日・60日・90日</h2>
+      <dl class="phase-list">${PHASES.map((p) => `<dt>${p.day} <b>${p.name}</b></dt><dd>${esc(p.aim)}</dd>`).join('')}</dl>
+    </div>
+    <div>
+      <h2 class="sec-h">いま困っていることから</h2>
+      <ul class="link-rows">${troubles.map(([w, t, h]) => `<li><a href="${h}"><span>${esc(w)}</span><b>${esc(t)}</b></a></li>`).join('')}</ul>
+      <p class="more-links"><a href="templates/index.html">無料テンプレート${tpls.length}点</a><a href="articles/index.html">記事${arts.length}本</a><a href="faq/index.html">よくある質問</a></p>
     </div>
   </div>
 </section>
 
 <section class="sec">
-  <div class="wrap">
-    <p class="eyebrow">Worries</p>
-    <h2 class="sec-h">こんなお悩みはありませんか</h2>
-    <div class="grid c3" style="margin-top:22px">
-      ${worries.map((w) => `<div class="worry-card"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span class="d">${esc(w)}</span></div>`).join('\n      ')}
+  <div class="wrap home-cols">
+    <div>
+      <h2 class="sec-h">職種と立場</h2>
+      <ul class="link-rows">
+        ${profs.map((p) => `<li><a href="professions/${p.slug}/index.html"><b>${esc(p.title)}</b></a></li>`).join('\n        ')}
+        <li><a href="corporate/index.html"><b>院内や研修で使うとき</b></a></li>
+      </ul>
+    </div>
+    <div>
+      ${packAvailable ? `<h2 class="sec-h">有料のスターターパック</h2>
+      <p class="plain-p">記入して使う Excel・Word のファイル${packItems.length}点です。${fmtPrice(P.launch)}(税込)。${packOnSale ? 'note の有料記事で購入できます。' : 'オンライン決済は準備中です。'}無料の道具だけでも90日は進められます。</p>
+      <p class="more-links"><a href="pack/index.html">収録内容とサンプルを見る</a></p>` : ''}
+      <h2 class="sec-h"${packAvailable ? ' style="margin-top:28px"' : ''}>作っている人</h2>
+      <p class="plain-p">理学療法士として約40名規模のリハビリ部門の管理職を務め、いまは医療機関の経営支援をしています。当事者だったのはリハビリ部門です。ほかの職種のページには、立場の違いを書いています。</p>
+      <p class="more-links"><a href="about/index.html">運営者について</a><a href="${SITE.sibling.href}">${esc(SITE.sibling.name)}(施設の運営実務)</a></p>
     </div>
   </div>
 </section>
 
-<section class="sec" style="background:var(--bg-2)">
+<section class="sec sec-tight">
   <div class="wrap">
-    <p class="eyebrow">Why</p>
-    <h2 class="sec-h">なぜ、医療専門職の管理職は難しいのか</h2>
-    <div class="shift" style="margin-top:22px">
-      <div class="col">
-        <div class="h">臨床経験で身についたこと</div>
-        <ul>
-          <li>専門知識・技術</li>
-          <li>患者さんへの直接的な支援</li>
-          <li>後輩指導・チームでの協働</li>
-          <li>現場の状況把握力</li>
-        </ul>
-      </div>
-      <div class="arrow" aria-hidden="true"><span>役割の</span><span>シフト</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-      <div class="col after">
-        <div class="h">管理職に求められること</div>
-        <ul>
-          <li>目標設定と進捗管理</li>
-          <li>業務分担・人材育成・評価</li>
-          <li>数字での説明と上司・他部門との調整</li>
-          <li>会議設計・採用</li>
-        </ul>
-      </div>
-    </div>
-    <p class="text-wrap" style="font-size:13.5px;color:var(--ink-2);margin-top:18px;line-height:2">この2つは別の技能です。学ぶ機会がないまま任されるから難しいのであって、できなくて当然の状態から始まります。学べば身につきます。このサイトは、その学びを講義ではなく「記入して使う道具」の形で提供します。</p>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap">
-    <p class="eyebrow">What</p>
-    <h2 class="sec-h">${esc(SITE.name)}の特徴</h2>
-    <div class="grid c3" style="margin-top:22px">
-      ${features.map(([t, d]) => `<div class="cat-card" style="cursor:default"><span class="t">${esc(t)}</span><span class="d">${esc(d)}</span></div>`).join('\n      ')}
-    </div>
-  </div>
-</section>
-
-<section class="sec" style="background:var(--bg-2)">
-  <div class="wrap">
-    <p class="eyebrow">Check</p>
-    <h2 class="sec-h">${esc(DIAG.title)}</h2>
-    <p class="sec-lead">${esc(DIAG.lead)}結果に合わせて、最初に使う資料を提案します。</p>
-    <p style="margin-top:18px"><a class="btn primary" href="check/index.html">現在地チェックを始める</a></p>
-    <p style="font-size:11.5px;color:var(--ink-3);margin-top:10px">医学的・心理学的な診断ではありません。回答は保存されません。</p>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap">
-    <p class="eyebrow">Free</p>
-    <h2 class="sec-h">無料で使える資料</h2>
-    <p class="sec-lead">すべてページ上でそのまま使えます。コピーして、自分の職場に合わせて書き換えてください。</p>
-    <div class="grid c3" style="margin-top:22px">
-      ${tpls.slice().sort((a, b) => (a.priority || 99) - (b.priority || 99)).slice(0, 6).map((t) => `
-      <a class="tpl-card" href="templates/${t.slug}/index.html">
-        <span class="top"><span class="pill-free">FREE</span><span class="badge cat">${esc(catShort(t.categoryId))}</span></span>
-        <span class="t">${esc(t.title)}</span>
-        <span class="d">${esc(t.summary)}</span>
-        <span class="meta"><span class="btn ghost small" style="pointer-events:none">無料で見る</span></span>
-      </a>`).join('')}
-    </div>
-    <p class="sec-more"><a class="btn ghost small" href="templates/index.html">すべての無料資料を見る</a></p>
-  </div>
-</section>
-
-${packAvailable ? `
-<section class="sec">
-  <div class="wrap">
-    <div class="pack-band">
-      <div>
-        <p class="eyebrow">Starter Pack</p>
-        <h2>${esc(PRODUCT.title)}</h2>
-        <p class="lead">${esc(PRODUCT.heading)}。管理業務をゼロから考えずに済むよう、就任からの流れに沿って整理した実務テンプレート集です。</p>
-        <div class="price-row">
-          <span class="now">${fmtPrice(P.launch)}</span>
-          <span class="tax">税込</span>
-        </div>
-        <div class="chips"><span>収録${packItems.length}ファイル</span><span>Excel / Word 編集可</span><span>AIプロンプト付き</span>${packOnSale ? '' : '<span>決済準備中</span>'}</div>
-        <p><a class="btn cta" href="pack/index.html">スターターパックを詳しく見る</a></p>
-        <p style="font-size:11.5px;color:var(--band-dim);margin-top:10px">${packOnSale ? 'note の有料記事で購入できます。' : 'オンライン決済は準備中です。'}内容とサンプルは商品ページで公開しています。</p>
-      </div>
-      <div class="inc">
-        <div class="h">収録テンプレート(一部)</div>
-        <ul>
-          <li>新任管理職の最初の30日チェックリスト</li>
-          <li>1on1質問シート(定例版)・1on1記録シート</li>
-          <li>チーム課題管理表・会議アジェンダ</li>
-          <li>上司報告フォーマット(週次・月次・緊急)</li>
-          <li>KPI候補整理シート・採用面接評価シート</li>
-          <li>管理職90日アクションプラン</li>
-        </ul>
-        <div class="more">など全${packItems.length}点。<a href="pack/index.html#files" style="text-decoration:underline;color:var(--band-ink)">収録一覧をすべて見る</a></div>
-      </div>
-    </div>
-  </div>
-</section>` : ''}
-
-<section class="sec"${packAvailable ? '' : ' style="background:var(--bg-2)"'}>
-  <div class="wrap">
-    <p class="eyebrow">Professions</p>
-    <h2 class="sec-h">職種別に見る</h2>
-    <p class="sec-lead">同じ「管理職」でも、最初の壁は職種で違います。</p>
-    <div class="grid c3" style="margin-top:22px">
-      ${profCards.map(([t, d, href]) => href
-        ? `<a class="prof-card" href="${href}"><span class="t">${esc(t)}</span><span class="d">${esc(d)}</span><span style="font-size:11.5px;color:var(--blue);font-weight:700;margin-top:2px">くわしく見る</span></a>`
-        : `<div class="prof-card plain"><span class="t">${esc(t)}</span><span class="d">${esc(d)}</span></div>`).join('\n      ')}
-    </div>
-  </div>
-</section>
-
-<section class="sec"${packAvailable ? ' style="background:var(--bg-2)"' : ''}>
-  <div class="wrap">
-    <p class="eyebrow">How to</p>
-    <h2 class="sec-h">初めての方へ — 3ステップ</h2>
-    <div class="steps" style="margin-top:22px">
-      <div class="step"><div class="t">無料チェックで現在地を確認する</div><div class="d">12問のセルフチェックで、いま整えると効きやすい領域を確認します。</div></div>
-      <div class="step"><div class="t">必要なシートを一つ使ってみる</div><div class="d">全部やる必要はありません。今週の困りごとに近い1枚から始めてください。</div></div>
-      <div class="step"><div class="t">管理の型を少しずつ整える</div><div class="d">記事で進め方を確認しながら、報告・面談・課題管理の型を自分の職場に合わせます。</div></div>
-    </div>
-    <p class="sec-more"><a href="guide/index.html" class="btn ghost small">使い方をくわしく見る</a></p>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap">
-    <p class="eyebrow">Articles</p>
-    <h2 class="sec-h">記事</h2>
-    <div class="grid c2" style="margin-top:22px">
-      ${featuredA.map((a) => artCard(a, root)).join('\n      ')}
-    </div>
-    <p class="sec-more"><a class="btn ghost small" href="articles/index.html">記事をすべて見る</a></p>
-  </div>
-</section>
-
-<section class="sec" style="background:var(--bg-2)">
-  <div class="wrap">
-    <p class="eyebrow">Author</p>
-    <h2 class="sec-h">作っている人も、臨床しか知らない状態から管理職になりました</h2>
-    <div class="author-cols" style="margin-top:20px">
-      <div class="col"><div class="h">臨床経験</div><div class="d">理学療法士として病院で臨床・後輩指導・多職種連携を経験。現場の言葉で書いています。</div></div>
-      <div class="col"><div class="h">管理職経験</div><div class="d">約40名規模のリハビリ部門をマネジメント。1on1も報告も、教わらないまま現場で覚えました。</div></div>
-      <div class="col"><div class="h">いまの仕事</div><div class="d">現在は医療機関の経営支援を仕事にしています。このサイトの道具は、自分が管理職だったときにつまずいたことを起点に、あとから作ったものです。</div></div>
-    </div>
-    <p style="font-size:13px;color:var(--ink-2);margin-top:16px">当事者だったのはリハビリ部門の管理職です。ほかの職種については、その立場の違いを各ページに書いています。<a href="about/index.html" style="text-decoration:underline">運営者についてくわしく</a></p>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap text-wrap">
-    <p class="eyebrow">FAQ</p>
-    <h2 class="sec-h">よくあるご質問</h2>
-    <div class="faq" style="margin-top:12px">
-      <details><summary>Excelやパソコンが苦手でも使えますか</summary><div class="a">使えます。無料テンプレートはページ上でそのまま読め、コピーして使えます。関数の知識は不要で、印刷して手書きでも機能します。</div></details>
-      <details><summary>どの職種でも使えますか</summary><div class="a">看護師・リハビリ職・医療事務・訪問看護など医療専門職に共通の構造で作っています。職種で変わる部分(数字・教育項目など)は記入式です。</div></details>
-      <details><summary>法人内で共有できますか</summary><div class="a">無料テンプレートは院内・法人内で自由に共有できます。${SCOPE_SITE.faqTop}</div></details>
-      <details><summary>返金はできますか</summary><div class="a">${(packOnSale || PRODUCT.refundable === false) ? REFUND_A : 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。販売開始時に、サンプルを購入前に確認できるようにし、正式な条件を利用規約に明記します。'}</div></details>
-    </div>
-    <p class="sec-more"><a class="btn ghost small" href="faq/index.html">すべての質問を見る</a></p>
-  </div>
-</section>
-
-<div class="closing">
-  <div class="wrap">
-    <p class="stmt">全部を一度に変える必要はありません<br>まずは、最初の7日で確認することから</p>
-    <div class="hero-cta" style="justify-content:center;margin-top:22px">
-      <a class="btn cta" href="templates/first-7days-checklist/index.html">最初の7日チェックリストを見る(無料)</a>
-      <a class="btn ghost" href="check/index.html">管理職の現在地を確認する(無料)</a>
-    </div>
-  </div>
-</div>
-
-<section class="sec" style="padding-top:28px">
-  <div class="wrap text-wrap">
-    <div class="notice">
-      <div class="h">ご利用にあたって</div>
-      本サイトの資料は管理業務の整理を助けるひな形であり、労務・法律・医療・人事の専門判断を代替しません。就業規則や法人規程に関わる判断は専門部署・専門家へ、メンタル不調やハラスメントに関わる対応は自己判断だけで進めず、上司・人事・産業医・専門窓口へ相談してください。くわしくは<a href="legal/disclaimer.html" style="text-decoration:underline">免責事項</a>をご覧ください。
-    </div>
+    <p class="plain-p small">資料は管理業務の整理を助けるひな形で、労務・法律・医療・人事の専門判断を代替しません。ハラスメントやメンタル不調に関わる対応は、自分だけで進めず、上司・人事・産業医・専門窓口へ相談してください。<a href="legal/disclaimer.html">免責事項</a></p>
   </div>
 </section>`;
 
@@ -415,10 +227,91 @@ ${packAvailable ? `
       publisher: { '@type': 'Organization', name: SITE.parent.name },
       potentialAction: {
         '@type': 'SearchAction',
-        target: { '@type': 'EntryPoint', urlTemplate: SITE.baseUrl + 'templates/index.html?q={search_term_string}' },
+        target: { '@type': 'EntryPoint', urlTemplate: SITE.baseUrl + 'templates/index.html#q={search_term_string}' },
         'query-input': 'required name=search_term_string',
       },
     }],
+  }));
+}
+
+/* ================================================================
+   最初の90日(道具)
+   項目の本文はここで HTML にする(JavaScript なしでも読めて印刷できる)。
+   チェック・メモ・日付は assets/ninety.js が端末の localStorage に置く。
+   ================================================================ */
+{
+  const root = '../';
+  const item = (i) => {
+    const note = LAW_NOTES[i.id];
+    return `<li class="d-item" id="i-${i.id}" data-id="${i.id}">
+      <label class="d-check"><input type="checkbox" disabled><span class="d-t">${esc(i.title)}</span></label>
+      <span class="d-date"></span>
+      <div class="d-body">
+        <p>${esc(i.check)}</p>
+        <dl><dt>聞く相手</dt><dd>${esc(i.who)}</dd><dt>終わった状態</dt><dd>${esc(i.done)}</dd></dl>${note ? `
+        <p class="d-law">${esc(note.text)} 出典: ${note.sources.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('、')}(${dateJp(LAW_NOTES.checkedAt)} 確認)。自分の職場の扱いは人事に確認してください。</p>` : ''}
+        ${i.link ? `<p><a class="d-link" href="${root}${i.link[1]}">${esc(i.link[0])}</a></p>` : ''}
+        <details class="d-memo d-need-js" hidden><summary>メモ</summary><textarea rows="2" aria-label="${esc(i.title)}のメモ"></textarea></details>
+      </div>
+    </li>`;
+  };
+  const field = (id, label, rows, attrs = '') => `<label class="d-field"><span>${label}</span><textarea rows="${rows}"${id ? ` id="${id}"` : ''}${attrs}></textarea></label>`;
+  const extra = {
+    p30: profs.map((p) => `<div class="d-prof" data-prof="${p.id}" hidden><h3>参考: ${esc(p.title)}があわせて確かめること</h3><p>読むための一覧で、チェックや面談メモには入りません。面談で伝えることは、近い項目のメモか「相談したいこと」に書いてください。</p><ul>${p.firstChecks.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><p><a class="d-link" href="${root}professions/${p.slug}/index.html">${esc(p.title)}のページ</a></p></div>`).join(''),
+    p60: `<fieldset class="d-need-js d-focus" hidden><legend>絞った課題(2つまで)</legend>${[0, 1].map((n) => `<div class="d-pair">${field('', `課題${n + 1}`, 2, ` data-focus="${n}" data-part="issue"`)}${field('', '小さく試すことと、確かめる日', 2, ` data-focus="${n}" data-part="step"`)}</div>`).join('')}</fieldset>`,
+    p90: `<div class="d-need-js" hidden>${field('dNextQ', '次の四半期にやること', 3)}</div>`,
+  };
+  const body = `
+${breadcrumbs(root, [['最初の90日', null]])}
+<div class="wrap d90" id="d90">
+  <header class="d-head">
+    <h1>最初の90日</h1>
+    <p>30日で知り、60日で絞り、90日で続ける形にします。全部を急がず、上から3つずつ進めてください。</p>
+  </header>
+  ${recordNotice('チェックやメモを残すには')}
+  <div class="d-setup d-need-js" hidden>
+    <label><span>着任日(任意)</span><input type="date" id="dStart"></label>
+    <label><span>職種(任意)</span><select id="dProf"><option value="">指定しない</option>${profs.map((p) => `<option value="${p.id}">${esc(p.title)}</option>`).join('')}</select></label>
+  </div>
+  <p class="d-status d-need-js" id="dStatus" aria-live="polite" hidden></p>
+  <section class="d-first d-need-js" aria-labelledby="dFirstH" hidden>
+    <h2 id="dFirstH">先にやる3つ</h2>
+    <ol class="d-next" id="dNext"></ol>
+    <p id="dNextEmpty" hidden>全部の項目にチェックが付きました。下のメモを持って、次の四半期を上司と話してください。</p>
+    <button type="button" class="d-before" id="dBefore" hidden></button>
+  </section>
+  <div class="d-tabs d-need-js" role="tablist" aria-label="時期" hidden>
+    ${PHASES.map((p) => `<button type="button" role="tab" id="t-${p.id}" data-phase="${p.id}" aria-controls="s-${p.id}" aria-selected="false">${p.day}<b>${p.name}</b></button>`).join('\n    ')}
+  </div>
+  ${PHASES.map((p) => `<section class="d-phase" id="s-${p.id}" data-phase="${p.id}" role="tabpanel" aria-labelledby="t-${p.id}">
+    <h2>${p.day} ${p.name}<small>${p.range}</small></h2>
+    <p class="d-aim">${esc(p.aim)}</p>
+    <ol class="d-items">
+    ${ITEMS.filter((i) => i.phase === p.id).map(item).join('\n    ')}
+    </ol>
+    ${extra[p.id]}
+  </section>`).join('\n  ')}
+  <section class="d-report d-need-js" aria-labelledby="dReportH" hidden>
+    <h2 id="dReportH">上司との面談に持っていく</h2>
+    ${field('dAsk', '相談したいこと(1行に1つ)', 3)}
+    <div class="d-sheet" id="dSummary"></div>
+    <div class="d-actions">
+      <button type="button" class="btn primary" id="dCopy">文章をコピー</button>
+      <button type="button" class="btn ghost" id="dPrint">A4で印刷</button>
+      <span id="dCopyMsg" role="status"></span>
+    </div>
+  </section>
+  ${recordTools({ what: '記録', care: 'メンバーの名前、健康や家庭の事情、患者の情報は書かないでください。' })}
+</div>`;
+  out('90days/index.html', page({
+    path: '90days/index.html',
+    title: '最初の90日',
+    description: '新任の医療管理職が、30日・60日・90日で確かめることと聞く相手を順に進める無料の道具です。チェックとメモは端末に残り、上司との面談メモを作れます。',
+    pageId: 'days',
+    event: E.PAGE_VIEW,
+    module: 'assets/ninety.js',
+    body,
+    ld: [breadcrumbLd([['最初の90日', '90days/index.html']])],
   }));
 }
 
@@ -428,7 +321,7 @@ ${packAvailable ? `
 {
   const root = '../';
   /* 結果からおすすめする資料のカードを事前に描画しておく(JSが結果画面で流用) */
-  const recTplIds = [...new Set(DIAG.results.flatMap((r) => r.recommendedTemplateIds || []))];
+  const recTplIds = [...new Set([...DIAG.questions.map((q) => q.tpl), ...ALL_DONE.tpl])];
   const recArtIds = [...new Set(DIAG.results.flatMap((r) => r.recommendedArticleIds || []))];
   const recHtml = recTplIds.map((id) => {
     const t = tplById(id);
@@ -448,7 +341,7 @@ ${breadcrumbs(root, [[DIAG.title, null]])}
 <div class="wrap" style="padding-bottom:50px">
   <div id="diagApp" data-root="${root}"${packAvailable ? ` data-pack-label="管理の型をまとめて整えるなら: スターターパック${PREP}"` : ''}>
     <div class="diag-box" style="text-align:center">
-      <p style="font-size:13.5px;color:var(--ink-2);line-height:2;margin-bottom:6px">質問は12問、選択肢は「できている/一部できている/まだできていない」の3つです。正直に選ぶほど、結果が使いものになります。</p>
+      <p style="font-size:13.5px;color:var(--ink-2);line-height:2;margin-bottom:6px">質問は12問、選択肢は「できている/一部できている/まだできていない」の3つです。「まだ」と「一部」の答えから、今週やることを3つまで出します。</p>
       <button class="btn primary" id="diagStart" style="margin-top:12px">チェックを始める(約3分)</button>
     </div>
     <p class="diag-note">${esc(DIAG.notice)}</p>
@@ -545,7 +438,7 @@ for (const t of tpls) {
   const path = `templates/${t.slug}/index.html`;
   const body = `
 ${breadcrumbs(root, [['テンプレート', 'templates/index.html'], [t.shortTitle || t.title, null]])}
-<div class="wrap page-head" style="border-bottom:none;padding-bottom:0">
+<div class="wrap page-head tpl-head" style="border-bottom:none;padding-bottom:0">
   <p><span class="badge free">無料</span> <span class="badge cat">${esc(catName(t.categoryId))}</span></p>
   <h1>${esc(t.title)}</h1>
   <p class="lead">${esc(t.summary)}</p>
@@ -555,18 +448,21 @@ ${breadcrumbs(root, [['テンプレート', 'templates/index.html'], [t.shortTit
     <span>更新 <b>${dateJp(t.updatedAt)}</b></span>
   </div>
 </div>
-<div class="wrap detail">
+<div class="wrap detail${t.content && t.content.sheet ? ' has-paper' : ''}">
   <div class="prose">
     <p>${esc(t.description)}</p>
-    ${t.content && t.content.groups ? `<p class="tpl-act"><button class="btn ghost small" data-copy-target="tpl-body-${t.id}">この内容をテキストでコピー</button><span>Wordやメモに貼り付けて編集できます</span></p>` : ''}
-    ${contentHtml(t)}
+    ${isPress(t) ? `${contentHtml(t)}
+    ${paperHtml(t)}` : `${tplActions(t)}
+    ${paperHtml(t)}
+    ${contentHtml(t)}`}
   </div>
   <aside class="detail-side" aria-label="資料情報">
     <div class="buy-card">
       <span class="badge free" style="align-self:flex-start">無料</span>
       <p class="note">この資料は登録なしで使えます。Word・Excel版はありません。内容をページ上でコピーし、職場に合わせて編集してください。</p>
-      ${packAvailable ? `<a class="btn primary" href="${root}pack/index.html"${TO_PACK}>20種まとめて見る: スターターパック${PREP}</a>` : ''}
+      <a class="btn ghost" href="${root}90days/index.html">最初の90日の道具を開く</a>
       <a class="btn ghost" href="${root}templates/index.html">他のテンプレートを探す</a>
+      ${packAvailable ? `<p class="note"><a href="${root}pack/index.html"${TO_PACK}>有料のスターターパック(20ファイル)の内容を見る${PREP}</a></p>` : ''}
     </div>
     <div class="side-box">
       <div class="h">この資料について</div>
@@ -586,6 +482,8 @@ ${relatedSection(root, (t.relatedTemplateIds || []).filter((id) => id !== t.id),
     description: t.summary + ' 無料で使えます。',
     pageId: 'templates',
     event: E.FREE_TPL_VIEW,
+    head: paperPageCss(t),
+    module: isPress(t) ? 'assets/check.js' : '',
     body,
     ld: [{
       '@context': 'https://schema.org', '@type': 'CreativeWork',
@@ -623,6 +521,7 @@ ${breadcrumbs(root, [[PRODUCT.shortTitle, null]])}
 <div class="wrap detail">
   <div class="prose">
     <p>${esc(PRODUCT.longDescription)}</p>
+    <p>無料の<a href="${root}90days/index.html">最初の90日</a>は、確かめる項目を画面で追い、面談メモを作る道具です。パックの「90日アクションプラン」は、到達目標と週ごとの予定を書き込む Excel ファイルです。</p>
     <h2 id="target">このような人向け</h2>
     <ul>${PRODUCT.targetUsers.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <h2 id="problems">こんな状態のときに</h2>
@@ -788,6 +687,7 @@ ${breadcrumbs(root, [['記事', 'articles/index.html'], [a.title, null]])}
     </nav>
     <div class="prose">
       ${a.body.map((s, i) => `<h2 id="sec-${i + 1}">${esc(s.h)}</h2>\n${s.html}`).join('\n      ')}
+      ${a.categoryId === 'onboarding' ? `<p>この内容は<a href="${root}90days/index.html">最初の90日</a>で、チェックとメモを残しながら進められます。</p>` : ''}
       <p>どこから整えるか迷うときは、<a href="${root}check/index.html">現在地チェック</a>(12問・約3分・無料)で確かめられます。</p>
       <div class="notice"><div class="h">注意事項</div>${esc(a.legalNotice)}</div>
     </div>
@@ -838,6 +738,7 @@ ${breadcrumbs(root, [['初めての方へ', null]])}
   </ul>
   <h2>最初に何を使えばよいか</h2>
   <ol>
+    <li><strong>着任して3か月以内</strong> — <a href="${root}90days/index.html">最初の90日</a>に着任日を入れると、先にやる3つが出ます。</li>
     <li><strong>状況を知りたい</strong> — <a href="${root}check/index.html">現在地チェック</a>(12問・約3分)で、いま整えると効きやすい領域を確認してください。</li>
     <li><strong>明日の予定が決まっている</strong> — 明日1on1があるなら<a href="${root}templates/first-oneonone-questions/index.html">初回1on1質問シート</a>、報告があるなら<a href="${root}templates/boss-report-format/index.html">上司報告フォーマット</a>と、直近の予定から逆引きしてください。</li>
     <li><strong>就任したばかり</strong> — <a href="${root}templates/first-7days-checklist/index.html">最初の7日チェックリスト</a>から順番にどうぞ。</li>
@@ -911,7 +812,7 @@ ${breadcrumbs(root, [['運営者について', null]])}
 {
   const root = '../';
   const faqs = [
-    ['管理職になる前でも使えますか', '使えます。「管理職就任前に確認したい10項目」は打診を受けた段階向けです。就任前に7日チェックリストへ目を通しておくと、初週の動きが変わります。'],
+    ['管理職になる前でも使えますか', '使えます。「管理職就任前に確認したい10項目」は打診を受けた段階向けです。就任前に7日チェックリストへ目を通しておくと、初週に何から始めるかを決めておけます。'],
     ['医療職以外でも使えますか', '介護・福祉など近い領域であれば多くの資料は使えます。ただし例や数字は医療現場を前提にしているため、読み替えが必要です。'],
     ['看護師とリハビリ職で同じ資料を使えますか', '使えます。シートの構造は職種共通で、職種によって変わる部分は記入式にしています。'],
     ['Excelが苦手でも使えますか', '使えます。無料テンプレートはページ上でそのまま読め、コピーして使えます。関数の知識は不要で、印刷して手書きでも機能します。'],
@@ -1123,8 +1024,8 @@ ${breadcrumbs(root, [[CORP_TITLE, null]])}
    ================================================================ */
 /* 規約の文(第2条の利用範囲、第5条)が DECISIONS や販売の切り替えで変わるときは、この日付も合わせて変える */
 const LEGAL_REVISED = '2026年12月10日';
-/* プライバシーポリシーだけの改定日。計測(ms.js の SEND)を変えたら、文と一緒にここも変える(第32条) */
-const PRIVACY_REVISED = '2026年12月15日';
+/* プライバシーポリシーだけの改定日。計測(ms.js の SEND)や、端末に置く記録を変えたら、文と一緒にここも変える(第32条) */
+const PRIVACY_REVISED = '2026年12月24日';
 const legalPage = (file, title, description, bodyHtml, dates = '') => {
   const root = '../';
   out(`legal/${file}`, page({
@@ -1180,7 +1081,9 @@ legalPage('privacy.html', 'プライバシーポリシー',
 <ul>
 <li><strong>表示設定(ライト/ダークテーマ等)</strong> — お使いの端末のローカルストレージにのみ保存され、外部には送信されません。</li>
 <li><strong>このサイトを開いた日</strong> — いちばん最近に開いた日付だけを、端末のローカルストレージに残します。外部には送信されません。</li>
-<li><strong>セルフチェックの回答</strong> — 端末上でのみ処理され、保存も送信もされません。</li>
+<li><strong>「現在地チェック」の回答</strong> — 端末上でのみ処理され、保存も送信もされません。</li>
+<li><strong>「最初の90日」の記録</strong> — 着任日、職種、チェックした日、メモ、絞った課題、次の四半期にやること、相談したいことを、端末のローカルストレージ(ms-90days)に保存します。記録を読み取れなかったときは、その控え(ms-90days-backup)も同じ場所に残します。外部には送信されません。画面の「この端末の記録を消す」か、ブラウザのサイトデータの削除で消せます。「控えを書き出す」で作るファイルは、お使いの端末に保存されます。</li>
+<li><strong>チェックリストに付けた印</strong> — 押して印を付けるチェックリスト(${tpls.filter(isPress).map((t) => `「${esc(t.shortTitle || t.title)}」`).join('')})では、印を付けた項目と日付を、端末のローカルストレージ(ms-check- で始まる名前)に、チェックリストごとに保存します。読み取れなかったときの控え、消し方、「控えを書き出す」の扱いは、「最初の90日」と同じです。外部には送信されません。</li>
 <li><strong>同じ操作を二重に数えないための印</strong> — 下の「操作の回数の計測」で数えた操作の名前だけを、タブを閉じるまで端末(セッションストレージ)に置きます。外部には送信されません。</li>
 </ul>
 <h2>2. ページを開くと外部へ届くもの</h2>

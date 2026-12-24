@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Journal — 手記 / BRIDGE</title>
-<meta name="description" content="BRIDGE Journal。開発の過程、現場で考えたこと、キャリアの探求。完成品ではなく「途中」も、そのまま公開しています。タグで探索できます。">
+<meta name="description" content="noteに書いた記事の一覧。開発の過程、現場で考えたこと、医療職のキャリアを、途中のまま公開しています。タグで絞れます。">
 <link rel="canonical" href="https://bridge-med.github.io/bridge-lp/journal/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bridge-med.github.io/bridge-lp/"},{"@type":"ListItem","position":2,"name":"Journal","item":"https://bridge-med.github.io/bridge-lp/journal/"}]}</script>
 <meta property="og:title" content="Journal — 手記 / BRIDGE">
@@ -41,7 +41,7 @@ a.j-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .j-row .j-t{font-size:15.5px;line-height:1.7}
 .j-row .j-ex{-webkit-line-clamp:1;font-size:12px}
 .j-row .j-go{font:600 11px/1 var(--en);letter-spacing:0.1em;color:var(--ink-3);white-space:nowrap}
-@media(max-width:860px){.j-lead{grid-template-columns:1fr}.j-row{grid-template-columns:96px minmax(0,1fr)}.j-row .j-thumb{width:96px}.j-row .j-date{grid-column:2}.j-row .j-go{display:none}}
+@media(max-width:860px){.j-lead{grid-template-columns:1fr}.j-row{grid-template-columns:96px minmax(0,1fr)}.j-row .j-thumb{width:96px}.j-row .j-thumb{grid-row:1/3;align-self:start}.j-row .j-date,.j-row .j-date+span{grid-column:2}.j-row .j-go{display:none}}
 .j-state{max-width:var(--max);margin:28px auto 0;font-size:13.5px;line-height:2;color:var(--ink-2)}
 .j-state[hidden]{display:none}
 html:not(.js) #jState{display:none} /* JS 無効では「読み込んでいます」を出さない(qa 2026-10-11)。代わりは noscript */
@@ -67,7 +67,7 @@ a.lab-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Journal</span></div>
     <h1>途中をそのまま公開する</h1>
     <p class="lead">
-      開発の過程、現場で考えたこと、医療職のキャリアの探求。noteに書いた記事を、ここから読めます。完成した思想だけでなく、迷っている途中も残しています。
+      開発の過程、現場で考えたこと、医療職のキャリア。noteに書いた記事を、新しい順に並べています。テーマから探すなら、<a href="../insights/index.html" style="text-decoration:underline;text-underline-offset:4px">Insights</a>へ。
     </p>
   </div>
 </header>
@@ -78,7 +78,7 @@ a.lab-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 <section class="sec">
   <div class="sec-inner">
     <div class="eyebrow" data-reveal>Articles — 記事</div>
-    <h2 class="sec-h" data-reveal data-reveal-delay="1">最新の記事と、タグで探す</h2>
+    <h2 class="sec-h" data-reveal data-reveal-delay="1">noteの記事</h2>
     <div class="tag-row" id="tagRow" role="group" aria-label="タグで絞る"></div>
   </div>
   <div id="jLead"></div>
@@ -91,23 +91,23 @@ a.lab-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 </section>
 
 <!-- ============ 実験室 ============ -->
-<section class="sec tint">
+<section class="sec tint" id="lab">
   <div class="sec-inner">
     <div class="eyebrow" data-reveal>Laboratory — 実験室</div>
-    <h2 class="sec-h" data-reveal data-reveal-delay="1">道具になる前の実験</h2>
+    <h2 class="sec-h" data-reveal data-reveal-delay="1">更新を止めた実験</h2>
     <p class="body-p" data-reveal data-reveal-delay="2">
-      自分のために作った内製の画面です。2つとも、いまは更新を止めています。公開している道具は<a href="../products/index.html" style="border-bottom:1px solid var(--line)">Products</a>にまとめています。
+      自分のために作った画面です。どちらも2026年7月4日で更新が止まっています。いま使える道具は<a href="../products/index.html" style="border-bottom:1px solid var(--line)">Products</a>にあります。
     </p>
   </div>
   <div class="lab-rows">
     <a class="lab-row" href="../morning/index.html">
       <img class="lab-shot" src="../images/products/thumbs/morning.webp" alt="" loading="lazy" width="1440" height="900">
-      <span><span class="nm">朝の手帖<span class="chip">更新休止</span></span><span class="d">政治経済・医療政策・論文・テックを一画面に集めた内製ダッシュボード。自動更新の仕組みを置けないまま、2026-07-04で更新が止まっています。画面はそのまま残してあります。</span></span>
+      <span><span class="nm">朝の手帖<span class="chip">更新休止</span></span><span class="d">政治経済・医療政策・論文・テックを一画面に集めたダッシュボード。自動更新の仕組みを置けず、止めました。</span></span>
       <span class="go">見てみる →</span>
     </a>
     <a class="lab-row" href="../worklog/index.html">
       <img class="lab-shot" src="../images/products/thumbs/worklog.webp" alt="" loading="lazy" width="1440" height="900">
-      <span><span class="nm">CxO Roadmap Log<span class="chip">更新休止</span></span><span class="d">日々の現場仕事や数字の成果を、実績の言葉に変換する個人用のアプリ。記録は2026-07-04で止まったままです。再開したら、また書きます。</span></span>
+      <span><span class="nm">CxO Roadmap Log<span class="chip">更新休止</span></span><span class="d">日々の現場仕事や数字の成果を、実績の言葉に変える個人用のアプリ。</span></span>
       <span class="go">見てみる →</span>
     </a>
   </div>
@@ -121,15 +121,15 @@ a.lab-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
     <h2 class="walk-h" id="walk-next" data-reveal>次は、どこへ歩きますか</h2>
     <div class="walk-grid">
       <a class="walk-card" href="../philosophy/index.html" data-reveal>
-        <span class="en">Philosophy</span><span class="t">手記の奥にある思想を読む</span>
-        <p class="p">なぜ「途中」を公開するのか。</p>
+        <span class="en">Philosophy</span><span class="t">考え方を読む</span>
+        <p class="p">なぜ、この活動をしているのか。</p>
       </a>
       <a class="walk-card" href="../products/index.html" data-reveal data-reveal-delay="1">
-        <span class="en">Products</span><span class="t">実験から生まれた道具を見る</span>
-        <p class="p">Journalの続きは、道具になっています。</p>
+        <span class="en">Products</span><span class="t">道具を使ってみる</span>
+        <p class="p">仕事に使える道具と、経営を体験するゲーム。</p>
       </a>
       <a class="walk-card" href="../community/index.html" data-reveal data-reveal-delay="2">
-        <span class="en">Community</span><span class="t">感想を伝える</span>
+        <span class="en">Contact</span><span class="t">感想を伝える</span>
         <p class="p">共感も異論も、歓迎します。</p>
       </a>
     </div>
@@ -148,10 +148,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   const TAGS = [
     { id: 'all', label: 'すべて', match: null },
     { id: 'career', label: 'キャリア', match: /キャリア|転職|職務経歴|面接|1on1/ },
+    { id: 'work', label: '仕事・管理職', match: /管理職|仕事|スタッフ/ },
     { id: 'pmi', label: 'PMI・経営', match: /PMI|経営|事業会社|BtoB|承継|クリニック/ },
     { id: 'ai', label: 'AI', match: /AI|人工知能|Claude|GPT/ },
-    { id: 'rehab', label: 'リハビリテーション', match: /リハ|理学療法|PT|臨床/ },
+    { id: 'rehab', label: 'リハビリテーション', match: /リハ|理学療法|(?<![A-Za-z])PT(?![A-Za-z])|臨床/ },
     { id: 'product', label: 'プロダクト', match: /アプリ|リリース|開発|プロダクト|ツール/ },
+    { id: 'fiction', label: '連載(創作)', match: /名前のない日/ }, // 創作は実話・記事と混ぜない(2026-12-17 経営者の判断で区分を明記)
   ];
   const tagRow = document.getElementById('tagRow');
   const grid = document.getElementById('jGrid');
@@ -163,7 +165,8 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   function tagsOf(it) {
     const text = (it.title || '') + ' ' + (it.excerpt || '');
-    return TAGS.filter(t => t.match && t.match.test(text)).map(t => t.id);
+    const hit = TAGS.filter(t => t.match && t.match.test(text)).map(t => t.id);
+    return hit.includes('fiction') ? ['fiction'] : hit;
   }
   const tagHtml = it => '<div class="j-tags">' + it._tags.map(id => '<span>' + TAGS.find(t => t.id === id).label + '</span>').join('') + '</div>';
   // 最新の1本を大きく、残りは行。該当なしは一文と別の行き先(§4 Empty)
@@ -175,15 +178,15 @@ window.addEventListener('DOMContentLoaded', async () => {
     state.hidden = true;
     const first = list[0];
     lead.innerHTML = '<a class="j-lead" href="' + esc(first.url) + '" target="_blank" rel="noopener">' +
-      (first.thumbnail ? '<img class="j-thumb" src="' + esc(first.thumbnail) + '" alt="" width="1200" height="630" onerror="this.remove()">' : '<span></span>') +
-      '<span class="j-lead-body"><span class="j-meta"><span>' + esc(first.date || '') + ' · 最新</span><span>note ↗</span></span>' +
+      (first.thumbnail ? '<img class="j-thumb" src="' + esc(first.thumbnail) + '" alt="" width="1200" height="630" onerror="this.replaceWith(document.createElement(&quot;span&quot;))">' : '<span></span>') +
+      '<span class="j-lead-body"><span class="j-meta"><span>' + esc(first.date || '') + (active === 'all' ? ' · 最新' : '') + '</span><span>note ↗</span></span>' +
       '<span class="j-t">' + esc(first.title) + '</span><span class="j-ex">' + esc(first.excerpt || '') + '</span>' + tagHtml(first) + '</span></a>';
     list.slice(1).forEach(it => {
       const a = document.createElement('a');
       a.className = 'j-row';
       a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
       a.innerHTML =
-        (it.thumbnail ? '<img class="j-thumb" src="' + esc(it.thumbnail) + '" alt="" loading="lazy" width="1200" height="630" onerror="this.remove()">' : '<span></span>') +
+        (it.thumbnail ? '<img class="j-thumb" src="' + esc(it.thumbnail) + '" alt="" loading="lazy" width="1200" height="630" onerror="this.replaceWith(document.createElement(&quot;span&quot;))">' : '<span></span>') +
         '<span class="j-date">' + esc(it.date || '') + '</span>' +
         '<span><span class="j-t">' + esc(it.title) + '</span><span class="j-ex">' + esc(it.excerpt || '') + '</span>' + tagHtml(it) + '</span>' +
         '<span class="j-go">note ↗</span>';
@@ -191,8 +194,8 @@ window.addEventListener('DOMContentLoaded', async () => {
     });
     if (window.BRIDGE) window.BRIDGE.applyBudoux();
   }
-  // タグUI
-  TAGS.forEach(t => {
+  // タグUI(記事のあるタグだけ出す。押して空になるタグを置かない)
+  const drawTags = () => TAGS.filter(t => t.id === 'all' || items.some(it => it._tags.includes(t.id))).forEach(t => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'tag';
@@ -211,6 +214,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
     items = (data.items || []).map(it => ({ ...it, _tags: tagsOf(it) }));
+    if (items.length) drawTags();
     render();
   } catch (e) {
     state.hidden = false;
