@@ -239,27 +239,6 @@
       <div class="card result-hero">
         <h2 class="result-type">${esc(type.typeName)}</h2>
         <p class="result-catch">${esc(type.catch)}</p>
-        <p class="result-desc">${esc(type.description)}</p>
-      </div>
-
-      <div class="card result-sec">
-        <h3>強み</h3>
-        <ul>${list(type.strengths)}</ul>
-      </div>
-
-      <div class="card result-sec">
-        <h3>注意点</h3>
-        <ul>${list(type.cautions)}</ul>
-      </div>
-
-      <div class="card result-sec">
-        <h3>最初に見るべきKPI</h3>
-        <div class="kpi-tags">${type.kpis.map((k) => `<span class="kpi-tag">${esc(k)}</span>`).join('')}</div>
-      </div>
-
-      <div class="card result-sec">
-        <h3>初月にやるべきアクション</h3>
-        <ol class="action-list">${list(type.actions)}</ol>
       </div>
 
       <div class="card result-sec checklist">
@@ -273,18 +252,22 @@
         <p class="check-link"><a href="../medops/categories/integration/index.html">統合・承継・閉院の段取りとチェックリスト(医療管理実務ライブラリ)</a></p>
       </div>
 
-      <div class="card result-sec">
-        <h3>相性の良い役割</h3>
+      <div class="card result-sec review">
+        <h3>「${esc(type.name)}」の講評</h3>
+        <p class="sec-text">${esc(type.description)}</p>
+        <div class="review-two">
+          <div><h4>強み</h4><ul>${list(type.strengths)}</ul></div>
+          <div><h4>注意点</h4><ul>${list(type.cautions)}</ul></div>
+        </div>
+        <h4>最初に見るべきKPI</h4>
+        <div class="kpi-tags">${type.kpis.map((k) => `<span class="kpi-tag">${esc(k)}</span>`).join('')}</div>
+        <h4>初月にやるべきアクション</h4>
+        <ol class="action-list">${list(type.actions)}</ol>
+        <h4>相性の良い役割</h4>
         <p class="sec-text">${esc(type.roles)}</p>
-      </div>
-
-      <div class="card result-sec">
-        <h3>伸ばすと良いスキル</h3>
+        <h4>伸ばすと良いスキル</h4>
         <p class="sec-text">${esc(type.skills)}</p>
-      </div>
-
-      <div class="card result-sec">
-        <h3>回答の傾向</h3>
+        <h4>回答の傾向</h4>
         ${spread ? `<p class="sec-text">いちばん多い型でも${PMI_BALANCER_THRESHOLD}回までで、1つの型に偏りませんでした。そのため「PMIバランサー型」としています。</p>` : ''}
         <div class="score-chart">${bars}</div>
       </div>
