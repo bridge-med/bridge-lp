@@ -57,6 +57,8 @@ export const CODE = [
     from: 'ZenMaruGothic_400Regular:t.ZenMaruGothic_400Regular,', to: '' },
   { why: '書体が全部届くまで画面を出さない作りだった。Firefox では何も出ない時間があり、12 秒で届かないと出ないままになる',
     from: '[e]),e?(0,E.jsx)(f.ErrorBoundary,', to: '[e]),!0?(0,E.jsx)(f.ErrorBoundary,' },
+  { why: 'Firefox だけ、絵の記号が出るのが遅れ、12 秒で届かないと出ないままになる。宣言した書体の名前を引用符つきで返すので、「まだ読めていない」と受け取っていた。ほかのブラウザと同じに数える',
+    from: 'n.style.fontFamily!==e||', to: "n.style.fontFamily.replace(/[\"']/g,'')!==e||" },
 ];
 
 // 見た目。字の色は、使う地の上で 4.5:1 以上にする(docs/design-system.md §5)。もとの色は mobile/lib/theme.ts にあり、下の FROM_SOURCE で入る

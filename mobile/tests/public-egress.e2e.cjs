@@ -670,14 +670,17 @@ const START = {
   for (const n of [0, 1, 2]) test(`見た目: どの画面の字も、どの色を選んでも、読める濃さがある(${n + 1}/3)`, seeded, async (p) => {
     for (const [name, show] of Object.entries(VIEWS).filter((_, i) => i % 3 === n)) { await show(p); await p.waitForTimeout(400); await readable(p, name); }
   });
-  /* 書体は 6 本で 21MB ある。Firefox は宣言した書体の名前を引用符つきで返し、本体はそれを「まだ読み終えていない」と受け取る。どのブラウザでも同じ返し方にして見る */
-  test('見た目: 書体が届かなくても、画面が出て、書いて保存できる', { seed: {} }, async (p) => {
+  /* 書体は 6 本で 21MB ある。Firefox は宣言した書体の名前を引用符つきで返し、本体はそれを「まだ読み終えていない」と受け取っていた。どのブラウザでも同じ返し方にして見る。
+     受け取り方を誤ると、絵の記号も 12 秒の待ちに入り、届かなければ出ないまま例外になる。だから、待っている間に記号の字が置かれていることも見る */
+  test('見た目: 書体が届かなくても、画面が出て、絵の記号も置かれ、書いて保存できる', { seed: {} }, async (p) => {
     await p.route(/\.ttf/, () => {}); // 返事をしない
     await p.addInitScript(() => {
       const { get } = Object.getOwnPropertyDescriptor(CSSFontFaceRule.prototype, 'style');
       Object.defineProperty(CSSFontFaceRule.prototype, 'style', { get() { return new Proxy(get.call(this), { get: (s, k) => (k === 'fontFamily' ? `"${s[k].replace(/"/g, '')}"` : typeof s[k] === 'function' ? s[k].bind(s) : s[k]) }); } });
     });
     await p.go('', 'commit').catch(() => assert.fail('書体を待ったまま、画面が出ない'));
+    const marks = await p.evaluate(() => [...document.querySelectorAll('#root *')].filter((el) => !el.childElementCount && el.textContent.length === 1 && /feather/.test(getComputedStyle(el).fontFamily) && el.checkVisibility()).length);
+    assert.ok(marks >= 5, `ホームに置かれた絵の記号が ${marks} 個しかない`);
     await p.getByText('さっとメモ', { exact: true }).click(); await p.locator('textarea').last().fill('架空の文'); await save(p, 'メモ'); await holds(p, 'quick_memos', '架空の文');
   });
   test('見た目: リマインドのスイッチが、説明の文に触れない', { seed: {} }, async (p) => {
