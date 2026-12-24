@@ -592,7 +592,7 @@ ${relatedSection(root, ['first-7days', 'first-oneonone-questions', 'boss-report-
 ${packOnSale ? '' : `<dialog class="mo-dialog" id="buyDialog" aria-labelledby="buyDialogTitle">
   <div class="dh"><span id="buyDialogTitle">オンライン決済は準備中です</span><button data-close aria-label="閉じる">✕</button></div>
   <div class="db">
-    <p>このパックの構成は確定していますが、オンライン決済と実ファイルの提供体制をまだ用意できていません。</p>
+    <p>まだ販売していません。20点の構成は決まっていて、決済とファイルの受け渡しを準備しています。</p>
     <p>先行して利用したい場合は、お問い合わせからその旨を送ってください。提供時期と支払い方法を個別に案内します。販売開始の告知は${esc(SITE.parent.name)}のnote・Xで行います。</p>
   </div>
   <div class="df">
