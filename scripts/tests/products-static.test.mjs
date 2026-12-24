@@ -61,7 +61,7 @@ test('条件: どの道具にも、費用・登録・保存の3つが書いて�
 
 test('条件: 行に何も書いていない道具は、無料・登録不要・端末の中だけに保存、の3つがそろう', () => {
   const note = read('products/index.html').match(/<p class="plain-note" id="plainNote">(.*?)<\/p>/)[1].replace(/<[^>]*>/g, '');
-  assert.equal(note, '条件を書いていない道具は、無料・登録不要で、記録は端末の中だけに残ります。');
+  assert.equal(note, 'とくに書いていないかぎり、無料・登録不要で、記録は端末の中だけに残ります。');
   const none = data.PRODUCTS.filter((p) => !condOf(p, data).length);
   assert.ok(none.length >= 10, `条件を書いていない道具 ${none.length}点`);
   for (const p of none) for (const f of ['無料', '登録不要', '端末内保存']) assert.ok(p.facts.includes(f), `${p.id} に「${f}」がない`);
