@@ -127,6 +127,7 @@ async function writeLog(page, title) {
   for (const v of ['dashboard', 'worklog', 'projects', 'ideas', 'content', 'revenue', 'settings']) {
     await p.goto(URL_ + '#' + v);
     await p.waitForSelector(`#view-${v}.active`);
+    await p.evaluate((id) => Promise.all(document.querySelector(`#view-${id}`).getAnimations().map((x) => x.finished)), v); // 出てくる動きの途中では、44px が 43.99988px と返る
     const small = await p.evaluate((id) => [...document.querySelectorAll(`#view-${id} :is(button,a,select,input:not([type=checkbox]),summary,label[for^=tk-])`)]
       .filter((e) => e.getClientRects().length && Math.round(e.getBoundingClientRect().height * 10) < 440).map((e) => (e.id || e.textContent).trim().slice(0, 20)), v);
     assert.deepEqual(small, [], `${v}: 44pxに足りない`);
