@@ -78,7 +78,7 @@ const server = http.createServer((req, res) => {
     await page.locator('textarea').nth(1).fill('架空の説明資料を作り、手順の抜けを整理して共有した');
     await page.getByText('保存する', { exact: true }).last().click();
     await page.waitForTimeout(2500);
-    const reward = page.getByText('やったね！', { exact: true });
+    const reward = page.getByText('やったね', { exact: true });
     while (await reward.count()) {
       await reward.last().click();
       await page.waitForTimeout(700);

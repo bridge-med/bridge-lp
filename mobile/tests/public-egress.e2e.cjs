@@ -1,6 +1,7 @@
 /**
  * 公開している daily-app/ で、書いた文が黙って外へ出ないこと、失敗しても文とコインが残ること、消すと言ったものが消えること。
  * 「記録:」で始まる検査は、2つのタブ、保存の失敗、バックアップの取り込みで、記録が黙って消えないこと。
+ * 「見た目:」で始まる検査は、どの画面の字も読める濃さがあること(docs/design-system.md §5)。
  * public-build.e2e.cjs とは別の作りで、送った本文と画面に見せた文を突き合わせる。外への通信は全部ここで止める。
  * 出す版は外部の AI を止めている(send-consent.js の AI_OFF)。止めている間は何をしても通信が 0 件であることを、そのままの版で見る。
  * 同意の画面は、再開するときのために残してある。ai: true の検査だけ、配るときに AI_OFF を false へ替えて動かし続ける。
@@ -292,7 +293,7 @@ const START = {
     await p.waitForFunction(() => JSON.parse(localStorage.getItem('bridge-daily:log_insights') || '[]').length === 1);
     assert.deepEqual(p.out, []);
     assert.equal(await p.evaluate(() => typeof window.__sendWithConsent), 'function');
-    const praise = p.getByText('やったね！', { exact: true });   // はじめての記録のお祝いが重なる
+    const praise = p.getByText('やったね', { exact: true });   // はじめての記録のお祝いが重なる
     await praise.last().waitFor();
     while (await praise.count()) { await praise.last().click(); await p.waitForTimeout(600); }
     await p.getByText(/^再分析する/).last().click();
@@ -588,6 +589,79 @@ const START = {
     const seen = await p.evaluate(() => ({ logs: __r(890).workLogs.getSnapshot().length, memos: __r(890).quickMemos.getSnapshot().length, strengths: __r(891).moduleCollection('strengths').load().then(() => 0) && true, coins: __r(878).credits.getSnapshot(), hats: __r(877).cosmetics.getSnapshot().owned.filter((x) => x.startsWith('hat_')).length }));
     assert.deepEqual([seen.logs, seen.memos, seen.coins, seen.hats], [2, 2, Number(now['bridge-daily:coins']), 3], '前の版へ戻したときに読める中身');
     await work('前'); // 戻したあとも書ける
+  });
+
+  /* ---- 見た目 ---- */
+  const at = { createdAt: `${today}T00:00:00.000Z`, updatedAt: `${today}T00:00:00.000Z` };
+  const risk = (level) => ({ level, notes: ['名前を伏せる'], anonymized: ['置き換え'] });
+  /* 期限・分類・分析・候補・単語・称号など、色の付く字がひととおり出る中身 */
+  const FULL = {
+    work_logs: [log('l1', { title: '架空の会議', category: 'A' }), log('l2', { title: '架空の二件目', category: 'C' }), log('l3', { date: '2026-01-05' })],
+    log_insights: ['low', 'high', 'medium'].map((r, i) => insight({ id: `i${i}`, logId: `l${i + 1}`, strength: ['weak', 'strong', 'normal'][i], strengthNote: '成果を確認すると強くなります', skills: ['説明'], areas: ['業務改善'], risk: risk(r) })),
+    quick_memos: [{ id: 'm1', content: '架空のメモ', tags: [], convertedToLogId: null, category: 'B', ...at }],
+    tasks: [['2026-01-05', 'high', 'high'], [today, 'high', 'low'], ['2099-01-01', 'low', 'high'], [null, undefined, undefined]].map(([dueDate, importance, urgency], i) => ({ id: `t${i}`, title: `架空のタスク${i}`, status: i === 3 ? 'done' : 'todo', dueDate, importance, urgency, repeat: 'weekly', category: 'D', memo: 'メモ', relatedLogId: null, doneAt: i === 3 ? at.createdAt : null, ...at })),
+    reflections: [{ id: 'r1', periodType: 'week', startDate: today, endDate: today, content: { did: 'やった', impressive: '印象', issues: '課題', improved: '改善', next: '次', strengths: '強み', achievements: '実績' }, aiGenerated: false, ...at }],
+    career_outputs: [{ id: 'c1', outputType: 'resume', sourceLogIds: ['l1'], content: '架空の下書き', aiGenerated: false, ...at }],
+    lang_cards: [{ id: 'g1', lang: 'en', sourceText: '架空の文', translation: 'A fictional sentence', vocab: [{ term: '会議', translation: 'meeting', reading: 'ミーティング' }], sourceLogId: 'l1', ...at }],
+    asset_candidates: ['x', 'note', 'template', 'product', 'career_story'].map((kind, i) => ({ id: `a${i}`, kind, status: ['candidate', 'developing', 'ready'][i % 3], title: `架空の候補${i}`, summary: '要点', detail: '本文', areas: ['業務改善'], sourceLogIds: ['l1'], risk: risk('medium'), ...at })),
+    mod_strengths: [{ id: 's1', title: '架空の強み', evidence: '根拠', tags: ['調整'], ...at }],
+    progress: { xp: 320, logsCount: 12, streak: 4, bestStreak: 9, lastDate: today, badges: ['first_log', 'streak_3'] },
+    wordbank: { words: Object.fromEntries(['会議', '資料'].map((term, i) => [term, { term, en: `word${i}`, ko: '단어', count: 2, box: i, due: today, addedAt: today }])) },
+  };
+  const paint = (accent) => ({ seed: Object.fromEntries(Object.entries({ ...FULL, prefs: { onboardingDone: true, userName: '架空', profession: '架空の職種', role: '架空の立場', purpose: '架空の目的', accent } }).map(([k, v]) => [k, JSON.stringify(v)])), coins: 120 });
+  /* 画面に見えている字と、入力欄の見本のうち、地との差が足りないもの。4.5:1。24px 以上か、太字で 18.66px 以上は 3:1。押せないボタンと、線の絵の字は除く(WCAG 1.4.3) */
+  const faint = () => {
+    const parse = (c) => { const [r, g, b, a = 1] = /\(([^)]+)\)/.exec(c)[1].split(/[ ,/]+/).map(Number); return [r, g, b, a]; };
+    const over = (f, b) => [0, 1, 2].map((i) => f[i] * f[3] + b[i] * (1 - f[3]));
+    const light = (c) => c.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0.05);
+    const out = [];
+    const look = (el, text, color) => {
+      const chain = []; for (let e = el; e; e = e.parentElement) chain.unshift(getComputedStyle(e));
+      const at = (i, back) => { // i 番目の要素から内側を重ねた、字の色と地の色
+        const inner = over(parse(chain[i].backgroundColor), back);
+        const [fg, bg] = i === chain.length - 1 ? [over(parse(color), inner), inner] : at(i + 1, inner);
+        const o = Number(chain[i].opacity); return [fg, bg].map((c) => c.map((v, k) => back[k] * (1 - o) + v * o));
+      };
+      const [fg, bg] = at(0, [255, 255, 255]).map(light); const s = chain.at(-1); const size = parseFloat(s.fontSize);
+      const large = size >= 24 || (size >= 18.66 && (Number(s.fontWeight) >= 700 || /_[789]00/.test(s.fontFamily)));
+      const ratio = Math.max(fg, bg) / Math.min(fg, bg);
+      if (ratio < (large ? 3 : 4.5)) out.push(`${ratio.toFixed(2)} ${size}px「${text.slice(0, 20)}」`);
+    };
+    let seen = 0;
+    for (const el of document.querySelectorAll('body *')) {
+      const box = el.getBoundingClientRect(); const s = getComputedStyle(el);
+      if (['SCRIPT', 'STYLE'].includes(el.tagName) || !box.width || !box.height || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('[aria-disabled="true"]') || s.fontFamily === 'feather') continue;
+      const field = /^(INPUT|TEXTAREA)$/.test(el.tagName);
+      const text = field ? el.value || el.placeholder : [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join('').trim();
+      if (!text || text === '✦') continue; // ✦ は飾り
+      seen += 1; look(el, text, field && !el.value ? getComputedStyle(el, '::placeholder').color : s.color);
+    }
+    return { seen, out: [...new Set(out)] };
+  };
+  const readable = async (p, where) => { const { seen, out } = await p.evaluate(faint); assert.ok(seen > 3, `${where}: 字が ${seen} 個しか見えない`); assert.deepEqual(out, [], where); };
+  const SHEETS = {
+    'さっとメモ': (p) => WRITE.メモ.open(p), 'タスクの追加': (p) => WRITE.タスク.open(p), '強みの追加': (p) => WRITE.強み.open(p),
+    'タスクの表': async (p) => { await p.go('tasks'); await p.getByText('マトリクス', { exact: true }).click(); },
+    'ログの詳細': async (p) => { await p.go('timeline'); await p.getByText('架空の二件目').first().click(); await p.getByText('資産化分析').waitFor(); },
+    '候補の詳細': async (p) => { await p.go('assets'); await p.getByText('架空の候補0').first().click(); await p.getByText('X投稿', { exact: true }).last().waitFor(); },
+    '取り込み': async (p) => { await p.go('settings'); await p.getByText('バックアップを取り込む', { exact: true }).first().click(); },
+    '取り込みの確認': (p) => bring(p, JSON.stringify(FILE)),
+    'お祝い': async (p) => { await p.go(''); await p.evaluate(() => __r(882).progress.recordActivity('log')); await p.getByText('やったね', { exact: true }).waitFor(); },
+    'はじめの画面': async (p) => { await p.go(''); await p.evaluate(() => localStorage.setItem('bridge-daily:prefs', '{}')); await p.goto(`${origin}/daily-app/`); await p.waitForTimeout(1500); },
+  };
+  test('見た目: どの画面の字も、読める濃さがある', paint('ai'), async (p) => {
+    for (const r of ['', 'timeline', 'tasks', 'hub', 'settings', 'reflection', 'weekly', 'career', 'workstyle', 'lang', 'words', 'vocab', 'vocab-ko', 'portfolio', 'assets', 'coins', 'closet', 'log-edit', 'log-edit?id=l1']) { await p.go(r); await readable(p, r || 'ホーム'); }
+    for (const [name, show] of Object.entries(SHEETS)) { await show(p); await p.waitForTimeout(500); await readable(p, name); }
+  });
+  for (const [accent, name] of Object.entries({ shu: '珊瑚', koke: '若葉', kon: '空', budo: '葡萄' })) test(`見た目: 色を「${name}」に変えても、読める濃さがある`, paint(accent), async (p) => {
+    for (const r of ['', 'timeline', 'tasks', 'hub', 'settings', 'words', 'closet', 'weekly']) { await p.go(r); await readable(p, r || 'ホーム'); }
+  });
+  test('見た目: リマインドのスイッチが、説明の文に触れない', { seed: {} }, async (p) => {
+    for (const width of [390, 320]) {
+      await p.setViewportSize({ width, height: 900 }); await p.go('settings');
+      const text = await p.getByText(/^プレビュー（web）では通知は/).boundingBox(); const knob = await p.locator('input[type="checkbox"][role="switch"]').first().locator('..').boundingBox();
+      assert.ok(knob.x - (text.x + text.width) >= 12, `${width}px: すき間 ${knob.x - (text.x + text.width)}`);
+    }
   });
 
   let bad = 0; const total = jobs.length;

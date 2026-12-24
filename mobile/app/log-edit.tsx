@@ -23,7 +23,8 @@ const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** 記録を読み終えてから開く。先に開くと欄が空のまま始まり、保存したときに前の内容を消してしまう */
 export default function LogEditScreen() {
-  const ready = useSyncExternalStore(workLogs.subscribe, () => workLogs.isLoaded());
+  // 3つめは、Web 版を書き出すときの値。ないと書き出しがこの画面で失敗し、開いた端末で例外になる
+  const ready = useSyncExternalStore(workLogs.subscribe, () => workLogs.isLoaded(), () => false);
   return ready ? <LogEdit /> : null;
 }
 
@@ -122,7 +123,7 @@ function LogEdit() {
           value={title}
           onChangeText={setTitle}
           placeholder="今日の仕事を、ひとことで"
-          placeholderTextColor={colors.line2}
+          placeholderTextColor={colors.hint}
           multiline
         />
         <View style={styles.rule} />
@@ -177,7 +178,7 @@ function Note({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder ?? '—'}
-        placeholderTextColor={colors.line2}
+        placeholderTextColor={colors.muted}
         multiline={!single}
       />
     </View>

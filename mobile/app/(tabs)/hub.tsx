@@ -67,8 +67,8 @@ export default function GrowthScreen() {
   const earned = new Set(prog.badges);
   const buddy = buddyName || '相棒';
   const buddyLine = prog.streak >= 3
-    ? `${prog.streak}日連続！小さな積み上げ、ちゃんと残ってるよ`
-    : `いいペースだね！今日の記録が未来のあなたの力になるよ`;
+    ? `${prog.streak}日連続。小さな積み上げ、ちゃんと残ってるよ`
+    : `いいペースだね。今日の記録が未来のあなたの力になるよ`;
 
   function openName() { setNameDraft(buddyName); setNameOpen(true); }
   function saveName() { prefs.set({ buddyName: nameDraft.trim().slice(0, 12) }).then(() => setNameOpen(false), () => {}); }

@@ -53,10 +53,15 @@ test('前に公開した本体の名前は、いまの版を読む入口にな�
 
 test('実際と違う説明が、画面の文に戻っていない', () => {
   const text = plain(entry);
-  for (const s of ['AIはアプリ内で完結', 'データは端末内だけに保存', 'AIが発信ネタ', 'プレビューではデモ購入']) {
+  for (const s of ['AIはアプリ内で完結', 'データは端末内だけに保存', 'AIが発信ネタ', 'プレビューではデモ購入', '！']) { // 「！」は憲法 第19条
     assert.equal(text.includes(s), false, s);
     for (const p of pages) assert.equal(read(p).includes(s), false, `${p}: ${s}`);
   }
+});
+
+test('先に表示される HTML に、本体が濃くする前の色が残っていない', () => {
+  // 字のオレンジ・薄い茶と、題名の上の小さい英字。本体が動くまでの間に、薄い字が出て色が変わるのを防ぐ
+  for (const p of pages) for (const c of ['rgba(232,131,60,1.00)', 'rgba(154,138,116,1.00)', 'rgba(255,253,248,0.66)', 'Color:#DCCDB4']) assert.equal(read(p).includes(c), false, `${p}: ${c}`);
 });
 
 test('AI の関数を呼ぶ共有の合言葉が、公開するファイルに入っていない', () => {

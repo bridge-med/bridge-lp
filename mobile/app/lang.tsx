@@ -186,7 +186,7 @@ export default function LangScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  coinPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,253,248,0.2)', borderRadius: radius.pill, paddingHorizontal: 12, height: 30 },
+  coinPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(59,48,38,0.25)', borderRadius: radius.pill, paddingHorizontal: 12, height: 30 },
   coin: { width: 13, height: 13, borderRadius: 7, backgroundColor: colors.gold },
   coinText: { fontFamily: fonts.maru, fontSize: 13, color: colors.onAccent },
   langRow: { flexDirection: 'row', gap: spacing.md },
