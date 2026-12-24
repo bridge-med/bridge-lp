@@ -10,7 +10,7 @@ const engine = require('playwright')[NAME];
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
-/* 開いた直後の画面を見る。操作した先の画面は、それぞれの製品の試験が見る */
+/* 開いた直後の画面と、窓(dialog)とメニューを開いたところを見る。ほかの操作の先は、それぞれの製品の試験が見る */
 const PAGES = [
   'karte', 'iikae', 'tanaoroshi', 'nidodema', 'keiji', 'yawagaeshi', 'moyamoya', 'pmi-quest', 'gokigen-gacha', 'ittan-horyu', 'round-note',
   'turnaround12', 'futatsume', 'misebiraki', 'my-ai-partner/webapp', 'growth-76a805', 'morning', 'concept',
@@ -62,6 +62,16 @@ const small = () => {
       await page.waitForTimeout(400);
       assert.ok(await page.locator('a[href],button').count(), `${p}: 押せるものが見つからない(検査が効いていない)`);
       const list = await page.evaluate(small);
+      for (let i = await page.locator('dialog').count() - 1; i >= 0; i--) {
+        await page.evaluate((n) => document.querySelectorAll('dialog')[n].showModal(), i);
+        list.push(...(await page.evaluate(small)).map((x) => `窓の中 ${x}`));
+        await page.evaluate((n) => document.querySelectorAll('dialog')[n].close(), i);
+      }
+      const menu = page.locator('header button[aria-expanded="false"]:visible').first();
+      if (await menu.count()) {
+        await menu.click();
+        list.push(...(await page.evaluate(small)).map((x) => `メニューの中 ${x}`));
+      }
       if (list.length) bad.push(`${p}: ${[...new Set(list)].join(' / ')}`);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (over > 0) bad.push(`${p}: 横に ${over}px はみ出す`);
