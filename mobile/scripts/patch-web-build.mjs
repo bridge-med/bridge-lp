@@ -51,6 +51,10 @@ export const CODE = [
     to: 'function L(){return(0,l.useSyncExternalStore)(C.workLogs.subscribe,()=>C.workLogs.isLoaded(),()=>!1)?(0,I.jsx)(LogEdit,{}):null}function LogEdit(){const e=(0,f.useSafeAreaInsets)(),u=(0,S.useColors)(),{id:L,seed:M,memoId:W}=' },
   { why: '「戻る」: 前の画面がないとき(読み込み直したあとなど)、保存しても画面が変わらず、押し直して二重に保存していた。ホームへ行く',
     from: 'replace:w,back:()=>k(),canGoBack:R', to: "replace:w,back:()=>R()?k():w('/'),canGoBack:R" },
+  { why: '明朝の書体 3 本(25MB)を、どの画面でも使わないのに、最初に読み込ませていた。HTML のほうは dropFonts で外す',
+    from: ['400Regular', '600SemiBold', '800ExtraBold'].map((w) => `ShipporiMincho_${w}:o.ShipporiMincho_${w},`).join(''), to: '' },
+  { why: '丸ゴシックの細い 1 本(3.7MB)も、どの画面でも使っていない',
+    from: 'ZenMaruGothic_400Regular:t.ZenMaruGothic_400Regular,', to: '' },
 ];
 
 // 見た目。字の色は、使う地の上で 4.5:1 以上にする(docs/design-system.md §5)。もとの色は mobile/lib/theme.ts にあり、下の FROM_SOURCE で入る
@@ -146,6 +150,8 @@ function run(code) {
 }
 
 /** 先に表示される HTML の色を、本体の色(LOOK と theme.ts)に合わせる。相棒の絵(fill)は変えない */
+const dropFonts = (html) => html.replace(/@font-face\{font-family:"(ShipporiMincho_|ZenMaruGothic_400)[^}]*\}/g, '').replace(/<link rel="preload"[^>]*(ShipporiMincho_|ZenMaruGothic_400)[^>]*>/g, '');
+
 function recolor(html, was, now) {
   const rgba = (hex) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',')},1.00)`;
   html = html.replace(`--placeholderTextColor:${was.line2}`, `--placeholderTextColor:${now.hint}`); // 最初の1つが、ログの題名(大きい字)
@@ -283,7 +289,7 @@ globalThis.__EXPO_ROUTER_HYDRATE__ = false;
     html = swap(html, `<script src="/bridge-lp/${JS_DIR}${PUBLISHED[0]}" defer></script>`, `<script src="${gate}"></script>\n<script src="/bridge-lp/${JS_DIR}${entry}" defer></script>`, path);
     for (const [from, to] of texts) html = from.includes('{}') ? html.replace(inHtml(from), to) : html.split(from).join(to);
     if (aiOff) html = paleButtons(html);
-    html = recolor(html, was, now);
+    html = dropFonts(recolor(html, was, now));
     out.set(path, html);
   }
   // 既知の接続情報の登録は、行の指紋で縛ってある。本体の名前が変わったら、道だけ合わせる(指紋は変えない)

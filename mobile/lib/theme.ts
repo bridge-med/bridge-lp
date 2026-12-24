@@ -42,16 +42,11 @@ export const fonts = {
   // Rounded display face — friendly headings, dates, big numbers.
   maru: 'ZenMaruGothic_700Bold',
   maruMed: 'ZenMaruGothic_500Medium',
-  maruReg: 'ZenMaruGothic_400Regular',
   maruBlack: 'ZenMaruGothic_900Black',
   // Readable UI/body face.
   gothic: 'ZenKakuGothicNew_400Regular',
   gothicMed: 'ZenKakuGothicNew_500Medium',
   gothicBold: 'ZenKakuGothicNew_700Bold',
-  // Kept available for special editorial moments.
-  mincho: 'ShipporiMincho_800ExtraBold',
-  minchoSemi: 'ShipporiMincho_600SemiBold',
-  minchoReg: 'ShipporiMincho_400Regular',
 } as const;
 
 // Accent themes — a warm family. Neutrals stay warm.
