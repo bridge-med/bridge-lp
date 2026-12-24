@@ -338,7 +338,7 @@ a { color: inherit; text-decoration: none; }
 .nb { white-space: nowrap; }
 .result-primary-label, .result-note, .fold-from { text-wrap: balance; word-break: auto-phrase; }
 .sec-text, .result-desc, .screen li, .support p { text-wrap: pretty; line-break: strict; }
-.screen li, .support p { word-break: auto-phrase; }
+.sec-text, .result-desc, .screen li, .support p { word-break: auto-phrase; }
 
 
 .result-primary-label {

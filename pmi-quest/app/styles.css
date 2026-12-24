@@ -409,7 +409,7 @@ h1:focus, h2:focus { outline: none; }
 }
 .result-type, .top-sub, .result-catch, .result-note, .check-link { text-wrap: balance; word-break: auto-phrase; }
 .screen li, .sec-text { text-wrap: pretty; line-break: strict; }
-.screen li { word-break: auto-phrase; }
+.screen li, .sec-text { word-break: auto-phrase; }
 @media (prefers-reduced-motion: reduce) { .app.enter .screen { animation: none; } }
 
 .save-warn { margin: 0 0 10px; padding: 8px 10px; border: 2px solid currentColor; border-radius: 8px; font-size: 14px; font-weight: 700; }

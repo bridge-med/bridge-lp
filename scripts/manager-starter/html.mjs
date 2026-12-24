@@ -204,7 +204,8 @@ export const artCard = (a, root, attrs = '') => `<a class="art-card" href="${roo
 export const recordNotice = (noJs) => `<p class="d-notice" id="dNotice" role="status" hidden></p>
   <noscript><p class="d-notice">${noJs} JavaScript が必要です。項目はこのまま読めて、印刷できます。</p></noscript>`;
 export const recordTools = ({ what, gap = '間が空くときは、控えを書き出しておいてください。', care = '' }) => `<footer class="d-data">
-    <p>${what}はこの端末のブラウザにだけ保存し、外へは送りません。ブラウザの記録を消すと一緒に消えます。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。${gap}別の端末へも、控えで移せます。${care}共用の端末では、使い終わったら消してください。</p>
+    <p>${what}はこの端末のブラウザにだけ保存し、外へは送りません。ブラウザの記録を消すと一緒に消えます。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。${gap}別の端末へも、控えで移せます。</p>
+    <p>${care}共用の端末では、使い終わったら${what}を消してください。</p>
     <div class="d-actions d-need-js" hidden>
       <button type="button" class="btn ghost small" id="dExport">控えを書き出す</button>
       <label class="btn ghost small d-file">控えを読み込む<input type="file" id="dImport" accept=".json,application/json"></label>
