@@ -83,7 +83,7 @@
 
   function buddyBubble(text, face) {
     return '<div class="buddy"><div class="avatar">' + mascot(54, face || 'smile', true) +
-      '</div><div class="speech">' + esc(text) + '</div></div>';
+      '</div><div class="speech">' + esc(text).replace(/[^、。]+[、。]?/g, '<span>$&</span>') + '</div></div>';
   }
 
   // クリップボードにコピー（Clipboard API ＋ フォールバック）

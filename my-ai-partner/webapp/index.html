@@ -104,7 +104,10 @@
   @media (max-width:760px) {
     aside { position:fixed; z-index:9; left:0; top:0; bottom:0; transform:translateX(-100%); transition:transform .2s; }
     aside.open { transform:none; box-shadow:0 0 40px rgba(0,0,0,.2); }
-    .menu-btn { display:inline-block; }
+    .menu-btn { display:inline-grid; place-items:center; min-width:44px; min-height:44px; margin:-10px 0 -10px -12px; }
+    nav button, .topbar .actions button, .chips button, .btn { min-height:44px; }  /* 押せる高さ */
+    .topbar .actions button { margin-block:-6px; }
+    .memitem button { min-width:44px; min-height:44px; margin:-10px -14px -10px 0; }
     .msg { max-width:88%; }
   }
 </style>
@@ -129,7 +132,7 @@
   <main>
     <div class="topbar">
       <span style="display:flex;align-items:center;gap:10px">
-        <button class="menu-btn" id="menuBtn">☰</button>
+        <button class="menu-btn" id="menuBtn" aria-label="メニュー">☰</button>
         <h1 id="viewTitle">ホーム</h1>
       </span>
       <span class="actions"><button id="newChat">＋ 新しい会話</button></span>
@@ -137,7 +140,7 @@
 
     <div class="view" id="view-home">
       <div class="hello">
-        <div class="big"><div class="heart" aria-hidden="true"></div><h2>おかえりなさい！</h2></div>
+        <div class="big"><div class="heart" aria-hidden="true"></div><h2>おかえりなさい</h2></div>
         <p>今日も、あなたらしい一歩を一緒に考えよう。</p>
         <div class="chips" id="homeChips">
           <button>やりたいことが分からない…</button>

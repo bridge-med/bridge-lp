@@ -341,10 +341,10 @@
     const g = entriesByCls();
     const r = reducibleOf(g);
 
-    document.getElementById('result-stmt').textContent = r.mins
-      ? '見直せそうな手作業が、' + fmtMonthly(r.mins) + 'ぶん見つかりました。'
-      : r.count ? '見直せそうな手作業が、' + r.count + '件見つかりました。'
-        : 'チェックが付いたのは、人がやるべき仕事だけでした。';
+    const stmt = r.mins ? ['見直せそうな手作業が、', fmtMonthly(r.mins) + 'ぶん見つかりました。']
+      : r.count ? ['見直せそうな手作業が、', r.count + '件見つかりました。']
+        : ['チェックが付いたのは、', '人がやるべき仕事だけでした。'];
+    document.getElementById('result-stmt').innerHTML = stmt.map((s) => '<span class="ph">' + esc(s) + '</span>').join('');
     const unset = document.getElementById('result-unset');
     unset.hidden = !r.unset;
     unset.textContent = r.mins

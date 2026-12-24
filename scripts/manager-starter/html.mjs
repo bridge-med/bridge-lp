@@ -94,7 +94,7 @@ const footer = (root) => `
         <div class="fh">テーマ</div>
         ${CATEGORIES.map((c) => `<a href="${root}templates/index.html?cat=${c.id}">${esc(c.short)}</a>`).join('\n        ')}
       </div>
-      <div>
+      <div class="fl">
         <div class="fh">サイトについて</div>
         ${FOOTER_LINKS.about.map((l) => `<a href="${root}${l.href}">${esc(l.label)}</a>`).join('\n        ')}
         ${FOOTER_LINKS.legal.map((l) => `<a href="${root}${l.href}">${esc(l.label)}</a>`).join('\n        ')}
