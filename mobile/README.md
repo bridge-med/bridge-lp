@@ -2,7 +2,7 @@
 
 > **このフォルダから `daily-app/` を作り直さないでください(2026-12-23 確認)**。公開中の Web 版は v1.1.0 で、元のソースはコミット `f8d4c4b5` の `mobile/` です(master には入っていません)。ここは 1.0.0 の古いソースで、作り直すと、週間レビュー・資産ライブラリ・ポートフォリオ・資産化分析の画面と、保存した記録の扱いが失われます。
 >
-> 公開版は、元の書き出しに直しを重ねて作ります。直しは `scripts/patch-web-build.mjs`(本体と画面の文)と `../daily-app/send-consent.js`(外へ送る前の関門)にあり、`node mobile/scripts/patch-web-build.mjs --write` で作り直します。記録の読み書き(`lib/storage.ts`・`store.ts`・`data.ts` など)と色(`lib/theme.ts`)のうち、台本の `FROM_SOURCE` にあるものは、このフォルダのソースがそのまま公開版に入ります。直したら作り直してください。2つのタブ・保存の失敗・取り込みで記録が消えないことは、`scripts/tests/daily-app-records.test.mjs` と `tests/public-egress.e2e.cjs` の「記録:」が、字の濃さは同じファイルの「見た目:」が確かめます。
+> 公開版は、元の書き出しに直しを重ねて作ります。直しは `scripts/patch-web-build.mjs`(本体と画面の文)と `../daily-app/send-consent.js`(外へ送る前の関門)にあり、`node mobile/scripts/patch-web-build.mjs --write` で作り直します。記録の読み書き(`lib/storage.ts`・`store.ts`・`data.ts` など)と色(`lib/theme.ts`)のうち、台本の `FROM_SOURCE` にあるものは、このフォルダのソースがそのまま公開版に入ります。直したら作り直してください。2つのタブ・保存の失敗・取り込みで記録が消えないことは、`scripts/tests/daily-app-records.test.mjs` と `tests/public-egress.e2e.cjs` の「記録:」が、字の濃さと、書体を待たずに使えることは、`tests/public-look.e2e.cjs` が確かめます。
 >
 > 外部の AI は止めています(`send-consent.js` の `AI_OFF`)。共有の合言葉を公開ファイルに入れる作りでは、だれでも関数を呼べるためです。サーバーの側に、使う人の確認と回数の上限を足し、経営者が再開を決めたら、`AI_OFF` を `false` に戻して作り直します。送る前の確認の画面は残してあり、`tests/public-egress.e2e.cjs` と `tests/public-build.e2e.cjs` が確かめ続けています。
 

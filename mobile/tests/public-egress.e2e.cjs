@@ -1,7 +1,8 @@
 /**
  * 公開している daily-app/ で、書いた文が黙って外へ出ないこと、失敗しても文とコインが残ること、消すと言ったものが消えること。
  * 「記録:」で始まる検査は、2つのタブ、保存の失敗、バックアップの取り込みで、記録が黙って消えないこと。
- * 「見た目:」で始まる検査は、どの画面の字も読める濃さがあること(docs/design-system.md §5)。
+ * 「見た目:」で始まる検査は、どの画面の字も読める濃さがあること(docs/design-system.md §5)と、書体を待たずに使えること。
+ *   これだけは public-look.e2e.cjs から走らせる。1 本にまとめると、Firefox で検査機の上限(300 秒)に近づくため。
  * public-build.e2e.cjs とは別の作りで、送った本文と画面に見せた文を突き合わせる。外への通信は全部ここで止める。
  * 出す版は外部の AI を止めている(send-consent.js の AI_OFF)。止めている間は何をしても通信が 0 件であることを、そのままの版で見る。
  * 同意の画面は、再開するときのために残してある。ai: true の検査だけ、配るときに AI_OFF を false へ替えて動かし続ける。
@@ -23,7 +24,7 @@ const SITE = process.env.SITE || (() => {
   execFileSync(process.execPath, [path.join(REPO, 'scripts', 'prepare-pages.mjs'), 'https://bridge-med.jp', out], { stdio: 'ignore' });
   return out;
 })();
-const only = process.argv[2] ? new RegExp(process.argv[2]) : null;
+const only = new RegExp(process.argv[2] || '^(?!見た目:)');
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.ttf': 'font/ttf', '.ico': 'image/x-icon' };
 const JS = '/daily-app/_expo/static/js/web/';
 /* 前に公開した版のページと同じ形。どれも前の本体の名前を呼ぶ。1 は関門の読み込みが無かったころ、2 は関門が入ったあと */
@@ -73,7 +74,7 @@ const START = {
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await engine.launch(NAME === 'chromium' ? { args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--no-pings'] } : {});
   const jobs = [];
-  const test = (name, opt, fn) => { if (!only || only.test(name)) jobs.push([name, opt, fn]); };
+  const test = (name, opt, fn) => { if (only.test(name)) jobs.push([name, opt, fn]); };
 
   async function open({ seed = SEED, reply = 'good', clock = false, block, ai = false, coins = 30, mute = false } = {}) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
