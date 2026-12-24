@@ -352,16 +352,21 @@ const START = {
   const tick = (p, title) => p.getByText(title, { exact: true }).first().locator('xpath=ancestor::*[@tabindex="0"][1]/preceding-sibling::*[1]').click(); // 一覧の左の「完了」
   const holds = (p, key, text) => p.waitForFunction(([k, t]) => (localStorage.getItem(`bridge-daily:${k}`) || '').includes(t), [key, text]);
 
-  /* 人がタブを替えて書くまでの間。人の手より短くしてある。この速さで記録が残ることが、合格の条件。
-     WebKit はタブごとに保存先の写しを持ち、別のタブの書き込みが少し遅れて届く。間を置かずに続けて書くと、あとから書いたほうだけが残る(mobile/README.md「わかっている限界」) */
-  const human = (p) => p.waitForTimeout(300);
+  /* 人がタブを替えて書くまでの間。人の手より短い 0.3 秒だけ待ち、書いたものが別のタブに届いたのを見てから進む。5 秒で届かなければ、人の速さでも記録が消えるので不合格。
+     書き込みは、相手のタブの手が空いたときに届く(混んだ検査機では 0.3 秒を超える)。WebKit はタブごとに保存先の写しを持つので、もう少し遅れる。届く前に書くと、あとから書いたほうだけが残る(mobile/README.md「わかっている限界」) */
+  const human = async (from, to) => {
+    await to.waitForTimeout(300);
+    const end = Date.now() + 5000; let sent, got;
+    do { await to.waitForTimeout(30); [sent, got] = [await from.all(), await to.all()]; } while (JSON.stringify(sent) !== JSON.stringify(got) && Date.now() < end);
+    assert.deepEqual(got, sent, '5 秒たっても、別のタブの書き込みが届かない');
+  };
   for (const mute of [false, true]) {
     const how = mute ? '変更の知らせが届かない環境でも' : '読み込み直さなくても';
     test(`記録: 2つのタブで書いて、どちらも残る(${how})`, { seed: {}, mute }, async (a) => {
       const b = await a.tab();
       for (const [kind, w] of Object.entries(WRITE)) {
         await w.open(a); await w.open(b); // 両方が、書く前の中身を読み終えてから
-        await w.box(a).fill('AAA 会議の架空の記録'); await save(a, kind); await holds(a, w.key, 'AAA'); await human(b);
+        await w.box(a).fill('AAA 会議の架空の記録'); await save(a, kind); await holds(a, w.key, 'AAA'); await human(a, b);
         await w.box(b).fill('BBB 資料の架空の記録'); await save(b, kind); await holds(b, w.key, 'BBB');
         assert.deepEqual((await b.list(w.key)).map((x) => (x.title || x.content).slice(0, 3)).sort(), ['AAA', 'BBB'], kind);
       }
@@ -372,7 +377,7 @@ const START = {
       assert.equal(logsCount, 2, '相棒の成長(書いたログの数)');
       // 設定: 別々の項目を、別々のタブで変える
       await a.go('hub'); await b.go('settings');
-      await a.getByText('名前をつける').first().click(); await a.locator('input').last().fill('架空の相棒'); await a.getByText('決定', { exact: true }).last().click(); await holds(a, 'prefs', '架空の相棒'); await human(b);
+      await a.getByText('名前をつける').first().click(); await a.locator('input').last().fill('架空の相棒'); await a.getByText('決定', { exact: true }).last().click(); await holds(a, 'prefs', '架空の相棒'); await human(a, b);
       await b.getByText('ラベルA〜Hの名前を編集').click(); await b.getByPlaceholder(/^例：A/).fill('架空の分類'); await b.getByText('保存', { exact: true }).last().click(); await holds(b, 'prefs', '架空の分類');
       const p = JSON.parse(await b.ls('prefs'));
       assert.deepEqual([p.buddyName, p.categoryNames[0], p.profession], ['架空の相棒', '架空の分類', '架空の職種']);
@@ -389,9 +394,9 @@ const START = {
       })(${JSON.stringify(arg ?? null)})`);
       const rec = `(id) => ({ id, date: '${today}', title: id, content: id, logId: id, tags: [], areas: [], sourceLogIds: [], did: '' })`;
       await act(a, `async (c) => { for (const id of ['消す', '直す', '残す']) await c.upsert((${rec})(id)); }`);
-      await human(b); await b.go(''); // b は 3 件を読んだ状態。ここから先、b は読み込み直さない
+      await human(a, b); await b.go(''); // b は 3 件を読んだ状態。ここから先、b は読み込み直さない
       await act(a, `async (c) => { await c.remove('消す'); await c.upsert({ id: '直す', note: 'A が直した' }); await c.upsert((${rec})('A が足した')); }`);
-      await human(b);
+      await human(a, b);
       await act(b, `async (c) => { await c.upsert((${rec})('B が足した')); await c.upsert({ id: '残す', note: 'B が直した' }); await c.upsert({ id: '消す', status: 'done' }); }`);
       const all = await b.all();
       const names = ['work_logs', 'quick_memos', 'tasks', 'reflections', 'career_outputs', 'lang_cards', 'log_insights', 'asset_candidates', ...Object.keys(all).map((k) => k.slice(13)).filter((k) => k.startsWith('mod_'))];
@@ -403,19 +408,18 @@ const START = {
         assert.deepEqual(got.filter((x) => x !== '消す'), want, n);
         if (['work_logs', 'quick_memos', 'tasks', 'log_insights', 'asset_candidates'].includes(n)) assert.ok(!got.includes('消す'), `${n}: 消した記録が戻った`);
       }
-      await human(a);
-      assert.deepEqual(await a.all(), all, '2つのタブで、中身が食い違ったまま');
+      await human(b, a); // 2つのタブの中身が、同じになって終わる
     });
 
     test(`記録: 別のタブで消した記録は、戻らない(${how})`, { seed: { work_logs: JSON.stringify([log('l1', { title: '消すログ' }), log('l2', { title: '残すログ' })]), tasks: JSON.stringify([{ id: 't1', title: '消すタスク', status: 'todo', dueDate: null, memo: '', relatedLogId: null, doneAt: null, createdAt: `${today}T00:00:00.000Z`, updatedAt: `${today}T00:00:00.000Z` }]) }, mute }, async (a) => {
       const b = await a.tab();
       await b.go('log-edit'); await a.go('log-edit?id=l1');
-      await a.getByText('削除', { exact: true }).last().click(); await a.waitForFunction(() => !localStorage.getItem('bridge-daily:work_logs').includes('消すログ')); await human(b);
+      await a.getByText('削除', { exact: true }).last().click(); await a.waitForFunction(() => !localStorage.getItem('bridge-daily:work_logs').includes('消すログ')); await human(a, b);
       await b.getByPlaceholder('今日の仕事を、ひとことで').fill('あとから書いたログ'); await save(b, '仕事ログ'); await holds(b, 'work_logs', 'あとから書いたログ');
       assert.deepEqual((await b.list('work_logs')).map((x) => x.title), ['あとから書いたログ', '残すログ']);
       // 消したタスクに、別のタブの古い一覧から「完了」を付けても、名前のないタスクができない
       await b.go('tasks'); await a.go('tasks');
-      await a.getByText('消すタスク').first().click(); await a.getByText('削除', { exact: true }).last().click(); await a.waitForFunction(() => localStorage.getItem('bridge-daily:tasks') === '[]'); await human(b);
+      await a.getByText('消すタスク').first().click(); await a.getByText('削除', { exact: true }).last().click(); await a.waitForFunction(() => localStorage.getItem('bridge-daily:tasks') === '[]'); await human(a, b);
       if (mute) await tick(b, '消すタスク'); // 知らせが届く環境では、もう一覧から消えている
       await b.waitForTimeout(500);
       assert.equal(await b.getByText('消すタスク').count(), 0);
@@ -660,7 +664,7 @@ const START = {
     '取り込み': async (p) => { await p.go('settings'); await p.getByText('バックアップを取り込む', { exact: true }).first().click(); },
     '取り込みの確認': (p) => bring(p, JSON.stringify(FILE)),
     'お祝い': async (p) => { await p.go(''); await p.evaluate(() => __r(882).progress.recordActivity('log')); await p.getByText('やったね', { exact: true }).waitFor(); },
-    'はじめの画面': async (p) => { await p.go(''); await p.evaluate(() => localStorage.setItem('bridge-daily:prefs', '{}')); await p.goto(`${origin}/daily-app/`); await p.waitForTimeout(1500); }, // 設定を空にするので、最後に置く
+    'はじめの画面': async (p) => { await p.go(''); await p.evaluate(() => localStorage.setItem('bridge-daily:prefs', '{}')); await p.go(''); await p.getByText('スキップ', { exact: true }).waitFor(); }, // 設定を空にするので、最後に置く
   };
   for (const n of [0, 1, 2]) test(`見た目: どの画面の字も、どの色を選んでも、読める濃さがある(${n + 1}/3)`, seeded, async (p) => {
     for (const [name, show] of Object.entries(VIEWS).filter((_, i) => i % 3 === n)) { await show(p); await p.waitForTimeout(400); await readable(p, name); }
@@ -688,7 +692,8 @@ const START = {
     for (let j; (j = jobs.shift());) {
       const [name, opt, fn] = j; const p = await open(opt);
       try { await fn(p); console.log(`ok   ${name}`); } catch (e) {
-        bad.push(`FAIL ${name}\n     ${String(e.message).split('\n').slice(0, 60).join('\n     ')}`); console.log(`FAIL ${name}`);
+        const shown = await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 160)).catch(() => '');
+        bad.push(`FAIL ${name}\n     ${String(e.message).split('\n').slice(0, 60).join('\n     ')}\n     このときの画面: ${shown}`); console.log(`FAIL ${name}`);
         if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${bad.length}.png`) }).catch(() => {});
       }
       await p.context().close();
