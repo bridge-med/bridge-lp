@@ -112,8 +112,8 @@ const START = {
     const dress = (p) => {
       p.out = out;
       /* 画面の文字は先に出て、操作の受け口は後から付く。付くまで待ってから押す */
-      p.go = async (r) => {
-        await p.goto(`${origin}/daily-app/${r}`);
+      p.go = async (r, waitUntil = 'load') => {
+        await p.goto(`${origin}/daily-app/${r}`, { waitUntil });
         await p.waitForFunction(() => [...document.querySelectorAll('[tabindex="0"]')].some((e) => Object.keys(e).some((k) => k.startsWith('__reactFiber$'))), null, { timeout: 60000 });
         await p.waitForTimeout(400);
       };
@@ -493,14 +493,13 @@ const START = {
   });
   test('記録: 保存が止められている端末でも、入口で止まらず、保存できないことが分かる', { seed: {} }, async (p) => {
     await p.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } }); });
-    await p.goto(`${origin}/daily-app/`); await p.waitForTimeout(2500);
-    for (let i = 0; i < 6 && !(await p.getByText('さっとメモ', { exact: true }).isVisible().catch(() => false)); i++) {
-      if (await p.box.count()) await p.press('閉じる');
-      const next = p.getByText(/^(つぎへ|次へ|はじめる|スキップ)$/).last();
-      if (await next.count()) await next.click();
-      await p.waitForTimeout(500);
+    await p.go('');
+    // 入口を1枚ずつ進む。待つ時間では決めず、その画面と進むボタンが見えてから押す
+    for (const [title, next] of [['毎日のメモとタスクを、', '次へ'], ['続くと、相棒が育つ。', '次へ'], ['その記録が、', 'はじめる'], ['あなたと相棒のこと', 'はじめる']]) {
+      await p.getByText(title).waitFor(); await p.getByText(next, { exact: true }).last().click();
     }
-    if (await p.box.count()) await p.press('閉じる');
+    await p.box.getByText('設定を保存できませんでした').waitFor(); await p.press('閉じる');
+    await p.getByText('あなたと相棒のこと').waitFor({ state: 'detached' });
     await p.getByText('さっとメモ', { exact: true }).click(); await p.locator('textarea').last().fill('架空の文'); await save(p, 'メモ');
     await p.getByText('メモを保存できませんでした').waitFor({ timeout: 5000 });
     assert.ok((await p.box.innerText()).includes('保存が止められていることがあります'));
@@ -614,7 +613,7 @@ const START = {
     progress: { xp: 320, logsCount: 12, streak: 4, bestStreak: 9, lastDate: today, badges: ['first_log', 'streak_3'] },
     wordbank: { words: Object.fromEntries(['会議', '資料'].map((term, i) => [term, { term, en: `word${i}`, ko: '단어', count: 2, box: i, due: today, addedAt: today }])) },
   };
-  const paint = (accent) => ({ seed: Object.fromEntries(Object.entries({ ...FULL, prefs: { onboardingDone: true, userName: '架空', profession: '架空の職種', role: '架空の立場', purpose: '架空の目的', accent } }).map(([k, v]) => [k, JSON.stringify(v)])), coins: 120 });
+  const seeded = { seed: Object.fromEntries(Object.entries({ ...FULL, prefs: { onboardingDone: true, userName: '架空', profession: '架空の職種', role: '架空の立場', purpose: '架空の目的' } }).map(([k, v]) => [k, JSON.stringify(v)])), coins: 120 };
   /* 画面に見えている字と、入力欄の見本のうち、地との差が足りないもの。4.5:1。24px 以上か、太字で 18.66px 以上は 3:1。押せないボタンと、線の絵の字は除く(WCAG 1.4.3) */
   const faint = () => {
     const parse = (c) => { const hex = /^#(..)(..)(..)$/.exec(c.trim()); if (hex) return [...hex.slice(1).map((x) => parseInt(x, 16)), 1]; const [r, g, b, a = 1] = /\(([^)]+)\)/.exec(c)[1].split(/[ ,/]+/).map(Number); return [r, g, b, a]; };
@@ -636,7 +635,7 @@ const START = {
     let seen = 0;
     for (const el of document.querySelectorAll('body *')) {
       const box = el.getBoundingClientRect(); const s = getComputedStyle(el);
-      if (['SCRIPT', 'STYLE'].includes(el.tagName) || !box.width || !box.height || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('[aria-disabled="true"]') || s.fontFamily === 'feather') continue;
+      if (['SCRIPT', 'STYLE'].includes(el.tagName) || !box.width || !box.height || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('[aria-disabled="true"]') || /^\W*feather\W*$/.test(s.fontFamily)) continue;
       const field = /^(INPUT|TEXTAREA)$/.test(el.tagName);
       const text = field ? el.value || el.placeholder : [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join('').trim();
       if (!text || text === '✦') continue; // ✦ は飾り
@@ -644,8 +643,16 @@ const START = {
     }
     return { seen, out: [...new Set(out)] };
   };
-  const readable = async (p, where) => { const { seen, out } = await p.evaluate(faint); assert.ok(seen > 3, `${where}: 字が ${seen} 個しか見えない`); assert.deepEqual(out, [], where); };
-  const SHEETS = {
+  /* 設定で選べる5つの色のそれぞれで見る。開き直さず、本体の中の設定(番号 847)で切り替える */
+  const readable = async (p, where) => {
+    for (const [accent, name] of Object.entries({ ai: '杏', shu: '珊瑚', koke: '若葉', kon: '空', budo: '葡萄' })) {
+      await p.evaluate((x) => __r(847).prefs.set({ accent: x }), accent); await p.waitForTimeout(150);
+      const { seen, out } = await p.evaluate(faint);
+      assert.ok(seen > 3, `${where}: 字が ${seen} 個しか見えない`); assert.deepEqual(out, [], `${where}(色は「${name}」)`);
+    }
+  };
+  const VIEWS = {
+    ...Object.fromEntries(['', 'timeline', 'tasks', 'hub', 'settings', 'reflection', 'weekly', 'career', 'workstyle', 'lang', 'words', 'vocab', 'vocab-ko', 'portfolio', 'assets', 'coins', 'closet', 'log-edit', 'log-edit?id=l1'].map((r) => [r || 'ホーム', (p) => p.go(r)])),
     'さっとメモ': (p) => WRITE.メモ.open(p), 'タスクの追加': (p) => WRITE.タスク.open(p), '強みの追加': (p) => WRITE.強み.open(p),
     'タスクの表': async (p) => { await p.go('tasks'); await p.getByText('マトリクス', { exact: true }).click(); },
     'ログの詳細': async (p) => { await p.go('timeline'); await p.getByText('架空の二件目').first().click(); await p.getByText('資産化分析').waitFor(); },
@@ -653,14 +660,20 @@ const START = {
     '取り込み': async (p) => { await p.go('settings'); await p.getByText('バックアップを取り込む', { exact: true }).first().click(); },
     '取り込みの確認': (p) => bring(p, JSON.stringify(FILE)),
     'お祝い': async (p) => { await p.go(''); await p.evaluate(() => __r(882).progress.recordActivity('log')); await p.getByText('やったね', { exact: true }).waitFor(); },
-    'はじめの画面': async (p) => { await p.go(''); await p.evaluate(() => localStorage.setItem('bridge-daily:prefs', '{}')); await p.goto(`${origin}/daily-app/`); await p.waitForTimeout(1500); },
+    'はじめの画面': async (p) => { await p.go(''); await p.evaluate(() => localStorage.setItem('bridge-daily:prefs', '{}')); await p.goto(`${origin}/daily-app/`); await p.waitForTimeout(1500); }, // 設定を空にするので、最後に置く
   };
-  test('見た目: どの画面の字も、読める濃さがある', paint('ai'), async (p) => {
-    for (const r of ['', 'timeline', 'tasks', 'hub', 'settings', 'reflection', 'weekly', 'career', 'workstyle', 'lang', 'words', 'vocab', 'vocab-ko', 'portfolio', 'assets', 'coins', 'closet', 'log-edit', 'log-edit?id=l1']) { await p.go(r); await readable(p, r || 'ホーム'); }
-    for (const [name, show] of Object.entries(SHEETS)) { await show(p); await p.waitForTimeout(500); await readable(p, name); }
+  for (const n of [0, 1, 2]) test(`見た目: どの画面の字も、どの色を選んでも、読める濃さがある(${n + 1}/3)`, seeded, async (p) => {
+    for (const [name, show] of Object.entries(VIEWS).filter((_, i) => i % 3 === n)) { await show(p); await p.waitForTimeout(400); await readable(p, name); }
   });
-  for (const [accent, name] of Object.entries({ shu: '珊瑚', koke: '若葉', kon: '空', budo: '葡萄' })) test(`見た目: 色を「${name}」に変えても、読める濃さがある`, paint(accent), async (p) => {
-    for (const r of ['', 'timeline', 'tasks', 'hub', 'settings', 'words', 'closet', 'weekly']) { await p.go(r); await readable(p, r || 'ホーム'); }
+  /* 書体は 6 本で 21MB ある。Firefox は宣言した書体の名前を引用符つきで返し、本体はそれを「まだ読み終えていない」と受け取る。どのブラウザでも同じ返し方にして見る */
+  test('見た目: 書体が届かなくても、画面が出て、書いて保存できる', { seed: {} }, async (p) => {
+    await p.route(/\.ttf/, () => {}); // 返事をしない
+    await p.addInitScript(() => {
+      const { get } = Object.getOwnPropertyDescriptor(CSSFontFaceRule.prototype, 'style');
+      Object.defineProperty(CSSFontFaceRule.prototype, 'style', { get() { return new Proxy(get.call(this), { get: (s, k) => (k === 'fontFamily' ? `"${s[k].replace(/"/g, '')}"` : typeof s[k] === 'function' ? s[k].bind(s) : s[k]) }); } });
+    });
+    await p.go('', 'commit').catch(() => assert.fail('書体を待ったまま、画面が出ない'));
+    await p.getByText('さっとメモ', { exact: true }).click(); await p.locator('textarea').last().fill('架空の文'); await save(p, 'メモ'); await holds(p, 'quick_memos', '架空の文');
   });
   test('見た目: リマインドのスイッチが、説明の文に触れない', { seed: {} }, async (p) => {
     for (const width of [390, 320]) {
@@ -670,17 +683,21 @@ const START = {
     }
   });
 
-  let bad = 0; const total = jobs.length;
+  const bad = []; const total = jobs.length;
   await Promise.all(Array.from({ length: Number(process.env.JOBS || 4) }, async () => {
     for (let j; (j = jobs.shift());) {
       const [name, opt, fn] = j; const p = await open(opt);
-      try { await fn(p); console.log(`ok   ${name}`); } catch (e) { bad += 1; if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${bad}.png`) }).catch(() => {}); console.log(`FAIL ${name}\n     ${String(e.message).split('\n').slice(0, 60).join('\n     ')}`); }
+      try { await fn(p); console.log(`ok   ${name}`); } catch (e) {
+        bad.push(`FAIL ${name}\n     ${String(e.message).split('\n').slice(0, 60).join('\n     ')}`); console.log(`FAIL ${name}`);
+        if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${bad.length}.png`) }).catch(() => {});
+      }
       await p.context().close();
     }
   }));
   await browser.close(); server.close();
   if (!process.env.SITE) fs.rmSync(path.dirname(SITE), { recursive: true, force: true });
   fs.rmSync(path.dirname(FIRST), { recursive: true, force: true });
-  console.log(`${total} 件のうち失敗 ${bad} 件(${NAME})`);
-  process.exitCode = bad ? 1 : 0;
+  // 中身は最後にまとめて出す。CI の記録は、終わりの 3,000 字だけが残る
+  console.log([`${total} 件のうち失敗 ${bad.length} 件(${NAME})`, ...bad].join('\n'));
+  process.exitCode = bad.length ? 1 : 0;
 })();

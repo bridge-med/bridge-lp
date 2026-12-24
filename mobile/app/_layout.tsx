@@ -6,7 +6,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { Onboarding } from '../components/Onboarding';
@@ -62,7 +62,7 @@ function Navigator() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontsFailed] = useFonts({
     ZenKakuGothicNew_400Regular,
     ZenKakuGothicNew_500Medium,
     ZenKakuGothicNew_700Bold,
@@ -73,6 +73,9 @@ export default function RootLayout() {
     // subpath deploy (e.g. GitHub Pages /bridge-lp/daily-app/) on web too.
     ...Feather.font,
   });
+  // Web では書体を待たずに画面を出し、届いたら替わる。待つと、Firefox は書体が全部届くまで何も出ず、
+  // 12 秒で届かなければ出ないままになる(宣言した書体の名前を引用符つきで返すので、読み終えたと分からない)
+  const ready = fontsLoaded || !!fontsFailed || Platform.OS === 'web';
 
   useEffect(() => {
     void loadAll()
@@ -92,10 +95,10 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (fontsLoaded) void SplashScreen.hideAsync();
-  }, [fontsLoaded]);
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
 
-  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
 
   return (
     <ErrorBoundary>
