@@ -176,6 +176,10 @@ img,svg{display:block;max-width:100%}
 .lp-sec .lp-use{font-size:13px;line-height:1.9;color:var(--ink-3)}
 .lp-lead,.lp-use,.lp-shot figcaption,.lp-sec p,.lp-sec li,.lp-sec dd,.lp-sec th,.lp-sec td,.lp-more summary{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere;text-wrap:pretty} /* anywhere: 句の途中で折らない指定でも、狭い幅で段や表を押し広げない */
 .lp-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(var(--side,420px),48%));gap:clamp(28px,5vw,72px);align-items:start}
+/* 説明 → 写し → 続き(表・一覧)。スマホで、説明と写しの間に続きを挟まない。PC では、写しを右に置く */
+.lp-pair.with-rest{grid-template-rows:auto 1fr;row-gap:0}
+.lp-pair.with-rest>.lp-shot{grid-area:1/2/3/3}
+.lp-pair.with-rest>.lp-rest{grid-area:2/1}
 .lp-more{border-bottom:1px solid var(--line)}
 .lp-more:first-of-type{border-top:1px solid var(--line)}
 .lp-more summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:10px 0;font:700 15px/1.7 var(--sans-jp);color:var(--ink);cursor:pointer;list-style:none}
@@ -194,6 +198,8 @@ img,svg{display:block;max-width:100%}
   .lp-body .lp-use{margin-top:0}
   .lp-sec{padding:60px var(--pad-x)}
   .lp-pair{grid-template-columns:minmax(0,1fr)}
+  .lp-pair.with-rest{grid-template-rows:none;row-gap:20px}
+  .lp-pair.with-rest>.lp-shot,.lp-pair.with-rest>.lp-rest{grid-area:auto}
 }
 @media print{.lp-more::details-content{content-visibility:visible;block-size:auto}} /* 紙では、閉じた注記も出す */
 

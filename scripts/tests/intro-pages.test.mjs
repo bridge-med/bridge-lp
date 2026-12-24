@@ -51,9 +51,30 @@ test('4つの紹介は、章の見出しと並びを互いに写さない', () =
   for (const h of heads) assert.ok(h.length <= 5, h.join(' / '));
 });
 
-test('「それで十分」の一文は、4ページのうち1ページだけ(第29条: 同じ一文を別のページへ写さない)', () => {
+test('何もしなくてもよい、の一文が各ページに1つあり、同じ文・同じ言い方を写していない(第29条)', () => {
   assert.deepEqual(PAGES.filter((p) => text(html[p]).includes('それで十分')), ['interview-kit']);
+  const notes = PAGES.map((p) => { const n = [...main(p).concat(html[p].split('</main>')[1]).matchAll(/<p class="walk-note"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]).trim()); assert.equal(n.length, 1, `${p}: ${n.length}個`); return n[0]; });
+  assert.equal(new Set(notes).size, PAGES.length, notes.join(' / '));
 });
+
+/* 憲法 第22条 v1.14(写しの枚数の但し書き)の条件 */
+test('2段の章: 説明と写しの間に、表・一覧・別の見出しを挟まない(スマホで、写しが説明のすぐ下に来る)', () => {
+  let n = 0;
+  for (const p of PAGES) for (const m of main(p).matchAll(/<div class="[^"]*\blp-pair\b[^"]*"[^>]*>([\s\S]*?)<figure/g)) {
+    n += 1;
+    assert.doesNotMatch(m[1], /<(table|ul|ol|h3)\b/, `${p}: ${text(m[1]).trim().slice(0, 20)}`);
+  }
+  assert.ok(n >= 6, `${n}章`);
+});
+for (const p of PAGES) {
+  test(`${p}: 写しに、撮った日と、架空・見本の断りがある(冒頭の1文でまとめるか、1枚ずつ)`, () => {
+    const caps = [...main(p).matchAll(/<figure\b[\s\S]*?<\/figure>/g)].map(([f]) => text(f.match(/<figcaption>([\s\S]*?)<\/figcaption>/)?.[1] ?? ''));
+    assert.ok(caps.length >= 2);
+    const says = (t) => /20\d\d-\d\d-\d\d/.test(t) && /架空|見本/.test(t);
+    assert.ok(says(caps[0]), caps[0]);
+    if (!/このページの画面は/.test(caps[0])) for (const c of caps) assert.ok(says(c), c || '(写しの説明がない)');
+  });
+}
 test('HIM Quiz の1問: 選択肢の値と、説明にある割り算が合い、正解は1つ', () => {
   const opts = [...main('him-quiz').matchAll(/<button type="button" data-note="([^"]*)"( data-ok)?>([\d.]+)％<\/button>/g)];
   assert.equal(opts.length, 5);
