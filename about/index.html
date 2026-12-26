@@ -39,11 +39,8 @@
   .tl-step::before{left:-28px;top:8px}
   .tl-p,.tl-made{max-width:none}
 }
-.founder-wrap{max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:clamp(28px,5vw,56px);align-items:start}
-.founder-photo{aspect-ratio:4/5;border-radius:16px;background:var(--dark-sec) url('../images/founder.jpg') center/cover;box-shadow:var(--shadow)}
 .founder-roles{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
 .founder-roles span{font:600 10.5px/1 var(--sans);padding:7px 13px;border:1px solid var(--line);border-radius:100px;color:var(--ink-2)}
-@media(max-width:760px){.founder-wrap{grid-template-columns:1fr}.founder-photo{max-width:220px}}
 .info-rows{max-width:660px;border-top:1px solid var(--line);margin-top:clamp(36px,5vh,52px)}
 .info-row{display:grid;grid-template-columns:140px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px}
 .info-row .k{font:600 10px/2.2 var(--en);letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-3)}
@@ -72,17 +69,12 @@
 <section class="sec" id="founder">
   <div class="sec-inner">
     <div class="eyebrow" data-reveal>Founder — 運営している人</div>
-    <div class="founder-wrap" style="margin-top:clamp(36px,5vh,52px)">
-      <div class="founder-photo" data-reveal role="img" aria-label="橋本渉のポートレート"></div>
-      <div>
-        <h2 class="sec-h" style="margin-top:0" data-reveal>橋本 渉<span style="display:block;font:500 11px/1 var(--en);letter-spacing:0.18em;color:var(--ink-3);margin-top:12px">WATARU HASHIMOTO</span></h2>
-        <p class="body-p" data-reveal data-reveal-delay="1">
-          理学療法士。現場で患者を診て、大学院で論文を書き、いまは事業会社で医療経営の数字に責任を持ちながら、BRIDGEで道具を作っています。ただし、このプロジェクトの主語は私でなくて構いません。この考え方が社会に届くなら、誰が届けてもいいと思っています。
-        </p>
-        <div class="founder-roles" data-reveal data-reveal-delay="2">
-          <span>理学療法士</span><span>医科学修士</span><span>医療経営支援・PMI</span><span>診療情報管理士(学習中)</span><span>Solo Builder</span>
-        </div>
-      </div>
+    <h2 class="sec-h" data-reveal>橋本 渉<span style="display:block;font:500 11px/1 var(--en);letter-spacing:0.18em;color:var(--ink-3);margin-top:12px">WATARU HASHIMOTO</span></h2>
+    <p class="body-p" data-reveal data-reveal-delay="1">
+      理学療法士。現場で患者を診て、大学院で論文を書き、いまは事業会社で医療経営の数字に責任を持ちながら、BRIDGEで道具を作っています。ただし、このプロジェクトの主語は私でなくて構いません。この考え方が社会に届くなら、誰が届けてもいいと思っています。
+    </p>
+    <div class="founder-roles" data-reveal data-reveal-delay="2">
+      <span>理学療法士</span><span>医科学修士</span><span>医療経営支援・PMI</span><span>診療情報管理士(学習中)</span><span>Solo Builder</span>
     </div>
   </div>
 </section>
