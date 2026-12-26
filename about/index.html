@@ -20,13 +20,11 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Cpath d='M8 40 C 22 18, 36 22, 50 42' stroke='%2316233E' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 47 C 34 36, 44 22, 58 17' stroke='%23A98F63' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 .name-fig{max-width:720px;margin:clamp(44px,6vh,64px) auto 0;text-align:center}
-.name-cap{margin-top:20px;font-size:13px;color:var(--ink-3)}
 .tl{max-width:var(--max);margin:clamp(48px,7vh,72px) auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
 .tl::before{content:'';position:absolute;top:5px;left:0;right:0;height:1px;background:var(--line)}
 .tl-step{padding:30px 20px 0 0;position:relative}
 .tl-step::before{content:'';position:absolute;top:0;left:0;width:11px;height:11px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink-3)}
 .tl-step.now::before{border-color:var(--dawn);background:var(--dawn)}
-.tl-tag{font:600 9px/1 var(--en);letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:10px}
 .tl-t{font-family:var(--mincho);font-weight:600;font-size:clamp(17px,2vw,22px);margin-bottom:10px}
 .tl-p{font-size:12px;line-height:2.05;color:var(--ink-2);max-width:220px}
 .tl-step.now .tl-t{color:var(--dawn-deep)}
@@ -39,8 +37,6 @@
   .tl-step::before{left:-28px;top:8px}
   .tl-p,.tl-made{max-width:none}
 }
-.founder-roles{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
-.founder-roles span{font:600 10.5px/1 var(--sans);padding:7px 13px;border:1px solid var(--line);border-radius:100px;color:var(--ink-2)}
 .info-rows{max-width:660px;border-top:1px solid var(--line);margin-top:clamp(36px,5vh,52px)}
 .info-row{display:grid;grid-template-columns:140px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px}
 .info-row .k{font:600 10px/2.2 var(--en);letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-3)}
@@ -58,7 +54,7 @@
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>About</span></div>
     <h1>BRIDGEについて</h1>
     <p class="lead">
-      BRIDGEは、リハビリテーションを起点に、医療現場の課題を研究・教材・道具として形にする活動です。理学療法士の橋本渉が、ひとりで運営しています。
+      医療の現場で見つけた課題から、道具や教材を作る活動です。理学療法士の橋本渉が、ひとりで運営しています。
     </p>
   </div>
 </header>
@@ -68,47 +64,38 @@
 <!-- ============ FOUNDER ============ -->
 <section class="sec" id="founder">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>Founder — 運営している人</div>
-    <h2 class="sec-h" data-reveal>橋本 渉<span style="display:block;font:500 11px/1 var(--en);letter-spacing:0.18em;color:var(--ink-3);margin-top:12px">WATARU HASHIMOTO</span></h2>
+    <h2 class="sec-h" data-reveal>橋本 渉</h2>
     <p class="body-p" data-reveal data-reveal-delay="1">
-      理学療法士。現場で患者を診て、大学院で論文を書き、いまは事業会社で医療経営の数字に責任を持ちながら、BRIDGEで道具を作っています。ただし、このプロジェクトの主語は私でなくて構いません。この考え方が社会に届くなら、誰が届けてもいいと思っています。
+      理学療法士、医科学修士。いまは事業会社で医療経営の数字に責任を持ちながら、BRIDGEで道具を作っています。診療情報管理士の勉強もしています。
     </p>
-    <div class="founder-roles" data-reveal data-reveal-delay="2">
-      <span>理学療法士</span><span>医科学修士</span><span>医療経営支援・PMI</span><span>診療情報管理士(学習中)</span><span>Solo Builder</span>
-    </div>
   </div>
 </section>
 
 <!-- ============ 歩み ============ -->
 <section class="sec tint">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>Journey — 歩み</div>
-    <h2 class="sec-h" data-reveal data-reveal-delay="1">4つの現場を渡ってきた</h2>
+    <h2 class="sec-h" data-reveal data-reveal-delay="1">これまでの仕事</h2>
   </div>
   <div class="tl">
     <div class="tl-step" data-reveal>
-      <span class="tl-tag">01 Clinical</span>
       <div class="tl-t">臨床</div>
-      <p class="tl-p">理学療法士として現場に立つ。患者の「もっとできるのに」を、ここで知った。</p>
-      <p class="tl-made made">ここから: <a href="../tanaoroshi/index.html">経験の棚卸し</a>　<a href="../iikae/index.html">現場のことば 言いかえ帳</a>　<a href="../compass/index.html">BRIDGE Compass</a>(現場の経験を、外の言葉に)</p>
+      <p class="tl-p">理学療法士として、患者さんを診てきました。</p>
+      <p class="tl-made made">ここから: <a href="../tanaoroshi/index.html">経験の棚卸し</a>　<a href="../iikae/index.html">現場のことば 言いかえ帳</a>　<a href="../compass/index.html">BRIDGE Compass</a></p>
     </div>
     <div class="tl-step" data-reveal data-reveal-delay="1">
-      <span class="tl-tag">02 Research</span>
       <div class="tl-t">研究</div>
-      <p class="tl-p">大学院で「評価の客観性」と向き合い、英語論文を発表。検証する目を得た。</p>
-      <p class="tl-made made">ここから: 測ってから語る設計。<a href="../rehaboard/index.html">RehaBoard</a> の KPI 辞書、<a href="../medboard/index.html">MedBoard</a> の「流れ」で見る数字</p>
+      <p class="tl-p">大学院でリハビリテーション評価の客観性を研究し、英語論文を発表しました。</p>
+      <p class="tl-made made">ここから: <a href="../rehaboard/index.html">RehaBoard</a> の KPI 辞書　<a href="../medboard/index.html">MedBoard</a></p>
     </div>
     <div class="tl-step" data-reveal data-reveal-delay="2">
-      <span class="tl-tag">03 Management</span>
       <div class="tl-t">経営</div>
-      <p class="tl-p">事業会社で医療経営・PMIの数字に責任を持つ。「医療を持続可能にする」視点が言語化された。</p>
+      <p class="tl-p">事業会社で、医療機関の経営とPMI(承継・統合後の立て直し)の数字に責任を持っています。</p>
       <p class="tl-made made">ここから: <a href="../clinic-flow-3d/index.html">クリニックタウン3D</a>　<a href="../medops/index.html">医療管理実務ライブラリ</a>　<a href="../pmi-quest/index.html">クリニックPMIクエスト</a></p>
     </div>
     <div class="tl-step now" data-reveal data-reveal-delay="3">
-      <span class="tl-tag">04 Now</span>
       <div class="tl-t">BRIDGE</div>
-      <p class="tl-p">臨床・研究・経営で見てきたことを持ち寄り、人と社会の選択肢を広げるプロジェクトを始めた。</p>
-      <p class="tl-made made">いま: <a href="../products/index.html">Productsの道具</a>を、直しながら公開している</p>
+      <p class="tl-p">2026年に始めました。ひとりで作っています。</p>
+      <p class="tl-made made">いま: <a href="../products/index.html">Productsの道具</a>を、直しながら公開しています</p>
     </div>
   </div>
 </section>
@@ -116,12 +103,11 @@
 <!-- ============ 名前の由来 ============ -->
 <section class="sec">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>The Name — 名前の由来</div>
-    <p class="stmt" style="font-size:clamp(24px,4.2vw,44px);margin:26px 0 30px" data-reveal data-reveal-delay="1">
+    <h2 class="stmt" style="font-size:clamp(24px,4.2vw,44px);margin:26px 0 30px" data-reveal data-reveal-delay="1">
       分かれてしまったものの間に、<br>橋を架ける
-    </p>
+    </h2>
     <p class="body-p" data-reveal data-reveal-delay="2">
-      現場と経営。臨床と数字。エビデンスと実感。人と技術。いまの状態と、本来の可能性。——本当は繋がっているはずなのに、分かれてしまったものが、世の中にはたくさんあります。そのあいだに橋を架けて、行き来できるようにする。BRIDGEという名前は、その仕事の宣言です。
+      BRIDGEは、英語で橋のことです。最初に架けようとしたのは、現場と経営のあいだでした。本当は繋がっているはずなのに、分かれてしまっている。そこを行き来できるようにしたくて、この名前にしました。
     </p>
   </div>
   <!-- 映像「交差」(showreel/kousa/)。筆の軌跡がロゴの二本の線に収束する。交差するが接続しない=名前の由来そのもの。
@@ -137,20 +123,19 @@
       </div>
       <figcaption class="sr-only">映像(15秒・音なし)。一点から生まれた筆の軌跡が束になって流れ、「分かれてしまったものの間に、橋を架ける」の文字が線の間から現れる。すべての軌跡が藍と砂の二本の線に集まり、交差するが接続しないBRIDGEのロゴになる。最後に BRIDGE / EXPAND CHOICES. の署名。</figcaption>
     </figure>
-    <p class="name-cap">いちばん最初の橋は「現場と経営」。いまは「人と可能性」まで広がりました。</p>
   </div>
 </section>
 
 <!-- ============ 概要 ============ -->
 <section class="sec tint">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>Overview — 概要</div>
+    <h2 class="sec-h" data-reveal>概要</h2>
     <div class="info-rows" data-reveal data-reveal-delay="1">
-      <div class="info-row"><span class="k">Name</span><span class="v">BRIDGE(ブリッジ)</span></div>
-      <div class="info-row"><span class="k">Since</span><span class="v">2026年</span></div>
-      <div class="info-row"><span class="k">Base</span><span class="v">東京 / リモート</span></div>
-      <div class="info-row"><span class="k">Form</span><span class="v">個人プロジェクト(Solo Studio)</span></div>
-      <div class="info-row"><span class="k">Contact</span><span class="v"><a href="mailto:h.w19961013@gmail.com" style="text-decoration:underline">h.w19961013@gmail.com</a> / <a href="https://x.com/WataruPT1013" target="_blank" rel="noopener" style="text-decoration:underline">X @WataruPT1013</a> / <a href="https://note.com/prime_duck4944" target="_blank" rel="noopener" style="text-decoration:underline">note</a></span></div>
+      <div class="info-row"><span class="k">名前</span><span class="v">BRIDGE(ブリッジ)</span></div>
+      <div class="info-row"><span class="k">開始</span><span class="v">2026年</span></div>
+      <div class="info-row"><span class="k">拠点</span><span class="v">東京 / リモート</span></div>
+      <div class="info-row"><span class="k">運営</span><span class="v">個人(橋本渉)</span></div>
+      <div class="info-row"><span class="k">連絡先</span><span class="v"><a href="mailto:h.w19961013@gmail.com" style="text-decoration:underline">h.w19961013@gmail.com</a> / <a href="https://x.com/WataruPT1013" target="_blank" rel="noopener" style="text-decoration:underline">X @WataruPT1013</a> / <a href="https://note.com/prime_duck4944" target="_blank" rel="noopener" style="text-decoration:underline">note</a></span></div>
     </div>
   </div>
 </section>
@@ -159,20 +144,19 @@
 
 <aside class="walk" aria-labelledby="walk-next">
   <div class="walk-inner">
-    <div class="eyebrow" data-reveal>Where to next</div>
-    <h2 class="walk-h" id="walk-next" data-reveal>次は、どこへ歩きますか</h2>
+    <h2 class="walk-h" id="walk-next" data-reveal>ほかのページ</h2>
     <div class="walk-grid">
       <a class="walk-card" href="../philosophy/index.html" data-reveal>
-        <span class="en">Philosophy</span><span class="t">BRIDGEの思想を読む</span>
-        <p class="p">リハビリテーションの語源から、選択肢を増やすということまで。</p>
+        <span class="t">考え方を読む</span>
+        <p class="p">リハビリテーションの語源と、5つの原則。</p>
       </a>
       <a class="walk-card" href="../projects/index.html" data-reveal data-reveal-delay="1">
-        <span class="en">Projects</span><span class="t">いまの活動を見る</span>
+        <span class="t">いまの活動を見る</span>
         <p class="p">活動ごとに、公開している道具と記事へ。</p>
       </a>
       <a class="walk-card" href="../community/index.html" data-reveal data-reveal-delay="2">
-        <span class="en">Contact</span><span class="t">話をする</span>
-        <p class="p">共感も、異論も、感想も。</p>
+        <span class="t">話をする</span>
+        <p class="p">感想や異論を送る。</p>
       </a>
     </div>
   </div>

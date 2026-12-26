@@ -100,8 +100,8 @@
 | 段 | 値 | 影 | 意味 | 実体 |
 |---|---|---|---|---|
 | Pill | 100px | なし(主ボタンの hover のみ `--shadow`) | 押せる小さなもの・事実のラベル | `.btn` `.nav-cta` `.tag` `.chip` `.facts li` |
-| Soft | 16〜18px | `--shadow` | 汎用の板(1ページに多用しない) | `.card` `.j-lead` `.founder-photo`(v1.8: `.way-card` `.j-card` は行になった) |
-| Edge | 2〜6px | なし(hover で縁の色。浮くのは `.walk-card` だけ) | 分岐・展示 | `.walk-card` `.reel-frame`・写しの縁(`.cp-shot` `.sm-fig` `.feat-shot` `.item-shot`)・`.find-q` |
+| Soft | 16〜18px | `--shadow` | 汎用の板(1ページに多用しない) | `.card` `.j-lead` (v1.8: `.way-card` `.j-card` は行になった) |
+| Edge | 2〜6px | なし(hover で縁の色。`.walk-card` は 2026-12-26 に罫の行になった) | 展示 | `.reel-frame`・写しの縁(`.cp-shot` `.sm-fig` `.feat-shot` `.item-shot`)・`.find-q` |
 | 円 | 50% | — | 点・丸ボタン | `.theme-btn`、道のりの点 |
 
 Soft を多用しない(第24条)ので、新しい部品はまず Edge で考える。新しい半径・新しい影を足さない。

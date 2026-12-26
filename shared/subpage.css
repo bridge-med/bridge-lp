@@ -165,6 +165,8 @@ img,svg{display:block;max-width:100%}
 .lp-show .lp-head{grid-area:1/1}
 .lp-show .lp-shot{grid-area:1/2/3/3}
 .lp-show .lp-body{grid-area:2/1}
+.plain-list{max-width:660px;margin:0 auto;padding:0;list-style:none}
+.plain-list li{padding:14px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.8;color:var(--ink)}
 .lp-shot.whole img{aspect-ratio:auto;object-fit:contain}
 .lp-lead{font:500 16px/1.95 var(--sans-jp);color:var(--ink-2);max-width:36em;margin-bottom:22px}
 .lp-use{font:500 13px/1.9 var(--sans-jp);color:var(--ink-3);max-width:44em;margin-top:14px} /* 利用条件は、押せるものに見える札でなく文で */
@@ -290,23 +292,17 @@ section.alt{background:var(--paper-2)}
  * 砂: .en ラベルは「分岐点」の印(第22条の明示例) */
 .walk{padding:120px var(--pad-x);border-top:1px solid var(--line);background:var(--paper)}
 .walk-inner{max-width:var(--max);margin:0 auto}
-.walk-h{font-family:var(--serif-jp);font-weight:600;font-size:clamp(19px,2.6vw,26px);line-height:1.7;color:var(--ink);margin:18px 0 34px}
-.walk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-@media(max-width:760px){.walk-grid{grid-template-columns:1fr}}
-.walk-card{border:1px solid var(--line);border-radius:2px;padding:24px;transition:transform .3s cubic-bezier(0.16,1,0.3,1),border-color .3s cubic-bezier(0.16,1,0.3,1);background:var(--card);display:block}
-.walk-card:hover{transform:translateY(-3px);border-color:var(--blue-soft)}
-.walk-card .en{font:600 9px/1 var(--sans-en);letter-spacing:0.2em;text-transform:uppercase;color:var(--dawn-deep);display:block;margin-bottom:10px}
-.walk-card .t{font-family:var(--serif-jp);font-weight:600;font-size:16px;margin-bottom:6px;color:var(--ink);display:block}
-.walk-card .p{font-size:11.5px;color:var(--ink-2);line-height:1.9;margin:0}
-/* 砂: 分岐点の印(第22条・第24条)。本体 bridge.css の .eyebrow::before と同じ読み。
- * subpage の .eyebrow は ::before を持たないため walk スコープで補う */
-.walk .eyebrow{display:inline-flex;align-items:center;gap:10px}
-.walk .eyebrow::before{content:'';width:18px;height:1px;background:var(--dawn);flex-shrink:0}
+.walk-h{font:700 17px/1.7 var(--sans-jp);color:var(--ink);margin:0 0 10px}
+.walk-grid{max-width:660px}
+.walk-card{display:block;padding:15px 0;border-top:1px solid var(--line)}
+.walk-card .t{font:700 15.5px/1.7 var(--sans-jp);color:var(--ink);display:block;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.walk-card:hover .t{text-decoration-thickness:2px}
+.walk-card .p{font-size:14px;color:var(--ink-2);line-height:1.9;margin:0}
 /* 第29条「何もしなくても十分」の一行。三択の後に置く(先に言うと三択が値引きされて見える)。
  * 思想の言葉なので明朝(第23条)。600の見出しに対する400で静けさを出す(サイズで縮めない)。
  * 文字色は --ink-2 で確定(designer照合 2026-07-27)。
  * 幅はフォント解決に依存する ch を避けて em で確定 */
-.walk-note{max-width:34em;margin:34px 0 0;font:400 14px/2.1 var(--serif-jp);color:var(--ink-2)}
+.walk-note{max-width:34em;margin:34px 0 0;font:400 14px/2 var(--sans-jp);color:var(--ink-2)}
 
 /* 写し(実物スクリーンショット) — 照合の錨(憲法第22条 写しの但し書き・ia.md 11節)。
  * mock-wrapに入れない(枠は「表現です」と言う装置で、写しの「実物です」を打ち消す) */

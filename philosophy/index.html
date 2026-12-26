@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Philosophy — 思想 / BRIDGE</title>
-<meta name="description" content="なぜBRIDGEはあるのか。理学療法士として考えてきたリハビリテーションの意味と、5つの原則が、それぞれどの道具の形になったか。">
+<meta name="description" content="理学療法士の橋本渉が考えるリハビリテーションの意味と、BRIDGEの5つの原則。原則ごとに、道具での例を添えています。">
 <link rel="canonical" href="https://bridge-med.github.io/bridge-lp/philosophy/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bridge-med.github.io/bridge-lp/"},{"@type":"ListItem","position":2,"name":"Philosophy","item":"https://bridge-med.github.io/bridge-lp/philosophy/"}]}</script>
 <meta property="og:title" content="Philosophy — 思想 / BRIDGE">
@@ -74,9 +74,8 @@
 }
 
 .princ-grid{max-width:var(--max);margin:clamp(40px,6vh,60px) auto 0;border-top:1px solid var(--line)}
-.princ-item{display:grid;grid-template-columns:64px 250px 1fr;gap:16px 36px;align-items:baseline;padding:clamp(24px,3.8vh,36px) 0;border-bottom:1px solid var(--line)}
+.princ-item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px 36px;align-items:baseline;padding:clamp(24px,3.8vh,36px) 0;border-bottom:1px solid var(--line)}
 .princ-num{font:600 11px/1 var(--en);letter-spacing:0.14em;color:var(--dawn-deep)}
-.princ-en{font:700 clamp(15px,1.9vw,19px)/1.4 var(--en);letter-spacing:0.04em}
 .princ-jp{font-size:14px;line-height:2.2;color:var(--ink-2)}
 .princ-jp b{display:block;font-family:var(--mincho);font-weight:600;font-size:clamp(16px,2.2vw,21px);line-height:1.8;color:var(--ink);margin-bottom:6px}
 @media(max-width:760px){.princ-item{grid-template-columns:1fr;gap:8px}}
@@ -84,14 +83,6 @@
 .princ-ex{margin-top:10px;font-size:13px} /* 文字と色は共通の .made */
 .princ-ex a{border-bottom:0;text-decoration:underline;text-decoration-color:var(--ink-4);text-underline-offset:.35em}
 
-.mani{background:var(--dark-sec);color:var(--dark-sec-text)}
-.mani .eyebrow{color:var(--dark-sec-dim)}
-.mani-stage{max-width:860px;margin:clamp(44px,7vh,72px) auto 0;display:grid;gap:clamp(30px,5vh,48px)}
-.mani-line{font-family:var(--mincho);font-weight:500;font-size:clamp(19px,3.2vw,32px);line-height:2;letter-spacing:0.03em;display:flex;gap:20px;align-items:baseline}
-.mani-line .ichi{color:var(--dawn);font-size:.75em;flex-shrink:0}
-.mani-final{margin-top:clamp(36px,6vh,60px);font-family:var(--mincho);font-weight:600;font-size:clamp(28px,5vw,54px);line-height:1.7}
-.mani-final .period{color:var(--dawn)}
-.mani-sig{max-width:860px;margin:clamp(44px,7vh,64px) auto 0;font:500 12px/1 var(--en);letter-spacing:0.14em;color:var(--dark-sec-dim)}
 </style>
 </head>
 <body data-root="../" data-page="philosophy">
@@ -101,27 +92,26 @@
 <header class="page-hero">
   <div class="page-hero-inner">
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Philosophy</span></div>
-    <h1>リハビリテーションの思想を、社会に実装する</h1>
+    <h1>リハビリテーションの考え方を、病院の外でも使う</h1>
     <p class="lead">
-      臨床で培った考え方を、医療経営・教育・研究・テクノロジーに応用します。原点にある考え方と、それが道具のどこに表れているか。
+      理学療法士として臨床で覚えた考え方を、医療機関の経営や道具づくりに使っています。
     </p>
     <div class="core">
-      <p class="stmt">正解を与えるのではなく、<br class="br-pc"><span class="sand">選択肢を増やす</span></p>
-      <p>迷ったときは、ひとつの問いに戻ります。「その人の選択肢は、増えたか。」</p>
+      <p class="stmt">その人の<span class="sand">選択肢</span>は、増えたか</p>
+      <p>判断に迷ったら、この問いに戻ります。</p>
     </div>
     <div class="mvp mvp-top" id="mvp" aria-label="BRIDGEの理念">
-      <div class="mvp-row"><span class="k">Mission</span><p class="v">リハビリテーションという学問を通して、人と社会の選択肢を広げる</p></div>
-      <div class="mvp-row"><span class="k">Vision</span><p class="v">誰もが、自ら選び、納得して人生をデザインできる社会</p></div>
-      <div class="mvp-row"><span class="k">Philosophy</span><p class="v">人は、自ら選び、納得して生きることで、最も幸福になれる</p></div>
+      <div class="mvp-row"><span class="k">使命</span><p class="v">リハビリテーションという学問を通して、人と社会の選択肢を広げる</p></div>
+      <div class="mvp-row"><span class="k">目指す社会</span><p class="v">誰もが、自ら選び、納得して人生をデザインできる社会</p></div>
+      <div class="mvp-row"><span class="k">もとの考え</span><p class="v">人は、自ら選び、納得して生きることで、最も幸福になれる</p></div>
     </div>
     <ol class="toc" aria-label="章の目次">
-      <li><a href="#choose"><span class="n">01</span><span>人は、もっと選べる<span class="s">なぜ、この活動をしているのか</span></span></a></li>
-      <li><a href="#rehabilitation"><span class="n">02</span><span>リハビリテーションとは<span class="s">語源と、私の定義</span></span></a></li>
-      <li><a href="#expand"><span class="n">03</span><span>選択肢を増やすということ<span class="s">なぜ「選ぶこと」にこだわるのか</span></span></a></li>
-      <li><a href="#beyond"><span class="n">04</span><span>臨床から社会へ<span class="s">PMIは、組織へのリハビリテーション</span></span></a></li>
-      <li><a href="#thinking"><span class="n">05</span><span>思考の型<span class="s">5段階と、それを支える道具</span></span></a></li>
-      <li><a href="#principles"><span class="n">06</span><span>5つの原則<span class="s">原則ごとに、道具に表れた形</span></span></a></li>
-      <li><a href="#manifesto"><span class="n">07</span><span>Manifesto<span class="s">宣言</span></span></a></li>
+      <li><a href="#choose"><span class="n">01</span><span>人は、もっと選べる<span class="s">BRIDGEを始めた理由</span></span></a></li>
+      <li><a href="#rehabilitation"><span class="n">02</span><span>私が考えるリハビリテーション<span class="s">語源と定義</span></span></a></li>
+      <li><a href="#expand"><span class="n">03</span><span>孫の運動会に、どう行くか<span class="s">選べることと、回復</span></span></a></li>
+      <li><a href="#beyond"><span class="n">04</span><span>組織に対するリハビリテーション<span class="s">PMIとAIの話</span></span></a></li>
+      <li><a href="#thinking"><span class="n">05</span><span>評価して、また評価する<span class="s">臨床の手順と、段階ごとの道具</span></span></a></li>
+      <li><a href="#principles"><span class="n">06</span><span>宣言<span class="s">5つの原則と、道具での例</span></span></a></li>
     </ol>
   </div>
 </header>
@@ -131,13 +121,12 @@
 <!-- ============ 1-2. 人は、もっと選べる ============ -->
 <section class="sec" id="choose">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>Why — なぜ、この活動をしているのか</div>
-    <p class="pull" data-reveal data-reveal-delay="1">人は、もっと選べる</p>
+    <h2 class="pull" data-reveal data-reveal-delay="1">人は、もっと選べる</h2>
     <p class="prose" data-reveal>
-      私はそう考えています。人生は変化の連続です。病気をすることもあれば、転職することもあります。組織が変わることも、AIのような技術が仕事の前提を変えてしまうこともあります。変化はたいてい、選択肢を奪うものとして現れます。「もう歩けないから、あきらめる」「この職場で我慢するしかない」という形で。
+      病気をしたり、転職したり、勤め先の組織が変わったりすると、「もう歩けないから、あきらめる」「この職場で我慢するしかない」と思ってしまうことがあります。
     </p>
     <p class="prose" data-reveal>
-      でも、臨床でも経営の現場でも、私は何度も逆の場面を見てきました。選べないと思い込んでいた人が、選べるようになる瞬間がある。BRIDGEは、その瞬間を増やすための活動です。
+      臨床でも経営の現場でも、選べないと思い込んでいた人が選べるようになる場面を、私は何度も見てきました。それを増やすためにBRIDGEをやっています。
     </p>
   </div>
 </section>
@@ -145,25 +134,25 @@
 <!-- ============ 3-4. リハビリテーションとは ============ -->
 <section class="sec tint" id="rehabilitation">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>What is Rehabilitation — 私が考えるリハビリテーション</div>
+    <h2 class="sec-h" data-reveal>私が考えるリハビリテーション</h2>
     <p class="prose" style="margin-top:36px" data-reveal>
-      リハビリテーションと聞くと、多くの人は「歩く練習」や「身体機能を回復させる訓練」を思い浮かべると思います。私も理学療法士として、その大事な仕事をしてきました。ただ、それはこの学問の一部です。
+      リハビリテーションと聞くと、多くの人は「歩く練習」を思い浮かべると思います。私も理学療法士としてその仕事をしてきましたが、それはこの学問の一部です。
     </p>
     <div class="etym" data-reveal>
       <div class="etym-word"><i>re</i><span class="sand"> + </span><i>habilis</i></div>
       <p class="prose" style="font-size:13.5px">
-        リハビリテーションの語源はラテン語です。habilis(ふさわしい)に、re(再び)を重ねた言葉で、直訳すると「再び、ふさわしい状態になること」。つまりこの言葉が最初から指していたのは、機能の回復よりも広い、<strong>その人がその人らしく生きられる状態への回復</strong>でした。
+        語源はラテン語です。habilis(ふさわしい)に、re(再び)を重ねた言葉で、直訳すると「再び、ふさわしい状態になること」。体の機能に限らず、<strong>その人がその人らしく生きられる状態への回復</strong>を指しています。
       </p>
     </div>
     <p class="prose" data-reveal>
-      だから私は、リハビリテーションをこう定義しています。
+      私はリハビリテーションをこう定義しています。
     </p>
     <p class="pull" data-reveal>
       人や組織が本来持つ可能性を引き出し、<br>
       自ら選び、納得して前へ進める状態をつくること
     </p>
     <p class="prose" data-reveal>
-      この定義に立つと、対象は患者に限らなくなります。数字に追われて萎縮している医療チームにも、承継したばかりで立て直しの道筋が見えないクリニックにも、キャリアに行き詰まりを感じている人にも、同じ考え方が使えます。私が広めたいのは、理学療法士という職業の外へ持ち出せる、この<strong>考え方そのもの</strong>です。
+      こう考えると、数字に追われて萎縮している医療チームにも、承継したばかりで立て直しの道筋が見えないクリニックにも使えます。私が広めたいのは、この考え方です。
     </p>
     <!-- 映像「re + habilis」(showreel/rehabilitation/)。この節の文章と同じ順序を、憲法の言葉だけで動かす。文章は置き換えない。
          窓と挙動は共通部品の Reel(bridge.css の .reel / .motion-toggle、bridge.js の Reel。型は design-system §4「映像」)。
@@ -183,9 +172,9 @@
 <!-- ============ 5. 選択肢を増やすということ ============ -->
 <section class="sec" id="expand">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>Expand Choices — 選択肢を増やすということ</div>
+    <h2 class="sec-h" data-reveal>孫の運動会に、どう行くか</h2>
     <p class="prose" style="margin-top:36px" data-reveal>
-      「選択肢を増やす」というのは、リハビリテーションで文字どおり起きることです。目標が「歩行の自立」から「孫の運動会に行く」に変わった患者を想像してみてください。歩いて行くのか、車椅子で行くのか、家族と一緒に行くのか。道が一本から三本に増えた瞬間、リハビリは訓練から人生の設計に変わります。
+      たとえば、リハビリの目標が「歩行の自立」から「孫の運動会に行く」に変わったとします。歩いて行く、車椅子で行く、家族と一緒に行く。一本だった道が、三本になります。
     </p>
     <!-- 映像「一本から三本に」(showreel/sanbon/)。この節の分岐の図と同じ語・同じ位置で、「いま」の点から一本の道が伸び、目標が変わり、分かれ目の点(砂)が灯って三本の道が同時に伸びる。
          最後の1コマ・ポスター・JS なしの姿は図と同じ。ロゴの finale は付けない(同じページの re + habilis が持つ)。言葉は editor 確定(showreel/sanbon/NOTES.md)。
@@ -200,13 +189,10 @@
         </div>
         <figcaption class="sr-only">映像(14秒・音なし)。「いま」の点から、一本しか見えていなかった道が右へ伸びる。道の先の目標が「歩行の自立」から「孫の運動会に行く」に変わり、分かれ目の点が灯って「可能性に気づく」の文字が出る。道は三本に分かれ、挑戦する・選び直す・続けるに届いて止まる。</figcaption>
       </figure>
-      <p class="branch-cap">どの道を選んでもいい。<strong>選べること</strong>そのものが、回復だと考えています。</p>
+      <p class="branch-cap">どの道でもいい。<strong>選べること</strong>が、回復だと考えています。</p>
     </div>
-    <p class="prose" data-reveal>
-      挑戦することも、いまの場所で続けることも、同じように立派な選択です。
-    </p>
     <p class="prose" id="happiness" data-reveal>
-      なぜそこまで「選ぶこと」にこだわるのか。他人が用意した最適解の上を歩くより、多少遠回りでも自分で選んだ道のほうが、人は前を向けると思うからです。これは臨床で患者を見てきた実感であり、自分自身の転職や進学で確かめてきたことでもあります。
+      人が用意した最適解より、多少遠回りでも自分で選んだ道のほうが、人は前を向けると思っています。臨床で患者さんを見てきた実感で、自分の転職や進学でもそうでした。いまの場所で続けると決めるのも、選ぶことのうちです。
     </p>
   </div>
 </section>
@@ -214,15 +200,15 @@
 <!-- ============ 7. 臨床から社会へ ============ -->
 <section class="sec tint" id="beyond">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>Beyond Clinical — 臨床から社会へ</div>
+    <h2 class="sec-h" data-reveal>組織に対するリハビリテーション</h2>
     <p class="prose" style="margin-top:36px" data-reveal>
-      私は臨床から出発して、大学院で研究をして、いまは事業会社で医療機関の経営とPMI(承継・統合後の立て直し)に携わっています。経歴だけ見るとバラバラに見えるかもしれません。でも本人としては、ずっと同じことをしている感覚があります。患者に対して評価し、課題を見つけ、目標を立てて介入し、また評価する。組織に対しても同じことをします。だから私はPMIを「組織に対するリハビリテーション」と呼んでいます。
+      臨床のあと大学院で研究をして、いまは事業会社で医療機関の経営とPMI(承継・統合後の立て直し)に携わっています。仕事は変わっても、ずっと同じことをしている感覚があります。患者さんを評価し、課題を見つけ、目標を立てて介入し、また評価する。組織にも同じことをします。だから私はPMIを「組織に対するリハビリテーション」と呼んでいます。
     </p>
     <p class="prose" data-reveal>
-      AIの導入も、人を置き換えるためではなく、書類仕事に消えていた時間を対話と思考に戻すための設計だと捉えています。アプリも、AIも、ダッシュボードも、人と社会の選択肢を増やすための手段です。手段が目的になりそうになったら、作っているものを止めてでも、ここに戻ってくるつもりです。
+      AIは、書類仕事に消えていた時間を、人と話す時間や考える時間に戻すために使います。アプリもダッシュボードも手段です。作ること自体が目的になりそうなら、途中でも止めます。
     </p>
     <p class="prose" data-reveal>
-      リハビリテーションの考え方は、病院の中だけで使うにはもったいない。届けるのは私でなくても構いません。だから、いつでも人に渡せるように、こうして文章にしています。
+      病院の中だけで使うにはもったいない考え方なので、誰でも使えるように文章にしています。
     </p>
   </div>
 </section>
@@ -230,95 +216,73 @@
 <!-- ============ 8. 思考の型 ============ -->
 <section class="sec" id="thinking">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>Rehabilitation Thinking — 思考の型</div>
-    <h2 class="sec-h" data-reveal data-reveal-delay="1">評価から始めて、選択肢が広がるまで</h2>
+    <h2 class="sec-h" data-reveal data-reveal-delay="1">評価して、また評価する</h2>
     <p class="prose" data-reveal data-reveal-delay="2">
-      臨床の思考の型を、組織にもキャリアにもAI導入にも使っています。5段階を何周も回すたびに、選べる道が増えていきます。
+      臨床で使う手順を、組織にもキャリアにもAIの導入にも使っています。段階ごとに、作った道具を添えました。
     </p>
   </div>
   <div class="tf-flow">
     <div class="tf-step" data-reveal>
-      <div class="tf-num">01</div><div class="tf-t">評価</div><span class="tf-en">Assess</span>
-      <p class="tf-p">事実から始めます。思い込みを脇に置いて、いま何ができて、何に困っているのかを確かめる。</p>
+      <div class="tf-num">01</div><div class="tf-t">評価</div>
+      <p class="tf-p">いま何ができて、何に困っているのかを確かめます。</p>
       <p class="tf-tools made">道具: <a href="../tanaoroshi/index.html">経験の棚卸し</a>　<a href="../moyamoya/index.html">職場モヤモヤ診断</a>　<a href="../nidodema/index.html">二度手間さがし</a>　<a href="../medboard/index.html">MedBoard</a></p>
     </div>
     <div class="tf-step" data-reveal data-reveal-delay="1">
-      <div class="tf-num">02</div><div class="tf-t">理解</div><span class="tf-en">Understand</span>
-      <p class="tf-p">数字の奥にある文脈を読みます。その人、その組織にとっての意味をつかむ。</p>
+      <div class="tf-num">02</div><div class="tf-t">理解</div>
+      <p class="tf-p">なぜそうなっているのか、事情を知ります。</p>
       <p class="tf-tools made">道具: <a href="../clinic-flow-3d/index.html">クリニックタウン3D</a>　<a href="../iikae/index.html">現場のことば 言いかえ帳</a>　<a href="../pmi-quest/index.html">クリニックPMIクエスト</a>　<a href="../medops/index.html">医療管理実務ライブラリ</a></p>
     </div>
     <div class="tf-step" data-reveal data-reveal-delay="2">
-      <div class="tf-num">03</div><div class="tf-t">設計</div><span class="tf-en">Design</span>
-      <p class="tf-p">目標と道筋を、本人と一緒に決めます。押し付けた計画は続きません。</p>
+      <div class="tf-num">03</div><div class="tf-t">設計</div>
+      <p class="tf-p">目標と進め方を、本人と一緒に決めます。</p>
       <p class="tf-tools made">道具: <a href="../consult-simulator/index.html">ConsultSim</a>　<a href="../manager-starter/index.html">医療管理職スターター</a></p>
     </div>
     <div class="tf-step" data-reveal data-reveal-delay="3">
-      <div class="tf-num">04</div><div class="tf-t">実践</div><span class="tf-en">Practice</span>
-      <p class="tf-p">小さく始めて、続けられる形にします。意志の強さに頼っていた分を、仕組みが引き受ける。</p>
+      <div class="tf-num">04</div><div class="tf-t">実践</div>
+      <p class="tf-p">小さく始めて、続けられる形にします。</p>
       <p class="tf-tools made">道具: <a href="../keiji/index.html">掲示じたく</a>　<a href="../interview-kit/index.html">面接官の手帖</a>　<a href="../him-quiz/index.html">HIM Quiz</a>　<a href="../yawagaeshi/index.html">やわ返</a></p>
     </div>
     <div class="tf-step" data-reveal data-reveal-delay="4">
-      <div class="tf-num">05</div><div class="tf-t">再評価</div><span class="tf-en">Reassess</span>
-      <p class="tf-p">変化を測って、設計に戻します。この循環が前進を確かなものにします。</p>
+      <div class="tf-num">05</div><div class="tf-t">再評価</div>
+      <p class="tf-p">変化を測って、設計に戻します。</p>
       <p class="tf-tools made">道具: <a href="../rehaboard/index.html">RehaBoard</a>　<a href="../round-note/index.html">本部長の巡回手帖</a>　<a href="../study-board/index.html">StudyBoard</a></p>
     </div>
     <div class="tf-step out" data-reveal data-reveal-delay="5">
-      <div class="tf-num">→</div><div class="tf-t">選択肢が広がる</div><span class="tf-en">Choices Expand</span>
-      <p class="tf-p">この型の目的地です。</p>
-      <p class="tf-tools made">道具: <a href="../compass/index.html">BRIDGE Compass</a>(いまの経験から見える3つの橋)</p>
+      <div class="tf-num">→</div><div class="tf-t">選択肢が広がる</div>
+      <p class="tf-tools made">道具: <a href="../compass/index.html">BRIDGE Compass</a></p>
     </div>
   </div>
 </section>
 
 <!-- ============ 9. 原則 ============ -->
 <section class="sec tint" id="principles">
-  <div class="sec-inner">
-    <div class="eyebrow" data-reveal>Principles — 5つの原則</div>
-    <h2 class="sec-h" data-reveal data-reveal-delay="1">判断に迷ったら、ここに戻ります</h2>
+  <div class="sec-inner" id="manifesto">
+    <h2 class="sec-h" data-reveal data-reveal-delay="1">宣言</h2>
   </div>
   <div class="princ-grid">
     <div class="princ-item" data-reveal>
       <div class="princ-num">01</div>
-      <div class="princ-en">Human First</div>
-      <div class="princ-jp"><b>病気ではなく、人を見る。</b>診断名や役職から入らず、その人の人生から始めます。<p class="princ-ex made"><a href="../interview-kit/index.html">面接官の手帖</a> — 面接で聞いた事実と、受けた印象を、別の欄に書く</p></div>
+      <div class="princ-jp"><b>病気ではなく、人を見る。</b><p class="princ-ex made"><a href="../interview-kit/index.html">面接官の手帖</a> — 面接で聞いた事実と、受けた印象を、別の欄に書く</p></div>
     </div>
     <div class="princ-item" data-reveal>
       <div class="princ-num">02</div>
-      <div class="princ-en">Expand Choices</div>
-      <div class="princ-jp"><b>正解を与えるのではなく、選択肢を増やす。</b>選ぶのはいつも本人です。私は選べる状態をつくる側にいます。<p class="princ-ex made"><a href="../yawagaeshi/index.html">やわ返</a> — 返信案は1つに決めず、3つ並べる</p></div>
+      <div class="princ-jp"><b>正解を与えるのではなく、選択肢を増やす。</b>選ぶのは本人です。<p class="princ-ex made"><a href="../yawagaeshi/index.html">やわ返</a> — 返信案は1つに決めず、3つ並べる</p></div>
     </div>
     <div class="princ-item" data-reveal>
       <div class="princ-num">03</div>
-      <div class="princ-en">Believe Potential</div>
-      <div class="princ-jp"><b>現状ではなく、可能性を見る。</b>いまの姿を、その人の上限だと考えません。<p class="princ-ex made"><a href="../iikae/index.html">現場のことば 言いかえ帳</a> — 「体交してた」を、履歴書で通じる言葉にする</p></div>
+      <div class="princ-jp"><b>現状ではなく、可能性を見る。</b><p class="princ-ex made"><a href="../iikae/index.html">現場のことば 言いかえ帳</a> — 「体交してた」を、履歴書で通じる言葉にする</p></div>
     </div>
     <div class="princ-item" data-reveal>
       <div class="princ-num">04</div>
-      <div class="princ-en">Build Systems</div>
-      <div class="princ-jp"><b>努力だけに頼らず、続けられる仕組みを作る。</b>続くかどうかを、意志の強さの問題にしません。<p class="princ-ex made"><a href="../keiji/index.html">掲示じたく</a> — 種類を選んで数カ所埋めると、A4の掲示とWeb用の文面が揃う</p></div>
+      <div class="princ-jp"><b>努力だけに頼らず、続けられる仕組みを作る。</b><p class="princ-ex made"><a href="../keiji/index.html">掲示じたく</a> — 種類を選んで数カ所埋めると、A4の掲示とWeb用の文面が揃う</p></div>
     </div>
     <div class="princ-item" data-reveal>
       <div class="princ-num">05</div>
-      <div class="princ-en">Learn Forever</div>
-      <div class="princ-jp"><b>実践し、検証し、改善し続ける。</b>思想も道具も完成しません。だから面白いのだと思います。<p class="princ-ex made"><a href="../rehaboard/index.html">RehaBoard</a> — 日々の単位数を集計し、月次レビューで前の月と見比べる</p></div>
+      <div class="princ-jp"><b>実践し、検証し、改善し続ける。</b><p class="princ-ex made"><a href="../rehaboard/index.html">RehaBoard</a> — 日々の単位数を集計し、月次レビューで前の月と見比べる</p></div>
     </div>
   </div>
-</section>
-
-<!-- ============ 11. MANIFESTO ============ -->
-<section class="sec mani" id="manifesto">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>Manifesto — 宣言</div>
-    <div class="mani-stage">
-      <p class="mani-line" data-reveal><span class="ichi">一、</span>病気ではなく、人を見る。</p>
-      <p class="mani-line" data-reveal><span class="ichi">一、</span>正解を与えるのではなく、選択肢を増やす。</p>
-      <p class="mani-line" data-reveal><span class="ichi">一、</span>現状ではなく、可能性を見る。</p>
-      <p class="mani-line" data-reveal><span class="ichi">一、</span>努力だけに頼らず、続けられる仕組みを作る。</p>
-      <p class="mani-line" data-reveal><span class="ichi">一、</span>実践し、検証し、改善し続ける。</p>
-      <p class="mani-line" data-reveal><span class="ichi">一、</span>リハビリテーションを、医療の枠から解き放つ。</p>
-      <p class="mani-final" data-reveal>そして——<br>変化を、自分の力に。</p>
-    </div>
-    <div class="mani-sig" data-reveal>— BRIDGE / Wataru Hashimoto</div>
+    <p class="pull" data-reveal>リハビリテーションを、医療の枠から解き放つ</p>
   </div>
 </section>
 
@@ -327,23 +291,22 @@
 <!-- ============ 12. 導線 ============ -->
 <aside class="walk" aria-labelledby="walk-next">
   <div class="walk-inner">
-    <div class="eyebrow" data-reveal>Where to next</div>
-    <h2 class="walk-h" id="walk-next" data-reveal>次は、どこへ歩きますか</h2>
+    <h2 class="walk-h" id="walk-next" data-reveal>ほかのページ</h2>
     <div class="walk-grid">
       <a class="walk-card" href="../projects/index.html" data-reveal>
-        <span class="en">Projects</span><span class="t">思想が動いている場所を見る</span>
+        <span class="t">いまの活動を見る</span>
         <p class="p">活動ごとに、公開している道具と記事へ。</p>
       </a>
       <a class="walk-card" href="../stories/index.html" data-reveal data-reveal-delay="1">
-        <span class="en">Stories</span><span class="t">実際にあったことを読む</span>
-        <p class="p">この考え方の元になった、現場の実話です。</p>
+        <span class="t">実際にあったことを読む</span>
+        <p class="p">現場の実話です。</p>
       </a>
       <a class="walk-card" href="../community/index.html" data-reveal data-reveal-delay="2">
-        <span class="en">Contact</span><span class="t">話をする</span>
-        <p class="p">共感でも、異論でも。</p>
+        <span class="t">話をする</span>
+        <p class="p">感想や異論を送る。</p>
       </a>
     </div>
-    <p class="walk-note" data-reveal>読み終えて何も始めなくても構いません。この考え方に一度触れたこと自体が、次に迷ったときの選択肢になります。</p>
+    <p class="walk-note" data-reveal>読むだけで十分です。</p>
   </div>
 </aside>
 
