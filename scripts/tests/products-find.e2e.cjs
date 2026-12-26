@@ -96,6 +96,15 @@ const server = http.createServer((q, r) => {
     { const q = await b.newPage({ viewport: { width: 390, height: 844 } }); await q.route(/products\/find\.js/, r => r.abort());
       await q.goto(`http://127.0.0.1:${server.address().port}/products/index.html`); await q.waitForTimeout(300);
       assert.equal(await q.isVisible('#findQ'), false, 'find.js がないときは窓を出さない'); assert.equal(await q.$$eval('#catalog .it', l => l.length), 28); await q.close(); }
+    // 職種・費用で絞ると、用途の節に残るのは合う行だけ(数と、見えている行が同じ)
+    { const q = await b.newPage({ viewport: { width: 390, height: 844 } });
+      await q.goto(`http://127.0.0.1:${server.address().port}/products/index.html`); await q.waitForSelector('#findFee');
+      const seen = () => q.$$eval('#catalog .it', l => l.filter(e => e.getClientRects().length).map(e => e.dataset.id));
+      await q.selectOption('#findFee', 'mail'); assert.deepEqual(await seen(), ['reha-checklist'], '費用で絞ると、合わない行は見えない');
+      await q.selectOption('#findFee', 'paid'); assert.deepEqual(await seen(), ['rehaboard']);
+      await q.selectOption('#findFee', ''); await q.selectOption('#findWho', 'office');
+      const n = +(await q.textContent('#findN')).replace(/\D/g, ''); assert.equal((await seen()).length, n, '職種で絞った数と、見えている行の数が合う');
+      await q.selectOption('#findWho', ''); assert.equal((await seen()).length, 28); await q.close(); }
     assert.deepEqual(errs, []);
     console.log('products-find.e2e: 合格');
   } finally { await b.close(); server.close(); }
