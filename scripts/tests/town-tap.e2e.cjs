@@ -23,15 +23,21 @@ const server = http.createServer((q, r) => {
       if (!await p.waitForSelector('html.live', { timeout: 30000 }).then(() => true, () => false)) return;
       live++;
       for (const id of await p.$$eval('.hit', l => l.map(e => e.dataset.id))) {
-        // 閉じたあと、視点が戻りきるまで建物は動く。人と同じく、止まってから押す
-        const at = await p.evaluate(i => new Promise(ok => {
-          const e = document.querySelector(`.hit[data-id="${i}"]`); let a = e.getBoundingClientRect(), still = 0, k = 0;
-          (function f() { const q = e.getBoundingClientRect(); still = Math.hypot(q.x - a.x, q.y - a.y) < 1 ? still + 1 : 0; a = q; if (still > 3 || ++k > 100) ok({ x: q.x + q.width / 2, y: q.y + q.height / 2 }); else setTimeout(f, 120); })();
+        // 閉じたあと、視点が戻りきるまで建物は動く。遅い検査機では戻るのに 1 分を超えるので、止まるのを待たず、
+        // その瞬間の位置を測って、そこのいちばん手前にあるものを同じ瞬間に押す(測ってから押すまでに建物がずれない)
+        const hit = await p.evaluate(i => new Promise(ok => {
+          const e = document.querySelector(`.hit[data-id="${i}"]`); let k = 0;
+          (function f() {
+            const q = e.getBoundingClientRect(), x = q.x + q.width / 2, y = q.y + q.height / 2, top = document.elementFromPoint(x, y);
+            if (!top) return ++k > 100 ? ok('') : setTimeout(f, 120);   // まだ画面の外
+            const o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 };
+            top.dispatchEvent(new PointerEvent('pointerdown', { ...o, buttons: 1 })); top.dispatchEvent(new PointerEvent('pointerup', o)); top.dispatchEvent(new MouseEvent('click', o));
+            ok(top.tagName + '.' + top.className);
+          })();
         }), id);
-        if (at.x < 0 || at.x > width || at.y < 0 || at.y > height) { bad.push(`${width}×${height} ${id} が画面の外にある`); continue; }
-        await p.mouse.click(at.x, at.y); n++;
+        n++; if (!hit) { bad.push(`${width}×${height} ${id} が画面の外にある`); continue; }
         // 遅い検査機では開くまで数秒かかるので、時間でなく、開いたことを待つ
-        if (!await p.waitForFunction(i => location.hash === '#town/' + i, id, { timeout: 15000 }).then(() => true, () => false)) bad.push(`${width}×${height} ${id} を押しても開かない`);
+        if (!await p.waitForFunction(i => location.hash === '#town/' + i, id, { timeout: 15000 }).then(() => true, () => false)) bad.push(`${width}×${height} ${id} を押しても開かない(手前は ${hit})`);
         await p.keyboard.press('Escape'); await p.waitForFunction(() => !location.hash, null, { timeout: 15000 });
       }
       await c.close();
