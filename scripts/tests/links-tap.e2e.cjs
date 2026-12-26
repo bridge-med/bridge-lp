@@ -28,9 +28,10 @@ const server = http.createServer((q, r) => {
           document.documentElement.style.scrollBehavior = 'auto';
           const out = []; let n = 0;
           for (const e of document.querySelectorAll('main a[href], main button, section a[href], section button, footer a[href], header a[href], header button')) {
-            if (e.matches('html.live .hit')) continue;   // 町の建物。立体が動いている間は、絵のほうが指を受ける(下で、押して開くかを見る)
+            if (e.matches('html.live .hit')) continue;   // 町の建物。立体が動いている間は、絵のほうが指を受ける(押して開くかは town-tap.e2e.cjs が見る)
             if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || e.closest('[inert],[aria-hidden="true"]') || e.disabled) continue;
             e.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+            if (e.matches('html.live .hit')) continue;   // 待つ間に立体が動きだしたとき
             const q = [...e.getClientRects()].find(r => r.width > 8 && r.height > 8); if (!q) continue;
             const x = q.x + q.width / 2, y = q.y + q.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
             n++; const h = document.elementFromPoint(x, y);
@@ -38,17 +39,6 @@ const server = http.createServer((q, r) => {
           }
           return { out, n };
         });
-        if (pg === 'index.html') for (const id of await p.$$eval('html.live .hit', l => l.map(e => e.dataset.id))) {
-          await p.evaluate(() => scrollTo(0, 0));
-          // 閉じたあと、視点が戻りきるまで建物は動く。人と同じく、止まってから押す
-          const at = () => p.locator(`.hit[data-id="${id}"]`).boundingBox(); let r = await at();
-          for (let k = 0, still = 0; k < 60 && still < 3; k++) { await p.waitForTimeout(120); const q = await at(); still = q && r && Math.hypot(q.x - r.x, q.y - r.y) < 1 ? still + 1 : 0; r = q; }
-          if (!r || r.x + r.width / 2 > width) continue;
-          await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); got.n++;
-          // 遅い検査機では開くまで数秒かかるので、時間でなく、開いたことを待つ
-          if (!await p.waitForFunction(i => location.hash === '#town/' + i, id, { timeout: 10000 }).then(() => true, () => false)) got.out.push(`町の建物 ${id}(押しても何も開かない)`);
-          await p.keyboard.press('Escape'); await p.waitForFunction(() => !location.hash && !document.documentElement.classList.contains('opened'), null, { timeout: 10000 });
-        }
         seen += got.n; for (const t of got.out) bad.push(`${pg} ${width}×${height} 押せない ${t}`);
         await c.close();
       }
