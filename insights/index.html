@@ -24,7 +24,7 @@
 .ins{padding-top:0}
 .be-feature{max-width:var(--max);margin:0 auto;background:var(--bg-2);padding:clamp(22px,3vw,36px)}
 .be-kicker{font:600 12px/1.6 var(--sans);letter-spacing:.04em;color:var(--ink-3)}
-.be-feature h2{font-family:var(--mincho);font-weight:600;font-size:clamp(19px,2.6vw,27px);line-height:1.6;margin:6px 0 8px}
+.be-feature h2{font-family:var(--sans);font-weight:700;font-size:clamp(19px,2.6vw,27px);line-height:1.6;margin:6px 0 8px}
 .be-feature a,.be-article h3 a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
 .be-feature a:hover,.be-article h3 a:hover{color:var(--blue)}
 .be-feature p:not(.be-kicker){font-size:14px;color:var(--ink-2)}
@@ -61,8 +61,8 @@
 <header class="page-hero">
   <div class="page-hero-inner">
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Insights</span></div>
-    <h1>医療・経営・テクノロジーの知見</h1>
-    <p class="lead">管理の実務記事、現場で実際にあったこと、研究とキャリアの話。創作の連載は、分類を分けて載せています。</p>
+    <h1>記事と実話</h1>
+    <p class="lead">医療機関の管理の実務記事、現場で実際にあったこと、研究とキャリアの話。創作の連載も、分類を分けて載せています。</p>
   </div>
 </header>
 
@@ -70,8 +70,8 @@
 <section class="sec ins">
   <div class="sec-inner">
     <!-- おすすめは一覧の外の案内。同じ記事が下の一覧にもあり、件数は一覧だけを数える -->
-    <aside class="be-feature" aria-labelledby="featured"><p class="be-kicker">はじめに読むなら</p><h2 id="featured"><a href="../medops/articles/ai-for-medical-admin/index.html">AIで医療管理業務を効率化するときの注意点</a></h2><p>効率化を考える前に、扱う情報と人が確認すべき範囲を整理する。</p></aside>
-    <div class="be-heading"><h2 class="sec-h" id="reading">記事と実話を探す</h2></div>
+    <aside class="be-feature" aria-labelledby="featured"><p class="be-kicker">はじめに読むなら</p><h2 id="featured"><a href="../medops/articles/ai-for-medical-admin/index.html">AIで医療管理業務を効率化するときの注意点</a></h2><p>入力してはいけない情報と、人が確認する範囲。</p></aside>
+    <div class="be-heading"><h2 class="sec-h" id="reading">テーマから探す</h2></div>
     <form class="be-filter" role="search" aria-labelledby="reading" hidden><label>キーワード<input type="search" id="be-q" placeholder="例: 1on1、RehaBoard"></label><label>カテゴリ<select id="be-cat"><option value="">すべて</option><option>経営・管理</option><option>臨床</option><option>制度</option><option>研究</option><option>キャリア</option><option>連載(創作)</option></select></label><button type="reset">クリア</button></form>
     <p class="be-count" aria-live="polite" id="be-count"></p>
     <p class="be-none" id="be-none" hidden><a class="tx-link" href="../products/index.html">同じ言葉で道具を探す <span class="ar" aria-hidden="true">→</span></a> <a class="tx-link" href="../community/index.html">読みたいことを伝える <span class="ar" aria-hidden="true">→</span></a></p>
@@ -98,19 +98,18 @@
 
 <aside class="walk" aria-labelledby="walk-next">
   <div class="walk-inner">
-    <div class="eyebrow" data-reveal>Where to next</div>
-    <h2 class="walk-h" id="walk-next" data-reveal>次は、どこへ歩きますか</h2>
+    <h2 class="walk-h" id="walk-next" data-reveal>ほかのページ</h2>
     <div class="walk-grid">
       <a class="walk-card" href="../journal/index.html" data-reveal>
-        <span class="en">Journal</span><span class="t">新しい記事と途中を読む</span>
-        <p class="p">noteの新着と、更新を止めた実験。</p>
+        <span class="t">noteの記事を読む</span>
+        <p class="p">新しい順の一覧と、更新を止めた実験。</p>
       </a>
       <a class="walk-card" href="../products/index.html" data-reveal data-reveal-delay="1">
-        <span class="en">Products</span><span class="t">道具を使ってみる</span>
+        <span class="t">道具を使ってみる</span>
         <p class="p">仕事に使える道具と、経営を体験するゲーム。</p>
       </a>
       <a class="walk-card" href="../community/index.html" data-reveal data-reveal-delay="2">
-        <span class="en">Contact</span><span class="t">話をする</span>
+        <span class="t">話をする</span>
         <p class="p">記事への異論や、間違いの指摘も。</p>
       </a>
     </div>

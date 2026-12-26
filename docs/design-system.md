@@ -76,7 +76,8 @@
 
 | 用途 | 書体 | 実体 |
 |---|---|---|
-| 明朝で組んでいるもの(現状) | `--mincho` 600 | `.sec-h` `.stmt` `.card-t` `.row-t` `.walk-h` `.walk-card .t`、`.walk-note`(400) |
+| 明朝で組んでいるもの(現状) | `--mincho` 600 | `.stmt`、Philosophy の `.pull` `.mvp-row .v` `.princ-jp b`、Stories と RehaBoard の引用、面接官の手帖の質問番号 |
+| 章の見出し・一覧の題(憲法 v1.15) | `--sans` 700 | `.sec-h` `.card-t` `.row-t` `.walk-h` `.walk-card .t`、紹介ページの `.hero-h` `.s-head h2`、使い方ガイドの h1・h2、404、`.drawer-item .t` |
 | 本文・説明・ボタン | `--sans` | 本文 15px/2.3(`.body-p` `.lead`)、小さな本文 12.5〜13px(`.card-p` `.row-p`) |
 | ラベル・英字・番号 | `--en` | `.eyebrow` 10px/700/0.24em、ナビ 10px |
 | ページの見出し(h1) | `--sans` 900 | Products・下層ヒーロー(`.page-hero h1`)。第23条 見出しの但し書き(v1.5・v1.7)。章の見出し(h2)・思想の一文・本文へは持ち出さない。読み込む Noto Sans JP の太さに 900 を含める |
@@ -89,7 +90,7 @@
 ### Spacing・Layout
 
 - 4px/8px の体系は置かない。既存の段に寄せる: セクション上下 `--sec-y`(clamp(100px, 14vh, 180px)。600px 以下 76px)/ 見出しから本体 clamp(36〜44px, 5〜6vh, 52〜64px) / 部品の間 14〜18px / チップの間 6〜8px / 左右 `--pad-x`。
-- 紹介 LP(`subpage.css`)は、章 120px・`.lp-sec` 88px(760px 以下 60px)・末尾の `.walk` 120px で固定(v2.10 で実物に合わせて書いた)。
+- 紹介 LP(`subpage.css`)は、章 120px(600px 以下 76px)・`.lp-sec` 88px(760px 以下 60px)・末尾の `.walk` 72px(同 56px)(v2.10 で実物に合わせて書いた)。
 - 幅は `--max`(全体)と `--text-max`(本文)。`.sec > .sec-inner` で中央に置く。
 - ブレークポイントは既存の **920(ナビがドロワーに)/ 860 / 760 / 600** に寄せる。1000・900・720・640・520・360 を新しく作らない。いちばん狭い 320px は、区切りを足さず `clamp()` と折り返しで受ける(Products の写しの幅 `--shot`)。QA の「モバイル」は 920px 以下。
 
@@ -100,8 +101,8 @@
 | 段 | 値 | 影 | 意味 | 実体 |
 |---|---|---|---|---|
 | Pill | 100px | なし(主ボタンの hover のみ `--shadow`) | 押せる小さなもの・事実のラベル | `.btn` `.nav-cta` `.tag` `.chip` `.facts li` |
-| Soft | 16〜18px | `--shadow` | 汎用の板(1ページに多用しない) | `.card` `.j-lead` `.founder-photo`(v1.8: `.way-card` `.j-card` は行になった) |
-| Edge | 2〜6px | なし(hover で縁の色。浮くのは `.walk-card` だけ) | 分岐・展示 | `.walk-card` `.reel-frame`・写しの縁(`.cp-shot` `.sm-fig` `.feat-shot` `.item-shot`)・`.find-q` |
+| Soft | 16〜18px | `--shadow` | 汎用の板(1ページに多用しない) | `.card` `.j-lead` (v1.8: `.way-card` `.j-card` は行になった) |
+| Edge | 2〜6px | なし(hover で縁の色。`.walk-card` は 2026-12-26 に罫の行になった) | 展示 | `.reel-frame`・写しの縁(`.cp-shot` `.sm-fig` `.feat-shot` `.item-shot`)・`.find-q` |
 | 円 | 50% | — | 点・丸ボタン | `.theme-btn`、道のりの点 |
 
 Soft を多用しない(第24条)ので、新しい部品はまず Edge で考える。新しい半径・新しい影を足さない。
@@ -165,6 +166,7 @@ Soft を多用しない(第24条)ので、新しい部品はまず Edge で考�
 | 文字リンク | `.tx-link` `.ar` | 主ボタンの横・リードの下の一歩(index・products・services) | 文中のリンク | 44px、下線 `--ink-4`(v1.8。B-23 を閉じた) |
 | 作ったものの行 | `.made` | 段・年表・行の下に、実在の道具へ(philosophy `.tf-tools`・about `.tl-made`・projects `.row-made` が併用) | 宣伝・未公開の道具 | 11.5px `--ink-3`、920 以下で行 44px(v1.8) |
 | Tag | `.tag-row` `.tag` | 絞り込み(押せる) | 状態表示 | タップ 45px。町の名前の札は別の部品(同上) |
+| Plain list | `.plain-list`(`subpage.css`) | 紹介ページで、順番のない事実を並べる | 番号・枠・アイコンを付ける | 罫だけ。左揃え、幅 660px |
 | Where to next | `.walk` `.walk-card` `.walk-note` | 全ページ末尾(`.walk-note` は行動を求めるページだけ。v1.8) | 同じ顔の3分岐 | ラベルは `--dawn-deep`。トップ(町)の末尾の分岐は、この部品ではなく、閉じの道の先(`.ways`。トップに閉じる。§4 Choice・§6 町の部品の判断) |
 | Reveal | `[data-reveal]` | 段の単位 | 本文の1行ずつ | — |
 | Reel(映像の窓)/ Motion toggle | `.reel` `.motion-toggle` | ページに結線する映像(型は §4 映像)。組みは `figure.reel[data-reel="<版のある dir/>"]` > `.reel-frame` > `video.reel-v` + `button.motion-toggle`、`figcaption.sr-only` に流れを一文で。丸い停止ボタンは5秒を超えて自動で動くものに必ず置く | 装飾の動画・ループ・音・1画面に2つの窓 | 窓は Edge(角 4px・`--line` の縁・影なし・hover なし)、地は `--bg`、760px 以下で 4:5。ボタンは 44px・`--bg` の円・`--line` の縁・`aria-pressed="true"`=止めている。置き場所だけページで上書きできる。図を置き換える窓は図の比・縁なしにできる(最後の1コマとポスターが図と同じで、地が `--bg` と ΔRGB 2 以下で一致していること。philosophy の分岐の図=880:300・2026-10-10)。挙動は `bridge.js` の Reel が担い、ページに JS を書かない |

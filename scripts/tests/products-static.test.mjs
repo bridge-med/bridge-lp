@@ -82,7 +82,7 @@ test('条件: 登録がいらないことは「登録不要」にそろえる(�
 
 test('Products の末尾で誘うことと、着いた先で受けていることが合う', () => {
   const last = read('products/index.html').match(/<aside class="walk"[\s\S]*?<\/aside>/)[0], to = read('community/index.html');
-  assert.match(last, /href="\.\.\/community\/index\.html">\s*<span class="en">Contact<\/span><span class="t">欲しい道具を伝える<\/span>/);
+  assert.match(last, /href="\.\.\/community\/index\.html">\s*<span class="t">欲しい道具を伝える<\/span>/);
   assert.match(to, /<li><a href="mailto:[^"]*">欲しい道具<\/a>/, '着いた先に、同じ名前の行がある');
   assert.match(to, /仕事の依頼は、いま受け付けを止めています/);
   assert.ok(!/持ち込む|道具に。/.test(last), '止めている依頼に読める誘い方をしない');

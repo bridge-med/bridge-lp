@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ConsultSim — 診察オペレーション設計シミュレーター / BRIDGE</title>
-<meta name="description" content="1診/2診体制 × 曜日カスタム × グループ同期。診察オペレーションを数字で設計するシミュレーター。デモ公開中。">
+<meta name="description" content="曜日ごとの診察時間と、診察・注射などの需要を設定して、1診と2診を比べるシミュレーター。同じ運用の曜日は設定をまとめられます。デモは無料。">
 <link rel="canonical" href="https://bridge-med.github.io/bridge-lp/consult-simulator/">
 <meta property="og:title" content="ConsultSim — 診察オペレーション設計シミュレーター">
 <meta name="twitter:card" content="summary_large_image">
@@ -69,14 +69,14 @@
 <section class="hero lp">
   <div class="lp-grid">
     <div class="hero-inner">
-      <div class="hero-eyebrow">ConsultSim / 診察オペレーション設計シミュレーター</div>
+      <div class="hero-eyebrow">診察オペレーション設計シミュレーター</div>
       <h1 class="hero-h">
-      診察オペを、<br>
-      <span class="em">経験ではなく、数字で</span>設計する
+      1診と2診で、<br>
+      診察枠を比べる
       </h1>
       <p class="lp-for">診察体制を決める院長・事務長に</p>
-      <p class="hero-sub">1診体制と2診体制、曜日ごとの診察時間、曜日グループの同期。これまで「経験と勘」で決めていた診察運用を、需給シミュレーションで数字に変えます。</p>
-      <ul class="lp-facts" aria-label="利用条件"><li>デモは無料</li><li>登録不要</li></ul>
+      <p class="hero-sub">曜日ごとの診察時間と枠の組み方、1日に来る診察・注射・新患などの数を入れると、月に何件足りないか、余るかが出ます。1診と2診を切り替えて比べられます。同じ運用の曜日はグループにまとめると、設定が同期します。</p>
+      <ul class="lp-facts" aria-label="利用条件"><li>デモは無料</li><li>登録不要</li><li>設定は保存されない</li></ul>
       <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/consult-simulator/" target="_blank" rel="noopener">デモを開く ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
     </div>
     <figure class="lp-shot">
@@ -90,7 +90,6 @@
 <section class="queue-section" id="queue-guide" aria-labelledby="queue-title">
   <div class="s-inner">
     <div class="s-head">
-      <div class="eyebrow kicker">Guide / 診察の流れ</div>
       <h2 id="queue-title">同じ6人でも、来る時刻で待ちは変わる</h2>
       <p>来院が集中する日と分散する日を、1診・2診で比べます。診察は1人8分・先着順とした説明用の例です。</p>
     </div>
@@ -103,161 +102,28 @@
 <section class="alt">
   <div class="s-inner">
     <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">01 / The Problem</div>
-      <h2><span class="nowrap">院長の意思決定、</span><wbr><span class="em nowrap">経験頼みになっていませんか?</span></h2>
-      <p>院長・事務長との対話で繰り返し聞く、4つの課題です。</p>
+      <h2><span class="nowrap">1診と2診で、</span><wbr><span class="nowrap">月の過不足を比べる</span></h2>
+      <p>診察・注射・新患・MRI結果などの月の必要数と、いまの枠で受けられる数の差が出ます。下は、はじめから入っているサンプルのまま、1診と2診を切り替えたときの数字です。</p>
     </div>
-    <div class="problems">
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">01</div>
-        <div class="problem-content">
-          <h3>1診/2診の判断が、毎回経験頼み</h3>
-          <p>「火曜は2診にしたほうがいい?」「来年から月曜も2診?」その意思決定に、数字の根拠が無い。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">02</div>
-        <div class="problem-content">
-          <h3>曜日ごとの偏りが、感覚値</h3>
-          <p>金曜は混む、月曜は空いている。それが事実か、印象か、確かめる<span class="nowrap">方法がない。</span></p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">03</div>
-        <div class="problem-content">
-          <h3>需給のシミュレーションができない</h3>
-          <p>「もし水曜を2診にしたら、待ち時間はどう変わる?」を試算するツールが無い。やってみるしかない。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">04</div>
-        <div class="problem-content">
-          <h3>曜日ごとの運用が揃わない</h3>
-          <p>月曜は1診、木曜は2診。同じ運用の曜日にも、診察時間と1件あたりの時間を毎回入れ直している。</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">02 / Before & After</div>
-      <h2><span class="nowrap">ConsultSimを使うと、</span><wbr><span class="em nowrap">こうなります</span></h2>
-    </div>
-    <div class="ba-grid" data-reveal>
-      <div class="ba-col before">
-        <span class="ba-tag">Before</span>
-        <h3>経験と勘で運用設計</h3>
-        <ul>
-          <li>1診/2診の判断を、感覚で決める</li>
-          <li>曜日の混雑度を「印象」で語る</li>
-          <li>シミュレーションは「やってみる」しかない</li>
-          <li>グループ施設の運用が、それぞれバラバラ</li>
-          <li>院長報告で運用提案の根拠が出せない</li>
-        </ul>
-      </div>
-      <div class="ba-arrow" aria-hidden="true">
-        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 H30 M22 10 L30 18 L22 26"/></svg>
-      </div>
-      <div class="ba-col after">
-        <span class="ba-tag">After</span>
-        <h3>数字で運用を設計</h3>
-        <ul>
-          <li>1診/2診の判断が、需給予測に基づく</li>
-          <li>曜日ごとの混雑度が、画面上で見える</li>
-          <li>「もし変えたら」を画面でシミュレート可能</li>
-          <li>グループの運用基準を1ファイルで統一</li>
-          <li>院長報告で、根拠ある提案ができる</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="alt">
-  <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">03 / Schedule Heatmap</div>
-      <h2><span class="nowrap">曜日 × 時間帯の</span><wbr><span class="em nowrap">需給を、可視化</span></h2>
-      <p>曜日ごと・時間帯ごとの患者数予測と、診察キャパの差が一目で見えます。</p>
-    </div>
-    <div class="mock-wrap" data-reveal>
-      <div class="mock-bar"><i></i><i></i><i></i><span class="mock-title">ConsultSim — 需給ヒートマップ</span></div>
-      <div class="mock-content">
-        <div class="sched-mock">
-          <table class="sched-table">
-            <thead>
-              <tr><th>時間</th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>09:00</td><td class="med">余裕</td><td class="busy">超過</td><td class="calm">余裕</td><td class="med">適正</td><td class="busy">超過</td><td class="busy">超過</td></tr>
-              <tr><td>10:00</td><td class="busy">超過</td><td class="busy">超過</td><td class="med">適正</td><td class="busy">超過</td><td class="busy">超過</td><td class="busy">超過</td></tr>
-              <tr><td>11:00</td><td class="med">適正</td><td class="busy">超過</td><td class="med">適正</td><td class="busy">超過</td><td class="busy">超過</td><td class="med">適正</td></tr>
-              <tr><td>14:00</td><td class="calm">余裕</td><td class="med">適正</td><td class="calm">余裕</td><td class="calm">余裕</td><td class="med">適正</td><td class="calm">休診</td></tr>
-              <tr><td>15:00</td><td class="med">適正</td><td class="med">適正</td><td class="calm">余裕</td><td class="med">適正</td><td class="busy">超過</td><td class="calm">休診</td></tr>
-              <tr><td>16:00</td><td class="busy">超過</td><td class="busy">超過</td><td class="med">適正</td><td class="busy">超過</td><td class="busy">超過</td><td class="calm">休診</td></tr>
-            </tbody>
-          </table>
-          <div class="sched-leg">
-            <span class="l-busy">超過(1診では捌けない)</span>
-            <span class="l-med">適正</span>
-            <span class="l-calm">余裕(2診はオーバースペック)</span>
-          </div>
-          <p class="cmp-note" style="margin-top:18px">※ サンプルです。実際は施設ごとの予測モデルで算出されます。</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">04 / Simulation</div>
-      <h2><span class="nowrap">「もし変えたら」を、</span><wbr><span class="em nowrap">画面で試す</span></h2>
-      <p>1診→2診への切替、曜日の診察時間変更、休診日の調整。シミュレーション結果がその場で更新されます。</p>
-    </div>
-    <div class="mock-wrap" data-reveal>
-      <div class="mock-bar"><i></i><i></i><i></i><span class="mock-title">ConsultSim — シミュレーション結果</span></div>
-      <div class="mock-content">
-        <table class="cmp-table">
-          <thead>
-            <tr><th>シナリオ</th><th>平均<wbr>待ち時間</th><th>スタッフ<wbr>稼働率</th><th>1日の<wbr>診察<wbr>可能数</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>現状(火曜のみ2診)</td><td class="num">28分</td><td class="num">72%</td><td class="num">82人</td></tr>
-            <tr class="hl"><td>水曜も2診化</td><td class="num mark">19分</td><td class="num">78%</td><td class="num mark">98人</td></tr>
-            <tr><td>金曜の診察時間を1時間延長</td><td class="num">25分</td><td class="num">80%</td><td class="num">90人</td></tr>
-            <tr><td>月曜午前を2診化</td><td class="num">22分</td><td class="num mark">85%</td><td class="num">94人</td></tr>
-          </tbody>
-        </table>
-        <p class="cmp-note" style="margin-top:18px">※ サンプルです。各シナリオの数値は、施設の実績データから算出されます。意思決定は数字+現場の文脈の総合で。</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="alt">
-  <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">05 / Philosophy</div>
-      <h2><span class="nowrap">数字は意思決定の補助。</span><wbr><span class="em nowrap">決定は、人間が</span></h2>
-    </div>
-    <div class="phil-grid" data-reveal>
-      <div class="phil-card"><h3>勘を否定しない</h3><p>院長の経験には、数字に出ない暗黙知がある。本ツールは「数字を補完する」もので、判断を奪うものではない。</p></div>
-      <div class="phil-card"><h3>仮説検証を高速に</h3><p>「やってみるしかない」を「画面で試せる」に。リアル運用変更前に、複数シナリオを並べて比較できる。</p></div>
-      <div class="phil-card"><h3>曜日グループで揃える</h3><p>同じ運用の曜日をグループにまとめると、設定が他の曜日と同期する。どの曜日をまとめるかは、自分で決められる。</p></div>
-    </div>
+    <table class="cmp-table" style="max-width:660px">
+      <thead><tr><th scope="col">月の過不足</th><th scope="col">1診</th><th scope="col">2診</th></tr></thead>
+      <tbody>
+        <tr><td>診察</td><td class="num">454件 不足</td><td class="num">187件 不足</td></tr>
+        <tr><td>月1</td><td class="num">233件 不足</td><td class="num">300件 余り</td></tr>
+        <tr><td>注射</td><td class="num">129件 不足</td><td class="num">663件 不足</td></tr>
+        <tr><td>新患</td><td class="num">39件 余り</td><td class="num">39件 余り</td></tr>
+        <tr><td>MRI結果</td><td class="num">57件 不足</td><td class="num">57件 不足</td></tr>
+        <tr><td>週間の稼働率</td><td class="num">97%</td><td class="num">83%</td></tr>
+      </tbody>
+    </table>
+    <p class="cmp-note" style="margin-top:18px;max-width:660px">2診にすると診察と月1の不足は減り、注射の不足は増えます。枠の組み方を変えると、この数字も変わります。患者さんの待ち時間は計算しません。(2026-12-26 にデモで確認)</p>
   </div>
 </section>
 
 <section class="buy">
   <div data-reveal>
-    <div class="eyebrow kicker" style="display:inline-flex;justify-content:center;color:var(--ink-3);margin-bottom:14px">Try Now</div>
-    <h2 class="cta-h"><span class="nowrap">いまブラウザで、</span><wbr><span class="em nowrap">シミュレーション</span></h2>
-    <p style="font:500 13px/1.85 var(--sans-jp);color:var(--ink-2);max-width:560px;margin:0 auto 36px">ConsultSim はデモ版を無料公開中。<br class="br-pc">サンプル施設で、1診/2診切替・曜日カスタムを実体験してください。</p>
+    <h2 class="cta-h">デモを開く</h2>
+    <p style="font:500 13px/1.85 var(--sans-jp);color:var(--ink-2);max-width:560px;margin:0 auto 36px">ConsultSim はデモ版を無料公開中です。<br class="br-pc">サンプル施設で、1診/2診の切り替えと曜日ごとの設定を試せます。</p>
     <div class="cta-actions-c">
       <a class="buy-btn primary" href="https://bridge-med.github.io/consult-simulator/" target="_blank" data-link="demo">デモを開く ↗</a>
     </div>
@@ -267,40 +133,36 @@
 
 <section class="founder">
   <div class="founder-inner" data-reveal>
-    <div class="eyebrow kicker">From the Founder</div>
+    <div class="s-head" style="margin-bottom:24px"><h2>作った理由</h2></div>
     <p class="founder-quote">
-      院長の机に、紙の予約表が広がっていた。<br>
-      「水曜は2診にしたほうがいい気がするけど、根拠が弱くてな」<br><br>
-      勘で運用するのは、医療では特別なことじゃない。<br>
-      ただ、それを補助する数字があれば、<br>
-      会議の議論はもう一段、深くなる。
+      院長の机に、紙の予約表が広がっていた。「水曜は2診にしたほうがいい気がするけど、根拠が弱くてな」</p>
+    <p class="founder-quote">
+      勘で運用するのは、医療では特別なことじゃない。ただ、それを補助する数字があれば、会議の議論はもう一段、深くなる。
     </p>
     <div class="founder-meta">
-      <strong>橋本 渉 / Wataru Hashimoto</strong>
-      理学療法士 · 医科学修士 · 医療経営コンサル · BRIDGE Founder
+      <strong>橋本 渉</strong>
     </div>
   </div>
 </section>
 
 <aside class="walk" aria-labelledby="walk-next">
   <div class="walk-inner">
-    <div class="eyebrow" data-reveal>Where to next</div>
-    <h2 class="walk-h" id="walk-next" data-reveal>次は、どこへ歩きますか</h2>
+    <h2 class="walk-h" id="walk-next" data-reveal>ほかのページ</h2>
     <div class="walk-grid">
       <a class="walk-card" href="../medboard/index.html" data-reveal>
-        <span class="en">MedBoard</span><span class="t">日々の数字を貯める</span>
-        <p class="p">シミュレーションの前提になる実績を、毎日6項目で。</p>
+        <span class="t">日々の数字を貯める</span>
+        <p class="p">外来の患者数など6項目を、毎日入れて見返す道具。</p>
       </a>
       <a class="walk-card" href="../philosophy/index.html" data-reveal data-reveal-delay="1">
-        <span class="en">Philosophy</span><span class="t">決めるのは誰かを読む</span>
-        <p class="p">選ぶのはいつも本人。その原則を置いている場所です。</p>
+        <span class="t">決めるのは誰かを読む</span>
+        <p class="p">数字は材料で、選ぶのは本人だという考え方。</p>
       </a>
       <a class="walk-card" href="../products/index.html" data-reveal data-reveal-delay="2">
-        <span class="en">Products</span><span class="t">ほかの道具を見る</span>
+        <span class="t">ほかの道具を見る</span>
         <p class="p">経営・運営から学習まで、公開中の道具の一覧です。</p>
       </a>
     </div>
-    <p class="walk-note" data-reveal>読んだうえで、いまの1診体制のままでいくと決めるなら、それも設計です。決めた理由が言葉になっていれば十分です。</p>
+    <p class="walk-note" data-reveal>試したうえで、いまの1診体制を続けると決めてもかまいません。</p>
   </div>
 </aside>
 

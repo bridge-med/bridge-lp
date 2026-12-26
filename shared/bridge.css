@@ -97,7 +97,7 @@ main{display:block}
 .eyebrow::before{content:'';width:22px;height:1px;background:var(--dawn)}
 .stmt{font-family:var(--mincho);font-weight:600;line-height:1.75;letter-spacing:0.02em}
 .body-p{max-width:var(--text-max);font-size:15px;line-height:2.3;color:var(--ink-2)}
-.sec-h{font-family:var(--mincho);font-weight:600;font-size:clamp(25px,4.2vw,44px);line-height:1.7;margin:24px 0 28px}
+.sec-h{font-family:var(--sans);font-weight:700;font-size:clamp(23px,3.2vw,34px);line-height:1.6;margin:0 0 28px}
 
 /* ===== レイアウト ===== */
 .sec{padding:var(--sec-y) var(--pad-x);position:relative}
@@ -167,7 +167,7 @@ body.menu-open .nav-drawer{opacity:1;pointer-events:auto}
 .drawer-list{display:grid;gap:4px;max-width:560px}
 .drawer-item{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 body.menu-open .drawer-item{opacity:1;transform:none}
-.drawer-item .t{font-family:var(--mincho);font-weight:600;font-size:20px}
+.drawer-item .t{font-family:var(--sans);font-weight:700;font-size:20px}
 .drawer-item .t .en{display:block;font:600 9px/1 var(--en);letter-spacing:0.2em;text-transform:uppercase;color:var(--dawn-deep);margin-bottom:6px}
 .drawer-item .d{font-size:11px;color:var(--ink-3);text-align:right;line-height:1.8;max-width:180px}
 .nav-burger{display:block}
@@ -211,7 +211,7 @@ body.menu-open .drawer-item{opacity:1;transform:none}
 a.card:hover{transform:translateY(-4px);border-color:var(--blue-soft)}
 .card-tag{font:700 10px/1 var(--en);letter-spacing:0.2em;text-transform:uppercase;color:var(--blue);margin-bottom:14px;display:block}
 .card-tag.d{color:var(--dawn-deep)}
-.card-t{font-family:var(--mincho);font-weight:600;font-size:clamp(17px,2.2vw,21px);line-height:1.8;margin-bottom:12px}
+.card-t{font-family:var(--sans);font-weight:700;font-size:clamp(17px,2.2vw,21px);line-height:1.8;margin-bottom:12px}
 .card-p{font-size:12.5px;line-height:2.1;color:var(--ink-2)}
 .card-link{font:600 11px/1 var(--en);letter-spacing:0.08em;color:var(--blue);display:inline-flex;gap:6px;align-items:center;margin-top:16px}
 a.card:hover .card-link{gap:10px}
@@ -242,7 +242,7 @@ a.card:hover .card-link{gap:10px}
 .row{display:grid;grid-template-columns:64px 260px 1fr auto;gap:16px 32px;align-items:baseline;padding:clamp(24px,4vh,38px) 0;border-bottom:1px solid var(--line);transition:background .3s}
 a.row:hover{background:color-mix(in srgb,var(--blue) 4%,transparent)}
 .row-num{font:600 11px/1 var(--en);letter-spacing:0.14em;color:var(--dawn-deep)}
-.row-t{font-family:var(--mincho);font-weight:600;font-size:clamp(17px,2.3vw,23px);line-height:1.7}
+.row-t{font-family:var(--sans);font-weight:700;font-size:clamp(16px,1.9vw,19px);line-height:1.7}
 .row-t .en{display:block;font:500 9.5px/1 var(--en);letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-3);margin-top:6px}
 .row-p{font-size:13px;line-height:2.1;color:var(--ink-2);max-width:520px}
 .row-arr{font-family:var(--en);color:var(--ink-4);transition:all .3s var(--ease)}
@@ -261,18 +261,15 @@ a.row:hover .row-arr{transform:translateX(6px);color:var(--blue)}
 @media(max-width:760px){.toc{grid-template-columns:1fr}}
 
 /* 「次はどこへ歩く?」— 各ページ末尾の分岐(押し付けない導線) */
-.walk{padding:var(--sec-y) var(--pad-x);border-top:1px solid var(--line)}
+.walk{padding:calc(var(--sec-y)*.62) var(--pad-x);border-top:1px solid var(--line)}
 .walk-inner{max-width:var(--max);margin:0 auto}
-.walk-h{font-family:var(--mincho);font-weight:600;font-size:clamp(19px,2.6vw,26px);line-height:1.7;color:var(--ink);margin:18px 0 34px}
-.walk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.walk-card{border:1px solid var(--line);border-radius:2px;padding:24px;transition:all .3s var(--ease);background:var(--card)}
-.walk-card:hover{transform:translateY(-3px);border-color:var(--blue-soft)}
-.walk-card .en{font:600 9px/1 var(--en);letter-spacing:0.2em;text-transform:uppercase;color:var(--dawn-deep);display:block;margin-bottom:10px}
-.walk-card .t{font-family:var(--mincho);font-weight:600;font-size:16px;margin-bottom:6px}
-.walk-card .p{font-size:11.5px;color:var(--ink-2);line-height:1.9}
-/* 第29条「何もしなくても十分」の一行。思想の言葉なので明朝(subpage.cssと同型) */
-.walk-note{max-width:34em;margin:34px 0 0;font:400 14px/2.1 var(--mincho);color:var(--ink-2)}
-@media(max-width:760px){.walk-grid{grid-template-columns:1fr}}
+.walk-h{font:700 17px/1.7 var(--sans);color:var(--ink);margin:0 0 10px}
+.walk-grid{max-width:var(--text-max)}
+.walk-card{display:block;padding:15px 0;border-top:1px solid var(--line)}
+.walk-card .t{font:700 15.5px/1.7 var(--sans);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.walk-card:hover .t{text-decoration-thickness:2px}
+.walk-card .p{font-size:14px;color:var(--ink-2);line-height:1.9}
+.walk-note{max-width:34em;margin:34px 0 0;font:400 14px/2 var(--sans);color:var(--ink-2)}
 
 /* ===== Reel(映像の窓)と Motion toggle(動きを止める丸いボタン) =====
    型は docs/design-system.md §4「映像」。組みと挙動は bridge.js の Reel(figure.reel[data-reel])が担う。
