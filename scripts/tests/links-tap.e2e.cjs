@@ -40,10 +40,14 @@ const server = http.createServer((q, r) => {
         });
         if (pg === 'index.html') for (const id of await p.$$eval('html.live .hit', l => l.map(e => e.dataset.id))) {
           await p.evaluate(() => scrollTo(0, 0));
-          const r = await p.locator(`.hit[data-id="${id}"]`).boundingBox(); if (!r || r.x + r.width / 2 > width) continue;
-          await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(400); got.n++;
-          if (!/^#town\//.test(await p.evaluate(() => location.hash))) got.out.push(`町の建物 ${id}(押しても何も開かない)`);
-          await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+          // 閉じたあと、視点が戻りきるまで建物は動く。人と同じく、止まってから押す
+          const at = () => p.locator(`.hit[data-id="${id}"]`).boundingBox(); let r = await at();
+          for (let k = 0, still = 0; k < 60 && still < 3; k++) { await p.waitForTimeout(120); const q = await at(); still = q && r && Math.hypot(q.x - r.x, q.y - r.y) < 1 ? still + 1 : 0; r = q; }
+          if (!r || r.x + r.width / 2 > width) continue;
+          await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); got.n++;
+          // 遅い検査機では開くまで数秒かかるので、時間でなく、開いたことを待つ
+          if (!await p.waitForFunction(i => location.hash === '#town/' + i, id, { timeout: 10000 }).then(() => true, () => false)) got.out.push(`町の建物 ${id}(押しても何も開かない)`);
+          await p.keyboard.press('Escape'); await p.waitForFunction(() => !location.hash && !document.documentElement.classList.contains('opened'), null, { timeout: 10000 });
         }
         seen += got.n; for (const t of got.out) bad.push(`${pg} ${width}×${height} 押せない ${t}`);
         await c.close();
