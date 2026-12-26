@@ -54,6 +54,28 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   assert.match(await stored(page), /保存できない場面/);
   await ctx.close();
 
+  // 書いてすぐ「次へ」を押している間に、保存できない知らせが出ても、ボタンがずれて押し損ねない
+  ctx = await context();
+  page = await open(ctx);
+  await start(page);
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+  await page.setViewportSize({ width: 1280, height: 1600 }); // 画面の先頭では、ずれた位置をブラウザが補わない
+  await page.fill('#f-scene', '押している間');
+  const next = await page.locator('#quest-next').boundingBox();
+  await page.mouse.move(next.x + next.width / 2, next.y + 4);
+  await page.mouse.down();
+  await page.waitForTimeout(700);
+  await page.mouse.up();
+  assert.ok(await page.isEnabled('#quest-prev'), '「次へ」が効いていない');
+  assert.ok(await page.isVisible('.save-note'));
+  // 押し終えた後は、待っていた保存がこれまでどおり動く
+  await page.fill('#f-scene', '2問目の途中');
+  await page.waitForTimeout(700);
+  await page.click('#quest-prev');
+  await page.click('#quest-next');
+  assert.equal(await page.inputValue('#f-scene'), '2問目の途中');
+  await ctx.close();
+
   // 2つのタブ: 開いただけの側が、もう一方の答えを消さない
   ctx = await context();
   const a = await open(ctx);

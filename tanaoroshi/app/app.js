@@ -344,12 +344,16 @@
   });
 
   // 入力のたびに静かに保存(端末内のみ)。閉じる直前は待たずに保存する
+  // 押している間は待つ。知らせが出て画面がずれると、ボタンを押し損ねるため
+  let pressing = false;
+  document.addEventListener('pointerdown', () => { pressing = true; }, true);
+  ['pointerup', 'pointercancel'].forEach((n) => document.addEventListener(n, () => { setTimeout(() => { pressing = false; }, 0); }, true));
   ['f-scene', 'f-action', 'f-change'].forEach((id) => {
     let t = null;
+    const later = (ms) => { clearTimeout(t); t = setTimeout(() => { if (pressing) later(100); else storeCurrent(); }, ms); };
     document.getElementById(id).addEventListener('input', () => {
       dirty = true;
-      clearTimeout(t);
-      t = setTimeout(() => storeCurrent(), 400);
+      later(400);
     });
   });
   const flushIfQuest = () => { if (views.quest.classList.contains('on') && dirty) storeCurrent(); };
