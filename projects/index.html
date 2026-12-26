@@ -18,15 +18,6 @@
 <link rel="stylesheet" href="../shared/bridge.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Cpath d='M8 40 C 22 18, 36 22, 50 42' stroke='%2316233E' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 47 C 34 36, 44 22, 58 17' stroke='%23A98F63' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-.road{max-width:var(--max);margin:clamp(52px,8vh,84px) auto 0;display:grid;grid-template-columns:repeat(6,1fr);gap:0;position:relative}
-.road::before{content:'';position:absolute;top:5px;left:0;right:0;height:1px;background:var(--line)}
-.road-step{padding:30px 16px 0 0;position:relative}
-.road-step::before{content:'';position:absolute;top:0;left:0;width:11px;height:11px;border-radius:50%;background:var(--bg-2);border:1.5px solid var(--ink-3)}
-.road-step:last-child::before{border-color:var(--dawn);background:var(--dawn)}
-.road-num{font:600 10px/1 var(--en);letter-spacing:0.18em;color:var(--ink-3);margin-bottom:12px}
-.road-t{font-family:var(--mincho);font-weight:600;font-size:clamp(15px,1.8vw,20px);margin-bottom:4px}
-.road-en{font:500 9px/1 var(--en);letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:10px}
-.road-p{font-size:11.5px;line-height:2;color:var(--ink-2)}
 .row .row-p{grid-column:3/-1;grid-row:1}
 @media(max-width:860px){.row .row-p{grid-column:1/-1;grid-row:auto}}
 /* 説明の下に、公開しているもの(実在のリンクだけ)。このページの主役なので .made より一段大きい */
@@ -34,13 +25,6 @@
 .row-made a{display:inline-flex;align-items:center;min-height:44px;white-space:normal;border-bottom:0;text-decoration:underline;text-decoration-color:var(--ink-4);text-underline-offset:.35em}
 .row-made a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:860px){.row-made{grid-column:1/-1}}
-@media(max-width:900px){
-  .road{grid-template-columns:1fr;padding-left:28px}
-  .road::before{top:0;bottom:0;left:5px;right:auto;width:1px;height:auto}
-  .road-step{padding:0 0 36px 0}
-  .road-step:last-child{padding-bottom:0}
-  .road-step::before{left:-28px;top:8px}
-}
 </style>
 </head>
 <body data-root="../" data-page="projects">
@@ -66,39 +50,6 @@
   </div>
   <div class="rows" style="margin-top:clamp(44px,6vh,64px)" id="activityRows"></div>
   <noscript><p style="max-width:660px;margin:40px auto;color:var(--ink-3);font-size:13px;line-height:2">一覧の表示にはJavaScriptが必要です。活動から生まれたものは <a href="../products/index.html" style="text-decoration:underline">Products</a>(道具)、<a href="../research/index.html" style="text-decoration:underline">Research</a>(研究)、<a href="../journal/index.html" style="text-decoration:underline">Journal</a>(発信)から辿れます。</p></noscript>
-</section>
-
-<!-- ============ 進み方(Roadmap) ============ -->
-<section class="sec tint">
-  <div class="sec-inner">
-    <h2 class="sec-h" data-reveal data-reveal-delay="1">作るときの順番</h2>
-  </div>
-  <div class="road">
-    <div class="road-step" data-reveal>
-      <div class="road-num">01</div><div class="road-t">思想</div>
-      <p class="road-p">なぜやるのかを、先に書く。</p>
-    </div>
-    <div class="road-step" data-reveal data-reveal-delay="1">
-      <div class="road-num">02</div><div class="road-t">実践</div>
-      <p class="road-p">まず自分で使う。</p>
-    </div>
-    <div class="road-step" data-reveal data-reveal-delay="2">
-      <div class="road-num">03</div><div class="road-t">検証</div>
-      <p class="road-p">効いたかどうかを、数字と話で確かめる。</p>
-    </div>
-    <div class="road-step" data-reveal data-reveal-delay="3">
-      <div class="road-num">04</div><div class="road-t">言語化</div>
-      <p class="road-p">途中と分かったことを、記事に書く。</p>
-    </div>
-    <div class="road-step" data-reveal data-reveal-delay="4">
-      <div class="road-num">05</div><div class="road-t">仕組み化</div>
-      <p class="road-p">私がいなくても回る道具や手順にする。</p>
-    </div>
-    <div class="road-step" data-reveal data-reveal-delay="5">
-      <div class="road-num">06</div><div class="road-t">社会実装</div>
-      <p class="road-p">医療の外でも使えるようにする。</p>
-    </div>
-  </div>
 </section>
 
 </main>

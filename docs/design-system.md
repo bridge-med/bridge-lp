@@ -76,7 +76,8 @@
 
 | 用途 | 書体 | 実体 |
 |---|---|---|
-| 明朝で組んでいるもの(現状) | `--mincho` 600 | `.sec-h` `.stmt` `.card-t` `.row-t` `.walk-h` `.walk-card .t`、`.walk-note`(400) |
+| 明朝で組んでいるもの(現状) | `--mincho` 600 | `.stmt`、Philosophy の `.pull` `.mvp-row .v` `.princ-jp b`、Stories の引用 |
+| 章の見出し・一覧の題(憲法 v1.15) | `--sans` 700 | `.sec-h` `.card-t` `.row-t` `.walk-h` `.walk-card .t`、紹介ページの `.hero-h` `.s-head h2` |
 | 本文・説明・ボタン | `--sans` | 本文 15px/2.3(`.body-p` `.lead`)、小さな本文 12.5〜13px(`.card-p` `.row-p`) |
 | ラベル・英字・番号 | `--en` | `.eyebrow` 10px/700/0.24em、ナビ 10px |
 | ページの見出し(h1) | `--sans` 900 | Products・下層ヒーロー(`.page-hero h1`)。第23条 見出しの但し書き(v1.5・v1.7)。章の見出し(h2)・思想の一文・本文へは持ち出さない。読み込む Noto Sans JP の太さに 900 を含める |

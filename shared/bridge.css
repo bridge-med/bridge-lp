@@ -211,7 +211,7 @@ body.menu-open .drawer-item{opacity:1;transform:none}
 a.card:hover{transform:translateY(-4px);border-color:var(--blue-soft)}
 .card-tag{font:700 10px/1 var(--en);letter-spacing:0.2em;text-transform:uppercase;color:var(--blue);margin-bottom:14px;display:block}
 .card-tag.d{color:var(--dawn-deep)}
-.card-t{font-family:var(--mincho);font-weight:600;font-size:clamp(17px,2.2vw,21px);line-height:1.8;margin-bottom:12px}
+.card-t{font-family:var(--sans);font-weight:700;font-size:clamp(17px,2.2vw,21px);line-height:1.8;margin-bottom:12px}
 .card-p{font-size:12.5px;line-height:2.1;color:var(--ink-2)}
 .card-link{font:600 11px/1 var(--en);letter-spacing:0.08em;color:var(--blue);display:inline-flex;gap:6px;align-items:center;margin-top:16px}
 a.card:hover .card-link{gap:10px}
@@ -242,7 +242,7 @@ a.card:hover .card-link{gap:10px}
 .row{display:grid;grid-template-columns:64px 260px 1fr auto;gap:16px 32px;align-items:baseline;padding:clamp(24px,4vh,38px) 0;border-bottom:1px solid var(--line);transition:background .3s}
 a.row:hover{background:color-mix(in srgb,var(--blue) 4%,transparent)}
 .row-num{font:600 11px/1 var(--en);letter-spacing:0.14em;color:var(--dawn-deep)}
-.row-t{font-family:var(--mincho);font-weight:600;font-size:clamp(17px,2.3vw,23px);line-height:1.7}
+.row-t{font-family:var(--sans);font-weight:700;font-size:clamp(16px,1.9vw,19px);line-height:1.7}
 .row-t .en{display:block;font:500 9.5px/1 var(--en);letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-3);margin-top:6px}
 .row-p{font-size:13px;line-height:2.1;color:var(--ink-2);max-width:520px}
 .row-arr{font-family:var(--en);color:var(--ink-4);transition:all .3s var(--ease)}
@@ -261,7 +261,7 @@ a.row:hover .row-arr{transform:translateX(6px);color:var(--blue)}
 @media(max-width:760px){.toc{grid-template-columns:1fr}}
 
 /* 「次はどこへ歩く?」— 各ページ末尾の分岐(押し付けない導線) */
-.walk{padding:var(--sec-y) var(--pad-x);border-top:1px solid var(--line)}
+.walk{padding:calc(var(--sec-y)*.62) var(--pad-x);border-top:1px solid var(--line)}
 .walk-inner{max-width:var(--max);margin:0 auto}
 .walk-h{font:700 17px/1.7 var(--sans);color:var(--ink);margin:0 0 10px}
 .walk-grid{max-width:var(--text-max)}

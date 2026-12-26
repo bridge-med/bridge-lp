@@ -75,7 +75,7 @@
       診察枠を比べる
       </h1>
       <p class="lp-for">診察体制を決める院長・事務長に</p>
-      <p class="hero-sub">曜日ごとの診察時間と、診察・注射・新患などの需要を設定すると、時間帯ごとの枠の構成が表に出ます。1診と2診を切り替えて比べられます。同じ運用の曜日はグループにまとめると、設定が同期します。</p>
+      <p class="hero-sub">曜日ごとの診察時間と枠の組み方、1日に来る診察・注射・新患などの数を入れると、月に何件足りないか、余るかが出ます。1診と2診を切り替えて比べられます。同じ運用の曜日はグループにまとめると、設定が同期します。</p>
       <ul class="lp-facts" aria-label="利用条件"><li>デモは無料</li><li>登録不要</li><li>設定は保存されない</li></ul>
       <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/consult-simulator/" target="_blank" rel="noopener">デモを開く ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
     </div>
@@ -103,17 +103,18 @@
   <div class="s-inner">
     <div class="s-head" data-reveal>
       <h2><span class="nowrap">1診と2診で、</span><wbr><span class="nowrap">月の過不足を比べる</span></h2>
-      <p>診察・注射・新患・MRI結果などの月の必要数と、いまの枠で受けられる数の差が出ます。下は同じ設定のまま、1診と2診を切り替えた画面です。</p>
+      <p>診察・注射・新患・MRI結果などの月の必要数と、いまの枠で受けられる数の差が出ます。下は、はじめから入っているサンプルのまま、1診と2診を切り替えたときの数字です。</p>
     </div>
-    <figure class="lp-shot whole" style="max-width:760px;margin:0 auto 28px">
-      <div class="fr"><img src="../images/products/consult-summary-1.webp" width="1240" height="392" alt="1診体制の月間の需要と供給。診察は454件、注射は129件足りず、週間稼働率は97%" loading="lazy" decoding="async"></div>
-      <figcaption>1診。診察が月に454件足りない</figcaption>
-    </figure>
-    <figure class="lp-shot whole" style="max-width:760px;margin:0 auto 28px">
-      <div class="fr"><img src="../images/products/consult-summary-2.webp" width="1240" height="422" alt="2診体制の月間の需要と供給。診察は187件、注射は663件足りず、週間稼働率は83%" loading="lazy" decoding="async"></div>
-      <figcaption>2診。診察の不足は187件に減り、注射の不足は663件に増える</figcaption>
-    </figure>
-    <p class="cmp-note">実際の画面です。数字は、はじめから入っているサンプルです(撮影 2026-12-26)。患者さんの待ち時間は計算しません。</p>
+    <table class="cmp-table" style="max-width:660px">
+      <thead><tr><th scope="col">月の過不足</th><th scope="col">1診</th><th scope="col">2診</th></tr></thead>
+      <tbody>
+        <tr><td>診察</td><td class="num">454件 不足</td><td class="num">187件 不足</td></tr>
+        <tr><td>注射</td><td class="num">129件 不足</td><td class="num">663件 不足</td></tr>
+        <tr><td>新患</td><td class="num">39件 余り</td><td class="num">39件 余り</td></tr>
+        <tr><td>週間の稼働率</td><td class="num">97%</td><td class="num">83%</td></tr>
+      </tbody>
+    </table>
+    <p class="cmp-note" style="margin-top:18px;max-width:660px">2診にすると診察の不足は減り、注射の不足は増えます。枠の組み方を変えると、この数字も変わります。患者さんの待ち時間は計算しません。(2026-12-26 にデモで確認)</p>
   </div>
 </section>
 
@@ -130,17 +131,14 @@
 
 <section class="founder">
   <div class="founder-inner" data-reveal>
-    <div class="eyebrow kicker">作った理由</div>
+    <div class="s-head" style="margin-bottom:24px"><h2>作った理由</h2></div>
     <p class="founder-quote">
-      院長の机に、紙の予約表が広がっていた。<br>
-      「水曜は2診にしたほうがいい気がするけど、根拠が弱くてな」<br><br>
-      勘で運用するのは、医療では特別なことじゃない。<br>
-      ただ、それを補助する数字があれば、<br>
-      会議の議論はもう一段、深くなる。
+      院長の机に、紙の予約表が広がっていた。「水曜は2診にしたほうがいい気がするけど、根拠が弱くてな」</p>
+    <p class="founder-quote">
+      勘で運用するのは、医療では特別なことじゃない。ただ、それを補助する数字があれば、会議の議論はもう一段、深くなる。
     </p>
     <div class="founder-meta">
-      <strong>橋本 渉 / Wataru Hashimoto</strong>
-      理学療法士 · 医科学修士 · 医療経営コンサル · BRIDGE Founder
+      <strong>橋本 渉</strong>
     </div>
   </div>
 </section>

@@ -130,7 +130,7 @@ img,svg{display:block;max-width:100%}
 .hero{padding:160px var(--pad-x) 100px;position:relative;background:var(--paper);text-align:left;border-bottom:1px solid var(--line)}
 .hero-inner{max-width:var(--max);margin:0 auto}
 .hero-eyebrow{font:700 11px/1 var(--sans-en);letter-spacing:0.2em;text-transform:uppercase;color:var(--ink-3);margin-bottom:24px}
-.hero-h{font:700 clamp(32px,5.4vw,64px)/1.18 var(--serif-jp);letter-spacing:-0.02em;color:var(--ink);max-width:880px;margin-bottom:28px}
+.hero-h{font:700 clamp(29px,4.8vw,54px)/1.3 var(--sans-jp);letter-spacing:-0.02em;color:var(--ink);max-width:880px;margin-bottom:28px}
 .hero-h .em{font-family:var(--serif-en);font-style:normal;color:var(--navy)}
 .hero-sub{font:500 16px/1.95 var(--sans-jp);color:var(--ink-2);max-width:680px;margin-bottom:36px}
 .hero-meta{display:flex;flex-wrap:wrap;gap:18px;font:500 11px/1 var(--sans-en);letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-3)}
@@ -165,13 +165,14 @@ img,svg{display:block;max-width:100%}
 .lp-show .lp-head{grid-area:1/1}
 .lp-show .lp-shot{grid-area:1/2/3/3}
 .lp-show .lp-body{grid-area:2/1}
-.plain-list{max-width:660px;margin:0 auto;padding:0;list-style:none}
-.plain-list li{padding:14px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.8;color:var(--ink)}
+.plain-list{max-width:660px;margin:0;padding:0;list-style:none}
+.plain-list li:last-child{border-bottom:1px solid var(--line)}
+.plain-list li{padding:14px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.8;color:var(--ink)}
 .lp-shot.whole img{aspect-ratio:auto;object-fit:contain}
 .lp-lead{font:500 16px/1.95 var(--sans-jp);color:var(--ink-2);max-width:36em;margin-bottom:22px}
 .lp-use{font:500 13px/1.9 var(--sans-jp);color:var(--ink-3);max-width:44em;margin-top:14px} /* 利用条件は、押せるものに見える札でなく文で */
 .lp-sec{padding:88px var(--pad-x)}
-.lp-sec h2{font:700 clamp(23px,3vw,34px)/1.45 var(--serif-jp);color:var(--ink);letter-spacing:-0.01em;margin-bottom:14px}
+.lp-sec h2{font:700 clamp(23px,3vw,34px)/1.45 var(--sans-jp);color:var(--ink);letter-spacing:-0.01em;margin-bottom:14px}
 .lp-sec h3{font:700 16px/1.7 var(--sans-jp);color:var(--ink)}
 .lp-sec p{font:500 15px/1.95 var(--sans-jp);color:var(--ink-2);max-width:44em}
 .lp-sec p+p{margin-top:12px}
@@ -210,7 +211,7 @@ section{padding:120px var(--pad-x);position:relative}
 section.alt{background:var(--paper-2)}
 .s-inner{max-width:var(--max);margin:0 auto}
 .s-head{margin-bottom:60px;max-width:780px}
-.s-head h2{font:700 clamp(26px,4vw,44px)/1.3 var(--serif-jp);letter-spacing:-0.02em;color:var(--ink);margin-top:14px}
+.s-head h2{font:700 clamp(23px,3.2vw,34px)/1.45 var(--sans-jp);letter-spacing:-0.02em;color:var(--ink);margin-top:14px}
 .s-head h2 .em{font-family:var(--serif-en);font-style:normal;color:var(--navy)}
 .s-head p{font:500 14px/1.95 var(--sans-jp);color:var(--ink-2);margin-top:16px;max-width:640px}
 
@@ -219,7 +220,7 @@ section.alt{background:var(--paper-2)}
 @media(max-width:760px){.problems{grid-template-columns:1fr}}
 .problem-item{background:var(--card);padding:36px 32px;display:flex;gap:22px}
 .problem-num{font:700 28px/1 var(--serif-en);font-style:normal;color:var(--navy);flex-shrink:0;width:46px}
-.problem-content h3{font:700 16px/1.45 var(--serif-jp);color:var(--ink);margin-bottom:10px;letter-spacing:-0.01em}
+.problem-content h3{font:700 16px/1.45 var(--sans-jp);color:var(--ink);margin-bottom:10px;letter-spacing:-0.01em}
 .problem-content p{font:500 12.5px/1.85 var(--sans-jp);color:var(--ink-2)}
 
 /* before/after — 対比は面の明度(生成り)と枠の有無(藍)で表す */
@@ -231,7 +232,7 @@ section.alt{background:var(--paper-2)}
 .ba-tag{font:800 10px/1 var(--sans-en);letter-spacing:0.18em;text-transform:uppercase;display:inline-block;padding:5px 10px;border-radius:2px;margin-bottom:16px}
 .ba-col.before .ba-tag{background:var(--ink-3);color:var(--on-fill)}
 .ba-col.after .ba-tag{background:var(--navy);color:var(--on-fill)}
-.ba-col h3{font:700 18px/1.4 var(--serif-jp);color:var(--ink);margin-bottom:14px;letter-spacing:-0.01em}
+.ba-col h3{font:700 18px/1.4 var(--sans-jp);color:var(--ink);margin-bottom:14px;letter-spacing:-0.01em}
 .ba-col ul{list-style:none}
 .ba-col li{font:500 12.5px/1.7 var(--sans-jp);color:var(--ink-2);padding:8px 0 8px 22px;position:relative;border-bottom:1px dashed var(--line)}
 .ba-col li:last-child{border-bottom:0}
@@ -250,7 +251,7 @@ section.alt{background:var(--paper-2)}
 
 /* CTA shared */
 .buy{background:var(--paper-2);padding:120px var(--pad-x);text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.cta-h{font:700 clamp(24px,3.6vw,40px)/1.3 var(--serif-jp);color:var(--ink);margin-bottom:14px;letter-spacing:-0.02em}
+.cta-h{font:700 clamp(22px,3vw,30px)/1.45 var(--sans-jp);color:var(--ink);margin-bottom:14px;letter-spacing:-0.02em}
 .buy-btn{display:inline-flex;align-items:center;justify-content:center;padding:16px 22px;font:700 13px/1 var(--sans-jp);letter-spacing:0.06em;border-radius:2px;transition:all .18s;border:1px solid transparent}
 .buy-btn.primary{background:var(--ink);color:var(--on-fill)}
 .buy-btn.primary:hover{background:var(--navy)}
@@ -261,11 +262,10 @@ section.alt{background:var(--paper-2)}
 
 /* founder */
 .founder{padding:120px var(--pad-x);background:var(--paper)}
-.founder-inner{max-width:760px;margin:0 auto}
-.founder-quote{font:500 18px/2 var(--serif-jp);color:var(--ink-2);padding:32px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:24px 0}
-.founder-quote::before{content:'\201C';font:700 64px/0.7 var(--serif-en);color:var(--ink-4);font-style:normal;display:block;margin-bottom:14px}
+.founder-inner{max-width:var(--max);margin:0 auto}
+.founder-quote{font:400 16px/2.1 var(--sans-jp);color:var(--ink-2);max-width:660px;margin:0 0 20px}
 .founder-meta{font:600 11px/1.7 var(--sans-jp);color:var(--ink-3);letter-spacing:0.04em}
-.founder-meta strong{display:block;font:700 14px/1.5 var(--serif-jp);color:var(--ink);margin-bottom:6px;font-style:normal}
+.founder-meta strong{display:block;font:700 14px/1.5 var(--sans-jp);color:var(--ink);margin-bottom:6px;font-style:normal}
 
 /* footer — 両テーマとも暗い帯(--ink-solid)。文字は --on-solid との color-mix で段階を出す */
 .foot{padding:48px var(--pad-x);background:var(--ink-solid);color:color-mix(in srgb,var(--on-solid) 72%,var(--ink-solid));text-align:center;border-top:1px solid var(--line)}
@@ -288,9 +288,8 @@ section.alt{background:var(--paper-2)}
  *   角丸2px・面は --card。2026-07-27のダークスプリントで bridge.css 側と同値に揃えた。
  *   .p は --ink-2。11.5px の補助文には一段濃い方が読みやすいという判断であって、
  *   --ink-3 を避けているのではない(--ink-3 は #63646B へ改訂、生成り3段すべてAA合格:
- *   --paper 5.64 / --paper-2 5.14 / --paper-3 4.58)。
- * 砂: .en ラベルは「分岐点」の印(第22条の明示例) */
-.walk{padding:120px var(--pad-x);border-top:1px solid var(--line);background:var(--paper)}
+ *   --paper 5.64 / --paper-2 5.14 / --paper-3 4.58)。 */
+.walk{padding:72px var(--pad-x);border-top:1px solid var(--line);background:var(--paper)}
 .walk-inner{max-width:var(--max);margin:0 auto}
 .walk-h{font:700 17px/1.7 var(--sans-jp);color:var(--ink);margin:0 0 10px}
 .walk-grid{max-width:660px}
@@ -299,7 +298,6 @@ section.alt{background:var(--paper-2)}
 .walk-card:hover .t{text-decoration-thickness:2px}
 .walk-card .p{font-size:14px;color:var(--ink-2);line-height:1.9;margin:0}
 /* 第29条「何もしなくても十分」の一行。三択の後に置く(先に言うと三択が値引きされて見える)。
- * 思想の言葉なので明朝(第23条)。600の見出しに対する400で静けさを出す(サイズで縮めない)。
  * 文字色は --ink-2 で確定(designer照合 2026-07-27)。
  * 幅はフォント解決に依存する ch を避けて em で確定 */
 .walk-note{max-width:34em;margin:34px 0 0;font:400 14px/2 var(--sans-jp);color:var(--ink-2)}
@@ -338,7 +336,7 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 @media(max-width:760px){.six-grid{grid-template-columns:1fr}}
 .six-item{background:var(--card);padding:24px 22px;display:flex;flex-direction:column;gap:10px}
 .six-n{font:700 28px/1 var(--serif-en);font-style:normal;color:var(--navy)}
-.six-h{font:700 14px/1.4 var(--serif-jp);color:var(--ink);letter-spacing:-0.01em}
+.six-h{font:700 14px/1.4 var(--sans-jp);color:var(--ink);letter-spacing:-0.01em}
 .six-d{font:500 11.5px/1.7 var(--sans-jp);color:var(--ink-3)}
 .six-foot{margin-top:24px;padding-top:20px;border-top:1px dashed var(--line);font:500 11.5px/1.85 var(--sans-jp);color:var(--ink-3)}
 
@@ -361,11 +359,11 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 .cmp-scroll{overflow-x:auto}
 /* 包んだ表は折り返さず横に送る(縮めると「腰部脊柱管」が1字ずつ縦に割れる) */
 .cmp-scroll .cmp-table{white-space:nowrap}
-.cmp-table{width:100%;border-collapse:collapse;font:500 12px/1.5 var(--sans-jp)}
-.cmp-table th{background:var(--paper-3);padding:12px 14px;text-align:left;font:700 10px/1 var(--sans-en);letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--line)}
+.cmp-table{width:100%;border-collapse:collapse;font:500 13.5px/1.5 var(--sans-jp)}
+.cmp-table th{background:var(--paper-3);padding:12px 14px;text-align:left;font:700 11.5px/1.4 var(--sans-jp);letter-spacing:0.02em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--line)}
 .cmp-table th:not(:first-child){text-align:right}
 .cmp-table td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink-2)}
-.cmp-table td.num{font:600 12.5px/1 var(--serif-en);color:var(--navy);font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.cmp-table td.num{font:600 13.5px/1.3 var(--sans-jp);color:var(--navy);font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 /* 注目すべき数値は「太さ」で立てる。方向や理由は数値そのものが語る
  * (色だけに意味を持たせない。旧 delta-down / delta-up は色で方向を分けていたが、
  *  実際の用法はどちらも強調であり、名前が嘘をついていた) */
@@ -389,7 +387,7 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 .phil-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
 @media(max-width:760px){.phil-grid{grid-template-columns:1fr}}
 .phil-card{background:var(--card);border:1px solid var(--line);padding:30px 28px;border-radius:2px}
-.phil-card h3{font:700 16px/1.4 var(--serif-jp);color:var(--ink);margin-bottom:14px;letter-spacing:-0.01em}
+.phil-card h3{font:700 16px/1.4 var(--sans-jp);color:var(--ink);margin-bottom:14px;letter-spacing:-0.01em}
 .phil-card h3::before{content:'';display:block;width:24px;height:2px;background:var(--navy);margin-bottom:12px}
 .phil-card p{font:500 12px/1.85 var(--sans-jp);color:var(--ink-2)}
 
@@ -397,7 +395,7 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 .feat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:24px}
 @media(max-width:760px){.feat-grid{grid-template-columns:1fr}}
 .feat-item{background:var(--card);padding:32px 28px}
-.feat-h{font:700 16px/1.4 var(--serif-jp);color:var(--ink);margin-bottom:10px}
+.feat-h{font:700 16px/1.4 var(--sans-jp);color:var(--ink);margin-bottom:10px}
 .feat-h .ic{display:inline-block;width:28px;height:28px;border-radius:50%;background:var(--paper-2);font:800 11px/28px var(--sans-en);text-align:center;color:var(--navy);margin-right:10px;letter-spacing:0;vertical-align:middle}
 .feat-d{font:500 12px/1.8 var(--sans-jp);color:var(--ink-2)}
 
@@ -431,7 +429,7 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 @media(max-width:760px){.lrn-grid{grid-template-columns:1fr}}
 .lrn-card{background:var(--card);border:1px solid var(--line);padding:32px 30px;border-radius:2px;display:flex;flex-direction:column;gap:14px}
 .lrn-card .num{font:700 28px/1 var(--serif-en);font-style:normal;color:var(--navy)}
-.lrn-card h3{font:700 16px/1.45 var(--serif-jp);color:var(--ink);letter-spacing:-0.01em}
+.lrn-card h3{font:700 16px/1.45 var(--sans-jp);color:var(--ink);letter-spacing:-0.01em}
 .lrn-card p{font:500 12px/1.85 var(--sans-jp);color:var(--ink-2)}
 /* 科目の識別は色相を増やさず、藍→炭の明度1本スケールで表す */
 .lrn-card.t-1{border-top:3px solid var(--navy)}
@@ -456,3 +454,6 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 .nav-links a::before{content:'';position:absolute;inset:-11px 0} /* 当たり判定 44px */
 .nav-links a.on,.nav-links a:hover{color:var(--ink)}
 @media(max-width:600px){.nav-links a:nth-child(n+3){display:none}}
+
+/* 紹介ページの節の余白(スマホ)。公式サイトの --sec-y と同じ 76px(2026-12-26) */
+@media(max-width:600px){section,.buy,.founder{padding-block:76px}.walk{padding-block:56px}.s-head{margin-bottom:32px}}

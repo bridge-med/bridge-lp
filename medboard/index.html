@@ -60,20 +60,14 @@
     <div class="s-head" data-reveal>
       <h2><span class="nowrap">毎日入れるのは</span><wbr><span class="nowrap">6項目</span></h2>
     </div>
-    <div class="six-fig" data-reveal>
-      <div class="six-grid">
-        <div class="six-item"><div class="six-n">01</div><div class="six-h">初診患者数</div><div class="six-d">その日の初診の人数</div></div>
-        <div class="six-item"><div class="six-n">02</div><div class="six-h">再診患者数</div><div class="six-d">その日の再診の人数</div></div>
-        <div class="six-item"><div class="six-n">03</div><div class="six-h">リハ実施患者数</div><div class="six-d">リハビリをした人数</div></div>
-        <div class="six-item"><div class="six-n">04</div><div class="six-h">リハ総単位数</div><div class="six-d">その日に実施した単位数の合計</div></div>
-        <div class="six-item"><div class="six-n">05</div><div class="six-h">外来キャンセル数</div><div class="six-d">その日のキャンセルの件数</div></div>
-        <div class="six-item"><div class="six-n">06</div><div class="six-h">手術・処置件数</div><div class="six-d">その日の手術と処置の件数</div></div>
-      </div>
-      <div class="six-foot">
-        収益額は、施設で設定した単価(初診¥7,000 / 再診¥4,500 / リハ¥3,050/単位 / 手術¥150,000 等)から自動概算します(参考値)。<br>
-        正確な収益はレセプト確定値で、本DBは「日々の流れ」の把握用です。
-      </div>
-    </div>
+    <ul class="plain-list" data-reveal>
+      <li>初診患者数、再診患者数</li>
+      <li>リハ実施患者数、リハ総単位数</li>
+      <li>外来キャンセル数</li>
+      <li>手術・処置件数</li>
+    </ul>
+    <p class="cmp-note" style="margin-top:18px;max-width:660px">収益額は、施設で設定した単価(初診¥7,000 / 再診¥4,500 / リハ¥3,050/単位 / 手術¥150,000 等)から自動概算します(参考値)。<br>
+        正確な収益はレセプト確定値で、本DBは「日々の流れ」の把握用です。</p>
   </div>
 </section>
 
@@ -88,7 +82,7 @@
       <li>初診率が、先月より2ポイントを超えて下がった</li>
       <li>リハ実施率が、先月より3ポイントを超えて下がった</li>
       <li>キャンセル率が5%を超えた</li>
-      <li>患者数の進み具合が、営業日の進み具合より遅れている</li>
+      <li>月の患者数が、営業日の進み具合に比べて目安(85%)より遅れている</li>
     </ul>
   </div>
 </section>
@@ -100,11 +94,19 @@
       <h2><span class="nowrap">2施設の数字を、</span><wbr><span class="nowrap">同じ表に並べる</span></h2>
       <p>2つの施設の月の数字と、その差が1つの表に出ます。</p>
     </div>
-    <figure class="lp-shot whole" style="max-width:760px;margin:0 auto 28px">
-      <div class="fr"><img src="../images/products/medboard-compare.webp" width="1240" height="1275" alt="施設比較の表。外来総患者数、初診率、リハ実施率、キャンセル率などを2つのクリニックで並べ、差分を出している" loading="lazy" decoding="async"></div>
-      <figcaption>実際の画面・データはサンプル(撮影 2026-12-26)。表はこの下に、概算収益と目標の進み具合が続きます</figcaption>
-    </figure>
-    <p class="cmp-note">※ 収益額は施設設定の単価による概算です。正確な収益は施設のレセプト確定値でご確認ください。</p>
+    <table class="cmp-table" style="max-width:660px">
+      <thead><tr><th scope="col">指標</th><th scope="col">第一クリニック</th><th scope="col">第二クリニック</th><th scope="col">差分</th></tr></thead>
+      <tbody>
+        <tr><td>外来総患者数</td><td class="num">523</td><td class="num">329</td><td class="num">+194</td></tr>
+        <tr><td>初診率</td><td class="num">12.8%</td><td class="num">11.2%</td><td class="num">+1.6pt</td></tr>
+        <tr><td>1日平均患者数</td><td class="num">52.3</td><td class="num">32.9</td><td class="num">+19.4</td></tr>
+        <tr><td>リハ実施率</td><td class="num">45.5%</td><td class="num">43.2%</td><td class="num">+2.3pt</td></tr>
+        <tr><td>1人あたり単位数</td><td class="num">1.9</td><td class="num">1.7</td><td class="num">+0.2</td></tr>
+        <tr><td>キャンセル率</td><td class="num">3.5%</td><td class="num">2.9%</td><td class="num">+0.6pt</td></tr>
+      </tbody>
+    </table>
+    <p class="cmp-note" style="margin-top:18px;max-width:660px">デモに入っているサンプルの一部です。実際の表には、人数・単位数・概算収益・目標の進み具合も並びます。</p>
+    <p class="cmp-note" style="max-width:660px">※ 収益額は施設設定の単価による概算です。正確な収益は施設のレセプト確定値でご確認ください。</p>
   </div>
 </section>
 
@@ -132,19 +134,16 @@
 <!-- Founder -->
 <section class="founder">
   <div class="founder-inner" data-reveal>
-    <div class="eyebrow kicker">作った理由</div>
+    <div class="s-head" style="margin-bottom:24px"><h2>作った理由</h2></div>
     <p class="founder-quote">
-      外来の経営会議に何度も出てきて、<br class="br-pc">
-      気づいたことが一つだけある。<br><br>
-      「異変に気づくのが、いつも翌月になってからだ。」<br>
-      その時には、もう動けない。<br><br>
-      気づきの起点を、毎日の入力に置きたい。<br>
-      レセプトの精度を競うのではなく、<br>
-      流れの違和感に、その日のうちに反応できる仕組みを。
+      外来の経営会議に何度も出てきて、気づいたことが一つだけある。</p>
+    <p class="founder-quote">
+      「異変に気づくのが、いつも翌月になってからだ。」その時には、もう動けない。</p>
+    <p class="founder-quote">
+      気づきの起点を、毎日の入力に置きたい。レセプトの精度を競うのではなく、流れの違和感に、その日のうちに反応できる仕組みを。
     </p>
     <div class="founder-meta">
-      <strong>橋本 渉 / Wataru Hashimoto</strong>
-      理学療法士 · 医科学修士 · 医療経営コンサル · BRIDGE Founder
+      <strong>橋本 渉</strong>
     </div>
   </div>
 </section>
