@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Community — 話をする / BRIDGE</title>
-<meta name="description" content="共感も、異論も、道具を使ってみた感想も。BRIDGE への連絡先と、読む・使うという関わり方。">
+<meta name="description" content="道具の感想、不具合、直してほしいところ、研究や記事への意見。BRIDGE への連絡先と、送るときに添えてほしいこと。">
 <link rel="canonical" href="https://bridge-med.github.io/bridge-lp/community/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bridge-med.github.io/bridge-lp/"},{"@type":"ListItem","position":2,"name":"Contact","item":"https://bridge-med.github.io/bridge-lp/community/"}]}</script>
 <meta property="og:title" content="Community — 話をする / BRIDGE">
@@ -22,9 +22,15 @@
 .contact-list{list-style:none;max-width:var(--text-max);margin-top:24px;border-top:1px solid var(--line)}
 .contact-list li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line)}
 .contact-list .k{font:600 11px/1.6 var(--sans);letter-spacing:0.08em;color:var(--ink-3)}
-.contact-list a{display:inline-flex;align-items:center;justify-self:start;min-height:44px;font:600 14.5px/1.5 var(--sans);color:var(--ink);border-bottom:1px solid var(--ink-4);transition:border-color .3s var(--ease)}
-.contact-list a:hover{border-color:var(--ink)}
-/* 関わり方は4行(カードにしない) */
+.contact-list a{display:inline-flex;align-items:center;justify-self:start;min-height:44px;font:600 14.5px/1.5 var(--sans);color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink-4);text-underline-offset:.4em}
+.contact-list a:hover{text-decoration-color:var(--ink)}
+/* 目的の例(項目=件名入りのメール)。連絡先の一覧と同じ行 */
+.topics li{grid-template-columns:172px minmax(0,1fr)}
+.topics .d{font-size:12.5px;line-height:1.8;color:var(--ink-2);text-wrap:pretty;word-break:auto-phrase}
+.contact-list a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.contact-note{max-width:var(--text-max);margin-top:18px;font-size:12.5px;line-height:2;color:var(--ink-3)}
+@media(max-width:600px){.topics li{grid-template-columns:1fr;gap:0;padding:8px 0 12px}}
+/* 関わり方は行(カードにしない) */
 .ways{max-width:var(--max);margin:0 auto;border-top:1px solid var(--line)}
 .way-card{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px 28px;align-items:center;padding:clamp(20px,3vh,30px) 0;border-bottom:1px solid var(--line);transition:background .3s}
 a.way-card:hover{background:color-mix(in srgb,var(--blue) 4%,transparent)}
@@ -36,8 +42,8 @@ a.way-card:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .way-go{font:600 11px/1 var(--en);letter-spacing:0.08em;color:var(--blue);display:inline-flex;gap:6px}
 a.way-card:hover .way-go{gap:10px}
 .enough{background:var(--dark-sec);color:var(--dark-sec-text);text-align:center}
-.enough .stmt{font-size:clamp(22px,3.8vw,38px);max-width:820px;margin:0 auto}
-.enough .stmt .h{color:var(--dawn)}
+.enough .stmt{color:var(--dark-sec-text);font-size:clamp(22px,3.8vw,38px);max-width:820px;margin:0 auto}
+.enough .stmt .h{color:var(--dawn);display:inline-block}
 .enough p{color:var(--dark-sec-dim);font-size:13px;margin-top:24px}
 </style>
 </head>
@@ -50,45 +56,42 @@ a.way-card:hover .way-go{gap:10px}
     <div class="crumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Contact</span></div>
     <h1>話をする</h1>
     <p class="lead">
-      共感も、異論も、道具を使ってみた感想も。連絡先はこの2つで、返信はできるだけ早くします。読む・使う、という関わり方もあります。
+      共感も、異論も、道具を使ってみた感想も、送ってください。下の項目を押すと、件名の入ったメールが開きます。
     </p>
+    <ul class="contact-list topics" aria-label="連絡の目的の例">
+      <li><a href="mailto:h.w19961013@gmail.com?subject=BRIDGE%20%E9%81%93%E5%85%B7%E3%81%AE%E6%84%9F%E6%83%B3">道具の感想</a><span class="d">何に使ったか、どこで手が止まったか。ひとことでも。</span></li>
+      <li><a href="mailto:h.w19961013@gmail.com?subject=BRIDGE%20%E6%AC%B2%E3%81%97%E3%81%84%E9%81%93%E5%85%B7&amp;body=%E3%81%A9%E3%82%93%E3%81%AA%E5%A0%B4%E9%9D%A2%E3%81%A7%E5%9B%B0%E3%81%A3%E3%81%A6%E3%81%84%E3%82%8B%E3%81%8B%3A%0D%0A%E3%81%84%E3%81%BE%E3%81%AF%E3%80%81%E3%81%A9%E3%81%86%E3%81%97%E3%81%A6%E3%81%84%E3%82%8B%E3%81%8B%3A%0D%0A%28%E6%82%A3%E8%80%85%E3%81%95%E3%82%93%E3%82%84%E8%81%B7%E5%93%A1%E3%80%81%E5%8B%A4%E5%8B%99%E5%85%88%E3%81%8C%E5%88%86%E3%81%8B%E3%82%8B%E3%81%93%E3%81%A8%E3%81%AF%E6%9B%B8%E3%81%8B%E3%81%AA%E3%81%84%E3%81%A7%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%29%0D%0A">欲しい道具</a><span class="d">どんな場面で困っているか。作る約束はできませんが、手がかりにします。</span></li>
+      <li><a href="mailto:h.w19961013@gmail.com?subject=BRIDGE%20%E4%B8%8D%E5%85%B7%E5%90%88&amp;body=%E9%81%93%E5%85%B7%E3%81%AE%E5%90%8D%E5%89%8D%3A%0D%0A%E4%BD%BF%E3%81%A3%E3%81%9F%E7%AB%AF%E6%9C%AB%E3%81%A8%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%3A%0D%0A%E4%BD%95%E3%82%92%E3%81%97%E3%81%9F%E3%82%89%E3%80%81%E3%81%A9%E3%81%86%E3%81%AA%E3%81%A3%E3%81%9F%E3%81%8B%3A%0D%0A">不具合</a><span class="d">道具の名前、使った端末、起きたこと。患者さんや職員の情報は書かないでください。</span></li>
+      <li><a href="mailto:h.w19961013@gmail.com?subject=BRIDGE%20%E7%9B%B4%E3%81%97%E3%81%A6%E3%81%BB%E3%81%97%E3%81%84%E3%81%A8%E3%81%93%E3%82%8D&amp;body=%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%BE%E3%81%9F%E3%81%AF%E9%81%93%E5%85%B7%E3%81%AE%E5%90%8D%E5%89%8D%3A%0D%0A%E7%9B%B4%E3%81%97%E3%81%A6%E3%81%BB%E3%81%97%E3%81%84%E3%81%A8%E3%81%93%E3%82%8D%3A%0D%0A">直してほしいところ</a><span class="d">文の誤り、古い情報、使いにくい画面。</span></li>
+      <li><a href="mailto:h.w19961013@gmail.com?subject=BRIDGE%20%E7%A0%94%E7%A9%B6%E3%83%BB%E8%A8%98%E4%BA%8B%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">研究・記事</a><span class="d">書いてあることへの質問、異論、違う見方。</span></li>
+    </ul>
     <ul class="contact-list" aria-label="連絡先">
       <li><span class="k">メール</span><a href="mailto:h.w19961013@gmail.com">h.w19961013@gmail.com</a></li>
       <li><span class="k">X</span><a href="https://x.com/WataruPT1013" target="_blank" rel="noopener">@WataruPT1013 でDM ↗</a></li>
     </ul>
+    <p class="contact-note">返信はできるだけ早くします。仕事の依頼は、いま受け付けを止めています(医療機関の業務改善の受託や相談も含みます)。道具や記事についての質問、欲しい道具の話は、どうぞそのまま送ってください。</p>
   </div>
 </header>
 
 <main>
 
-<!-- ============ 参加の仕方(4つ・どれでも・どれだけでも) ============ -->
+<!-- ============ 参加の仕方(話すは冒頭の連絡先が受ける) ============ -->
 <section class="sec">
   <div class="sec-inner">
-    <div class="eyebrow" data-reveal>Ways to join — 参加の仕方は、選べます</div>
+    <div class="eyebrow" data-reveal>Ways to join — 参加の仕方</div>
     <h2 class="sec-h" data-reveal data-reveal-delay="1">深く関わるほど偉い、<br>ということはありません</h2>
   </div>
   <div class="ways" style="margin-top:clamp(36px,5vh,52px)">
-    <a class="way-card" href="https://note.com/prime_duck4944" target="_blank" rel="noopener" data-reveal>
+    <a class="way-card" href="../insights/index.html" data-reveal>
       <span><span class="way-en">01 — Read</span><span class="way-t">読む</span></span>
-      <p class="way-p">noteとJournalで、思想と過程を公開しています。読んでもらえたら、それだけでこのプロジェクトは前に進みます。</p>
-      <span class="way-go">noteを読む →</span>
+      <p class="way-p">実務の記事と、現場で実際にあったことを、テーマから探せます。</p>
+      <span class="way-go">記事を探す →</span>
     </a>
-    <a class="way-card" href="mailto:h.w19961013@gmail.com" data-reveal data-reveal-delay="1">
-      <span><span class="way-en">02 — Talk</span><span class="way-t">話す</span></span>
-      <p class="way-p">書き出しに迷ったら、困っていることを箇条書きで送ってください。連絡先は上の2つです。</p>
-      <span class="way-go">メールを書く →</span>
-    </a>
-    <a class="way-card" href="../products/index.html" data-reveal data-reveal-delay="2">
-      <span><span class="way-en">03 — Use</span><span class="way-t">使う</span></span>
-      <p class="way-p">道具はすべて公開しています。触ってみるのが一番早い。使いにくかったら、それも教えてください。作り直します。</p>
+    <a class="way-card" href="../products/index.html" data-reveal data-reveal-delay="1">
+      <span><span class="way-en">02 — Use</span><span class="way-t">使う</span></span>
+      <p class="way-p">多くの道具は、登録なしで試せます。使いにくかったところは、直す手がかりになります。</p>
       <span class="way-go">道具に触れる →</span>
     </a>
-  </div>
-  <div class="sec-inner" style="margin-top:clamp(40px,6vh,56px)" data-reveal>
-    <div style="display:flex;gap:14px;flex-wrap:wrap">
-      <a class="btn primary" href="mailto:h.w19961013@gmail.com">メールを書く</a>
-      <a class="btn ghost" href="https://x.com/WataruPT1013" target="_blank" rel="noopener">XでDMする</a>
-    </div>
   </div>
 </section>
 
@@ -112,16 +115,16 @@ a.way-card:hover .way-go{gap:10px}
     <h2 class="walk-h" id="walk-next" data-reveal>次は、どこへ歩きますか</h2>
     <div class="walk-grid">
       <a class="walk-card" href="../philosophy/index.html" data-reveal>
-        <span class="en">Philosophy</span><span class="t">思想をもう一度読む</span>
-        <p class="p">Manifestoの全文はこちらに。</p>
+        <span class="en">Philosophy</span><span class="t">考え方を読む</span>
+        <p class="p">なぜ、この活動をしているのか。</p>
       </a>
       <a class="walk-card" href="../stories/index.html" data-reveal data-reveal-delay="1">
-        <span class="en">Stories</span><span class="t">増やしたい瞬間を見る</span>
-        <p class="p">選択肢が増えるとは、どういうことか。</p>
+        <span class="en">Stories</span><span class="t">現場の話を読む</span>
+        <p class="p">実際にあったことを、一人称で。</p>
       </a>
       <a class="walk-card" href="../index.html" data-reveal data-reveal-delay="2">
-        <span class="en">Home</span><span class="t">最初に戻る</span>
-        <p class="p">変化を、自分の力に。</p>
+        <span class="en">Home</span><span class="t">町へ戻る</span>
+        <p class="p">気になる建物から、道具を探す。</p>
       </a>
     </div>
   </div>

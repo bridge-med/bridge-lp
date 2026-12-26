@@ -52,6 +52,11 @@
   }
 
   var toastTimer = null;
+  /* 「保存しました」「追加しました」などの知らせは、保存できていないときは出さない */
+  function showSaved(msg) {
+    showToast(Store.saveFailed() ? 'この端末に保存できていません。閉じると残りません' : msg);
+  }
+
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('show');
@@ -361,6 +366,7 @@
       settings: renderSettings
     };
     screenEl.innerHTML = (screens[state.screen] || renderHome)();
+    if (Store.saveFailed()) screenEl.insertAdjacentHTML('afterbegin', '<p class="save-warn" role="alert">この端末に保存できていません。閉じると、いまの記録は残りません。</p>');
     renderTabbar();
     screenEl.classList.remove('screen');
     void screenEl.offsetWidth; // 画面切替アニメーションを再生し直す
@@ -771,13 +777,7 @@
     }
     return '' +
       '<div class="page-head"><h2>じぶんに合わせる</h2></div>' +
-      '<p class="page-desc">通知や表示を、自分に合う形に調整できます。</p>' +
-
-      '<div class="eyebrow">🔔 通知</div>' +
-      '<div class="paper setting-group">' +
-      '<div class="setting-row"><span class="ic">🔔</span><span class="lbl">毎日のリマインダー<small>「少し戻る時間です」とお知らせします</small></span>' + toggle('notifyEnabled', s.notifyEnabled) + '</div>' +
-      '<div class="setting-row"><span class="ic">🕘</span><label class="lbl" for="notifyTime">リマインダー時刻</label><input type="time" class="time-input" id="notifyTime" value="' + esc(s.notifyTime) + '"' + (s.notifyEnabled ? '' : ' disabled') + '></div>' +
-      '</div>' +
+      '<p class="page-desc">表示と音を、自分に合う形に調整できます。</p>' +
 
       '<div class="eyebrow">🎨 表示・サウンド</div>' +
       '<div class="paper setting-group">' +
@@ -789,6 +789,7 @@
       '<div class="eyebrow">🗃️ データ</div>' +
       '<div class="paper setting-group">' +
       '<button class="setting-row danger" data-action="reset-data"><span class="ic">🧹</span><span class="lbl">データをリセット<small>履歴・お気に入り・図鑑をすべて消します</small></span></button>' +
+      '<p class="setting-note">記録は、この端末のブラウザの中だけにあります。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。</p>' +
       '</div>' +
 
       '<div class="eyebrow">📖 このアプリについて</div>' +
@@ -833,13 +834,6 @@
       el.dataset.bound = '1';
       el.addEventListener('click', function () { handle(el.dataset.action, el); });
     });
-    var timeInput = document.getElementById('notifyTime');
-    if (timeInput) {
-      timeInput.addEventListener('change', function () {
-        Store.updateSettings({ notifyTime: timeInput.value || '21:00' });
-        showToast('リマインダー時刻を保存しました');
-      });
-    }
   }
 
   function handle(action, el) {
@@ -914,7 +908,7 @@
       case 'toggle-fav': {
         if (!state.card) return;
         var added = Store.toggleFavorite(state.card.id);
-        showToast(added ? 'お気に入りに追加しました' : 'お気に入りを解除しました');
+        showSaved(added ? 'お気に入りに追加しました' : 'お気に入りを解除しました');
         render();
         break;
       }
@@ -964,20 +958,20 @@
 
       case 'fav-card': {
         var addedFav = Store.toggleFavorite(el.dataset.card);
-        showToast(addedFav ? 'お気に入りに追加しました' : 'お気に入りを解除しました');
+        showSaved(addedFav ? 'お気に入りに追加しました' : 'お気に入りを解除しました');
         render();
         break;
       }
 
       case 'unfav-card':
         Store.toggleFavorite(el.dataset.card);
-        showToast('お気に入りを解除しました');
+        showSaved('お気に入りを解除しました');
         render();
         break;
 
       case 'del-history':
         Store.removeHistory(el.dataset.id);
-        showToast('履歴を削除しました');
+        showSaved('履歴を削除しました');
         render();
         break;
 
@@ -1012,10 +1006,6 @@
         var cur = Store.settings();
         var next = !cur[key];
         Store.updateSettings((function () { var p = {}; p[key] = next; return p; })());
-        if (key === 'notifyEnabled' && next) {
-          // 端末通知はUIのみ(静的ホスティングのため)。設定は保存され、将来の実装で使える。
-          showToast('リマインダーをONにしました(端末通知は準備中です)');
-        }
         render();
         break;
       }
@@ -1029,13 +1019,20 @@
             lastPraise: '', lastWord: '', capsuleRefilled: false
           };
           render();
-          showToast('データをリセットしました');
+          showSaved('データをリセットしました');
         }
         break;
     }
   }
 
   /* ---------- 初期化 ---------- */
+
+  // 別のタブで変わった記録を読み直す(古い内容で上書きしないように)
+  window.addEventListener('storage', function (e) {
+    if (e.key !== 'gokigenGacha:v1' || state.screen === 'spin') return;
+    Store.reload();
+    render();
+  });
 
   Store.init();
   render();

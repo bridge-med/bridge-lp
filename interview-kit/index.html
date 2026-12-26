@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>InterviewKit — 面接官の手帖 / BRIDGE</title>
-<meta name="description" content="医療機関の中途・新卒・PMI採用に対応する構造化面接ツール。職種×レベルで質問を自動生成、事実と印象を分けて記録、印象偏向の自己チェック付き。">
+<meta name="description" content="医療機関の採用面接で、聞いた事実と受けた印象を分けて記録する無料の道具。職種と経験で質問を8つ用意し、面接のあとに評価シートが残ります。">
 <link rel="canonical" href="https://bridge-med.github.io/bridge-lp/interview-kit/">
 <meta property="og:title" content="InterviewKit — 面接官の手帖">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,51 +19,19 @@
 <script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="stylesheet" href="../shared/subpage.css">
 <style>
-/* InterviewKit 詳細ページ専用 */
-.qbuild{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:24px;background:var(--card)}
-@media(max-width:760px){.qbuild{grid-template-columns:1fr}}
-.qbuild-col h4{font:700 11px/1 var(--sans-jp);letter-spacing:.04em;color:var(--ink-3);margin-bottom:10px;text-transform:uppercase}
-.qbuild-pills{display:flex;flex-wrap:wrap;gap:6px}
-.qbuild-pill{padding:7px 12px;font:700 11px/1 var(--sans-jp);border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink-2);cursor:default}
-/* 砂: 選ばれていること。2列とも同じ言語で表す(同じ状態に2つの色を使わない)。
- * 文字は--navyではなく--ink-solid: ダークでは--navyと--dawnが両方明色化して1.68:1に落ちる。
- * --ink-solidは両テーマとも暗いまま(ライト5.6:1/ダーク8.5:1) */
-.qbuild-pill.on{background:var(--dawn);color:var(--ink-solid);border-color:var(--dawn)}
-.qbuild-out{margin-top:18px;border-top:1px dashed var(--line);padding-top:18px;background:var(--card)}
-.qbuild-out h4{font:700 10px/1 var(--sans-en);letter-spacing:.22em;color:var(--ink-3);text-transform:uppercase;margin-bottom:14px}
-.qbuild-q{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
-.qbuild-q:last-child{border-bottom:none}
-.qbuild-q-num{font:700 13px/1 var(--serif-en);color:var(--navy)}
-.qbuild-q-text{font:500 12px/1.65 var(--sans-jp);color:var(--ink)}
-.qbuild-q.lvl .qbuild-q-num{color:var(--ink-3)}
-
-/* 事実/印象 分離 mock */
-.facimp{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);background:var(--card)}
-@media(max-width:720px){.facimp{grid-template-columns:1fr}}
-.facimp-cell{padding:18px 22px}
-.facimp-cell.fact{border-right:1px dashed var(--line)}
-@media(max-width:720px){.facimp-cell.fact{border-right:none;border-bottom:1px dashed var(--line)}}
-.facimp-cell h4{font:700 10px/1 var(--sans-en);letter-spacing:.22em;text-transform:uppercase;margin-bottom:6px}
-.facimp-cell.fact h4{color:var(--blue)}
-.facimp-cell.imp h4{color:var(--ink-3)}
-.facimp-cell .jp{font:600 11px/1 var(--sans-jp);color:var(--ink-2);letter-spacing:.04em;margin-bottom:14px;display:block}
-.facimp-cell p{font:500 12px/1.85 var(--sans-jp);color:var(--ink);white-space:pre-line}
-.facimp-q{padding:14px 22px;background:var(--paper-2);border-bottom:1px solid var(--line);font:700 13px/1.5 var(--serif-jp);color:var(--ink)}
-.facimp-q-num{font:700 14px/1 var(--serif-en);color:var(--navy);margin-right:8px}
-
-/* 印象偏向チェック mock */
-.bias-mock{padding:24px;background:var(--card);border:2px solid var(--navy);border-radius:6px}
-.bias-mock h4{font:700 16px/1.3 var(--serif-jp);color:var(--navy);margin-bottom:6px}
-.bias-mock p.lead{font:500 12px/1.7 var(--sans-jp);color:var(--ink-2);margin-bottom:18px}
-.bias-mock .bias-row{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:4px;margin-bottom:6px;align-items:flex-start}
-/* 砂: チェックした=選んだ瞬間 */
-.bias-mock .bias-row.checked{background:color-mix(in srgb,var(--dawn) 14%,var(--paper));border-color:var(--dawn)}
-.bias-mock .bias-cb{width:18px;height:18px;border:1.5px solid var(--ink-3);border-radius:3px;background:var(--card);flex-shrink:0;margin-top:2px;position:relative}
-.bias-mock .bias-row.checked .bias-cb{background:var(--dawn-deep);border-color:var(--dawn-deep)}
-.bias-mock .bias-row.checked .bias-cb::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--on-fill);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.bias-mock .bias-text{font:500 12px/1.65 var(--sans-jp);color:var(--ink)}
-.bias-mock .bias-text small{color:var(--ink-3);font-weight:600;margin-left:4px;font-size:10px}
-.bias-mock .bias-warn{margin-top:14px;padding:12px 16px;background:var(--navy);color:var(--on-fill);font:700 12px/1.5 var(--sans-jp);border-radius:4px}
+/* 面接官の手帖だけの並び(横長の記録を、見出しの幅いっぱいに) */
+.ph{display:inline-block}
+.ik-top{max-width:var(--max);margin:0 auto}
+.ik-top .lp-shot{margin:26px 0 24px}
+.ik-q{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,5vw,64px);margin:30px 0 26px}
+.ik-q ol{margin:10px 0 0;padding:0;list-style:none;counter-reset:q}
+.ik-q ol[start="5"]{counter-reset:q 4}
+.ik-q li{counter-increment:q;display:grid;grid-template-columns:2em 1fr;padding:12px 0;border-top:1px solid var(--line);font:500 15px/1.8 var(--sans-jp);color:var(--ink)}
+.ik-q li::before{content:counter(q);font:700 15px/1.8 var(--serif-jp);color:var(--navy)}
+.ik-sub{margin-top:34px}
+.ik-check{margin:10px 0 0;padding:0;list-style:none}
+.ik-check li{padding:10px 0;border-top:1px solid var(--line);font:500 15px/1.8 var(--sans-jp);color:var(--ink-2)}
+@media(max-width:760px){.ik-q{grid-template-columns:minmax(0,1fr)}.ik-top .lp-shot{margin:20px 0 18px}}
 </style>
 </head>
 <body data-root="../">
@@ -78,273 +46,78 @@
   </div>
 </nav>
 
+<main id="main">
 <section class="hero lp">
-  <div class="lp-grid">
-    <div class="hero-inner">
-      <div class="hero-eyebrow">InterviewKit / 面接官の手帖</div>
-      <h1 class="hero-h">
-      採用面接を、<br>
-      <span class="em">感情ではなく構造で</span>
-      </h1>
-      <p class="lp-for">医療機関の面接官に</p>
-      <p class="hero-sub">履歴書と短い会話で、人を判断する。「いい人だった」が後でずれる原因はそこにあります。事実と印象を分けて記録し、職種ごとに別の問いを使う。判断の根拠が、後から読み返せる形で残ります。</p>
-      <ul class="lp-facts" aria-label="利用条件"><li>無料</li><li>登録不要</li><li>端末内保存</li></ul>
-      <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/interview-kit/" target="_blank" rel="noopener">アプリを開く ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
-    </div>
-    <figure class="lp-shot">
-      <div class="fr"><img src="../images/products/interview-kit.png" alt="InterviewKitの実際の画面。設計・対話・評価の3段のうち設計の画面で、左に候補者の入力欄と6つの職種、右に「職種×レベルから自動生成」と添えられた質問テンプレ(Q1〜Q7)" width="1440" height="900" decoding="async"></div>
-      <figcaption>実際の画面(撮影 2026-09-21・無加工)</figcaption>
+  <div class="ik-top">
+    <p class="lp-for">面接官の手帖(InterviewKit)｜医療機関の面接官に</p>
+    <h1 class="hero-h"><span class="ph">聞いた事実と、受けた印象を</span><span class="ph em">分けて書き残す</span></h1>
+    <figure class="lp-shot whole">
+      <div class="fr"><picture><source media="(max-width:760px)" srcset="../images/products/interview-kit-record-sp.webp" width="700" height="823"><img src="../images/products/interview-kit-record.webp" width="1346" height="334" decoding="async" fetchpriority="high" alt="面接の記録画面。質問「後輩や部下の育成で、印象に残っている関わりを一つ」の下に、事実の欄「入職2年目の看護師と、週1回15分の振り返りを3か月続けた。記録の書き直しが、週5件から1件に減った。」と、印象の欄「数字で話すので分かりやすい。ただ、後輩がどう感じていたかは、こちらから聞くまで出てこなかった。」が分かれている"></picture></div>
+      <figcaption>面接中の記録の画面(撮影 2026-12-23。候補者は架空)</figcaption>
     </figure>
+    <div class="ik-go">
+      <div class="lp-cta"><a class="buy-btn primary" href="https://bridge-med.github.io/interview-kit/" target="_blank" rel="noopener" data-link="demo">アプリを開く ↗</a><span class="sub"><a href="../products/index.html">ほかの道具の一覧 →</a></span></div>
+      <p class="lp-use">無料で、登録は要りません。記録はお使いのブラウザの中にだけ保存し、外部へ送りません。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。間が空くときは、控えを書き出しておいてください。</p>
+    </div>
   </div>
 </section>
 
-<section class="alt">
+<section class="lp-sec alt">
   <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">01 / The Problem</div>
-      <h2><span class="nowrap">面接の失敗は、</span><span class="em nowrap">記録の構造から起きる</span></h2>
-      <p>医療機関の採用現場で、繰り返し起きる4つの問題です。</p>
+    <h2><span class="ph">面接の前に、</span><span class="ph">質問が8つ用意される</span></h2>
+    <p>職種と経験を選ぶと、共通の4つと、その職種の4つが並びます。看護の中堅・主任なら、次の8つです。自由に書き換えられます。</p>
+    <div class="ik-q">
+      <div><h3>経験で共通の4つ</h3><ol>
+        <li>後輩や部下の育成で、印象に残っている関わりを一つ</li>
+        <li>部署内で意見が食い違った時、どう調整してきましたか。具体例で</li>
+        <li>何かを「やめる」判断をした経験はありますか。何を残して、何を削りましたか</li>
+        <li>自分の限界・苦手領域はどこだと自覚していますか</li>
+      </ol></div>
+      <div><h3>看護の4つ</h3><ol start="5">
+        <li>インシデントを発見した・自分が当事者になった経験。どう報告・対応しましたか</li>
+        <li>急変対応で、自分の判断が問われた場面を一つ</li>
+        <li>他職種(医師・リハ・介護)との連携で、看護として何を持ち込めますか</li>
+        <li>募集している勤務(夜勤・シフト)の条件で、確認しておきたい点はありますか</li>
+      </ol></div>
     </div>
-    <div class="problems">
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">01</div>
-        <div class="problem-content">
-          <h3>質問が場当たり的</h3>
-          <p>面接官の経験と興味で質問が決まる。次の候補者では別の問いを使うので、比較ができない。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">02</div>
-        <div class="problem-content">
-          <h3>「いい人だった」しか残らない</h3>
-          <p>面接後のメモが印象中心。具体的な事実が抜け落ちて、入社後に「思っていたのと違う」が起きる。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">03</div>
-        <div class="problem-content">
-          <h3>印象に引っ張られる</h3>
-          <p>会話が弾んだ・人当たりが良かった、を採用根拠にしてしまう。出身校や肩書きにも引っ張られる。</p>
-        </div>
-      </div>
-      <div class="problem-item" data-reveal>
-        <div class="problem-num">04</div>
-        <div class="problem-content">
-          <h3>職種ごとの違いが反映されない</h3>
-          <p>看護と事務とリハで、本来聞くべきことは違う。同じテンプレで回すと、職種特有の見落としが起きる。</p>
-        </div>
-      </div>
+    <p class="lp-use">職種は6つ(リハビリ・看護・介護・医療技術職・事務・その他)、経験は4つ(新卒・第二新卒/一般スタッフ/中堅・主任/管理職)。面接で聞かない事項の一覧も入っています(<a href="https://kouseisaiyou.mhlw.go.jp/consider.html" target="_blank" rel="noopener">厚生労働省の公正な採用選考の案内</a>にもとづく。<span class="nowrap">2026-12-22確認</span>)。</p>
+  </div>
+</section>
+
+<section class="lp-sec">
+  <div class="s-inner lp-pair with-rest">
+    <div>
+      <h2><span class="ph">面接のあとに、</span><span class="ph">評価シートが残る</span></h2>
+      <p>外せない3条件、5項目の採点とその根拠、質問ごとの事実と印象が、1つの書式にまとまります。印刷するか、PDFで残せます。</p>
+    </div>
+    <figure class="lp-shot whole">
+      <a href="../images/products/interview-kit-sheet.webp" target="_blank" rel="noopener"><img src="../images/products/interview-kit-sheet.webp" width="1000" height="1175" loading="lazy" decoding="async" alt="印刷した評価シート。候補者A(架空)、外せない3条件、5項目の採点(合計14/25・未採点1項目)、評価の根拠、質問ごとの事実と印象が並ぶ"></a>
+      <figcaption>印刷した評価シート(撮影 2026-12-23。候補者は架空)。押すと大きく見られます</figcaption>
+    </figure>
+    <div class="lp-rest">
+      <h3 class="ik-sub">点数を付ける前に、自分の見方を確かめる</h3>
+      <ul class="ik-check">
+        <li>会話が弾んだ・人当たりが良かった、を採用根拠にしていないか</li>
+        <li>採点の根拠を、事実の欄から書けているか確認したか</li>
+        <li>印象が良かった人ほど、不安・気がかりも具体的に書いたか</li>
+        <li>前職の肩書き・出身校・年齢・性別・家族の話に、評価が引っ張られていないか</li>
+        <li>同じ職種・レベルの過去面接者と並べて比較したか</li>
+        <li>性別比の偏りに無自覚なまま採点していないか(看護)</li>
+        <li>夜勤の経験差を、能力差と混同していないか(看護)</li>
+      </ul>
     </div>
   </div>
 </section>
 
-<section>
+<section class="lp-sec lp-end">
   <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">02 / Before & After</div>
-      <h2><span class="nowrap">InterviewKitを使うと、</span><span class="em nowrap">こうなります</span></h2>
-    </div>
-    <div class="ba-grid" data-reveal>
-      <div class="ba-col before">
-        <span class="ba-tag">Before</span>
-        <h3>印象でつくる採用</h3>
-        <ul>
-          <li>質問は思いつきで決める</li>
-          <li>記録は印象が中心、事実は抜け落ちる</li>
-          <li>面接官ごとに評価軸がバラバラ</li>
-          <li>職種を問わず同じテンプレで回す</li>
-          <li>「いい人だった」が判断根拠になる</li>
-        </ul>
-      </div>
-      <div class="ba-arrow" aria-hidden="true">
-        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 H30 M22 10 L30 18 L22 26"/></svg>
-      </div>
-      <div class="ba-col after">
-        <span class="ba-tag">After</span>
-        <h3>構造でつくる採用</h3>
-        <ul>
-          <li>職種×レベルで質問が自動生成</li>
-          <li>事実欄と印象欄が物理的に分かれる</li>
-          <li>5軸スコアで評価が揃う</li>
-          <li>職種別の偏向チェックで判断を歪めない</li>
-          <li>過去の候補者と並べて比較できる</li>
-        </ul>
-      </div>
-    </div>
+    <h2>使う前に</h2>
+    <details class="lp-more"><summary>複数の面接官で比べるとき</summary><div><p>候補者を1件だけ書き出して渡し、それぞれが面接官名を入れて採点して書き出したファイルを、1台で読み込みます。面接官名が違う記録は、別々に残ります。</p></div></details>
+    <details class="lp-more"><summary>候補者の情報の扱い</summary><div><p>記録はブラウザの中にだけ保存し、外部へ送りません。ブラウザのデータを消すと失われます。書き出したファイルと印刷物は個人情報として扱い、不要になった記録は削除してください。</p></div></details>
+    <details class="lp-more"><summary>採用の判断との関係</summary><div><p>面接の運用を補助する道具です。採用判断・労務上の取り扱いは、各施設の責任のもと、人事・経営側との合意のうえで実施してください。</p></div></details>
   </div>
 </section>
-
-<section class="alt">
-  <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">03 / Question Builder</div>
-      <h2><span class="nowrap">職種 × レベルで、</span><span class="em nowrap">問いが組み上がる</span></h2>
-      <p>レベル共通4問+職種特化4問の合成で、毎回同じ軸で深掘りできます。</p>
-    </div>
-    <div class="mock-wrap" data-reveal>
-      <div class="mock-bar"><i></i><i></i><i></i><span class="mock-title">InterviewKit — 質問テンプレ生成</span></div>
-      <div class="mock-content">
-        <div class="qbuild">
-          <div class="qbuild-col">
-            <h4>職種カテゴリ</h4>
-            <div class="qbuild-pills">
-              <span class="qbuild-pill">リハビリ</span>
-              <span class="qbuild-pill on cat">看護</span>
-              <span class="qbuild-pill">介護</span>
-              <span class="qbuild-pill">医療技術職</span>
-              <span class="qbuild-pill">事務</span>
-              <span class="qbuild-pill">その他</span>
-            </div>
-          </div>
-          <div class="qbuild-col">
-            <h4>経験レベル</h4>
-            <div class="qbuild-pills">
-              <span class="qbuild-pill">新卒・第二新卒</span>
-              <span class="qbuild-pill">一般スタッフ</span>
-              <span class="qbuild-pill on">中堅・主任</span>
-              <span class="qbuild-pill">管理職</span>
-            </div>
-          </div>
-        </div>
-        <div class="qbuild-out" style="padding:0 24px 24px">
-          <h4>合成された質問(看護 × 中堅・主任)</h4>
-          <div class="qbuild-q lvl"><span class="qbuild-q-num">L1</span><span class="qbuild-q-text">後輩や部下の育成で、印象に残っている関わりを一つ</span></div>
-          <div class="qbuild-q lvl"><span class="qbuild-q-num">L2</span><span class="qbuild-q-text">部署内で意見が食い違った時、どう調整してきましたか。具体例で</span></div>
-          <div class="qbuild-q lvl"><span class="qbuild-q-num">L3</span><span class="qbuild-q-text">何かを「やめる」判断をした経験はありますか。何を残して、何を削りましたか</span></div>
-          <div class="qbuild-q lvl"><span class="qbuild-q-num">L4</span><span class="qbuild-q-text">自分の限界・苦手領域はどこだと自覚していますか</span></div>
-          <div class="qbuild-q"><span class="qbuild-q-num">C1</span><span class="qbuild-q-text">インシデントを発見した・自分が当事者になった経験。どう報告・対応しましたか</span></div>
-          <div class="qbuild-q"><span class="qbuild-q-num">C2</span><span class="qbuild-q-text">急変対応で、自分の判断が問われた場面を一つ</span></div>
-          <div class="qbuild-q"><span class="qbuild-q-num">C3</span><span class="qbuild-q-text">他職種(医師・リハ・介護)との連携で、看護として何を持ち込めますか</span></div>
-          <div class="qbuild-q"><span class="qbuild-q-num">C4</span><span class="qbuild-q-text">夜勤・シフトの組み方で、譲れない条件・希望はありますか</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">04 / Fact & Impression</div>
-      <h2><span class="nowrap">事実と印象を、</span><span class="em nowrap">物理的に分ける</span></h2>
-      <p>同じ画面でも、欄を分けるだけで意識が変わります。事実欄に書けないことは「印象」です。</p>
-    </div>
-    <div class="mock-wrap" data-reveal>
-      <div class="mock-bar"><i></i><i></i><i></i><span class="mock-title">InterviewKit — 対話記録</span></div>
-      <div class="mock-content" style="padding:0">
-        <div class="facimp-q"><span class="facimp-q-num">Q3</span>急変対応で、自分の判断が問われた場面を一つ</div>
-        <div class="facimp">
-          <div class="facimp-cell fact">
-            <h4>Fact</h4>
-            <span class="jp">事実 — 何を言ったか</span>
-            <p>夜勤帯、SpO2 88まで低下した患者を発見。
-当直医に連絡前に酸素投与の量を上げ、家族にも先に連絡。
-その日の朝、医師から「家族連絡が早かったのは助かった」と言われた。</p>
-          </div>
-          <div class="facimp-cell imp">
-            <h4>Impression</h4>
-            <span class="jp">印象 — 自分が感じたこと</span>
-            <p>「自分の判断で動いた」エピソードを、
-誰の許可で動いたか曖昧に話す傾向あり。
-本人は「主体性がある」と言いたい印象だが、
-報連相の弱さに見えなくもない。要確認。</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="alt">
-  <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">05 / Bias Self-Check</div>
-      <h2><span class="nowrap">人当たりの良い</span><span class="nowrap">候補者ほど、</span><span class="em nowrap">印象に流される</span></h2>
-      <p>判定の前に必ず通す自己チェック。職種ごとの典型的な偏向もチェック対象に入ります。</p>
-    </div>
-    <div class="mock-wrap" data-reveal>
-      <div class="mock-bar"><i></i><i></i><i></i><span class="mock-title">InterviewKit — 印象偏向 自己チェック</span></div>
-      <div class="mock-content">
-        <div class="bias-mock">
-          <h4>印象偏向 自己チェック</h4>
-          <p class="lead">人当たりの良い候補者ほど、印象に流されやすい。判定の前に必ず通す。</p>
-          <div class="bias-row checked">
-            <div class="bias-cb"></div>
-            <div class="bias-text">会話が弾んだ・人当たりが良かった、を採用根拠にしていないか</div>
-          </div>
-          <div class="bias-row checked">
-            <div class="bias-cb"></div>
-            <div class="bias-text">「事実欄」に5軸スコアの根拠が書けているか確認したか</div>
-          </div>
-          <div class="bias-row">
-            <div class="bias-cb"></div>
-            <div class="bias-text">印象が良かった人ほど、不安・気がかりも具体的に書いたか</div>
-          </div>
-          <div class="bias-row">
-            <div class="bias-cb"></div>
-            <div class="bias-text">前職の肩書き・出身校に評価が引っ張られていないか</div>
-          </div>
-          <div class="bias-row">
-            <div class="bias-cb"></div>
-            <div class="bias-text">同じ職種・レベルの過去面接者と並べて比較したか</div>
-          </div>
-          <div class="bias-row">
-            <div class="bias-cb"></div>
-            <div class="bias-text">性別比の偏りに無自覚なまま採点していないか<small>[職種別]</small></div>
-          </div>
-          <div class="bias-row">
-            <div class="bias-cb"></div>
-            <div class="bias-text">夜勤の経験差を、能力差と混同していないか<small>[職種別]</small></div>
-          </div>
-          <div class="bias-warn">⚠ 高評価が3項目以上付いています。チェックを全て通してから判定してください。</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="s-inner">
-    <div class="s-head" data-reveal>
-      <div class="eyebrow kicker">06 / Philosophy</div>
-      <h2><span class="nowrap">印象は残したまま、</span><span class="em nowrap">事実と分ける</span></h2>
-    </div>
-    <div class="phil-grid" data-reveal>
-      <div class="phil-card"><h3>印象は判断の素材</h3><p>違和感や好感は、現場で活きる感覚。否定はしない。ただし「印象だ」と自覚して書くと、判断が歪まない。</p></div>
-      <div class="phil-card"><h3>質問を揃える、答えを揃えない</h3><p>同じ問いを使うのは比較のためです。答えは、それぞれの言葉のまま受け取る。職種が変われば、当てる問いも変わります。</p></div>
-      <div class="phil-card"><h3>採点は会話のため</h3><p>5軸スコアの用途はひとつ。面接官同士が「なぜそう感じたか」を話すための共通言語です。点数が並んだ後に、会話が始まります。</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="buy">
-  <div data-reveal>
-    <div class="eyebrow kicker" style="display:inline-flex;justify-content:center;color:var(--ink-3);margin-bottom:14px">Try Now</div>
-    <h2 class="cta-h"><span class="nowrap">いまブラウザで、</span><span class="em nowrap">面接記録を始める</span></h2>
-    <p style="font:500 13px/1.85 var(--sans-jp);color:var(--ink-2);max-width:560px;margin:0 auto 36px">InterviewKit はフル機能を無料公開中。<br class="br-pc">候補者作成・職種選択・記録・印刷まで、すべて手元で動きます。データは外部に送信されません。</p>
-    <div class="cta-actions-c">
-      <a class="buy-btn primary" href="https://bridge-med.github.io/interview-kit/" target="_blank" data-link="demo">アプリを開く ↗</a>
-      <a class="buy-btn ghost" href="../community/index.html" data-link="interview-all">採用評価制度の構築を相談する</a>
-    </div>
-    <p class="buy-note">※ 本ツールは面接運用の補助です。採用判断・労務上の取り扱いは、各施設の責任のもと、人事・経営側との合意のうえで実施してください。<br>本ツールはブラウザのローカルストレージにのみ記録します。クラウド送信は行いません。</p>
-  </div>
-</section>
-
-<section class="founder">
-  <div class="founder-inner" data-reveal>
-    <div class="eyebrow kicker">From the Founder</div>
-    <p class="founder-quote">
-      「いい人だった」を判断根拠にして、外したことがある。<br>
-      入社後に「思ってたのと違う」と感じる。<br><br>
-      その人が悪いのではなく、自分の記録の構造が悪かった。<br>
-      事実と印象を分ける、それだけで、判断は変わる。
-    </p>
-    <div class="founder-meta">
-      <strong>橋本 渉 / Wataru Hashimoto</strong>
-      理学療法士 · 医科学修士 · 医療経営コンサル · BRIDGE Founder
-    </div>
-  </div>
-</section>
+</main>
 
 <aside class="walk" aria-labelledby="walk-next">
   <div class="walk-inner">

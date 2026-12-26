@@ -9,8 +9,20 @@
   const S = window.GrowthStore;
   const AI = window.GrowthAI;
 
+  /* 公開の直後は、古い HTML や store.js が手元に残ることがある。そのときは一度だけ読み直す */
+  if ((!document.getElementById('save-note') || !S.addMany) && !/[?&]v=/.test(location.search)) {
+    location.replace(location.pathname + '?v=20261222' + location.hash);
+    return;
+  }
+
   /* ---------- 小物 ---------- */
   const $ = (sel) => document.querySelector(sel);
+  // 台帳は外からも読み込める。http(s) 以外(javascript: など)は、リンクにせず文字のまま出す
+  function linkTo(url, label) {
+    if (!url) return '';
+    if (!/^https?:\/\//i.test(url)) return '<span style="font-size:.75rem">' + label + ' ' + esc(url) + '</span>';
+    return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" style="font-size:.75rem">' + label + ' ↗</a>';
+  }
   const esc = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const yen = (n) => {
@@ -30,12 +42,25 @@
   const splitTags = (v) => String(v || '').split(/[,、]/).map((t) => t.trim()).filter(Boolean);
 
   let toastTimer = null;
-  function toast(msg) {
+  function toast(msg, ms) {
     const el = $('#toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2400);
+  }
+
+  /* 保存できなかったとき。入力は消さず、画面の上にも残して知らせる */
+  const FAIL = {
+    save: '保存できませんでした。入力は残しています。端末の空き容量を確かめて、もう一度試してください',
+    held: '保存していません。元のデータを守るため、この画面からは書き換えません',
+    missing: '対象が見つかりません。別の画面で削除された可能性があります'
+  };
+  function fail() {
+    const msg = FAIL[S.error()] || FAIL.save;
+    toast(msg, 6000);
+    $('#save-note-text').textContent = msg;
+    $('#save-note').hidden = false;
   }
 
   function copyText(text, doneMsg) {
@@ -45,7 +70,7 @@
     } else {
       const ta = document.createElement('textarea');
       ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
+      try { if (!document.execCommand('copy')) throw new Error('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
       ta.remove();
     }
   }
@@ -107,6 +132,29 @@
 
   /* ---------- 共通: 編集状態 ---------- */
   const editing = { log: null, project: null, idea: null, content: null };
+  const opened = {}; // 編集を開いた時点の更新時刻
+
+  /* 追加と更新の共通処理。保存できたときだけ true(呼び出し側はそのとき入力を消す) */
+  function saveForm(kind, coll, data, addedMsg, updatedMsg) {
+    const id = editing[kind];
+    if (!id) {
+      if (!S.add(coll, data)) { fail(); return false; }
+      toast(addedMsg);
+      return true;
+    }
+    const now = S.get(coll, id);
+    if (now && now.updatedAt !== opened[kind] &&
+        !confirm('開いたあとに、別の画面で変更されています。いまの入力で上書きしますか。')) return false;
+    if (S.update(coll, id, data)) { toast(updatedMsg); return true; }
+    if (S.error() === 'missing') {
+      // 入力は残し、新しい項目として保存できるようにする
+      editing[kind] = null;
+      $('#' + (kind === 'log' ? 'log' : kind) + '-delete').hidden = true;
+      $('#' + (kind === 'log' ? 'log' : kind) + '-submit').textContent = kind === 'log' ? '記録する' : '追加する';
+    }
+    fail();
+    return false;
+  }
 
   function openFold(id) {
     const d = $(id);
@@ -130,7 +178,7 @@
     const openTasks = S.tasks().filter((t) => t.status !== '完了').length;
     $('#d-stats').innerHTML =
       statTile('今週の記録', wk.logs + '件', 'Worklog(直近7日)') +
-      statTile('今週の公開', wk.published + '件', '公開・販売にしたコンテンツ') +
+      statTile('今週の公開', wk.published + '件', '公開・販売にした数') +
       statTile('今月の売上', yen(m.total), goal ? '目標 ' + yen(goal) : '目標未設定') +
       statTile('未完了タスク', openTasks + '件', '');
 
@@ -140,7 +188,7 @@
       '<div class="rowitem">' +
         '<div class="t"><button data-jump="projects">' + esc(p.title) + '</button>' +
           '<div class="meta"><span class="tag status">' + esc(p.status) + '</span><span>優先度 ' + esc(p.priority || '中') + '</span></div></div>' +
-        '<div class="side">' + esc(p.nextAction ? '次: ' + shorten(p.nextAction, 18) : '') + '</div>' +
+        '<div class="side next">' + esc(p.nextAction ? '次: ' + shorten(p.nextAction, 18) : '') + '</div>' +
       '</div>').join('') + '</div>' : empty('進行中のプロジェクトはありません');
 
     // 次にやるべきこと
@@ -196,8 +244,8 @@
     (w.revenuePotential && w.revenuePotential !== 'なし' ? '<span class="tag' + (w.revenuePotential === '高' ? ' hot' : '') + '">収益化 ' + esc(w.revenuePotential) + '</span>' : '');
 
   $('#d-focus').addEventListener('change', () => {
-    S.setSettings({ todayFocus: $('#d-focus').value.trim() });
-    toast('今日のFocusを保存しました');
+    if (S.setSettings({ todayFocus: $('#d-focus').value.trim() })) toast('今日のFocusを保存しました');
+    else fail();
   });
 
   document.addEventListener('click', (e) => {
@@ -233,7 +281,7 @@
           (w.reusableInsight ? '<div class="excerpt">知見: ' + esc(shorten(w.reusableInsight, 70)) + '</div>' : '') +
           '<div class="row-actions">' +
             '<button data-log-edit="' + esc(w.id) + '">編集</button>' +
-            '<button data-log-convert="' + esc(w.id) + '">AI変換</button>' +
+            '<button data-log-convert="' + esc(w.id) + '">下書きに変換</button>' +
           '</div>' +
         '</div>' +
         '<div class="side">' + esc(fmtDate(w.date)) + '</div>' +
@@ -259,6 +307,7 @@
     const w = S.get('worklogs', id);
     if (!w) return;
     editing.log = id;
+    opened.log = w.updatedAt;
     openFold('#fold-log');
     $('#l-date').value = w.date || S.todayStr();
     $('#l-title').value = w.title || '';
@@ -306,15 +355,14 @@
       revenuePotential: $('#l-revenue-pot').value,
       tags: splitTags($('#l-tags').value)
     };
-    if (editing.log) { S.update('worklogs', editing.log, data); toast('記録を更新しました'); }
-    else { S.add('worklogs', data); toast('記録しました'); }
+    if (!saveForm('log', 'worklogs', data, '記録しました', '記録を更新しました')) return;
     resetLogForm();
     $('#fold-log').open = false;
   });
   $('#log-cancel').addEventListener('click', resetLogForm);
   $('#log-delete').addEventListener('click', () => {
     if (editing.log && confirm('この記録を削除します。よろしいですか。')) {
-      S.remove('worklogs', editing.log);
+      if (!S.remove('worklogs', editing.log)) { fail(); return; }
       resetLogForm();
       toast('削除しました');
     }
@@ -324,6 +372,9 @@
    * Projects
    * ========================================================= */
   function renderProjects() {
+    // 書きかけのタスク名は、描き直しても残す
+    const typed = Array.from(document.querySelectorAll('[data-task-input]')).filter((el) => el.value)
+      .map((el) => [el.dataset.taskInput, el.value]);
     const list = S.projects();
     $('#project-list').innerHTML = list.length ? '<div class="project-grid">' + list.map((p) => {
       const tasks = S.tasks(p.id);
@@ -352,17 +403,24 @@
         '</div>' +
         '<div class="row-actions">' +
           '<button data-project-edit="' + esc(p.id) + '">編集</button>' +
-          '<button data-project-convert="' + esc(p.id) + '">次アクションをAIで出す</button>' +
+          '<button data-project-convert="' + esc(p.id) + '">次の行動を下書き</button>' +
         '</div>' +
       '</article>';
     }).join('') + '</div>' : empty('プロジェクトはまだありません');
+    typed.forEach(([id, value]) => {
+      const el = document.querySelector('[data-task-input="' + id + '"]');
+      if (el) el.value = value;
+    });
   }
 
   $('#project-list').addEventListener('click', (e) => {
     const toggle = e.target.closest('[data-task-toggle]');
     if (toggle) {
       const t = S.get('tasks', toggle.dataset.taskToggle);
-      if (t) S.update('tasks', t.id, { status: toggle.checked ? '完了' : '未着手' });
+      if (t && !S.update('tasks', t.id, { status: toggle.checked ? '完了' : '未着手' })) {
+        toggle.checked = !toggle.checked;
+        fail();
+      }
       return;
     }
     const addBtn = e.target.closest('[data-task-add]');
@@ -370,8 +428,9 @@
       const input = document.querySelector('[data-task-input="' + addBtn.dataset.taskAdd + '"]');
       const title = input && input.value.trim();
       if (!title) return;
-      S.add('tasks', { title, description: '', status: '未着手', priority: '中', dueDate: '', projectId: addBtn.dataset.taskAdd, sourceType: '', sourceId: '' });
-      toast('タスクを追加しました');
+      input.value = ''; // 描き直しで残らないように。失敗したら戻す
+      if (S.add('tasks', { title, description: '', status: '未着手', priority: '中', dueDate: '', projectId: addBtn.dataset.taskAdd, sourceType: '', sourceId: '' })) toast('タスクを追加しました');
+      else { input.value = title; fail(); }
       return;
     }
     const edit = e.target.closest('[data-project-edit]');
@@ -392,6 +451,7 @@
     const p = S.get('projects', id);
     if (!p) return;
     editing.project = id;
+    opened.project = p.updatedAt;
     openFold('#fold-project');
     $('#p-title').value = p.title || '';
     $('#p-desc').value = p.description || '';
@@ -431,15 +491,14 @@
       revenuePotential: $('#p-revenue-pot').value,
       tags: splitTags($('#p-tags').value)
     };
-    if (editing.project) { S.update('projects', editing.project, data); toast('プロジェクトを更新しました'); }
-    else { S.add('projects', data); toast('プロジェクトを追加しました'); }
+    if (!saveForm('project', 'projects', data, 'プロジェクトを追加しました', 'プロジェクトを更新しました')) return;
     resetProjectForm();
     $('#fold-project').open = false;
   });
   $('#project-cancel').addEventListener('click', resetProjectForm);
   $('#project-delete').addEventListener('click', () => {
     if (editing.project && confirm('このプロジェクトを削除します。タスクの紐付けも外れます。よろしいですか。')) {
-      S.remove('projects', editing.project);
+      if (!S.remove('projects', editing.project)) { fail(); return; }
       resetProjectForm();
       toast('削除しました');
     }
@@ -454,7 +513,7 @@
       '<thead><tr><th class="jp">アイデア</th><th class="jp">状態</th><th class="jp num">作</th><th class="jp num">売</th><th class="jp num">続</th><th class="jp">チャネル</th><th class="jp">次の検証</th><th></th></tr></thead><tbody>' +
       list.map((i) =>
         '<tr>' +
-          '<td><b>' + esc(i.title) + '</b>' + (i.problem ? '<div class="excerpt" style="font-size:11.5px;color:var(--ink-3)">' + esc(shorten(i.problem, 60)) + '</div>' : '') + '</td>' +
+          '<td><b>' + esc(i.title) + '</b>' + (i.problem ? '<div class="excerpt" style="font-size:.75rem;color:var(--ink-3)">' + esc(shorten(i.problem, 60)) + '</div>' : '') + '</td>' +
           '<td><span class="tag status">' + esc(i.status) + '</span></td>' +
           '<td class="num">' + esc(i.easeScore || '-') + '</td>' +
           '<td class="num">' + esc(i.revenueScore || '-') + '</td>' +
@@ -463,7 +522,7 @@
           '<td style="max-width:200px">' + esc(shorten(i.nextValidationAction || '—', 40)) + '</td>' +
           '<td><div class="row-actions" style="margin:0">' +
             '<button data-idea-edit="' + esc(i.id) + '">編集</button>' +
-            '<button data-idea-convert="' + esc(i.id) + '">AI変換</button>' +
+            '<button data-idea-convert="' + esc(i.id) + '">下書きに変換</button>' +
           '</div></td>' +
         '</tr>').join('') +
       '</tbody></table></div>' +
@@ -482,6 +541,7 @@
     const i = S.get('ideas', id);
     if (!i) return;
     editing.idea = id;
+    opened.idea = i.updatedAt;
     openFold('#fold-idea');
     $('#i-title').value = i.title || '';
     $('#i-problem').value = i.problem || '';
@@ -530,15 +590,14 @@
       nextValidationAction: $('#i-next').value.trim(),
       status: $('#i-status').value
     };
-    if (editing.idea) { S.update('ideas', editing.idea, data); toast('アイデアを更新しました'); }
-    else { S.add('ideas', data); toast('アイデアを追加しました'); }
+    if (!saveForm('idea', 'ideas', data, 'アイデアを追加しました', 'アイデアを更新しました')) return;
     resetIdeaForm();
     $('#fold-idea').open = false;
   });
   $('#idea-cancel').addEventListener('click', resetIdeaForm);
   $('#idea-delete').addEventListener('click', () => {
     if (editing.idea && confirm('このアイデアを削除します。よろしいですか。')) {
-      S.remove('ideas', editing.idea);
+      if (!S.remove('ideas', editing.idea)) { fail(); return; }
       resetIdeaForm();
       toast('削除しました');
     }
@@ -557,7 +616,7 @@
   function renderContent() {
     const board = $('#content-board');
     const all = S.contentItems();
-    if (!all.length) { board.innerHTML = empty('コンテンツはまだありません。WorklogのAI変換からも作れます'); return; }
+    if (!all.length) { board.innerHTML = empty('コンテンツはまだありません。Worklogの「下書きに変換」からも作れます'); return; }
     board.innerHTML = S.CONTENT_STATUSES.map((st) => {
       const items = all.filter((c) => c.status === st);
       if (!items.length) return '';
@@ -569,8 +628,8 @@
             '<div class="t">' + esc(c.title) +
               '<div class="meta"><span class="tag">' + esc(c.type) + '</span>' +
                 (src ? '<span>' + esc(src) + '</span>' : '') +
-                (c.publishUrl ? '<a href="' + esc(c.publishUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:10.5px">公開先 ↗</a>' : '') +
-                (c.monetizationLink ? '<a href="' + esc(c.monetizationLink) + '" target="_blank" rel="noopener noreferrer" style="font-size:10.5px">販売 ↗</a>' : '') +
+                linkTo(c.publishUrl, '公開先') +
+                linkTo(c.monetizationLink, '販売') +
               '</div>' +
               (c.mainMessage ? '<div class="excerpt">' + esc(shorten(c.mainMessage, 70)) + '</div>' : '') +
               '<div class="row-actions">' +
@@ -609,6 +668,7 @@
     const c = S.get('content', id);
     if (!c) return;
     editing.content = id;
+    opened.content = c.updatedAt;
     openFold('#fold-content');
     $('#c-title').value = c.title || '';
     $('#c-type').value = c.type || 'note';
@@ -652,15 +712,14 @@
       publishUrl: $('#c-url').value.trim(),
       monetizationLink: $('#c-monetize').value.trim()
     };
-    if (editing.content) { S.update('content', editing.content, data); toast('コンテンツを更新しました'); }
-    else { S.add('content', data); toast('コンテンツを追加しました'); }
+    if (!saveForm('content', 'content', data, 'コンテンツを追加しました', 'コンテンツを更新しました')) return;
     resetContentForm();
     $('#fold-content').open = false;
   });
   $('#content-cancel').addEventListener('click', resetContentForm);
   $('#content-delete').addEventListener('click', () => {
     if (editing.content && confirm('このコンテンツを削除します。よろしいですか。')) {
-      S.remove('content', editing.content);
+      if (!S.remove('content', editing.content)) { fail(); return; }
       resetContentForm();
       toast('削除しました');
     }
@@ -695,9 +754,9 @@
       return (w.date || '').slice(0, 7) === month && (w.learnings || w.reusableInsight);
     }).slice(0, 3);
     $('#r-improve').innerHTML =
-      (hints.length ? '<div class="rows">' + hints.map((h) => '<div class="rowitem"><div class="t" style="font-weight:400;font-size:12.5px">' + esc(h) + '</div></div>').join('') + '</div>' : empty('改善候補はいまのところありません')) +
+      (hints.length ? '<div class="rows">' + hints.map((h) => '<div class="rowitem"><div class="t" style="font-weight:400;font-size:.78125rem">' + esc(h) + '</div></div>').join('') + '</div>' : empty('改善候補はいまのところありません')) +
       (learnings.length ? '<div class="panel-head" style="margin-top:14px"><h3>今月の学び</h3></div><div class="rows">' +
-        learnings.map((w) => '<div class="rowitem"><div class="t" style="font-weight:400;font-size:12.5px">' + esc(shorten(w.learnings || w.reusableInsight, 80)) + '<div class="meta"><span>' + esc(w.title) + '</span></div></div></div>').join('') + '</div>' : '');
+        learnings.map((w) => '<div class="rowitem"><div class="t" style="font-weight:400;font-size:.78125rem">' + esc(shorten(w.learnings || w.reusableInsight, 80)) + '<div class="meta"><span>' + esc(w.title) + '</span></div></div></div>').join('') + '</div>' : '');
 
     const rows = S.revenueRecords();
     $('#r-list').innerHTML = rows.length ? '<div class="tbl-wrap"><table aria-label="売上の記録">' +
@@ -712,8 +771,8 @@
   $('#r-list').addEventListener('click', (e) => {
     const del = e.target.closest('[data-revenue-del]');
     if (del && confirm('この売上記録を削除します。よろしいですか。')) {
-      S.remove('revenue', del.dataset.revenueDel);
-      toast('削除しました');
+      if (S.remove('revenue', del.dataset.revenueDel)) toast('削除しました');
+      else fail();
     }
   });
 
@@ -721,14 +780,15 @@
     e.preventDefault();
     const product = $('#r-product').value.trim();
     const amount = Number($('#r-amount').value);
-    if (!product || !Number.isFinite(amount)) { toast('商品名と金額を入れてください'); return; }
-    S.add('revenue', {
+    if (!product || !$('#r-amount').value.trim() || !Number.isFinite(amount)) { toast('商品名と金額を入れてください'); return; }
+    const added = S.add('revenue', {
       date: $('#r-date').value || S.todayStr(),
       source: $('#r-source').value,
       productName: product,
       amount,
       memo: $('#r-memo').value.trim()
     });
+    if (!added) { fail(); return; }
     $('#form-revenue').reset();
     $('#r-date').value = S.todayStr();
     toast('売上を記録しました');
@@ -793,10 +853,13 @@
 
   function buildSource() {
     if (cv.kind === 'week') {
-      const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      // 端末の日付で、今日を含む7日
+      const from = new Date();
+      from.setDate(from.getDate() - 6);
+      const since = from.toLocaleDateString('sv-SE');
       return {
         kind: 'week',
-        worklogs: S.worklogs().filter((w) => new Date(w.date).getTime() >= since)
+        worklogs: S.worklogs().filter((w) => String(w.date) >= since)
       };
     }
     const coll = cv.kind === 'worklog' ? 'worklogs' : cv.kind === 'idea' ? 'ideas' : 'projects';
@@ -855,8 +918,10 @@
 
     const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
     on('#cv-copy', () => copyText(r.text, '結果をコピーしました'));
+    // 保存できたら同じ結果を二度取り込まないようにする
+    const once = (id, ok, msg) => { if (!ok) { fail(); return; } $(id).disabled = true; toast(msg); };
     on('#cv-save-content', () => {
-      S.add('content', {
+      once('#cv-save-content', S.add('content', {
         title: shorten(srcTitle, 24) + ' — ' + r.label,
         type: SAVE_TYPE_MAP[r.templateId] || 'note',
         status: '下書き',
@@ -865,21 +930,19 @@
         targetAudience: pickSection(r, ['想定読者', '誰向けか']),
         mainMessage: pickSection(r, ['1行まとめ', '見出しコピー', 'タイトル案']),
         draft: r.text, publishUrl: '', monetizationLink: ''
-      });
-      toast('Content Pipelineに下書きを保存しました');
+      }), 'Content Pipelineに下書きを保存しました');
     });
     on('#cv-save-tasks', () => {
       const body = (r.sections[0] && r.sections[0].body) || '';
       const lines = body.split('\n').map((l) => l.replace(/^[・\-\s]+/, '').trim()).filter(Boolean);
       const projectId = lastResult.kind === 'project' ? lastResult.recordId : (lastResult.source.projectId || '');
-      lines.forEach((title) => S.add('tasks', {
+      once('#cv-save-tasks', S.addMany('tasks', lines.map((title) => ({
         title, description: '', status: '未着手', priority: '中', dueDate: '',
         projectId, sourceType: lastResult.kind === 'week' ? '' : lastResult.kind, sourceId: lastResult.recordId
-      }));
-      toast(lines.length + '件のタスクを取り込みました');
+      }))), lines.length + '件のタスクを取り込みました');
     });
     on('#cv-save-project', () => {
-      S.add('projects', {
+      once('#cv-save-project', S.add('projects', {
         title: pickSection(r, ['プロジェクト名']) || shorten(srcTitle, 24),
         description: pickSection(r, ['目的']),
         status: '構想', priority: '中',
@@ -887,14 +950,12 @@
         nextAction: pickSection(r, ['次の1アクション']),
         revenuePotential: lastResult.source.revenuePotential || 'なし',
         tags: []
-      });
-      toast('プロジェクトとして追加しました');
+      }), 'プロジェクトとして追加しました');
     });
     on('#cv-save-next', () => {
       const next = pickSection(r, ['次の1アクション']);
       if (next && lastResult.recordId) {
-        S.update('projects', lastResult.recordId, { nextAction: next });
-        toast('次アクションを反映しました');
+        once('#cv-save-next', S.update('projects', lastResult.recordId, { nextAction: next }), '次アクションを反映しました');
       }
     });
   }
@@ -911,7 +972,7 @@
     const logs = S.aiLogs().slice(0, 12);
     $('#cv-log').innerHTML = logs.length ? '<div class="rows">' + logs.map((l) =>
       '<div class="rowitem">' +
-        '<div class="t" style="font-weight:400;font-size:12.5px">' + esc(l.templateLabel || l.templateId) +
+        '<div class="t" style="font-weight:400;font-size:.78125rem">' + esc(l.templateLabel || l.templateId) +
           '<div class="meta"><span>' + esc(shorten(l.sourceTitle || '', 30)) + '</span><span class="tag status">' + (l.provider === 'remote' ? '自前API' : 'テンプレート') + '</span></div></div>' +
         '<div class="side">' + esc(fmtDateTime(l.at)) + '</div>' +
       '</div>').join('') + '</div>' : empty('まだ実行していません');
@@ -930,8 +991,8 @@
 
   $('#form-settings').addEventListener('submit', (e) => {
     e.preventDefault();
-    S.setSettings({ monthlyGoal: Number($('#s-goal').value) || 0 });
-    toast('目標を保存しました');
+    if (S.setSettings({ monthlyGoal: Number($('#s-goal').value) || 0 })) toast('目標を保存しました');
+    else fail();
   });
 
   $('#form-ai').addEventListener('submit', (e) => {
@@ -946,23 +1007,29 @@
     }
   });
 
-  $('#s-export').addEventListener('click', () => {
-    const blob = new Blob([S.exportJson()], { type: 'application/json' });
+  function download(name, text) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'growth-os-' + S.todayStr() + '.json';
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.download = name;
     a.click();
-    URL.revokeObjectURL(a.href);
-  });
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const exportAll = () => download('growth-os-' + S.todayStr() + '.json', S.exportJson());
+  $('#s-export').addEventListener('click', exportAll);
+  $('#save-export').addEventListener('click', exportAll);
   $('#s-import').addEventListener('click', () => $('#s-import-file').click());
   $('#s-import-file').addEventListener('change', () => {
     const file = $('#s-import-file').files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
+      if (!confirm('いまの記録を、読み込むファイルの内容に置き換えます。よろしいですか。')) {
+        $('#s-import-file').value = '';
+        return;
+      }
       try {
-        S.importJson(String(reader.result));
-        toast('インポートしました');
+        if (S.importJson(String(reader.result))) toast('インポートしました');
+        else fail();
       } catch (e) {
         toast('読み込めませんでした。Growth OSでエクスポートしたJSONか確認してください');
       }
@@ -970,10 +1037,30 @@
     };
     reader.readAsText(file);
   });
+  const clearAll = () => {
+    if (!confirm('表示中の記録をすべて消して、空の状態にします。残したいものは先にエクスポートしてください。よろしいですか。')) return;
+    if (!S.clearAll()) { fail(); return; }
+    $('#cv-result').innerHTML = '';
+    renderConvertSetup();
+    toast('空にしました');
+  };
+  $('#s-clear').addEventListener('click', clearAll);
+  $('#demo-clear').addEventListener('click', () => {
+    if (!confirm('手を加えていないサンプルだけを消します。自分で書いた記録は残ります。よろしいですか。')) return;
+    if (S.removeSamples()) toast('サンプルを消しました');
+    else fail();
+  });
+  // 知らせを閉じても、控えは消さない。新しい控えができたらまた知らせる
+  $('#broken-close').addEventListener('click', () => {
+    try { localStorage.setItem('bridge-growth-v1.seen', String(S.brokenData().length)); } catch (e) {}
+    $('#broken-note').hidden = true;
+  });
+  $('#broken-save').addEventListener('click', () => download('growth-os-broken.json', S.brokenData()));
+
   $('#s-reset').addEventListener('click', () => {
     if (confirm('いまのデータをすべて消して、デモデータに戻します。よろしいですか。')) {
-      S.resetAll();
-      toast('デモデータに戻しました');
+      if (S.resetAll()) toast('デモデータに戻しました');
+      else fail();
     }
   });
 
@@ -1026,11 +1113,50 @@
     renderSettings();
     renderSidePanel();
     fillContentSourceSelect();
+    const samples = S.sampleCount();
+    $('#demo-note').hidden = !samples;
+    $('#demo-count').textContent = samples;
+    const kept = S.brokenData();
+    let seen = null;
+    try { seen = localStorage.getItem('bridge-growth-v1.seen'); } catch (e) {}
+    $('#broken-note').hidden = !kept || (S.status() === 'ok' && seen === String(kept.length));
+    $('#broken-close').hidden = S.status() !== 'ok';
+    const st = S.status();
+    $('#broken-text').textContent = st === 'newer'
+      ? '新しい版で保存されたデータです。この画面では書き換えません。再読み込みしてください。'
+      : st === 'held'
+        ? '保存されていたデータを読めず、控えも作れませんでした。元のデータは書き換えません。'
+        : '保存されていたデータを読めませんでした。元のデータは消さずに残しています。';
+    $('#save-note').hidden = st !== 'nostorage';
+    if (st === 'nostorage') $('#save-note-text').textContent = 'このブラウザには保存できません。入力は、再読み込みすると消えます。';
   }
 
   S.init();
-  $('#l-date').value = S.todayStr();
-  $('#r-date').value = S.todayStr();
+  let today = S.todayStr();
+  $('#l-date').value = today;
+  $('#r-date').value = today;
+
+  /* 開いたまま日付が変わったら、手を付けていない日付欄を今日にする */
+  function rollDate() {
+    const now = S.todayStr();
+    if (now === today) return;
+    if (!editing.log && $('#l-date').value === today) $('#l-date').value = now;
+    if ($('#r-date').value === today) $('#r-date').value = now;
+    today = now;
+    renderAll();
+  }
+  document.addEventListener('visibilitychange', rollDate);
+  document.addEventListener('focusin', rollDate);
+
+  /* 手を入れた書きかけがあるまま閉じる・再読み込みするときは確かめる */
+  const forms = ['#form-log', '#form-project', '#form-idea', '#form-content', '#form-revenue'].map($);
+  forms.forEach((f) => {
+    f.addEventListener('input', () => { f.dataset.dirty = '1'; });
+    f.addEventListener('reset', () => { delete f.dataset.dirty; });
+  });
+  window.addEventListener('beforeunload', (e) => {
+    if (forms.some((f) => f.dataset.dirty)) { e.preventDefault(); e.returnValue = ''; }
+  });
   S.subscribe(renderAll);
   renderAll();
   renderConvertSetup();

@@ -1,11 +1,12 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { BlockHeader } from '../components/BlockHeader';
 import { useColors } from '../components/ThemeProvider';
 import { Button, Card } from '../components/ui';
 import { AiError, generateWorkStyle } from '../lib/ai';
-import { credits, GEN_COST_HEAVY, useCoins } from '../lib/credits';
+import { useAiSend } from '../lib/consent';
+import { GEN_COST_HEAVY, useCoins } from '../lib/credits';
 import { workLogs } from '../lib/data';
 import { moduleCollection } from '../lib/modules';
 import { prefs, usePrefs } from '../lib/prefs';
@@ -20,6 +21,7 @@ export default function WorkStyleScreen() {
   const strengths = useCollection(moduleCollection('strengths'));
   const values = useCollection(moduleCollection('values'));
   const [busy, setBusy] = useState(false);
+  const ai = useAiSend(GEN_COST_HEAVY);
 
   function material(): string {
     const lg = [...logs]
@@ -34,24 +36,22 @@ export default function WorkStyleScreen() {
   }
 
   async function analyze() {
+    if (busy) return;
     const mat = material();
     if (!mat.trim()) {
       Alert.alert('材料が足りません', '仕事ログや強みを少し記録すると、精度が上がります。');
       return;
     }
-    if (!(await credits.spend(GEN_COST_HEAVY))) {
-      Alert.alert('コインが足りません', '分析には2コイン必要です。', [
-        { text: '閉じる', style: 'cancel' },
-        { text: 'コインを見る', onPress: () => router.push('/coins') },
-      ]);
-      return;
-    }
     setBusy(true);
     try {
-      const result = await generateWorkStyle(mat);
-      await prefs.set({ workStyleResult: result });
+      const r = await generateWorkStyle(mat, ai.approve);
+      if (!r) return;
+      try {
+        await prefs.set({ workStyleResult: r.value });
+      } catch {
+        ai.approve.failed();
+      }
     } catch (e) {
-      void credits.add(GEN_COST_HEAVY); // refund on failure
       Alert.alert('分析に失敗', e instanceof AiError ? e.message : '予期しないエラーが発生しました。');
     } finally {
       setBusy(false);
@@ -64,7 +64,7 @@ export default function WorkStyleScreen() {
         <BlockHeader wordmark="ANALYSIS" title="働き方タイプ" onBack pad={24} />
         <View style={{ padding: spacing.lg, gap: spacing.lg }}>
           <Text style={type.muted}>
-            日々の仕事ログ・強み・価値観から、あなたの「働き方タイプ」をまとめます。記録が増えるほど深まります。1回2コイン・残り {coins} コイン。
+            日々の仕事ログ・強み・価値観から、あなたの「働き方タイプ」をまとめます。記録が増えるほど深まります。外部の AI に送るときだけ2コイン・残り {coins} コイン。
           </Text>
 
           {p.workStyleResult ? (
@@ -79,10 +79,11 @@ export default function WorkStyleScreen() {
               <Text style={type.muted}>分析しています…</Text>
             </View>
           ) : (
-            <Button label={p.workStyleResult ? '分析し直す（2コイン）' : '分析する（2コイン）'} onPress={analyze} />
+            <Button label={p.workStyleResult ? '分析し直す' : '分析する'} onPress={analyze} />
           )}
         </View>
       </ScrollView>
+      {ai.dialog}
     </View>
   );
 }

@@ -69,7 +69,7 @@
 html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;scroll-behavior:smooth}
 body{font-family:var(--sans-jp);background:var(--paper);color:var(--ink);overflow-x:hidden;line-height:1.85;font-feature-settings:"palt" 1}
 h1,h2,h3,.hero-h{text-wrap:balance;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word}
-p{text-wrap:pretty;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word}
+p,li,dd,figcaption,summary,.six-d,.six-foot,.alert-body{text-wrap:pretty;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word} /* bridge.css と同じ決まり */
 .nowrap{white-space:nowrap}
 .br-pc{display:none}
 @media(min-width:720px){.br-pc{display:inline}}
@@ -158,6 +158,50 @@ img,svg{display:block;max-width:100%}
 .hero.lp .hero-h{font-size:clamp(28px,3.8vw,48px);margin-bottom:18px}
 .hero.lp .hero-sub{font-size:15px;margin-bottom:22px}
 @media(max-width:760px){.hero.lp{padding:120px var(--pad-x) 56px}.lp-grid{grid-template-columns:1fr;gap:28px}}
+/* ---------- 成果物を先に見せる紹介(2026-12-23。RehaBoard・HIM Quiz・StudyBoard・面接官の手帖) ----------
+ * 読む順は 見出し → 実物 → 始めるボタン。PC では実物を右に置く。実物は切り抜きだけで、加工しない(第22条)。
+ * 中の並びは頁ごとに変える(同じ型の章を4つ並べない)。 */
+.lp-show{max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(var(--show,460px),54%));grid-template-rows:auto 1fr;column-gap:clamp(28px,5vw,72px)}
+.lp-show .lp-head{grid-area:1/1}
+.lp-show .lp-shot{grid-area:1/2/3/3}
+.lp-show .lp-body{grid-area:2/1}
+.lp-shot.whole img{aspect-ratio:auto;object-fit:contain}
+.lp-lead{font:500 16px/1.95 var(--sans-jp);color:var(--ink-2);max-width:36em;margin-bottom:22px}
+.lp-use{font:500 13px/1.9 var(--sans-jp);color:var(--ink-3);max-width:44em;margin-top:14px} /* 利用条件は、押せるものに見える札でなく文で */
+.lp-sec{padding:88px var(--pad-x)}
+.lp-sec h2{font:700 clamp(23px,3vw,34px)/1.45 var(--serif-jp);color:var(--ink);letter-spacing:-0.01em;margin-bottom:14px}
+.lp-sec h3{font:700 16px/1.7 var(--sans-jp);color:var(--ink)}
+.lp-sec p{font:500 15px/1.95 var(--sans-jp);color:var(--ink-2);max-width:44em}
+.lp-sec p+p{margin-top:12px}
+.lp-sec .lp-use{font-size:13px;line-height:1.9;color:var(--ink-3)}
+.lp-lead,.lp-use,.lp-shot figcaption,.lp-sec p,.lp-sec li,.lp-sec dd,.lp-sec th,.lp-sec td,.lp-more summary{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere;text-wrap:pretty} /* anywhere: 句の途中で折らない指定でも、狭い幅で段や表を押し広げない */
+.lp-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(var(--side,420px),48%));gap:clamp(28px,5vw,72px);align-items:start}
+/* 説明 → 写し → 続き(表・一覧)。スマホで、説明と写しの間に続きを挟まない。PC では、写しを右に置く */
+.lp-pair.with-rest{grid-template-rows:auto 1fr;row-gap:0}
+.lp-pair.with-rest>.lp-shot{grid-area:1/2/3/3}
+.lp-pair.with-rest>.lp-rest{grid-area:2/1}
+.lp-more{border-bottom:1px solid var(--line)}
+.lp-more:first-of-type{border-top:1px solid var(--line)}
+.lp-more summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:10px 0;font:700 15px/1.7 var(--sans-jp);color:var(--ink);cursor:pointer;list-style:none}
+.lp-more summary::-webkit-details-marker{display:none}
+.lp-more summary::after{content:'';flex:none;width:8px;height:8px;margin-right:6px;border:solid var(--ink-3);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.lp-more[open] summary::after{transform:rotate(-135deg)}
+.lp-more>div{padding:0 0 22px}
+.lp-more a,.lp-use a,.lp-sec p a{text-decoration:underline;text-underline-offset:4px}
+.lp-end{border-top:1px solid var(--line)}
+@media(max-width:760px){
+  .lp-show{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:20px}
+  .lp-show .lp-head,.lp-show .lp-shot,.lp-show .lp-body{grid-area:auto}
+  .lp-show .hero-h{margin-bottom:0}
+  .lp-body{display:flex;flex-direction:column}
+  .lp-body .lp-cta{order:-1;margin-bottom:18px}
+  .lp-body .lp-use{margin-top:0}
+  .lp-sec{padding:60px var(--pad-x)}
+  .lp-pair{grid-template-columns:minmax(0,1fr);row-gap:20px}
+  .lp-pair.with-rest{grid-template-rows:none;row-gap:20px}
+  .lp-pair.with-rest>.lp-shot,.lp-pair.with-rest>.lp-rest{grid-area:auto}
+}
+@media print{.lp-more::details-content{content-visibility:visible;block-size:auto}} /* 紙では、閉じた注記も出す */
 
 /* sections */
 section{padding:120px var(--pad-x);position:relative}
@@ -284,6 +328,7 @@ section.alt{background:var(--paper-2)}
 /* reveal — JSが付与する html.js 配下でだけ隠す。JS無効環境では最初から見える */
 html.js [data-reveal]{opacity:0;transform:translateY(12px);transition:opacity .6s cubic-bezier(0.2,0.7,0.2,1),transform .6s cubic-bezier(0.2,0.7,0.2,1)} /* bridge.css v1.7 と同じ値(B-4) */
 html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
+@media print{html.js [data-reveal]{opacity:1!important;transform:none!important;transition:none!important}} /* bridge.css と同じ: 画面に入っていない段も印刷に出す */
 [data-reveal-delay="1"]{transition-delay:.1s}
 [data-reveal-delay="2"]{transition-delay:.2s}
 @media(prefers-reduced-motion:reduce){
@@ -331,6 +376,18 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 .cmp-table td.num.mark{font-weight:700}
 .cmp-table tr.hl{background:var(--paper-2)}
 .cmp-note{font:500 11px/1.7 var(--sans-jp);color:var(--ink-3);margin-top:18px}
+/* 見本の表と札: 短い語をマスの中で折らない。スマホでは余白を詰めて、語が入る幅を残す */
+.cmp-table td.num,.sched-table th,.sched-table td,.sched-leg span{white-space:nowrap}
+.cmp-table th{word-break:keep-all}
+.cmp-table td{word-break:auto-phrase;line-break:strict;text-wrap:pretty}
+.cmp-table th,.cmp-table td{overflow-wrap:break-word!important} /* !important: bridge.js の文節の処理が style に書く anywhere では、列が語より狭くなる */
+@media(max-width:600px){
+  .mock-content{padding:20px 14px}
+  .cmp-table{font-size:clamp(11px,3.1vw,12px)}
+  .cmp-table th,.cmp-table td{padding-left:clamp(5px,1.8vw,7px);padding-right:clamp(5px,1.8vw,7px)}
+  .cmp-table th{line-height:1.5;letter-spacing:0.02em}
+  .alert-item{flex-direction:column;gap:12px;padding:18px}
+}
 
 /* philosophy */
 .phil-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
@@ -365,7 +422,8 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 .sched-table td.busy{background:var(--paper-3);color:var(--navy);font-weight:900} /* 同上: 800→実描画の900 */
 .sched-table td.med{background:var(--paper-2);color:var(--blue);font-weight:700}
 .sched-table td.calm{background:var(--card);color:var(--ink-2)}
-.sched-leg{display:flex;gap:14px;margin-top:14px;font:600 10px/1 var(--sans-en);letter-spacing:0.08em;color:var(--ink-3);text-transform:uppercase}
+@media(max-width:600px){.sched-table th,.sched-table td{padding:10px 2px}}
+.sched-leg{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;font:600 10px/1 var(--sans-en);letter-spacing:0.08em;color:var(--ink-3);text-transform:uppercase}
 .sched-leg span{display:inline-flex;align-items:center;gap:6px}
 .sched-leg span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid var(--ink-4)}
 .sched-leg .l-busy::before{background:var(--paper-3)}

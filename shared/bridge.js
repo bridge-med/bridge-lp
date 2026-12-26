@@ -23,7 +23,7 @@ document.documentElement.classList.add('js');
     { id: 'philosophy', en: 'Philosophy', jp: '考え方',      d: 'BRIDGEが何を大切にし、なぜこの活動をしているのか。', href: 'philosophy/index.html', primary: true },
     { id: 'projects',   en: 'Projects',   jp: '活動',        d: 'PMI、AI、教育、研究。いま動いていること。',           href: 'projects/index.html', primary: true },
     { id: 'insights',   en: 'Insights',   jp: '知見',        d: '研究・現場・開発の知見を、テーマから探して読む。',       href: 'insights/index.html', primary: true },
-    { id: 'about',      en: 'About',      jp: 'BRIDGEについて', d: '名前の由来と、運営者のこれまでの歩み。',              href: 'about/index.html', primary: true },
+    { id: 'about',      en: 'About',      jp: 'BRIDGEについて', d: '運営者の歩みと、名前の由来。',              href: 'about/index.html', primary: true },
     { id: 'journal',    en: 'Journal',    jp: '手記',        d: '完成していない考えも、そのまま公開しています。',       href: 'journal/index.html' },
     { id: 'stories',    en: 'Stories',    jp: '物語',        d: '現場で実際にあったことを、一人称で。',                 href: 'stories/index.html' },
   ];
@@ -123,7 +123,7 @@ document.documentElement.classList.add('js');
   /* ---- 日本語の改行制御(BudouX)----
      word-break:auto-phrase はChrome限定のため、Safari等でも
      文節単位で折り返すよう、テキストに改行機会(ZWSP)を挿入する。 ---- */
-  const BX_SELECTOR = 'h1,h2,h3,p,q,blockquote,.stmt,.pull,.hero-h,.hero-sub,.sec-h,.card-t,.path-t,.way-t,.story-t,.road-t,.tf-t,.tl-t,.mani-line,.mani-final,.closing-h,.princ-jp,.pj .t,.prod-name,.prod-jp,.j-t,.proj-name,.drawer-item .t,.walk-card .t,.story-q,.belief-t,.story-after,.branch-cap,.founder-q,.info-row .v,.pub-t,.pub-m';
+  const BX_SELECTOR = 'h1,h2,h3,p,li,dd,figcaption,summary,q,blockquote,.eyebrow,.stmt,.pull,.hero-h,.hero-sub,.sec-h,.card-t,.path-t,.way-t,.story-t,.road-t,.tf-t,.tl-t,.mani-line,.mani-final,.closing-h,.princ-jp,.pj .t,.prod-name,.prod-jp,.j-t,.j-lead .j-ex,.proj-name,.drawer-item .t,.walk-card .t,.story-q,.belief-t,.story-after,.branch-cap,.founder-q,.info-row .v,.pub-t,.pub-m,.item-t,.item-for,.row-p,.pick .who,.pick .nm,.pick .d,.it-in a,.lp-sec th,.lp-sec td,.cmp-table th,.cmp-table td,.alert-body,.six-d,.six-foot,.toolbox-for,.topics .d,.lab-row .d,.guide-places strong';
   let bxParser = null;
   const applyBudoux = (root) => {
     if (!bxParser) return;

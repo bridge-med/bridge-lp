@@ -22,23 +22,24 @@
 <link rel="stylesheet" href="../../assets/medops.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Crect x='16' y='12' width='32' height='40' rx='5' fill='none' stroke='%2316233E' stroke-width='3.4'/%3E%3Cpath d='M23 26h12M23 34h18M23 42h9' stroke='%2316233E' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M38 24l4 4 7-8' stroke='%23A98F63' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://bridge-med.github.io/bridge-lp/medops/"},{"@type":"ListItem","position":2,"name":"実務テーマ","item":"https://bridge-med.github.io/bridge-lp/medops/index.html#themes"},{"@type":"ListItem","position":3,"name":"統合・承継・閉院","item":"https://bridge-med.github.io/bridge-lp/medops/categories/integration/"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"統合の何か月前から準備すべきですか","acceptedAnswer":{"@type":"Answer","text":"規模によりますが、行政届出と電子カルテ移行の準備期間から逆算すると、最低3か月前には全体のタスク整理を始めることをおすすめします。保険医療機関の指定など日付が動かせない手続きがあるためです。"}},{"@type":"Question","name":"閉院と統合で手続きは違いますか","acceptedAnswer":{"@type":"Answer","text":"重なる部分が多いですが、閉院ではカルテの保存(閉院後も保存義務が続きます)や麻薬・医療機器の処分など、閉じる側特有の対応が加わります。個別の要件は所管の保健所・厚生局に確認してください。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"統合の何か月前から準備すべきですか","acceptedAnswer":{"@type":"Answer","text":"6か月前を目安にしてください。賃貸借の解約予告が半年前の契約があり、地方厚生局への予定届出書が要る形では、希望日の3か月前が締切になるためです。形ごとの手続きは「拠点統合の工程表」にまとめています。"}},{"@type":"Question","name":"閉院と統合で手続きは違いますか","acceptedAnswer":{"@type":"Answer","text":"一方を閉じて他方へまとめるときは、閉じる側に閉院と同じ手続きが加わります。閉院だけなら、カルテの保管、麻薬と機器の処分、廃止後の届出が中心です。それぞれ別の工程表にしています。"}}]}</script>
 </head>
 <body data-page="templates" data-event="view_category">
+<a class="skip" href="#main">本文へ</a>
 
 <header class="mo-header">
   <div class="mo-header-in">
-    <a class="mo-brand" href="../../index.html" aria-label="医療管理実務ライブラリ トップへ">
+    <a class="mo-brand" href="../../index.html">
       <span class="name">医療管理実務ライブラリ</span>
       <span class="by">by BRIDGE</span>
     </a>
     <nav class="mo-nav" aria-label="メインナビゲーション">
-      <a href="../../templates/index.html" aria-current="page">テンプレート</a>
+      <a href="../../templates/index.html" aria-current="page">書式</a>
       <a href="../../articles/index.html">記事</a>
-      <a href="../../guide/index.html">初めての方へ</a>
+      <a href="../../guide/index.html">使い方</a>
     </nav>
     <form class="mo-search-form" data-search action="../../templates/index.html" method="get" role="search">
-    <input type="search" name="q" placeholder="困りごとで検索" aria-label="サイト内検索" id="hSearch">
+    <input type="search" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="hSearch">
     <button type="submit" aria-label="検索する"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   </form>
     <button class="mo-theme" id="moTheme" aria-label="ライト/ダークモード切り替え"><svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -46,12 +47,12 @@
   </div>
   <nav class="mo-drawer" aria-label="モバイルメニュー">
     <form class="mo-search-form" data-search action="../../templates/index.html" method="get" role="search">
-    <input type="search" name="q" placeholder="困りごとで検索" aria-label="サイト内検索" id="dSearch">
+    <input type="search" placeholder="例: 閉院、管理医師" aria-label="書式と記事を検索" id="dSearch">
     <button type="submit" aria-label="検索する"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   </form>
-    <a href="../../templates/index.html">テンプレート</a>
+    <a href="../../templates/index.html">書式</a>
     <a href="../../articles/index.html">記事</a>
-    <a href="../../guide/index.html">初めての方へ</a>
+    <a href="../../guide/index.html">使い方</a>
     <div class="sub">実務テーマ</div>
     <a href="../../categories/integration/index.html">統合・承継・閉院</a>
     <a href="../../categories/admin/index.html">行政手続き・施設基準</a>
@@ -66,86 +67,51 @@
     <a href="../../../index.html">BRIDGE(運営プロジェクト)</a>
   </nav>
 </header>
-<main>
+<main id="main">
 
 <nav class="crumbs wrap" aria-label="パンくず"><a href="../../index.html">ホーム</a><span class="sep" aria-hidden="true">/</span><a href="../../index.html#themes">実務テーマ</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">統合・承継・閉院</span></nav>
-<div class="wrap page-head">
-  <p class="eyebrow">Theme</p>
+<div class="wrap page-head flat">
   <h1>統合・承継・閉院</h1>
   <p class="lead">クリニックの統合、承継、閉院・休止のときに発生する、行政・現場・ベンダー・職員・患者対応をひとつの段取りに整理するテーマです。</p>
 </div>
-<div class="wrap">
-  <section class="sec" style="padding-top:30px">
-    <h2 class="sec-h" style="font-size:17px">このテーマでよくある困りごと</h2>
-    <div class="rows text-wrap" style="margin-top:14px">
-      <div class="row"><span class="m">01</span><span class="b">統合までのタスクの全体像が見えない</span></div>
-      <div class="row"><span class="m">02</span><span class="b">行政届出と現場の準備が混ざって整理できない</span></div>
-      <div class="row"><span class="m">03</span><span class="b">誰に何を確認すればよいか分からない</span></div>
-      <div class="row"><span class="m">04</span><span class="b">期限と前後関係が分からず、上司に説明できない</span></div>
-    </div>
-    <p style="margin-top:14px;font-size:12px;color:var(--ink-3)">扱う範囲: <span class="chip">統合スケジュール</span> <span class="chip">行政届出</span> <span class="chip">職員・所属変更</span> <span class="chip">患者案内</span> <span class="chip">医療機器・薬剤</span> <span class="chip">統合後の運用</span></p>
-  </section>
-  
-  <section class="sec" style="padding-top:0">
-    <h2 class="sec-h" style="font-size:17px">テンプレート</h2>
-    <div class="grid c2" style="margin-top:14px"><a class="tpl-card" href="../../templates/integration-first-checklist/index.html"
-   data-cat="integration" data-free="1"
-   data-roles="jimucho honbu" data-formats="checklist"
-   data-phases="research planning" data-text="クリニック統合の初動チェックリスト 統合を任された最初の1週間で確定させること・集めるもの・最初の確認先を1枚に。 統合・承継・閉院 チェックリスト"
-   data-priority="2" data-pub="20260718" data-upd="20260718"
-   data-price="0">
-    <span class="top">
-      <span class="badge free">無料</span>
-      <span class="badge cat">統合・承継・閉院</span>
-    </span>
+<div class="wrap doc">
+  <section><h2>書式</h2><div class="li"><a class="li-row" href="../../templates/integration-first-checklist/index.html"
+   data-cat="integration" data-free="1" data-dom="merger"
+   data-roles="jimucho honbu" data-text="クリニック統合の初動チェックリスト 統合を任されてから最初の2週間で、確かめること・集める資料・相談する先を書き込む表です。 PMI 合併 初動 保健所 厚生局 統合・承継・閉院 チェックリスト 拠点統合 統合を任されたばかり テンプレート 書式">
     <span class="t">クリニック統合の初動チェックリスト</span>
-    <span class="d">統合を任された最初の1週間で確定させること・集めるもの・最初の確認先を1枚に。</span>
-    <span class="meta">
-      <span class="chip">チェックリスト</span><span class="chip">コピーして使える</span>
-      <span>更新 2026/07/18</span>
-      <span class="price">無料</span>
-    </span>
-  </a><a class="tpl-card" href="../../templates/site-hearing-sheet/index.html"
-   data-cat="integration" data-free="1"
-   data-roles="jimucho honbu" data-formats="sheet"
-   data-phases="hearing" data-text="現場ヒアリングシート 統合・業務改善の前に、現場の業務を漏れなく聞き取るための質問と記録欄。 統合・承継・閉院 記入シート"
-   data-priority="5" data-pub="20260718" data-upd="20260718"
-   data-price="0">
-    <span class="top">
-      <span class="badge free">無料</span>
-      <span class="badge cat">統合・承継・閉院</span>
-    </span>
+    <span class="d">統合を任されてから最初の2週間で、確かめること・集める資料・相談する先を書き込む表です。</span>
+  </a><a class="li-row" href="../../templates/site-hearing-sheet/index.html"
+   data-cat="integration" data-free="1" data-dom="pmi"
+   data-roles="jimucho honbu" data-text="現場ヒアリングシート 統合や着任のときに、現場の人へ聞くことと、その答えを書く欄です。 PMI 統合 承継 属人化 面談 聞き取り 業務改善 統合・承継・閉院 記入シート 引き継いだ後(PMI) 現場の人に、いまのやり方を聞く テンプレート 書式">
     <span class="t">現場ヒアリングシート</span>
-    <span class="d">統合・業務改善の前に、現場の業務を漏れなく聞き取るための質問と記録欄。</span>
-    <span class="meta">
-      <span class="chip">記入シート</span><span class="chip">コピーして使える</span>
-      <span>更新 2026/07/18</span>
-      <span class="price">無料</span>
-    </span>
-  </a></div>
-  </section>
-  
-  <section class="sec" style="padding-top:0">
-    <h2 class="sec-h" style="font-size:17px">記事</h2>
-    <div class="grid c2" style="margin-top:14px"><a class="art-card" href="../../articles/clinic-integration-first-10/index.html" data-cat="integration">
-    <span class="meta"><span class="badge cat">統合・承継・閉院</span></span>
+    <span class="d">統合や着任のときに、現場の人へ聞くことと、その答えを書く欄です。</span>
+  </a><a class="li-row" href="../../templates/succession-schedule/index.html"
+   data-cat="integration" data-free="1" data-dom="succession"
+   data-roles="jimucho honbu incho" data-text="承継・開設者変更の工程表 承継の型を見分け、保険診療を切らさずに開設者を替えるための、相談・届出・職員・患者の段取り表です。 事業承継 譲渡 M&amp;A 法人化 個人から法人 遡及指定 予定届出書 廃止 新規 施設基準 届出 閉院 統合・承継・閉院 チェックリスト WBS 事業承継 開設者が替わる、個人から法人へ切り替える テンプレート 書式">
+    <span class="t">承継・開設者変更の工程表</span>
+    <span class="d">承継の型を見分け、保険診療を切らさずに開設者を替えるための、相談・届出・職員・患者の段取り表です。</span>
+  </a><a class="li-row" href="../../templates/pmi-100days/index.html"
+   data-cat="integration" data-free="1" data-dom="pmi"
+   data-roles="jimucho honbu incho" data-text="引き継いだ後の100日シート 診療所を引き継いだ責任者が、最初の100日で確かめること・変えないこと・3つだけ変えることを書く表です。 PMI 買収後 統合後 承継 M&amp;A 着任 面談 離職 統合・承継・閉院 チェックリスト 記入シート 引き継いだ後(PMI) 引き継いだ診療所の最初の100日を進める テンプレート 書式">
+    <span class="t">引き継いだ後の100日シート</span>
+    <span class="d">診療所を引き継いだ責任者が、最初の100日で確かめること・変えないこと・3つだけ変えることを書く表です。</span>
+  </a><a class="li-row" href="../../templates/merger-schedule/index.html"
+   data-cat="integration" data-free="1" data-dom="merger"
+   data-roles="jimucho honbu incho" data-text="拠点統合の工程表 二つの拠点を一つにするときの、届出・施設基準・カルテ・職員・患者の段取りを、統合日から逆算して並べた表です。 合併 分院 集約 移転 機能移転 予定届出書 電子カルテ 施設基準 届出 閉院 PMI 統合・承継・閉院 チェックリスト WBS 拠点統合 統合日が決まり、工程を組む テンプレート 書式">
+    <span class="t">拠点統合の工程表</span>
+    <span class="d">二つの拠点を一つにするときの、届出・施設基準・カルテ・職員・患者の段取りを、統合日から逆算して並べた表です。</span>
+  </a><a class="li-row" href="../../templates/closing-schedule/index.html"
+   data-cat="integration" data-free="1" data-dom="closing"
+   data-roles="jimucho honbu incho" data-text="閉院の工程表 診療所を閉じるときの、患者の引き継ぎ・カルテの保管・麻薬と機器・廃止後の届出を、廃止日の前後に並べた表です。 廃業届 廃院 廃止届 休止 カルテ保存 診療録 麻薬 解雇 離職票 エックス線 保健所 厚生局 統合 統合・承継・閉院 チェックリスト WBS 閉院 診療所を閉じる テンプレート 書式">
+    <span class="t">閉院の工程表</span>
+    <span class="d">診療所を閉じるときの、患者の引き継ぎ・カルテの保管・麻薬と機器・廃止後の届出を、廃止日の前後に並べた表です。</span>
+  </a></div></section>
+  <section><h2>記事</h2><div class="li"><a class="li-row" href="../../articles/clinic-integration-first-10/index.html" data-cat="integration" data-text="クリニック統合で最初に整理すべき10項目 統合を任された直後に、先に決める5つと、先に調べる5つ。3か月前に来る締切もまとめました。 クリニック統合 PMI 初動 WBS 統合・承継・閉院 記事">
     <span class="t">クリニック統合で最初に整理すべき10項目</span>
-    <span class="d">統合を任された直後に、WBSを作る前へ整理しておく10項目。ここが曖昧なままだとタスク表は何度も作り直しになります。</span>
-    <span class="meta"><span>更新 2026/07/18</span><span>制度基準日 2026/07/01</span></span>
-  </a></div>
-  </section>
-  
-  <section class="sec" style="padding-top:0">
-    <h2 class="sec-h" style="font-size:17px">よくある質問</h2>
-    <div class="faq text-wrap" style="margin-top:8px">
-      <details><summary>統合の何か月前から準備すべきですか</summary><div class="a">規模によりますが、行政届出と電子カルテ移行の準備期間から逆算すると、最低3か月前には全体のタスク整理を始めることをおすすめします。保険医療機関の指定など日付が動かせない手続きがあるためです。</div></details>
-      <details><summary>閉院と統合で手続きは違いますか</summary><div class="a">重なる部分が多いですが、閉院ではカルテの保存(閉院後も保存義務が続きます)や麻薬・医療機器の処分など、閉じる側特有の対応が加わります。個別の要件は所管の保健所・厚生局に確認してください。</div></details>
-    </div>
-  </section>
-  <section class="sec" style="padding-top:0">
-    <h2 class="sec-h" style="font-size:17px">ほかの実務テーマ</h2>
-    <p style="margin-top:10px;font-size:13px"><a class="fchip" style="display:inline-flex;margin:3px 4px 3px 0" href="../../categories/admin/index.html">行政・施設基準</a><a class="fchip" style="display:inline-flex;margin:3px 4px 3px 0" href="../../categories/systems/index.html">カルテ・レセプト</a><a class="fchip" style="display:inline-flex;margin:3px 4px 3px 0" href="../../categories/safety/index.html">安全・研修記録</a><a class="fchip" style="display:inline-flex;margin:3px 4px 3px 0" href="../../categories/recruiting/index.html">採用・面接</a><a class="fchip" style="display:inline-flex;margin:3px 4px 3px 0" href="../../categories/management/index.html">マネジメント</a><a class="fchip" style="display:inline-flex;margin:3px 4px 3px 0" href="../../categories/writing/index.html">文例・AI</a></p>
-  </section>
+    <span class="d">統合を任された直後に、先に決める5つと、先に調べる5つ。3か月前に来る締切もまとめました。</span>
+  </a></div></section>
+  <section><h2>よくある質問</h2><dl class="qa"><div><dt>統合の何か月前から準備すべきですか</dt><dd>6か月前を目安にしてください。賃貸借の解約予告が半年前の契約があり、地方厚生局への予定届出書が要る形では、希望日の3か月前が締切になるためです。形ごとの手続きは「拠点統合の工程表」にまとめています。</dd></div><div><dt>閉院と統合で手続きは違いますか</dt><dd>一方を閉じて他方へまとめるときは、閉じる側に閉院と同じ手続きが加わります。閉院だけなら、カルテの保管、麻薬と機器の処分、廃止後の届出が中心です。それぞれ別の工程表にしています。</dd></div></dl></section>
+  <section><h2>ほかのテーマ</h2><p class="chips"><a class="fchip" href="../../categories/admin/index.html">行政・施設基準</a><a class="fchip" href="../../categories/systems/index.html">カルテ・レセプト</a><a class="fchip" href="../../categories/safety/index.html">安全・研修記録</a><a class="fchip" href="../../categories/recruiting/index.html">採用・面接</a><a class="fchip" href="../../categories/management/index.html">マネジメント</a><a class="fchip" href="../../categories/writing/index.html">文例・AI</a></p></section>
 </div>
 </main>
 
@@ -154,14 +120,14 @@
     <div class="mo-footer-grid">
       <div class="fb">
         <div class="name">医療管理実務ライブラリ</div>
-        <p>クリニック統合、管理医師変更、採用、業務分担。医療管理職が迷いやすい実務を、担当者・期限・確認先まで整理したテンプレートと進め方にまとめています。</p>
+        <p>診療所の開業・承継・統合・閉院、採用と退職、経営会議、医療安全、在宅医療、リハビリ。医療管理の用事ごとに、期限・担当・確認先まで画面で記入できる書式をまとめています。</p>
         <p class="parent">BRIDGE(理学療法士・橋本渉の個人プロジェクト)が公開している道具のひとつです。<a href="../../../products/index.html">ほかの道具の一覧 →</a></p>
       </div>
       <div>
         <div class="fh">コンテンツ</div>
-        <a href="../../templates/index.html">テンプレート一覧</a>
+        <a href="../../templates/index.html">書式の一覧</a>
         <a href="../../articles/index.html">記事一覧</a>
-        <a href="../../guide/index.html">初めての方へ</a>
+        <a href="../../guide/index.html">使い方</a>
         <a href="../../faq/index.html">よくある質問</a>
       </div>
       <div>
@@ -174,7 +140,7 @@
         <a href="../../categories/management/index.html">マネジメント</a>
         <a href="../../categories/writing/index.html">文例・AI</a>
       </div>
-      <div>
+      <div class="fl">
         <div class="fh">サイトについて</div>
         <a href="../../about/index.html">運営者について</a>
         <a href="../../../index.html">BRIDGE(運営プロジェクト)</a>
@@ -192,6 +158,6 @@
   </div>
 </footer>
 <script src="../../../shared/usage.js" defer></script>
-<script src="../../assets/medops.js" defer></script>
+<script src="../../assets/medops.js" type="module"></script>
 </body>
 </html>

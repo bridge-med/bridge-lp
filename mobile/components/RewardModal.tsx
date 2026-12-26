@@ -39,14 +39,14 @@ export function RewardModal() {
   let sub = '';
   const who = buddyName || '相棒';
   if (reward.kind === 'levelup') {
-    title = reward.stageChanged ? `${who}が「${reward.stageName}」に！` : `${who}が Lv.${reward.level} に！`;
+    title = reward.stageChanged ? `${who}が「${reward.stageName}」になった` : `${who}が Lv.${reward.level} になった`;
     sub = reward.stageChanged ? 'ひとつ成長したよ' : 'この調子で続けよう';
   } else if (reward.kind === 'streak') {
-    title = `${reward.days}日連続、達成！`;
+    title = `${reward.days}日連続、達成`;
     sub = 'きょうも記録できました。えらい。';
   } else {
     title = `称号「${reward.label}」`;
-    sub = '新しい称号を手に入れた！';
+    sub = '新しい称号を手に入れた';
   }
 
   const scale = pop.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] });
@@ -80,7 +80,7 @@ export function RewardModal() {
             {reward.kind === 'badge' ? <Chip leaf label="コレクション更新" /> : null}
           </View>
           <Pressable style={styles.btn} onPress={progress.dismissReward}>
-            <Text style={styles.btnText}>やったね！</Text>
+            <Text style={styles.btnText}>やったね</Text>
           </Pressable>
         </Animated.View>
       </Pressable>

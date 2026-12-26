@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { BlockHeader } from '../../components/BlockHeader';
 import { useColors } from '../../components/ThemeProvider';
 import { Button, Card, EmptyState } from '../../components/ui';
-import { router } from 'expo-router';
 import { AiError, generateReflection } from '../../lib/ai';
-import { credits, GEN_COST_HEAVY, useCoins } from '../../lib/credits';
+import { useAiSend } from '../../lib/consent';
+import { GEN_COST_HEAVY, useCoins } from '../../lib/credits';
 import { reflections, workLogs } from '../../lib/data';
 import { progress } from '../../lib/progress';
 import { formatDateJa, monthRangeKeys, startOfWeekKey, todayKey } from '../../lib/date';
@@ -29,11 +30,13 @@ export default function ReflectionScreen() {
   const refs = useCollection(reflections);
   const coins = useCoins();
   const [busy, setBusy] = useState(false);
+  const ai = useAiSend(GEN_COST_HEAVY);
   const [expanded, setExpanded] = useState<string | null>(null);
 
   const sorted = useMemo(() => [...refs].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)), [refs]);
 
   async function generate(period: ReflectionPeriod) {
+    if (busy) return;
     const { start, end } =
       period === 'week' ? { start: startOfWeekKey(), end: todayKey() } : monthRangeKeys();
     const inRange = logs.filter((l) => l.date >= start && l.date <= end);
@@ -41,27 +44,24 @@ export default function ReflectionScreen() {
       Alert.alert('ログがありません', `${period === 'week' ? '今週' : '今月'}の仕事ログがありません。まずログを残しましょう。`);
       return;
     }
-    if (!(await credits.spend(GEN_COST_HEAVY))) {
-      Alert.alert('コインが足りません', 'ふり返りの作成には2コイン必要です。', [
-        { text: '閉じる', style: 'cancel' },
-        { text: 'コインを見る', onPress: () => router.push('/coins') },
-      ]);
-      return;
-    }
     setBusy(true);
     try {
-      const content = await generateReflection(inRange);
-      const saved = await reflections.upsert({
-        periodType: period,
-        startDate: start,
-        endDate: end,
-        content,
-        aiGenerated: true,
-      } as Partial<Reflection>);
-      void progress.recordActivity('reflection');
-      setExpanded(saved.id);
+      const r = await generateReflection(inRange, ai.approve);
+      if (!r) return;
+      try {
+        const saved = await reflections.upsert({
+          periodType: period,
+          startDate: start,
+          endDate: end,
+          content: r.value,
+          aiGenerated: r.sent,
+        } as Partial<Reflection>);
+        void progress.recordActivity('reflection');
+        setExpanded(saved.id);
+      } catch {
+        ai.approve.failed();
+      }
     } catch (e) {
-      void credits.add(GEN_COST_HEAVY); // refund on failure
       Alert.alert('生成に失敗', e instanceof AiError ? e.message : '予期しないエラーが発生しました。');
     } finally {
       setBusy(false);
@@ -75,7 +75,7 @@ export default function ReflectionScreen() {
       <Card style={{ gap: spacing.md }}>
         <Text style={type.h2}>振り返りをつくる</Text>
         <Text style={type.muted}>
-          期間の仕事ログから、やったこと・課題・次の一手・実績候補までまとめます。1回2コイン・残り {coins} コイン。
+          期間の仕事ログから、やったこと・課題・次の一手・実績候補までまとめます。外部の AI に送るときだけ2コイン・残り {coins} コイン。
         </Text>
         {busy ? (
           <View style={styles.loading}>
@@ -85,10 +85,10 @@ export default function ReflectionScreen() {
         ) : (
           <View style={{ flexDirection: 'row', gap: spacing.md }}>
             <View style={{ flex: 1 }}>
-              <Button label="今週（2コイン）" onPress={() => generate('week')} />
+              <Button label="今週" onPress={() => generate('week')} />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label="今月（2コイン）" variant="ghost" onPress={() => generate('month')} />
+              <Button label="今月" variant="ghost" onPress={() => generate('month')} />
             </View>
           </View>
         )}
@@ -128,6 +128,7 @@ export default function ReflectionScreen() {
         ))
       )}
       </View>
+      {ai.dialog}
     </ScrollView>
   );
 }

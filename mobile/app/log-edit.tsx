@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CalendarModal } from '../components/DatePicker';
@@ -18,7 +18,17 @@ import type { QuickMemo, WorkLog } from '../lib/types';
 
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 
+// 前の画面がないとき(読み込み直したあとなど)は、戻る先がないのでホームへ行く
+const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+/** 記録を読み終えてから開く。先に開くと欄が空のまま始まり、保存したときに前の内容を消してしまう */
 export default function LogEditScreen() {
+  // 3つめは、Web 版を書き出すときの値。ないと書き出しがこの画面で失敗し、開いた端末で例外になる
+  const ready = useSyncExternalStore(workLogs.subscribe, () => workLogs.isLoaded(), () => false);
+  return ready ? <LogEdit /> : null;
+}
+
+function LogEdit() {
   const insets = useSafeAreaInsets();
   const c = useColors();
   const { id, seed, memoId } = useLocalSearchParams<{ id?: string; seed?: string; memoId?: string }>();
@@ -39,7 +49,22 @@ export default function LogEditScreen() {
   const [category, setCategory] = useState<string | undefined>(existing?.category);
   const [calOpen, setCalOpen] = useState(false);
 
+  const busy = useRef(false);
+
+  // 保存に失敗したら戻らない(入力を残す)
   async function save() {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      await store();
+    } catch {
+      // 保存の側が知らせる
+    } finally {
+      busy.current = false;
+    }
+  }
+
+  async function store() {
     const logDate = date.trim() || todayKey();
     const saved = await workLogs.upsert({
       id: existing?.id,
@@ -62,7 +87,7 @@ export default function LogEditScreen() {
     if (memoId) void quickMemos.upsert({ id: memoId, convertedToLogId: saved.id } as Partial<QuickMemo>);
     void wordbank.collectFrom([title, did, problem, devised, decision, people, result, learning, nextAction, memo].join(' '));
     tapSuccess();
-    router.back();
+    leave();
   }
 
   const empty =
@@ -77,7 +102,7 @@ export default function LogEditScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }} keyboardShouldPersistTaps="handled">
         {/* top bar */}
         <View style={[styles.bar, { paddingTop: insets.top + spacing.sm }]}>
-          <Pressable onPress={() => router.back()} hitSlop={12}>
+          <Pressable onPress={leave} hitSlop={12}>
             <Feather name="arrow-left" size={22} color={colors.text} />
           </Pressable>
           <Text style={type.label}>{existing ? 'EDIT LOG' : 'NEW LOG'}</Text>
@@ -98,7 +123,7 @@ export default function LogEditScreen() {
           value={title}
           onChangeText={setTitle}
           placeholder="今日の仕事を、ひとことで"
-          placeholderTextColor={colors.line2}
+          placeholderTextColor={colors.hint}
           multiline
         />
         <View style={styles.rule} />
@@ -121,7 +146,7 @@ export default function LogEditScreen() {
         <View style={{ paddingHorizontal: spacing.lg, gap: spacing.sm, marginTop: spacing.lg }}>
           <Button label={existing ? '保存する' : '保存する'} onPress={save} disabled={empty} />
           {existing ? (
-            <Button label="削除" variant="danger" onPress={() => { void workLogs.remove(existing.id); router.back(); }} />
+            <Button label="削除" variant="danger" onPress={() => void workLogs.remove(existing.id).then(leave, () => {})} />
           ) : null}
         </View>
       </ScrollView>
@@ -153,7 +178,7 @@ function Note({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder ?? '—'}
-        placeholderTextColor={colors.line2}
+        placeholderTextColor={colors.muted}
         multiline={!single}
       />
     </View>

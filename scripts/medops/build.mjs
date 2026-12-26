@@ -11,14 +11,16 @@ import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SITE, ROLES, PHASES, FORMATS, fmtPrice } from '../../medops/data/site.mjs';
+import { SITE, ROLES, fmtPrice } from '../../medops/data/site.mjs';
 import { CATEGORIES } from '../../medops/data/categories.mjs';
 import { TEMPLATES, publishedTemplates } from '../../medops/data/templates.mjs';
 import { ARTICLES, publishedArticles } from '../../medops/data/articles.mjs';
 import {
-  esc, page, breadcrumbs, breadcrumbLd, tplCard, artCard, catCard,
-  contentHtml, priceHtml, formatLabel, typeFormats, filterFormats, hasCopy, catName, dateJp, gcClick, tplGcAttr, tplEvent,
+  esc, page, breadcrumbs, breadcrumbLd, tplCard, artCard, catName, dateJp, gcClick, tplGcAttr, tplEvent,
 } from './html.mjs';
+import { SHEETS } from '../../medops/data/sheets.mjs';
+import { DOMAINS, domainsOf } from '../../medops/data/domains.mjs';
+import { validateSheet, sheetHtml, flowHtml, judgeHtml, exampleHtml, pitfallsHtml, contactsHtml, sourcesHtml, hasSources } from './sheet.mjs';
 import { validateArticles, validateToolLinks, publishedDate, updatedDate, KINDS, isEventName } from '../articles/validate.mjs';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -40,6 +42,8 @@ const catCount = (id) => tpls.filter((t) => t.categoryId === id).length + arts.f
 const tplById = (id) => tpls.find((t) => t.id === id);
 const artById = (id) => arts.find((a) => a.id === id);
 const E = SITE.events;
+/* 公開中の書式がある領域だけを出す(第14条) */
+const domains = DOMAINS.map((d) => ({ ...d, rows: d.rows.filter((r) => tplById(r.tpl)) })).filter((d) => d.rows.length);
 
 /* ---- 公開の門(docs/articles.md)。満たさなければ、何も書き出さずに失敗する ---- */
 {
@@ -47,6 +51,9 @@ const E = SITE.events;
   const errs = validateArticles(ARTICLES, { section: SITE.slug, ...linkOpts });
   for (const c of CATEGORIES) errs.push(...validateToolLinks(`カテゴリー ${c.id}`, c.relatedTools, c.relatedProducts, { prefix: `${SITE.slug}-to-`, ...linkOpts }));
   for (const t of tpls) if (t.isFree && !isEventName(tplEvent(t))) errs.push(`テンプレート ${t.id}: 計測の名前「${tplEvent(t)}」が 40 字を超えるか、形が違う。eventKey に短い固定の名を書く`);
+  for (const t of tpls) if (t.isFree && !SHEETS[t.id]) errs.push(`テンプレート ${t.id}: 中身が sheets.mjs にない`);
+  for (const [id, S] of Object.entries(SHEETS)) errs.push(...validateSheet(id, S));
+  for (const d of DOMAINS) for (const r of d.rows) if (!TEMPLATES.some((t) => t.id === r.tpl)) errs.push(`用事の一覧 ${d.id}: 「${r.tpl}」がない`);
   if (errs.length) {
     console.error('medops: 公開の門を通らないので、生成しません\n  - ' + errs.join('\n  - '));
     process.exit(1);
@@ -76,8 +83,8 @@ const relatedSection = (root, tplIds = [], artIds = []) => {
   if (!ts.length && !as.length) return '';
   return `
   <section class="related wrap">
-    ${ts.length ? `<div class="h">関連するテンプレート</div><div class="grid c2">${ts.map((t) => tplCard(t, root)).join('')}</div>` : ''}
-    ${as.length ? `<div class="h" style="margin-top:22px">関連する記事</div><div class="grid c2">${as.map((a) => artCard(a, root)).join('')}</div>` : ''}
+    ${ts.length ? `<h2 class="h">次に使う書式</h2><div class="li">${ts.map((t) => tplCard(t, root)).join('')}</div>` : ''}
+    ${as.length ? `<h2 class="h">関連する記事</h2><div class="li">${as.map((a) => artCard(a, root)).join('')}</div>` : ''}
   </section>`;
 };
 
@@ -97,147 +104,32 @@ const articleRelatedIds = (a, n = 2) => {
    ================================================================ */
 {
   const root = '';
-  const featured = tpls.filter((t) => t.isFeatured).slice(0, 4);
-  const free = tpls.filter((t) => t.isFree);
-  const flagship = tplById('integration-pack');
-  const worries = [
-    '突然、クリニック統合を任された',
-    '行政に何を確認すればよいか分からない',
-    'タスク一覧を作ったが、前後関係が見えないと言われた',
-    '引き継ぎ資料がなく、前任者しか分からない業務が多い',
-    '医療職出身で、管理業務を体系的に学んだことがない',
-    'AIに聞いても、一般論しか返ってこない',
-  ];
-  const features = [
-    ['実務経験をもとに作成', '医療機関の管理の実務でつまずきやすい場面に合わせて、構成を整えています。'],
-    ['タスク・期限・確認先まで整理', '「何をするか」だけでなく、誰に確認し、いつまでにやるかまで書ける形にしています。'],
-    ['編集して使う前提', 'チェックリストや文例はそのままコピーでき、自院の状況に合わせて書き換えて使えます。'],
-    ['必要以上に細かくしない', '網羅的な一覧より、現場で実際に使う単位に絞っています。項目を減らすことも整理のうちです。'],
-  ];
   const body = `
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <p class="eyebrow">${esc(SITE.name)}</p>
-      <h1>${esc(SITE.tagline)}</h1>
-      <p class="sub">クリニック統合、管理医師変更、採用、業務分担。医療管理職が迷いやすい実務を、担当者・期限・確認先まで整理したテンプレートと進め方にまとめています。${paidTpls.length ? 'チェックリストと文例は無料で使えます。' : '公開中のテンプレートは、すべて無料で使えます。'}</p>
-      <div class="hero-tags">
-        <span>医療管理職向け</span><span>チェックリスト・${paidTpls.length ? 'WBS' : '記入シート'}・文例</span><span>コピーして編集する前提</span>
-      </div>
-      <div class="hero-cta">
-        <a class="btn primary" href="templates/index.html${paidTpls.length ? '?free=1' : ''}">無料テンプレートを見る</a>
-        <a class="btn ghost" href="#themes">実務テーマから探す</a>
-      </div>
-      <p class="sibling-note">迷ったら: ${esc(SITE.sibling.lead)}は姉妹サイト<a href="${root}${SITE.sibling.href}">${esc(SITE.sibling.name)}</a>へ。${esc(SITE.sibling.self)}には、このサイトが合います。</p>
+<div class="wrap home">
+  <h1>${esc(SITE.tagline)}</h1>
+  <p class="home-lead">診療所の開業から閉院まで、医療管理の用事ごとに、画面で記入できる書式をまとめました。届出の期限は法令と通知で確かめ、出典を付けています。${paidTpls.length ? '' : '登録は要りません。すべて無料です。'}</p>
+  <form class="home-search" data-search action="templates/index.html" method="get" role="search">
+    <input type="search" aria-label="書式と記事を検索" placeholder="例: 閉院、麻薬、退職" id="homeQ">
+    <button class="btn primary" type="submit">探す</button>
+  </form>
+  <section id="themes" aria-labelledby="themes-h">
+    <h2 id="themes-h">いまの用事から選ぶ</h2>
+    <div class="ix">${domains.map((d) => `
+      <section class="ix-d" id="d-${d.id}" aria-labelledby="dh-${d.id}"><h3 id="dh-${d.id}">${esc(d.label)}</h3>
+        <ul>${d.rows.map((r) => { const t = tplById(r.tpl); return `<li><a href="templates/${t.slug}/index.html"><span class="ix-s">${esc(r.say)}</span><span class="ix-t">${esc(t.title)}</span></a></li>`; }).join('')}</ul>
+      </section>`).join('')}
     </div>
-    ${paidTpls.length ? `<div class="hero-preview" aria-label="テンプレートのイメージ(統合実務パックのWBS抜粋)">
-      <div class="bar"><b>統合全体WBS</b><span>— 担当・確認先・期限まで1枚で</span></div>
-      <div style="overflow-x:auto"><table>
-        <thead><tr><th></th><th>タスク</th><th>担当</th><th>確認先</th><th>期限</th></tr></thead>
-        <tbody>
-          <tr><td><span class="ph on"></span></td><td>保健所へ統合の事前相談</td><td>事務長</td><td>保健所</td><td>3か月前</td></tr>
-          <tr><td><span class="ph on"></span></td><td>カルテ移行データの範囲確認</td><td>事務長</td><td>ベンダー</td><td>2.5か月前</td></tr>
-          <tr><td><span class="ph"></span></td><td>職員への業務ヒアリング</td><td>本部</td><td>各職種</td><td>2か月前</td></tr>
-          <tr><td><span class="ph"></span></td><td>患者・施設への案内文の発送</td><td>事務</td><td>院長承認</td><td>1か月前</td></tr>
-        </tbody>
-      </table></div>
-      <div class="cap">有料パック「統合全体WBS」より抜粋</div>
-    </div>` : `<div class="hero-preview" aria-label="テンプレートのイメージ(クリニック統合の初動チェックリスト抜粋)">
-      <div class="bar"><b>統合の初動チェックリスト</b><span>— 最初の1週間ぶん</span></div>
-      <div style="overflow-x:auto"><table>
-        <thead><tr><th></th><th>確認すること</th><th>確認先</th></tr></thead>
-        <tbody>
-          <tr><td><span class="ph on"></span></td><td>統合予定日を仮でも日付で持つ</td><td>院長・理事長</td></tr>
-          <tr><td><span class="ph on"></span></td><td>存続する保険医療機関コードの確認</td><td>院長・理事長</td></tr>
-          <tr><td><span class="ph"></span></td><td>施設基準の届出控えを集める(両院分)</td><td>院内</td></tr>
-          <tr><td><span class="ph"></span></td><td>保健所(医務担当)へ事前相談</td><td>保健所</td></tr>
-        </tbody>
-      </table></div>
-      <div class="cap">無料テンプレート「クリニック統合の初動チェックリスト」より抜粋</div>
-    </div>`}
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap">
-    <p class="eyebrow">Worries</p>
-    <h2 class="sec-h">制度は調べたのに、次に何をすればよいか分からない</h2>
-    <p class="sec-lead">医療の管理業務は、制度・行政・現場・ベンダーが絡み合います。このサイトは、情報を読むだけで終わらせず、実行できる形の資料に整理して提供します。</p>
-    <div class="rows text-wrap" style="margin-top:22px">
-      ${worries.map((w, i) => `<div class="row"><span class="m">${String(i + 1).padStart(2, '0')}</span><span class="b">${esc(w)}</span></div>`).join('\n      ')}
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="themes" style="background:var(--bg-2)">
-  <div class="wrap">
-    <p class="eyebrow">Themes</p>
-    <h2 class="sec-h">実務テーマから探す</h2>
-    <div class="grid c3" style="margin-top:22px">
-      ${CATEGORIES.map((c) => catCard(c, root, catCount(c.id))).join('\n      ')}
-    </div>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap">
-    <p class="eyebrow">Templates</p>
-    <h2 class="sec-h">テンプレート</h2>
-    <p class="sec-lead">${paidTpls.length ? 'まず無料のチェックリストから使えます。有料パックは、内容とサンプルを確認してから検討してください。' : 'チェックリスト・記入シート・文例を公開しています。ページ上でそのまま使えます。'}</p>
-    <div class="grid c2" style="margin-top:22px">
-      ${featured.map((t) => tplCard(t, root)).join('\n      ')}
-    </div>
-    <p class="sec-more"><a class="btn ghost small" href="templates/index.html">テンプレートをすべて見る</a></p>
-  </div>
-</section>
-
-<section class="sec" style="background:var(--bg-2)">
-  <div class="wrap">
-    <p class="eyebrow">How to</p>
-    <h2 class="sec-h">初めての方へ — 3ステップ</h2>
-    <div class="steps" style="margin-top:22px">
-      <div class="step"><div class="t">困っているテーマを選ぶ</div><div class="d">「統合を任された」「管理医師が変わる」など、いまの状況に近いテーマから入ってください。</div></div>
-      <div class="step"><div class="t">記事${paidTpls.length ? 'とサンプル' : ''}で進め方を確認する</div><div class="d">各テーマの記事に、全体像と確認先を書いています。${paidTpls.length ? '有料パックはサンプルを公開しています。' : 'テンプレートを使う前に、まず記事で段取りをつかんでください。'}</div></div>
-      <div class="step"><div class="t">テンプレートを自院用に編集する</div><div class="d">チェックリストや文例をコピーし、日付や担当者を自院の内容に書き換えて使ってください。</div></div>
-    </div>
-    <p class="sec-more"><a href="guide/index.html" class="btn ghost small">使い方をくわしく見る</a></p>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap">
-    <p class="eyebrow">Free</p>
-    <h2 class="sec-h">無料で使える資料</h2>
-    <div class="grid c3" style="margin-top:22px">
-      ${free.slice(0, 6).map((t) => tplCard(t, root)).join('\n      ')}
-    </div>
-    <p class="sec-more"><a class="btn ghost small" href="templates/index.html${paidTpls.length ? '?free=1' : ''}">無料テンプレートをすべて見る</a></p>
-  </div>
-</section>
-
-<section class="sec" style="background:var(--bg-2)">
-  <div class="wrap">
-    <p class="eyebrow">Features</p>
-    <h2 class="sec-h">このサイトの資料の作り方</h2>
-    <div class="grid c2" style="margin-top:22px">
-      ${features.map(([t, d]) => `<div class="cat-card" style="cursor:default"><span class="t">${esc(t)}</span><span class="d">${esc(d)}</span></div>`).join('\n      ')}
-    </div>
-    <div class="text-wrap" style="margin-top:26px">
-      <h3 style="font-size:15px;font-weight:700;margin-bottom:6px">AIが作っただけの資料ではありません</h3>
-      <p style="font-size:13px;color:var(--ink-2)">資料の作成に生成AIも使っていますが、一般論のまま公開はしていません。医療現場での実務経験をもとに、内容と粒度を整えています。<a href="about/index.html" style="text-decoration:underline">運営者について</a></p>
-    </div>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap text-wrap">
-    <div class="notice">
-      <div class="h">ご利用にあたって</div>
-      本サイトの資料は、実務の整理を助けるひな形であり、法的・医療的・行政的な最終判断を代替するものではありません。個別の案件は所管の保健所・厚生局・自治体・専門家・ベンダーにご確認ください。テンプレートに患者情報・個人情報を入力する場合は、各機関の情報管理規程に従ってください。
-      くわしくは<a href="legal/disclaimer.html" style="text-decoration:underline">免責事項</a>をご覧ください。
-    </div>
-  </div>
-</section>`;
+  </section>
+  <section class="home-sec" aria-labelledby="art-h">
+    <h2 id="art-h">進め方を読む</h2>
+    <div class="li li-2">${arts.map((a) => artCard(a, root)).join('')}</div>
+  </section>
+  <section class="home-sec home-note">
+    <h2>使う前に</h2>
+    <p>書式は、段取りを整理するためのひな形で、社会保険労務士・行政書士などの専門家の確認は受けていません。届出の要否や個別の判断は、所管の窓口と専門家に確認してください(<a href="legal/disclaimer.html">免責事項</a>)。記入した内容は、お使いの端末の中だけに残ります。</p>
+    <p>${esc(SITE.sibling.lead)}は、<a href="${SITE.sibling.href}">${esc(SITE.sibling.name)}</a>へ。作っている人は<a href="about/index.html">運営者について</a>に書いています。</p>
+  </section>
+</div>`;
 
   out('index.html', page({
     path: 'index.html',
@@ -256,7 +148,7 @@ const articleRelatedIds = (a, n = 2) => {
       publisher: { '@type': 'Organization', name: SITE.parent.name },
       potentialAction: {
         '@type': 'SearchAction',
-        target: { '@type': 'EntryPoint', urlTemplate: SITE.baseUrl + 'templates/index.html?q={search_term_string}' },
+        target: { '@type': 'EntryPoint', urlTemplate: SITE.baseUrl + 'templates/index.html#q={search_term_string}' },
         'query-input': 'required name=search_term_string',
       },
     }],
@@ -268,72 +160,47 @@ const articleRelatedIds = (a, n = 2) => {
    ================================================================ */
 {
   const root = '../';
-  const chip = (fkey, fval, label, pressed) =>
-    `<button class="fchip" data-fkey="${fkey}" data-fval="${fval}" aria-pressed="${pressed ? 'true' : 'false'}">${esc(label)}</button>`;
   const body = `
-${breadcrumbs(root, [['テンプレート', null]])}
-<div class="wrap page-head" style="border-bottom:none;padding-bottom:6px">
-  <p class="eyebrow">Templates</p>
-  <h1>テンプレート一覧</h1>
-  <p class="lead">${paidTpls.length ? '公開中のテンプレートです。無料のものはページ上でそのまま使えます。有料パックはサンプルを確認してから検討してください。' : '公開中のテンプレートです。すべて無料で、ページ上でそのまま使えます。'}</p>
+${breadcrumbs(root, [['書式', null]])}
+<div class="wrap page-head flat">
+  <h1>書式の一覧</h1>
+  <p class="lead">画面で記入して、印刷・CSV・文字で持ち出せます。</p>
 </div>
 <div class="wrap">
-  <div class="filters" aria-label="絞り込み">
-    <div class="frow">
-      <span class="flabel">テーマ</span>
-      ${chip('cat', 'all', 'すべて', true)}
-      ${CATEGORIES.filter((c) => tpls.some((t) => t.categoryId === c.id)).map((c) => chip('cat', c.id, c.short)).join('')}
-    </div>
-    <div class="frow">
-      ${paidTpls.length ? `<span class="flabel">料金</span>${chip('price', 'all', 'すべて', true)}${chip('price', 'free', '無料')}${chip('price', 'paid', '有料')}` : ''}
-      <span class="fcount" id="fCount" aria-live="polite"></span>
-      <button class="freset" id="fReset">条件をリセット</button>
-    </div>
-    <div class="frow">
-      <span class="flabel">検索</span>
-      <input type="search" id="fQ" placeholder="例: 統合 チェックリスト / 管理医師" aria-label="キーワードで絞り込む">
-      <label class="flabel" for="fSort" style="min-width:auto">並び順</label>
-      <select id="fSort" aria-label="並び替え">
-        <option value="reco">おすすめ順</option>
-        <option value="new">新着順</option>
-        <option value="upd">更新順</option>
-        <option value="price">価格が安い順</option>
-      </select>
-    </div>
-    <details class="fmore">
-      <summary>くわしい条件(対象者・形式・業務フェーズ)</summary>
-      <div class="frow" style="margin-top:10px">
-        <label class="flabel" for="f-role">対象者</label>
-        <select id="f-role"><option value="">指定しない</option>${ROLES.map((r) => `<option value="${r.id}">${esc(r.label)}</option>`).join('')}</select>
-        <label class="flabel" for="f-format">形式</label>
-        <select id="f-format"><option value="">指定しない</option>${filterFormats().map((f) => `<option value="${f.id}">${esc(f.label)}</option>`).join('')}</select>
-        <label class="flabel" for="f-phase">フェーズ</label>
-        <select id="f-phase"><option value="">指定しない</option>${PHASES.map((p) => `<option value="${p.id}">${esc(p.label)}</option>`).join('')}</select>
-      </div>
-    </details>
+  <div class="filters" role="search" aria-label="書式と記事を絞り込む">
+    <label class="fq"><span>言葉で探す</span><input type="search" id="fQ" placeholder="例: 統合 チェックリスト" autocomplete="off"></label>
+    <label><span>用事</span><select id="fDom"><option value="">すべて</option>${domains.map((d) => `<option value="${d.id}">${esc(d.label)}</option>`).join('')}</select></label>
+    <label><span>使う人</span><select id="fRole"><option value="">すべて</option>${ROLES.map((r) => `<option value="${r.id}">${esc(r.label)}</option>`).join('')}</select></label>
+    <p class="fstat"><span id="fCount" role="status"></span><button type="button" class="btn-text" id="fReset" hidden>条件を外す</button></p>
   </div>
-  <noscript><p style="font-size:12px;color:var(--ink-3);margin-bottom:12px">絞り込みにはJavaScriptが必要です。一覧はこのままご覧いただけます。</p></noscript>
-  <div class="grid c2" id="tplList">
-    ${tpls.map((t) => tplCard(t, root)).join('\n    ')}
-  </div>
-  <div class="empty" id="fEmpty" hidden>
-    <div class="t">条件に合うテンプレートが見つかりませんでした</div>
-    条件を減らすか、キーワードを短くしてみてください。お探しの資料がなければ<a href="${root}../community/index.html" style="text-decoration:underline">リクエスト</a>も歓迎です。
-  </div>
-  <section id="artResults" hidden style="margin-top:30px">
-    <div class="related" style="border-top:1px solid var(--line-soft);padding-top:24px"><div class="h">記事の検索結果</div><div class="grid c2"></div></div>
+  <noscript><p class="small">絞り込みには JavaScript が要ります。一覧はこのまま使えます。</p></noscript>
+  <section aria-labelledby="tplH" id="tplSec">
+    <h2 class="li-h" id="tplH">書式</h2>
+    <div class="li" id="tplList">
+    ${domains.flatMap((d) => d.rows.map((r) => r.tpl)).filter((id, n, a) => a.indexOf(id) === n).map(tplById)
+      .concat(tpls.filter((t) => !domainsOf(t.id).length)).map((t) => tplCard(t, root, true)).join('\n    ')}
+    </div>
   </section>
-  <p style="font-size:12px;color:var(--ink-3);margin:26px 0 40px">${paidTpls.length ? `有料テンプレートは現在「${esc(paidTpls[0].title)}」の1本です。管理医師変更・電子カルテ移行などのパックを順次追加していきます。` : '現在公開しているのはすべて無料テンプレートです。案件全体を管理する有料の実務パックは、資料を整えてから公開します。'}</p>
+  <section aria-labelledby="artH" id="artSec">
+    <h2 class="li-h" id="artH">記事</h2>
+    <div class="li" id="artList2">
+    ${arts.map((a) => artCard(a, root)).join('\n    ')}
+    </div>
+  </section>
+  <div class="empty" id="fEmpty" hidden>
+    <p class="t">条件に合うものがありません</p>
+    <p>言葉を短くするか、<a href="${root}index.html#themes">用事の一覧</a>から選んでください。</p>
+  </div>
 </div>`;
 
   out('templates/index.html', page({
     path: 'templates/index.html',
-    title: 'テンプレート一覧',
-    description: '医療管理職向けの実務テンプレート一覧。クリニック統合・管理医師変更・採用・業務分担などのチェックリスト・WBS・文例を、テーマ・対象者・形式で絞り込めます。',
+    title: '書式の一覧',
+    description: '医療管理の実務で使う書式の一覧。開業・承継・統合・閉院・採用・退職・医療安全・在宅医療・リハビリなどのチェックリストと工程表を、用事と使う人で絞り込めます。',
     pageId: 'templates',
     event: E.VIEW_TEMPLATE,
     body,
-    ld: [breadcrumbLd([['テンプレート', 'templates/index.html']])],
+    ld: [breadcrumbLd([['書式', 'templates/index.html']])],
   }));
 }
 
@@ -343,10 +210,10 @@ ${breadcrumbs(root, [['テンプレート', null]])}
 for (const t of tpls) {
   const root = '../../';
   const path = `templates/${t.slug}/index.html`;
-  const crumb = [['テンプレート', 'templates/index.html'], [t.shortTitle || t.title, null]];
+  const crumb = [['書式', 'templates/index.html'], [t.shortTitle || t.title, null]];
   const metaBar = `
   <div class="meta-bar">
-    ${t.version ? `<span>バージョン <b>${esc(t.version)}</b></span>` : ''}
+    ${t.version ? `<span>版 <b>${esc(t.version)}</b></span>` : ''}
     <span>公開 <b>${dateJp(t.publishedAt)}</b></span>
     <span>更新 <b>${dateJp(t.updatedAt)}</b></span>
     ${t.effectiveDate ? `<span>制度基準日 <b>${dateJp(t.effectiveDate)}</b></span>` : ''}
@@ -357,7 +224,6 @@ for (const t of tpls) {
       <dl>
         <dt>テーマ</dt><dd>${esc(catName(t.categoryId))}</dd>
         <dt>対象</dt><dd>${(t.targetRoles || []).map((r) => esc((ROLES.find((x) => x.id === r) || {}).label || r)).join('、')}</dd>
-        <dt>形式</dt><dd>${typeFormats(t).map((f) => esc(formatLabel(f))).join('、')}</dd>
         ${t.includedFiles ? `<dt>ファイル数</dt><dd>${t.includedFiles.length}ファイル</dd>` : ''}
         ${t.estimatedTime ? `<dt>所要時間</dt><dd>${esc(t.estimatedTime)}</dd>` : ''}
       </dl>
@@ -370,22 +236,6 @@ for (const t of tpls) {
   let extra = '';
 
   if (t.isFree) {
-    main = `
-    <div class="prose">
-      <p>${esc(t.description)}</p>
-      ${t.content && t.content.groups ? `<p class="tpl-act"><button class="btn ghost small" data-copy-target="tpl-body-${t.id}"${tplGcAttr(t)}>この内容をテキストでコピー</button><span>Wordやメモに貼り付けて編集できます</span></p>` : ''}
-      ${contentHtml(t)}
-      ${t.reviewNote ? `<div class="notice"><div class="h">確認のお願い</div>${esc(t.reviewNote)}</div>` : ''}
-    </div>`;
-    side = `
-    <div class="buy-card">
-      <span class="badge free" style="align-self:flex-start">無料</span>
-      <p class="note">この資料は登録なしで使えます。Word・Excel版はありません。内容をページ上でコピーし、自院用に編集してください。</p>
-      ${(t.relatedTemplateIds || []).map(tplById).filter((x) => x && !x.isFree).slice(0, 1).map((x) =>
-        `<a class="btn primary" href="${root}templates/${x.slug}/index.html">有料版: ${esc(x.shortTitle)}を見る</a>`).join('')}
-      <a class="btn ghost" href="${root}templates/index.html">他のテンプレートを探す</a>
-    </div>
-    ${sideMeta}`;
     ld = {
       '@context': 'https://schema.org', '@type': 'CreativeWork',
       name: t.title, description: t.summary, inLanguage: 'ja',
@@ -472,9 +322,36 @@ for (const t of tpls) {
     };
   }
 
-  const body = `
+  const S = SHEETS[t.id];
+  const letters = S && S.blocks.every((b) => b.type === 'letters');
+  const nav = !S ? [] : [
+    S.judge && S.judge.first && ['judge', S.judge.title], ['sheet', letters ? '文例' : '記入する'],
+    S.judge && !S.judge.first && ['judge', S.judge.title], S.ex && ['example', '記入例'],
+    S.pitfalls && ['pitfalls', '抜けやすいところ'], S.contacts && ['contacts', '確認先'], hasSources(S) && ['sources', '出典'],
+  ].filter(Boolean);
+  const freeBody = !S ? '' : `
 ${breadcrumbs(root, crumb)}
-<div class="wrap page-head" style="border-bottom:none;padding-bottom:0">
+<div class="wrap page-head flat">
+  <h1>${esc(t.title)}</h1>
+  <p class="lead">${esc(t.summary)}</p>
+  <nav class="jump" aria-label="このページの中"><ul>${nav.map(([id, l]) => `<li><a href="#${id}">${esc(l)}</a></li>`).join('')}</ul></nav>
+</div>
+<div class="wrap doc">
+  ${flowHtml(S)}
+  ${S.judge && S.judge.first ? judgeHtml(S) : ''}
+  ${sheetHtml(t, S, tplGcAttr(t))}
+  ${S.judge && !S.judge.first ? judgeHtml(S) : ''}
+  ${exampleHtml(S)}
+  ${pitfallsHtml(S)}
+  ${contactsHtml(S)}
+  ${sourcesHtml(S)}
+  ${t.reviewNote ? `<p class="doc-note">${esc(t.reviewNote)}</p>` : ''}
+  ${metaBar}
+</div>
+${relatedSection(root, (t.relatedTemplateIds || []).filter((id) => id !== t.id), t.relatedArticleIds)}`;
+  const body = t.isFree ? freeBody : `
+${breadcrumbs(root, crumb)}
+<div class="wrap page-head flat">
   <p>${t.isFree ? '<span class="badge free">無料</span>' : '<span class="badge paid">有料</span> <span class="badge prep">決済準備中</span>'} <span class="badge cat">${esc(catName(t.categoryId))}</span></p>
   <h1>${esc(t.title)}</h1>
   <p class="lead">${esc(t.summary)}</p>
@@ -490,12 +367,13 @@ ${extra}`;
   out(path, page({
     path,
     title: t.title,
-    description: t.summary + (t.isFree ? ' 無料で使えます。' : ''),
+    description: t.summary + (t.isFree ? ' 画面で記入して、印刷や CSV で持ち出せます。無料。' : ''),
     pageId: 'templates',
     event: E.VIEW_TEMPLATE,
     body,
     hasSticky,
-    ld: [ld, breadcrumbLd([['テンプレート', 'templates/index.html'], [t.title, path]])],
+    sheet: t.isFree,
+    ld: [ld, breadcrumbLd([['書式', 'templates/index.html'], [t.title, path]])],
   }));
 }
 
@@ -507,23 +385,17 @@ ${extra}`;
   const cats = CATEGORIES.filter((c) => arts.some((a) => a.categoryId === c.id));
   const body = `
 ${breadcrumbs(root, [['記事', null]])}
-<div class="wrap page-head" style="border-bottom:none;padding-bottom:6px">
-  <p class="eyebrow">Articles</p>
+<div class="wrap page-head flat">
   <h1>記事一覧</h1>
-  <p class="lead">実務の進め方を、結論と確認先から書いています。読み終えたときに次の行動が決まる構成を目指しています。</p>
+  <p class="lead">進め方を、結論と確認先から短く書いています。</p>
 </div>
 <div class="wrap">
-  <div class="filters"><div class="frow">
-    <span class="flabel">テーマ</span>
+  <div class="acats" role="group" aria-label="テーマで絞り込む">
     <button class="fchip" data-acat="all" aria-pressed="true">すべて</button>
     ${cats.map((c) => `<button class="fchip" data-acat="${c.id}" aria-pressed="false">${esc(c.short)}</button>`).join('')}
-  </div></div>
-  <div class="grid c2" id="artList">
-    ${arts.map((a) => artCard(a, root)).join('\n    ')}
   </div>
-  <div class="empty" id="aEmpty" hidden>
-    <div class="t">このテーマの記事はまだありません</div>
-    順次追加していきます。<a href="${root}templates/index.html" style="text-decoration:underline">テンプレート一覧</a>もあわせてご覧ください。
+  <div class="li" id="artList">
+    ${arts.map((a) => artCard(a, root)).join('\n    ')}
   </div>
 </div>`;
   out('articles/index.html', page({
@@ -549,6 +421,7 @@ for (const a of arts) {
   const tocItems = a.body.map((s, i) => [`sec-${i + 1}`, s.h])
     .concat(sources.length ? [['sources', '出典']] : [], revisions.length ? [['revisions', '更新の記録']] : []);
   const toc = tocItems.map(([id, h]) => `<li><a href="#${id}">${esc(h)}</a></li>`).join('');
+  const useTpls = (a.relatedTemplateIds || []).map(tplById).filter(Boolean).slice(0, 2);
   const sys = a.system;
   const sysNote = sys ? `
   <p class="sys-note">この記事は、${esc(sys.name)}(${esc(sys.revision)}、${dateJp(sys.asOf)} 時点)の内容です。${sys.effectiveFrom ? `適用開始は ${dateJp(sys.effectiveFrom)} です。` : ''}改定で内容が変わることがあります。</p>` : '';
@@ -568,8 +441,8 @@ for (const a of arts) {
     ? `<p>個別の算定・届出の判断は、原文と所管の地方厚生局で確かめてください。くわしくは<a href="${root}legal/disclaimer.html" style="text-decoration:underline">免責事項</a>をご覧ください。</p>` : '';
   const body = `
 ${breadcrumbs(root, [['記事', 'articles/index.html'], [a.title, null]])}
-<div class="wrap page-head" style="border-bottom:none;padding-bottom:0">
-  <p><span class="badge cat">${esc(catName(a.categoryId))}</span> ${a.kind ? `<span class="chip">${esc(KINDS[a.kind])}</span> ` : ''}${(a.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join(' ')}</p>
+<div class="wrap page-head flat">
+  ${a.kind ? `<p><span class="chip">${esc(KINDS[a.kind])}</span></p>` : ''}
   <h1>${esc(a.title)}</h1>
   <div class="meta-bar">
     <span>公開 <b>${dateJp(a.publishedAt)}</b></span>
@@ -580,23 +453,16 @@ ${breadcrumbs(root, [['記事', 'articles/index.html'], [a.title, null]])}
 </div>
 <div class="wrap" style="padding-bottom:50px">
   <div class="text-wrap">
-    <div class="lead-box">
-      <div class="h">この記事で分かること</div>
-      <ul>${a.lead.learn.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
-      <div class="h">このような方向け</div>
-      <p>${esc(a.lead.audience)}</p>
-    </div>
-    <nav class="toc" aria-label="目次">
-      <div class="h">目次</div>
-      <ol>${toc}</ol>
-    </nav>
+    <p class="for">${esc(a.lead.audience)}</p>
+    ${useTpls.length ? `<div class="use"><h2>使う書式</h2><ul>${useTpls.map((t) => `<li><a href="${root}templates/${t.slug}/index.html">${esc(t.title)}</a></li>`).join('')}</ul></div>` : ''}
+    ${tocItems.length > 6 ? `<details class="toc"><summary>目次</summary><ol>${toc}</ol></details>` : ''}
     <div class="prose">
       ${a.introHtml ? a.introHtml + '\n      ' : ''}${a.body.map((s, i) => `<h2 id="sec-${i + 1}">${esc(s.h)}</h2>\n${s.html}`).join('\n      ')}${sourcesHtml}${revisionsHtml}
       <div class="notice"><div class="h">注意事項</div>${esc(a.legalNotice)}${seidoNote}</div>
     </div>
   </div>
 </div>${toolsNote(root, a)}
-${relatedSection(root, a.relatedTemplateIds, articleRelatedIds(a))}`;
+${relatedSection(root, [], articleRelatedIds(a))}`;
   out(path, page({
     path,
     title: a.seoTitle || a.title,
@@ -630,40 +496,15 @@ for (const c of CATEGORIES) {
   const others = CATEGORIES.filter((x) => x.id !== c.id && catCount(x.id) > 0);
   const body = `
 ${breadcrumbs(root, [['実務テーマ', 'index.html#themes'], [c.name, null]])}
-<div class="wrap page-head">
-  <p class="eyebrow">Theme</p>
+<div class="wrap page-head flat">
   <h1>${esc(c.name)}</h1>
   <p class="lead">${esc(c.description)}</p>
 </div>
-<div class="wrap">
-  <section class="sec" style="padding-top:30px">
-    <h2 class="sec-h" style="font-size:17px">このテーマでよくある困りごと</h2>
-    <div class="rows text-wrap" style="margin-top:14px">
-      ${c.pains.map((p, i) => `<div class="row"><span class="m">${String(i + 1).padStart(2, '0')}</span><span class="b">${esc(p)}</span></div>`).join('\n      ')}
-    </div>
-    <p style="margin-top:14px;font-size:12px;color:var(--ink-3)">扱う範囲: ${c.subThemes.map((s) => `<span class="chip">${esc(s)}</span>`).join(' ')}</p>
-  </section>
-  ${ct.length ? `
-  <section class="sec" style="padding-top:0">
-    <h2 class="sec-h" style="font-size:17px">テンプレート</h2>
-    <div class="grid c2" style="margin-top:14px">${ct.map((t) => tplCard(t, root)).join('')}</div>
-  </section>` : ''}
-  ${ca.length ? `
-  <section class="sec" style="padding-top:0">
-    <h2 class="sec-h" style="font-size:17px">記事</h2>
-    <div class="grid c2" style="margin-top:14px">${ca.map((a) => artCard(a, root)).join('')}</div>
-  </section>` : ''}
-  ${c.faq && c.faq.length ? `
-  <section class="sec" style="padding-top:0">
-    <h2 class="sec-h" style="font-size:17px">よくある質問</h2>
-    <div class="faq text-wrap" style="margin-top:8px">
-      ${c.faq.map((f) => `<details><summary>${esc(f.q)}</summary><div class="a">${esc(f.a)}</div></details>`).join('\n      ')}
-    </div>
-  </section>` : ''}
-  <section class="sec" style="padding-top:0">
-    <h2 class="sec-h" style="font-size:17px">ほかの実務テーマ</h2>
-    <p style="margin-top:10px;font-size:13px">${others.map((o) => `<a class="fchip" style="display:inline-flex;margin:3px 4px 3px 0" href="${root}categories/${o.slug}/index.html">${esc(o.short)}</a>`).join('')}</p>
-  </section>
+<div class="wrap doc">
+  ${ct.length ? `<section><h2>書式</h2><div class="li">${ct.map((t) => tplCard(t, root)).join('')}</div></section>` : ''}
+  ${ca.length ? `<section><h2>記事</h2><div class="li">${ca.map((a) => artCard(a, root)).join('')}</div></section>` : ''}
+  ${c.faq && c.faq.length ? `<section><h2>よくある質問</h2><dl class="qa">${c.faq.map((f) => `<div><dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd></div>`).join('')}</dl></section>` : ''}
+  <section><h2>ほかのテーマ</h2><p class="chips">${others.map((o) => `<a class="fchip" href="${root}categories/${o.slug}/index.html">${esc(o.short)}</a>`).join('')}</p></section>
 </div>${toolsNote(root, c)}`;
   out(path, page({
     path,
@@ -683,60 +524,47 @@ ${breadcrumbs(root, [['実務テーマ', 'index.html#themes'], [c.name, null]])}
 }
 
 /* ================================================================
-   初めての方へ
+   使い方
    ================================================================ */
 {
   const root = '../';
   const body = `
-${breadcrumbs(root, [['初めての方へ', null]])}
+${breadcrumbs(root, [['使い方', null]])}
 <div class="wrap page-head">
-  <p class="eyebrow">Guide</p>
-  <h1>初めての方へ</h1>
-  <p class="lead">このサイトでできること・できないことと、資料の探し方をまとめています。</p>
+  <h1>使い方</h1>
+  <p class="lead">書式の開き方、記入した内容の置き場所、期限と根拠の見方をまとめています。</p>
 </div>
 <div class="wrap text-wrap prose" style="padding-bottom:50px">
-  <h2>このサイトでできること</h2>
+  <h2>書式の使い方</h2>
+  <ol>
+    <li><a href="${root}index.html#themes">用事の一覧</a>から、いまの状況に近い書式を開く</li>
+    <li>廃止日や入職日などの基準の日を入れる。各行の期限に日付が入ります。自分たちの予定に合わせて直せます</li>
+    <li>担当とメモを書き、済んだ行に印を付ける。書いた内容は、その端末に自動で残ります</li>
+    <li>会議に出すときは「印刷・PDF」、表計算で続けるときは「CSV」、メールに貼るときは「文字でコピー」を使う</li>
+  </ol>
+  <p>分からない欄は空けておいてください。空いた欄が、次に確かめることの一覧になります。</p>
+  <h2>記入した内容の置き場所</h2>
+  <p>記入した内容は、使っている端末のブラウザの中だけに残り、こちらへは届きません。別の端末や、ほかの人とは共有されません。ブラウザの閲覧データを消すと、一緒に消えます。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。</p>
+  <p>大事な記入は、書式の下の「控えを書き出す」で残してください。同じ書式の「控えを読み込む」で元に戻せます。別の端末へも、この控えで移せます。CSV と PDF からは戻せません。</p>
+  <p>患者の氏名や病名は書かないでください。共用の PC で使い終わったら「記入を消す」を押します。</p>
+  <h2>期限と根拠の見方</h2>
   <ul>
-    <li>クリニック統合・管理医師変更・採用・業務分担など、医療管理職の実務の進め方を記事で確認する</li>
-    <li>チェックリスト・ヒアリングシート・問い合わせ文例などの無料テンプレートを、そのままコピーして使う</li>
-    <li>実務テーマごとに、記事とテンプレートを行き来しながら段取りを組む</li>
+    <li>「10日以内」のように書いた行は、法令か通知で確かめた期限です。根拠の条文へのリンクと、確かめた日を付けています</li>
+    <li>「(目安)」と書いた行は、段取りのための提案です。案件に合わせて動かしてください</li>
+    <li>「管轄に確認」と書いた行は、自治体や地方厚生局で異なるもの、または確かめきれなかったものです</li>
   </ul>
   <h2>できないこと</h2>
-  <ul>
-    <li>法的・行政的な判断の代行。届出の要否や要件の最終確認は、所管の保健所・厚生局・自治体・専門家に確認してください</li>
-    <li>行政への提出書類そのものの提供。テンプレートは検討・管理用の資料で、公式様式は各窓口で入手してください</li>
-    <li>個別の相談や支援(このサイトが届けるのは資料までです)</li>
-  </ul>
-  <h2>どのような人向けか</h2>
-  <p>訪問診療クリニックの事務長・事務長補佐、医療法人本部のスタッフ、看護師長・リハビリ部門責任者などの新任管理職を想定しています。医療職出身で管理業務を体系的に学んでいない方が、迷わず進められることを優先しています。</p>
-  <h2>資料の探し方</h2>
-  <ol>
-    <li><strong>状況が決まっている場合</strong> — トップページの「実務テーマから探す」で、いまの状況に近いテーマを選んでください。</li>
-    <li><strong>資料の種類で探す場合</strong> — <a href="${root}templates/index.html">テンプレート一覧</a>で、対象者・形式・無料/有料で絞り込めます。</li>
-    <li><strong>キーワードで探す場合</strong> — 上部の検索窓に「統合 チェックリスト」「管理医師」のように入力してください。テンプレートと記事を横断して探せます。</li>
-  </ol>
-  <h2>無料と有料の違い</h2>
-  <p>無料テンプレートは、初動のチェックリスト・確認先一覧・文例など、まず動き出すための資料です。ページ上でそのまま使えます。${paidTpls.length
-    ? '有料パックは、案件全体を管理するためのWBS・確認シート・文例を一式にしたもので、Excel・Wordファイルで提供します。オンライン決済は準備中のため、当面は<a href="' + root + '../community/index.html">お問い合わせ</a>から個別に案内します。'
-    : '案件全体を管理する有料の実務パック(WBS・確認シート・文例の一式)は準備中です。公開時は' + esc(SITE.parent.name) + 'のnote・Xで告知します。'}会員プランの構想は<a href="${root}pricing/index.html">プランのページ</a>にまとめています。</p>
-  <h2>テンプレートの使い方</h2>
-  <ol>
-    <li>関連する記事で全体像と確認先を確認する</li>
-    <li>テンプレートをコピーし、日付・担当者・自院の状況に書き換える</li>
-    <li>不明な欄は空欄のまま残し、「誰に確認するか」をメモする(空欄が確認タスクになります)</li>
-  </ol>
-  <h2>個別判断が必要な場合</h2>
-  <p>行政手続きの要否・期限・様式は、自治体や厚生局によって取り扱いが異なることがあります。届出・労務・契約・税務に関わる判断は、必ず所管窓口または専門家(弁護士・社会保険労務士・税理士など)に確認してください。</p>
-  <h2>AIを使うときの情報管理</h2>
-  <p>テンプレートの内容を生成AIと組み合わせて使う場合は、患者情報・職員の個人情報・機微な経営情報を入力しないでください。施設名や個人名を伏せ、状況を抽象化してから使うのが原則です。自院でAI利用のルールがある場合はそちらに従ってください。</p>
+  <p>届出の要否や、労務・契約・税務の判断は代わりにできません。公式の様式も置いていません。所管の窓口、社会保険労務士、税理士、弁護士に確認してください。個別の相談も受けていません。</p>
+  <h2>料金</h2>
+  <p>${paidTpls.length ? '有料のパックのほかは、無料で使えます。' : 'いま公開しているものは、すべて無料です。'}<a href="${root}pricing/index.html">料金の考え方</a></p>
 </div>`;
   out('guide/index.html', page({
     path: 'guide/index.html',
-    title: '初めての方へ',
-    description: SITE.name + 'の使い方。できること・できないこと、無料と有料の違い、テンプレートの探し方と編集のしかたをまとめています。',
+    title: '使い方',
+    description: SITE.name + 'の使い方。書式の記入と持ち出し、記入した内容の置き場所、期限と根拠の見方をまとめています。',
     pageId: 'guide',
     body,
-    ld: [breadcrumbLd([['初めての方へ', 'guide/index.html']])],
+    ld: [breadcrumbLd([['使い方', 'guide/index.html']])],
   }));
 }
 
@@ -749,7 +577,6 @@ ${breadcrumbs(root, [['初めての方へ', null]])}
   const body = `
 ${breadcrumbs(root, [['プランと料金', null]])}
 <div class="wrap page-head">
-  <p class="eyebrow">Pricing</p>
   <h1>プランと料金の考え方</h1>
   <p class="lead">${paidTpls.length ? '現在は無料コンテンツと有料テンプレートの単品販売(決済準備中)のみです。' : '現在公開しているのは無料コンテンツのみです。有料テンプレートの単品販売と'}会員プランは構想の段階で、内容も価格もまだ決めていません。</p>
 </div>
@@ -798,7 +625,6 @@ ${breadcrumbs(root, [['プランと料金', null]])}
   const body = `
 ${breadcrumbs(root, [['運営者について', null]])}
 <div class="wrap page-head">
-  <p class="eyebrow">About</p>
   <h1>運営者について</h1>
   <p class="lead">${esc(SITE.name)}は、${esc(SITE.parent.name)}(運営: 橋本渉)が個人で運営しています。</p>
 </div>
@@ -812,10 +638,10 @@ ${breadcrumbs(root, [['運営者について', null]])}
   </div>
   <div class="prose">
     <h2>このサイトを作った理由</h2>
-    <p>医療の管理業務には、制度の解説はたくさんあるのに、「では明日、誰が何をするのか」に落とした資料がほとんどありません。統合を任された事務長が検索して見つかるのは制度の説明ばかりで、WBSやチェックリストは出てきません。結局、みんなExcelをゼロから作っています。</p>
+    <p>医療の管理業務には、制度の解説はたくさんあります。一方で、「では明日、誰が何をするのか」まで書いた資料は、見つけにくいと感じています。統合を任されて検索しても、出てくるのは制度の説明が中心です。そのまま埋められる工程表にはなかなか当たらず、結局、Excel をゼロから作ることになります。</p>
     <p>同じ場面で困っている人が、資料を一から作らずに使える形に整えて公開する。それがこのサイトです。</p>
     <h2>AIの使い方について</h2>
-    <p>資料の作成に生成AIも使っています。ただし、AIの出力は一般論になりやすく、そのままでは現場で使えません。項目を現場で使う単位に削り、確認先と期限を足し、実際の案件で通用した粒度に直してから公開しています。</p>
+    <p>資料の作成にも、条文や通知の原文との突き合わせにも、生成AIを使っています。ただし、AIの出力は一般論になりやすく、そのままでは現場で使えません。項目を現場で使う単位に分け、確認先を足し、法令や届出の期限は条文と通知の原文で確かめてから公開しています。確かめきれないものは「管轄に確認」と書いています。資料は、社会保険労務士・行政書士などの専門家の確認を受けていません。</p>
     <h2>${esc(SITE.parent.name)}について</h2>
     <p>${esc(SITE.parent.name)}は「人が、自ら選び、納得して生きられる社会をつくる」ための個人プロジェクトです。このサイトはその道具のひとつで、医療管理職が自分で段取りを組み、納得して進められる状態をつくることを目指しています。<a href="${root}../about/index.html">プロジェクト全体について</a>もご覧ください。</p>
   </div>
@@ -836,23 +662,20 @@ ${breadcrumbs(root, [['運営者について', null]])}
 {
   const root = '../';
   const faqs = [
-    ['テンプレートは編集できますか', 'できます。むしろ編集して使う前提です。チェックリストや文例はコピーして、自院の日付・担当者・状況に書き換えてください。'],
-    ['ExcelやWordがなくても使えますか', '無料テンプレートはWebページ上でそのまま読め、テキストとしてコピーできます。有料パックとして提供するファイルはExcel・Word形式の予定ですが、GoogleスプレッドシートやGoogleドキュメントに取り込んで使えます。'],
+    ['記入した内容はどこに残りますか', '使っている端末のブラウザの中だけに残ります。こちらへは届かず、ほかの端末とも共有されません。ブラウザの閲覧データを消すと、一緒に消えます。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。大事な記入は、書式の下の「控えを書き出す」で残してください。同じ書式の「控えを読み込む」で元に戻せます。CSV と PDF からは戻せません。'],
+    ['項目を書き換えられますか', '画面では、担当・期限・メモと、表の行を書き換えられます。項目そのものを直したいときは、CSV を表計算ソフトで開くか、文字でコピーして編集してください。'],
+    ['Excel や Word で使えますか', 'CSV を書き出すと、Excel や Google スプレッドシートで開けます。Word には「文字でコピー」で貼り付けてください。Excel・Word 形式のファイルそのものは置いていません。'],
     ['行政への提出書類そのものですか', '違います。このサイトの資料は、検討・管理・確認のための実務資料です。届出の公式様式は所管の保健所・厚生局・自治体で入手してください。'],
     ['内容は法的判断を保証しますか', '保証しません。一般的な進め方の整理であり、個別案件の要否・要件は所管窓口や専門家への確認が必要です。資料には確認先を明記するようにしています。'],
-    ['最新の制度に対応していますか', '各資料に「制度基準日」を明記しています。制度変更があった場合は内容を見直し、更新日を記録します。基準日が古い資料は、利用前に最新の取り扱いを確認してください。'],
-    ['購入後に更新版は利用できますか', 'その方針です。同一バージョン系列の更新版は追加費用なしで提供する予定です。具体的な提供方法は販売開始時に案内します。'],
-    ['テンプレートを法人内で共有できますか', '無料テンプレートは院内・法人内で自由に共有できます。今後販売する有料パックは、1法人内での共有・複数拠点での利用を想定しています。いずれも法人外への配布・転売はできません。'],
-    ['再配布はできますか', 'できません。購入者の法人内利用に限ります。SNSやブログへの転載もご遠慮ください(記事へのリンクは歓迎です)。'],
-    ['返金はできますか', 'デジタル資料の性質上、提供後の返金は原則お受けしない方針です。有料テンプレートの販売開始時に、サンプルと「解決できないこと」を購入前に確認できるようにし、正式な返金条件を利用規約に明記します。'],
-    ['法人契約はできますか', '法人会員プランは構想の段階で、内容も価格もまだ決めていません。法人での利用に関心がある場合は、お問い合わせからその旨をお知らせください。'],
-    ['テンプレートに患者情報を入力してもよいですか', '自院の管理下で使う分には自院の情報管理規程に従ってください。外部に共有する場合や、生成AIに入力する場合は、患者情報・個人情報を必ず除いてください。'],
+    ['最新の制度に対応していますか', '期限や届出を書いた書式には、出典と確認日を付けています。確認日より後の改正は反映されていないことがあります。使う前に、根拠のリンクと窓口で確かめてください。'],
+    ['法人内で共有したり、配ったりできますか', '所属する施設・法人の中なら、複製も編集も自由です。法人の外への再配布と転売、SNSやブログへの転載はできません(記事へのリンクは歓迎です)。'],
+    ['有料の書式や法人契約はありますか', 'ありません。構想の段階で、内容も価格も決めていません。法人での利用に関心がある場合は、お問い合わせからお知らせください。'],
+    ['患者の情報を書いてもよいですか', '書かないでください。記入した内容は端末のブラウザに暗号化されずに残ります。患者ごとの記録は、電子カルテなど自院で決めた場所に書いてください。'],
     ['コンサルティングは受けられますか', '受けていません。このサイトが届けるのは資料までです。職場の規程と実態に合わせて編集して使ってください。'],
   ];
   const body = `
 ${breadcrumbs(root, [['よくある質問', null]])}
 <div class="wrap page-head">
-  <p class="eyebrow">FAQ</p>
   <h1>よくある質問</h1>
 </div>
 <div class="wrap text-wrap" style="padding-bottom:50px">
@@ -864,7 +687,7 @@ ${breadcrumbs(root, [['よくある質問', null]])}
   out('faq/index.html', page({
     path: 'faq/index.html',
     title: 'よくある質問',
-    description: SITE.name + 'のよくある質問。テンプレートの編集・法人内共有・制度対応・返金・再配布の可否などをまとめています。',
+    description: SITE.name + 'のよくある質問。記入した内容の置き場所・Excel での使い方・法人内の共有・制度対応・再配布の可否などをまとめています。',
     pageId: 'faq',
     body,
     ld: [breadcrumbLd([['よくある質問', 'faq/index.html']]), {
@@ -887,7 +710,7 @@ const legalPage = (file, title, description, bodyHtml, revised = '2026年12月10
     pageId: '',
     body: `
 ${breadcrumbs(root, [[title, null]])}
-<div class="wrap page-head"><p class="eyebrow">Legal</p><h1>${esc(title)}</h1></div>
+<div class="wrap page-head"><h1>${esc(title)}</h1></div>
 <div class="wrap text-wrap prose" style="padding-bottom:50px">
 <!-- 仮文面。本番公開(決済開始)前に弁護士等の専門家確認が必要 -->
 ${bodyHtml}
@@ -929,6 +752,7 @@ legalPage('privacy.html', 'プライバシーポリシー',
 <ul>
 <li><strong>表示設定(ライト/ダークテーマ等)</strong> — お使いの端末のローカルストレージにのみ保存され、外部には送信されません。</li>
 <li><strong>このサイトを開いた日</strong> — いちばん最近に開いた日付だけを、端末のローカルストレージに残します。外部には送信されません。</li>
+<li><strong>書式に記入した内容</strong> — 担当・期限・メモなど、書式に記入した内容と、最後に直した日時を、端末のローカルストレージに保存します。続きから使えるようにするためで、外部には送信されません。書式の「記入を消す」か、ブラウザの閲覧データの削除で消えます。iPhone・iPad・Mac の Safari では、7日ほど開かないと、自動で消えることがあります。暗号化はしていないため、患者の氏名や病名は書かないでください。</li>
 </ul>
 <h2>2. ページを開くと外部へ届くもの</h2>
 <ul>
@@ -949,9 +773,9 @@ legalPage('privacy.html', 'プライバシーポリシー',
 <h2>4. 変更する場合の方針</h2>
 <p>計測の内容や送り先を変える場合、会員機能・決済を導入する場合は、取得する情報・利用目的・委託先を本ポリシーに追記してから運用を開始します。</p>
 <h2>5. 利用者への注意</h2>
-<p>テンプレートを編集して利用する際、患者情報・職員の個人情報を含む資料を本サービスに送信する必要はありません。生成AIと組み合わせて利用する場合は、個人情報を入力しないでください。</p>
+<p>書式に、患者の氏名や病名を書く必要はありません。職員の情報を書くときは、共用の端末に残さないようにしてください。生成AIと組み合わせて利用する場合は、個人情報を入力しないでください。</p>
 <h2>6. 本ポリシーに関する連絡</h2>
-<p>本ポリシーに関する連絡は、<a href="../../community/index.html">${esc(SITE.parent.name)}のお問い合わせ</a>からお願いします。</p>`, '2026年12月15日');
+<p>本ポリシーに関する連絡は、<a href="../../community/index.html">${esc(SITE.parent.name)}のお問い合わせ</a>からお願いします。</p>`, '2026年12月24日');
 
 legalPage('disclaimer.html', '免責事項',
   SITE.name + 'の免責事項。情報の性質と、利用にあたって確認が必要な事項をまとめています。', `
@@ -960,7 +784,7 @@ legalPage('disclaimer.html', '免責事項',
 <h2>2. 個別案件の確認</h2>
 <p>行政手続きの要否・期限・様式は、自治体・厚生局によって取り扱いが異なる場合があります。個別の案件については、必ず所管の保健所・厚生局・自治体、または弁護士・社会保険労務士・税理士等の専門家に確認してください。</p>
 <h2>3. 制度の変更</h2>
-<p>診療報酬・施設基準・各種手続きは改定されます。各資料には制度基準日を明記していますが、利用時点の制度と異なる場合があります。</p>
+<p>診療報酬・施設基準・各種手続きは改定されます。制度を扱う資料には、制度基準日や出典の確認日を書いていますが、利用時点の制度と異なる場合があります。</p>
 <h2>4. テンプレートの利用</h2>
 <p>テンプレートは編集して利用する前提のひな形です。利用の結果について、当方は故意または重過失がある場合を除き責任を負いません。</p>
 <h2>5. 生成AIの利用について</h2>

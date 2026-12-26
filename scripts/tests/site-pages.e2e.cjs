@@ -1,0 +1,39 @@
+/* 下層9ページを実際のブラウザで確かめる: 印刷で段が透明のまま残らない・JS なしで中身が読める・320px で横にはみ出さない・Insights の検索。
+   node scripts/tests/site-pages.e2e.cjs(playwright が要る。CI の node --test では走らない) */
+const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict');
+const NAME = process.env.BROWSER || 'chromium';   // chromium / firefox / webkit
+const engine = require('playwright')[NAME];
+const ROOT = path.join(__dirname, '..', '..');
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.mp4': 'video/mp4' };
+const server = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split(/[?#]/)[0]));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+});
+const PAGES = ['insights', 'projects', 'philosophy', 'about', 'community', 'research', 'journal', 'stories', 'starter-kits'];
+const hidden = () => [...document.querySelectorAll('[data-reveal]')].filter(e => +getComputedStyle(e).opacity < 1).length;
+(async () => {
+  await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+  const base = `http://127.0.0.1:${server.address().port}/`, b = await engine.launch(), bad = [];
+  try {
+    for (const n of PAGES) {
+      const p = await b.newPage({ viewport: { width: 320, height: 640 } });
+      p.on('pageerror', e => bad.push(n + ' ' + e.message));
+      await p.goto(base + n + '/index.html'); await p.waitForTimeout(300);
+      if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push(n + ' 320px で横にはみ出す');
+      await p.emulateMedia({ media: 'print' });
+      /* Firefox では、印刷への切り替えが頁に届いても、規則が当たるまで間が空くことがある(混んだ CI で、描画を2回待っても前の値が返った)。
+         当たるまで最大4秒待ってから数える。1段でも透けたままなら落とすのは同じ(画面に入っていない段は、印刷の規則がなければ何秒待っても透明のまま) */
+      await p.waitForFunction(() => matchMedia('print').matches);
+      for (let t = 0; t < 40 && await p.evaluate(hidden); t++) await p.waitForTimeout(100);
+      const k = await p.evaluate(hidden); if (k) bad.push(`${n} 印刷で ${k} 段が透明のまま`);
+      await p.close();
+    }
+    const p = await b.newPage({ locale: 'ja-JP' }); await p.goto(base + 'insights/index.html');
+    const count = async (q) => { await p.fill('#be-q', q); return p.$$eval('.be-article', l => l.filter(x => !x.hidden).length); };
+    for (const q of ['面談', 'めんだん', '１ｏｎ１', '承継', 'KPI', '部下', '最初の30日']) if (!await count(q)) bad.push('Insights「' + q + '」が0件');
+    if (await count('レントゲン') || !await p.isVisible('#be-none')) bad.push('Insights 0件のときの行き先が出ない');
+    assert.deepEqual(bad, []);
+    console.log('site-pages.e2e: 合格');
+  } finally { await b.close(); server.close(); }
+})().catch(e => { console.error(e.message); process.exitCode = 1; });

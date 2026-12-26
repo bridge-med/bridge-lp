@@ -28,11 +28,21 @@ export function readData(html) {
     if (!m) throw new Error(`products/index.html の ${name} が読めない`);
     return vm.runInNewContext('(' + m[1] + ')');
   };
-  return { PRODUCTS: lit('PRODUCTS', '[', ']'), USES: lit('USES', '[', ']'), STATUS: lit('STATUS', '{', '}') };
+  return { PRODUCTS: lit('PRODUCTS', '[', ']'), USES: lit('USES', '[', ']'), STATUS: lit('STATUS', '{', '}'), PLAIN: lit('PLAIN', '[', ']'), EXTRA: lit('EXTRA', '[', ']') };
 }
 
+/* 行に出す条件。どの道具にも当てはまる条件(PLAIN)と、条件ではないもの(EXTRA)を除く(ページの condOf と同じ) */
+export const condOf = (p, { PLAIN, EXTRA }) => p.facts.filter((f) => !PLAIN.includes(f) && !EXTRA.includes(f));
+
+/* 名前が1行に入らないときに折ってよい所を、漢字・英字と片仮名の間に置く(ページの nameOf と同じ) */
+const nameOf = (p) => `<span>${esc(p.name).replace(/([一-龥々A-Za-z])(?=[ァ-ヴー]{3})/g, '$1<wbr>')}</span>`;
+
+/* 使い方の案内。紹介 LP を持つ2点は LP の中の操作例(ページの GUIDE_AT と同じ) */
+const GUIDE_AT = { rehaboard: '../rehaboard/index.html#screen-walk', 'consult-simulator': '../consult-simulator/index.html#queue-guide' };
+const guideOf = (p) => GUIDE_AT[p.id] || `guide/${p.id}/index.html`;
+
 /* ページの JavaScript が描くのと同じ並び・同じクラス */
-export function renderCatalog({ PRODUCTS, USES, STATUS }) {
+export function renderCatalog({ PRODUCTS, USES, STATUS, PLAIN, EXTRA }) {
   const out = [];
   for (const u of USES) {
     const items = PRODUCTS.filter((p) => p.use === u.id);
@@ -41,15 +51,17 @@ export function renderCatalog({ PRODUCTS, USES, STATUS }) {
       `<div class="cat-head"><div><span class="n">${items.length}点</span><h2 id="cat-${esc(u.id)}">${esc(u.t)}</h2></div><p>${esc(u.p)}</p></div>` +
       '<div class="items">');
     for (const p of items) {
-      out.push(`<a class="item" href="${esc(p.href)}" data-use="${esc(p.use)}"${p.ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>` +
+      const cond = condOf(p, { PLAIN, EXTRA });
+      out.push(`<div class="it" data-id="${esc(p.id)}"><a class="item" href="${esc(p.href)}" data-use="${esc(p.use)}"${p.ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>` +
         `<img class="item-shot" src="../images/products/thumbs/${esc(p.img.replace('.png', '.webp'))}" alt="${esc(p.name)}の画面" loading="lazy" width="880" height="550" decoding="async">` +
         '<span class="item-main">' +
-        `<span class="item-name">${esc(p.name)}${p.en ? `<small>${esc(p.en)}</small>` : ''}${p.ext ? '<small>外部サイト</small>' : ''}${p.status ? `<span class="chip">${esc(STATUS[p.status] || p.status)}</span>` : ''}</span>` +
+        `<span class="item-name">${nameOf(p)}${p.en ? `<small>${esc(p.en)}</small>` : ''}${p.ext ? '<small>外部サイト</small>' : ''}${p.status ? `<span class="chip">${esc(STATUS[p.status] || p.status)}</span>` : ''}</span>` +
         `<span class="item-t">${esc(p.t)}</span>` +
         (p.for ? `<span class="item-for">${esc(p.for)}</span>` : '') +
-        `<ul class="facts" aria-label="利用条件">${(p.facts || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` +
+        (cond.length ? `<ul class="facts" aria-label="利用条件">${cond.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : '') +
         '</span>' +
-        `<span class="item-cta">${esc(p.cta)}${p.ext ? ' ↗' : ''} <span class="ar" aria-hidden="true">→</span></span></a>`);
+        `<span class="item-cta">${esc(p.cta)}${p.ext ? ' ↗' : ' <span class="ar" aria-hidden="true">→</span>'}</span></a>` +
+        `<a class="item-guide" href="${esc(guideOf(p))}" aria-label="${esc(p.name)}の使い方を見る">使い方を見る</a></div>`);
     }
     out.push('</div></section>');
   }

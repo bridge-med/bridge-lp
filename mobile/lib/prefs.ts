@@ -2,8 +2,7 @@
 // No user API keys: AI runs through the app's own backend (developer key), so
 // users are never asked for secrets.
 
-import { useSyncExternalStore } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Cell, useCell } from './store';
 import type { AccentKey } from './theme';
 
 const KEY = 'bridge-daily:prefs';
@@ -25,6 +24,8 @@ export interface Prefs {
   reminderEnabled: boolean;
   reminderHour: number;
   reminderMinute: number;
+  /** true なら外部の AI へは送らない。送る設定でも、毎回その場で確認する */
+  aiOff?: boolean;
 }
 
 const DEFAULT: Prefs = {
@@ -42,58 +43,21 @@ const DEFAULT: Prefs = {
   reminderMinute: 0,
 };
 
-type Listener = () => void;
-
-class PrefsStore {
-  private value: Prefs = DEFAULT;
-  private loaded = false;
-  private listeners = new Set<Listener>();
-  private loadPromise: Promise<void> | null = null;
-
-  subscribe = (fn: Listener): (() => void) => {
-    this.listeners.add(fn);
-    if (!this.loaded && !this.loadPromise) void this.load();
-    return () => {
-      this.listeners.delete(fn);
-    };
-  };
-
-  getSnapshot = (): Prefs => this.value;
-
-  isLoaded(): boolean {
-    return this.loaded;
+class PrefsStore extends Cell<Prefs> {
+  constructor() {
+    super(KEY, '設定', (saved) => ({ ...DEFAULT, ...(saved as Partial<Prefs> | null) }));
   }
 
-  private emit() {
-    this.listeners.forEach((l) => l());
-  }
-
-  async load(): Promise<void> {
-    if (this.loadPromise) return this.loadPromise;
-    this.loadPromise = AsyncStorage.getItem(KEY).then((raw) => {
-      if (raw) {
-        try {
-          this.value = { ...DEFAULT, ...(JSON.parse(raw) as Partial<Prefs>) };
-        } catch {
-          this.value = DEFAULT;
-        }
-      }
-      this.loaded = true;
-      this.emit();
-    });
-    return this.loadPromise;
-  }
-
-  async set(patch: Partial<Prefs>): Promise<void> {
-    this.value = { ...this.value, ...patch };
-    this.loaded = true;
-    await AsyncStorage.setItem(KEY, JSON.stringify(this.value));
-    this.emit();
+  set(patch: Partial<Prefs>): Promise<void> {
+    const done = this.change((now) => ({ ...now, ...patch }));
+    // 保存できなくても、この画面の間は効かせる。はじめの画面から先へ進めなくなるのを防ぐ(知らせは出ている)
+    done.catch(() => this.show({ ...this.getSnapshot(), ...patch }));
+    return done;
   }
 }
 
 export const prefs = new PrefsStore();
 
 export function usePrefs(): Prefs {
-  return useSyncExternalStore(prefs.subscribe, prefs.getSnapshot, prefs.getSnapshot);
+  return useCell(prefs);
 }

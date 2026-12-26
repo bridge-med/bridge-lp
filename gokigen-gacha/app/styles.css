@@ -845,6 +845,7 @@ button:active { transform: scale(0.985); }
 .setting-row .lbl { font-size: var(--fs-md); font-weight: 700; flex: 1; }
 .setting-row .lbl small { display: block; font-size: var(--fs-xs); color: var(--cocoa-soft); font-weight: 500; }
 .setting-row.danger .lbl { color: var(--danger); }
+.setting-note { margin: 0; padding: 4px 16px 14px; font-size: var(--fs-xs); line-height: 1.7; color: var(--cocoa-soft); }
 
 .toggle {
   width: 52px; height: 30px; flex: none;
@@ -865,16 +866,6 @@ button:active { transform: scale(0.985); }
 .toggle.on { background: var(--navy); }
 .toggle.on::after { left: 25px; }
 
-.time-input {
-  font-family: inherit;
-  font-size: var(--fs-md);
-  font-weight: 700;
-  color: var(--cocoa);
-  background: var(--paper-2);
-  border: 1px solid var(--soft-border-strong);
-  border-radius: 10px;
-  padding: 6px 10px;
-}
 .about-text { font-size: var(--fs-sm); color: var(--cocoa-soft); line-height: 1.85; }
 .about-text strong { color: var(--cocoa); font-family: var(--font-display); }
 
@@ -910,7 +901,7 @@ button:active { transform: scale(0.985); }
   gap: 3px;
   font-size: 0.66rem;
   font-weight: 700;
-  color: var(--cocoa-faint);
+  color: var(--cocoa-soft);
   position: relative;
 }
 .tab-btn svg { width: 23px; height: 23px; position: relative; z-index: 1; }
@@ -948,3 +939,5 @@ button:active { transform: scale(0.985); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+.save-warn { margin: 0 0 12px; padding: 8px 10px; border: 2px solid currentColor; border-radius: 8px; font-size: 13px; font-weight: 700; }

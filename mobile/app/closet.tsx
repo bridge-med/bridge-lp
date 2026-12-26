@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { BlockHeader } from '../components/BlockHeader';
 import { BuddySprite } from '../components/BuddySprite';
 import { useColors } from '../components/ThemeProvider';
@@ -110,7 +111,7 @@ export default function ClosetScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  coinPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,253,248,0.2)', borderRadius: radius.pill, paddingHorizontal: 12, height: 30 },
+  coinPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(59,48,38,0.25)', borderRadius: radius.pill, paddingHorizontal: 12, height: 30 },
   coin: { width: 13, height: 13, borderRadius: 7, backgroundColor: colors.gold },
   coinText: { fontFamily: fonts.maru, fontSize: 13, color: colors.onAccent },
   preview: { alignItems: 'center', marginHorizontal: spacing.lg, marginTop: spacing.lg, borderRadius: radius.xl + 4, paddingVertical: spacing.md },

@@ -139,6 +139,7 @@ var REPLY_ENDPOINT = '';        // 'https://yawagaeshi-api.<sub>.workers.dev'
 
 - `remote` かつ `REPLY_ENDPOINT` 設定時は `callRemote()` が自前 API を叩きます。
 - **通信失敗・キー未設定・障害時は自動でモック生成にフォールバック**するので、体験は止まりません。
+- 外部API連携が有効な端末では、入力欄の下に送信先が表示される。
 - コードを触らず端末だけで切り替えることも可能（`localStorage['yawagaeshi:provider'|'yawagaeshi:endpoint']`）。
 - 「もっと丁寧に / もっと短く」も `generateReplies()` 経由なので、有効化すると自動で Gemini を使います。
 
@@ -153,11 +154,11 @@ Gemini への**システムプロンプト**（角を立てない／意図を変
 ## データ保存方式
 
 - 端末内 `localStorage`（キー：`yawagaeshi:v1`）。**アカウント・バックエンド・通信なし**。
-- 初回起動時はサンプル履歴を3件投入（催促メール／断り文／資料の確認）。
+- 初回は空の状態で始まる(記入例は投入しない)。履歴は1件ずつ、またはまとめて削除できる。
 - 履歴モデル（`ReplyHistoryItem`）:
 
 ```ts
-type Relationship = "取引先"|"上司"|"同僚"|"部下"|"友人"|"家族"|"その他";
+type Relationship = "患者・ご家族"|"他部署"|"取引先"|"上司"|"同僚"|"部下"|"友人"|"家族"|"その他";
 type ReplyChannel = "メール"|"Slack"|"LINE"|"DM"|"その他";
 type ReplyTone    = "やわらかく"|"丁寧に"|"短く"|"きっぱり"|"催促"|"断る"|"謝る"|"感情を抜く";
 type ReplyLength  = "短め"|"普通"|"丁寧に長め";

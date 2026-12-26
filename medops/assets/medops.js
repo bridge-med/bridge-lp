@@ -1,9 +1,12 @@
 /* ================================================================
    医療管理実務ライブラリ — ランタイム v1.0
    ページ本体は scripts/medops/build.mjs が静的生成する。
-   このファイルは操作系のみ:
-   テーマ / ドロワー / 絞り込み・並び替え / 検索 / コピー / 購入モック / 計測スタブ
+   このファイルはページ共通の操作だけ:
+   テーマ / ドロワー / 検索と絞り込み / 購入モック / 端末内の記録
+   書式の記入・保存・持ち出しは sheet.mjs
    ================================================================ */
+import { rankOf, matches, norm } from './sheet-core.mjs';
+
 (function () {
   'use strict';
 
@@ -27,51 +30,36 @@
 
   /* ---- モバイルドロワー ---- */
   const burger = document.getElementById('moBurger');
-  if (burger) burger.addEventListener('click', () => {
-    const open = document.body.classList.toggle('menu-open');
+  const menu = (open) => {
+    document.body.classList.toggle('menu-open', open);
     burger.setAttribute('aria-expanded', String(open));
     burger.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
-  });
-
-  /* ---- 検索フォーム(action先は静的HTML側。ここでは計測のみ) ---- */
-  document.querySelectorAll('form[data-search]').forEach((f) => {
-    f.addEventListener('submit', () => {
-      const q = (f.querySelector('input[name="q"]') || {}).value || '';
-      if (q.trim()) track('search', { q: q.trim() });
-    });
-  });
-
-  /* ---- コピー(無料テンプレ/文例) ---- */
-  const copyFrom = (el) => {
-    let text = '';
-    if (el.matches('pre')) { text = el.textContent; }
-    else {
-      el.querySelectorAll('.cl-group').forEach((g) => {
-        const h = g.querySelector('.h');
-        if (h) text += '■ ' + h.textContent.trim() + '\n';
-        g.querySelectorAll('.cl li').forEach((li) => {
-          const note = li.querySelector('.note');
-          const main = li.textContent.replace(note ? note.textContent : '', '').trim();
-          text += '□ ' + main + (note ? '(' + note.textContent.trim() + ')' : '') + '\n';
-        });
-        text += '\n';
-      });
-    }
-    return text.trim();
   };
-  document.querySelectorAll('[data-copy-target]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const src = document.getElementById(btn.dataset.copyTarget);
-      if (!src) return;
-      try {
-        await navigator.clipboard.writeText(copyFrom(src));
-        const t = btn.textContent;
-        btn.textContent = 'コピーしました';
-        track('free_template_copy', { id: btn.dataset.copyTarget });
-        setTimeout(() => { btn.textContent = t; }, 1800);
-      } catch (e) {
-        btn.textContent = 'コピーできませんでした(手動で選択してください)';
-      }
+  if (burger) {
+    burger.addEventListener('click', () => menu(!document.body.classList.contains('menu-open')));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { menu(false); burger.focus(); }
+    });
+  }
+
+  /* ---- 検索フォーム ----
+     言葉は「#q=」で一覧へ渡す。「#」から後ろは、ブラウザがサーバーへ送らない(「?q=」だと、サイトの置き場に届く)。
+     欄に name を付けていないので、この JS が動く前に押されても、言葉は送られない ---- */
+  let reread = null; // 一覧の画面で、「#q=」を読み直す
+  const hashWord = () => new URLSearchParams(location.hash.slice(1)).get('q');
+  document.querySelectorAll('form[data-search]').forEach((f) => {
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = f.querySelector('input[type="search"]').value.trim();
+      if (q) track('search', { q });
+      const to = new URL(f.action); to.hash = q ? 'q=' + encodeURIComponent(q) : '';
+      if (!reread || to.pathname !== location.pathname) { location.href = to.href; return; }
+      /* 一覧の画面で探し直したときは、開き直さずに読み直す */
+      history[to.href === location.href ? 'replaceState' : 'pushState'](null, '', to.href);
+      f.reset(); if (burger) menu(false);
+      document.activeElement.blur(); // 画面のキーボードを閉じる
+      scrollTo(0, 0);
+      reread();
     });
   });
 
@@ -89,100 +77,51 @@
     if (closeBtn) closeBtn.addEventListener('click', () => dialog.close());
   }
 
-  /* ---- 一覧の絞り込み・並び替え ---- */
+  /* ---- 書式の一覧: 言葉・用事・使う人で絞る。言葉は記事にも当てる ---- */
   const list = document.getElementById('tplList');
   if (list) {
-    const cards = Array.from(list.querySelectorAll('[data-cat]'));
-    const state = { cat: 'all', price: 'all', role: '', format: '', phase: '', q: '' };
-    const countEl = document.getElementById('fCount');
-    const emptyEl = document.getElementById('fEmpty');
-    const sortSel = document.getElementById('fSort');
-
-    const apply = () => {
-      let visible = 0;
-      const q = state.q.toLowerCase();
-      cards.forEach((c) => {
-        const ok =
-          (state.cat === 'all' || c.dataset.cat === state.cat) &&
-          (state.price === 'all' || (state.price === 'free') === (c.dataset.free === '1')) &&
-          (!state.role || (c.dataset.roles || '').split(' ').includes(state.role)) &&
-          (!state.format || (c.dataset.formats || '').split(' ').includes(state.format)) &&
-          (!state.phase || (c.dataset.phases || '').split(' ').includes(state.phase)) &&
-          (!q || (c.dataset.text || '').includes(q));
-        c.style.display = ok ? '' : 'none';
-        if (ok) visible++;
-      });
-      if (countEl) countEl.textContent = visible + '件';
-      if (emptyEl) emptyEl.hidden = visible !== 0;
-      if (q && visible === 0) track('search_empty', { q: state.q });
-    };
-
-    const sort = () => {
-      const key = sortSel ? sortSel.value : 'reco';
-      const val = (c) => key === 'new' ? -(+c.dataset.pub) : key === 'upd' ? -(+c.dataset.upd)
-        : key === 'price' ? (+c.dataset.price) : (+c.dataset.priority);
-      cards.sort((a, b) => val(a) - val(b)).forEach((c) => list.appendChild(c));
-      track('sort', { key });
-    };
-
-    document.querySelectorAll('.fchip[data-fkey]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const key = chip.dataset.fkey;
-        state[key] = chip.dataset.fval;
-        document.querySelectorAll('.fchip[data-fkey="' + key + '"]').forEach((c) =>
-          c.setAttribute('aria-pressed', String(c === chip)));
-        track('filter', { key, value: chip.dataset.fval });
-        apply();
-      });
-    });
-    ['role', 'format', 'phase'].forEach((key) => {
-      const sel = document.getElementById('f-' + key);
-      if (sel) sel.addEventListener('change', () => { state[key] = sel.value; track('filter', { key, value: sel.value }); apply(); });
-    });
-    const qInput = document.getElementById('fQ');
-    if (qInput) qInput.addEventListener('input', () => { state.q = qInput.value.trim(); apply(); });
-    if (sortSel) sortSel.addEventListener('change', sort);
-    const reset = document.getElementById('fReset');
-    if (reset) reset.addEventListener('click', () => {
-      state.cat = 'all'; state.price = 'all'; state.role = ''; state.format = ''; state.phase = ''; state.q = '';
-      if (qInput) qInput.value = '';
-      ['role', 'format', 'phase'].forEach((k) => { const s = document.getElementById('f-' + k); if (s) s.value = ''; });
-      document.querySelectorAll('.fchip[data-fkey]').forEach((c) =>
-        c.setAttribute('aria-pressed', String(c.dataset.fval === 'all')));
-      apply();
-    });
-
-    /* URLパラメータ(q=検索語, cat=カテゴリ)を初期状態に反映 */
+    const $ = (id) => document.getElementById(id);
+    const tpls = Array.from(list.children);
+    const arts = Array.from($('artList2').children);
+    const q = $('fQ'); const dom = $('fDom'); const role = $('fRole');
+    /* ?cat= ?free= ?q= は、以前に配ったリンクの受け口(ページの冒頭で URL から消してある)。言葉は「#q=」に置き替える */
     const params = new URLSearchParams(typeof window.__bridgeQuery === 'string' ? window.__bridgeQuery : location.search);
-    if (params.get('cat')) {
-      const chip = document.querySelector('.fchip[data-fkey="cat"][data-fval="' + params.get('cat') + '"]');
-      if (chip) chip.click();
-    }
-    if (params.get('free') === '1') {
-      const chip = document.querySelector('.fchip[data-fkey="price"][data-fval="free"]');
-      if (chip) chip.click();
-    }
-    if (params.get('q')) {
-      state.q = params.get('q').trim();
-      if (qInput) qInput.value = state.q;
-      apply();
-      /* 検索語があるときは記事も横断表示する */
-      const artBox = document.getElementById('artResults');
-      if (artBox && state.q) {
-        import('../data/articles.mjs').then(({ publishedArticles }) => {
-          const q = state.q.toLowerCase();
-          const hits = publishedArticles().filter((a) =>
-            (a.title + ' ' + a.description + ' ' + (a.tags || []).join(' ')).toLowerCase().includes(q));
-          if (!hits.length) return;
-          artBox.hidden = false;
-          artBox.querySelector('.grid').innerHTML = hits.map((a) =>
-            '<a class="art-card" href="../articles/' + a.slug + '/index.html">' +
-            '<span class="t">' + a.title + '</span><span class="d">' + a.description + '</span></a>').join('');
-        }).catch(() => {});
-      }
-    } else {
-      apply();
-    }
+    let cat = params.get('cat') || ''; let free = params.get('free') === '1';
+    if (cat && !tpls.concat(arts).some((c) => c.dataset.cat === cat)) cat = '';
+    /* 言葉で探したときは、名前 → 用事・説明 → 中の項目 の順に置く(同じ順位は用事の順のまま) */
+    const found = new Map();
+    const rank = (word) => {
+      tpls.forEach((c) => {
+        const r = rankOf({ title: c.querySelector('.t').textContent, text: c.dataset.text, items: (c.dataset.items || '').split('|') }, word);
+        found.set(c, r.rank);
+        const h = c.querySelector('.hit'); h.textContent = r.hit ? `中の項目: ${r.hit}` : ''; h.hidden = !r.hit;
+      });
+      tpls.map((c, n) => [found.get(c), n, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).forEach((x) => list.appendChild(x[2]));
+    };
+    const show = (cards, test) => cards.filter((c) => { const ok = test(c); c.hidden = !ok; return ok; }).length;
+    const apply = () => {
+      const word = norm(q.value);
+      rank(word);
+      const nt = show(tpls, (c) => (!cat || c.dataset.cat === cat) && (!free || c.dataset.free === '1')
+        && (!dom.value || c.dataset.dom.split(' ').includes(dom.value))
+        && (!role.value || c.dataset.roles.split(' ').includes(role.value)) && found.get(c) >= 0);
+      /* 記事には用事・使う人の印がないので、それで絞ったときは出さない */
+      const na = show(arts, (c) => !dom.value && !role.value && (!cat || c.dataset.cat === cat) && matches(c.dataset.text, word));
+      $('tplSec').hidden = !nt; $('artSec').hidden = !na; $('fEmpty').hidden = nt + na > 0;
+      $('fCount').textContent = `書式 ${nt}件${na ? `、記事 ${na}件` : ''}`;
+      $('fReset').hidden = !(word || dom.value || role.value || cat || free);
+      if (word && !(nt + na)) track('search_empty', { q: word });
+    };
+    const keep = (word) => { try { history.replaceState(history.state, '', location.pathname + location.search + (word ? '#q=' + encodeURIComponent(word) : '')); } catch (e) {} };
+    reread = () => { q.value = (hashWord() || '').trim(); dom.value = ''; role.value = ''; cat = ''; free = false; apply(); };
+    [q, dom, role].forEach((n) => n.addEventListener('input', apply));
+    /* 書いた言葉も写す。読み直しても、書式から戻っても、同じ言葉の一覧になる(変換の途中は写さない) */
+    ['input', 'compositionend'].forEach((t) => q.addEventListener(t, (e) => { if (!e.isComposing) keep(q.value.trim()); }));
+    $('fReset').addEventListener('click', () => { keep(''); reread(); q.focus(); });
+    window.addEventListener('hashchange', () => { if (hashWord() !== null || !location.hash) reread(); }); // ほかの見出しへ移っただけなら、そのまま
+    if (hashWord() === null && (params.get('q') || '').trim()) keep(params.get('q').trim());
+    q.value = (hashWord() || '').trim();
+    apply();
   }
 
   /* ---- 記事一覧のカテゴリ絞り込み ---- */
@@ -193,10 +132,7 @@
       chip.addEventListener('click', () => {
         const v = chip.dataset.acat;
         document.querySelectorAll('.fchip[data-acat]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-        let n = 0;
-        cards.forEach((c) => { const ok = v === 'all' || c.dataset.cat === v; c.style.display = ok ? '' : 'none'; if (ok) n++; });
-        const empty = document.getElementById('aEmpty');
-        if (empty) empty.hidden = n !== 0;
+        cards.forEach((c) => { const ok = v === 'all' || c.dataset.cat === v; c.hidden = !ok; });
       });
     });
   }

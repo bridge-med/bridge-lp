@@ -1,8 +1,8 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AiError, extractTasks, type DraftTask } from '../lib/ai';
-import { credits, GEN_COST, useCoins } from '../lib/credits';
+import { useAiSend } from '../lib/consent';
+import { GEN_COST, useCoins } from '../lib/credits';
 import { tasks } from '../lib/data';
 import { dueLabel } from '../lib/date';
 import { tapSuccess } from '../lib/haptics';
@@ -18,6 +18,8 @@ type Draft = DraftTask & { include: boolean };
 export function AiTaskSheet({ visible, onClose }: { visible: boolean; onClose: () => void; onNeedKey?: () => void }) {
   const c = useColors();
   const coins = useCoins();
+  const ai = useAiSend(GEN_COST);
+  const adding = useRef(false);
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
@@ -35,22 +37,15 @@ export function AiTaskSheet({ visible, onClose }: { visible: boolean; onClose: (
   }
 
   async function run() {
-    if (!text.trim()) return;
-    if (!(await credits.spend(GEN_COST))) {
-      Alert.alert('コインが足りません', 'AIで整理するにはコインが必要です。', [
-        { text: '閉じる', style: 'cancel' },
-        { text: 'コインを見る', onPress: () => { close(); router.push('/coins'); } },
-      ]);
-      return;
-    }
+    if (!text.trim() || loading) return;
     setLoading(true);
     setError(null);
     try {
-      const result = await extractTasks(text);
-      if (result.length === 0) setError('タスクを抽出できませんでした。文章を具体的にしてみてください。');
-      else setDrafts(result.map((d) => ({ ...d, include: true })));
+      const r = await extractTasks(text, ai.approve);
+      if (!r) return;
+      if (r.value.length === 0) setError('タスクを抽出できませんでした。文章を具体的にしてみてください。');
+      else setDrafts(r.value.map((d) => ({ ...d, include: true })));
     } catch (e) {
-      void credits.add(GEN_COST); // refund on failure
       setError(e instanceof AiError ? e.message : '予期しないエラーが発生しました。');
     } finally {
       setLoading(false);
@@ -58,24 +53,35 @@ export function AiTaskSheet({ visible, onClose }: { visible: boolean; onClose: (
   }
 
   async function add() {
-    void wordbank.collectFrom(text);
-    for (const d of (drafts ?? []).filter((d) => d.include)) {
-      await tasks.upsert({
-        title: d.title,
-        relatedLogId: null,
-        dueDate: d.dueDate,
-        status: 'todo',
-        memo: '',
-        tags: d.tags,
-        doneAt: null,
-      } as Partial<Task>);
+    if (adding.current) return;
+    adding.current = true;
+    try {
+      for (const d of (drafts ?? []).filter((d) => d.include)) {
+        await tasks.upsert({
+          title: d.title,
+          relatedLogId: null,
+          dueDate: d.dueDate,
+          status: 'todo',
+          memo: '',
+          tags: d.tags,
+          doneAt: null,
+        } as Partial<Task>);
+        // 途中で失敗しても、追加できた分は二重にならない
+        setDrafts((arr) => arr?.map((x) => (x === d ? { ...x, include: false } : x)) ?? null);
+      }
+      void wordbank.collectFrom(text);
+      tapSuccess();
+      close();
+    } catch {
+      // 保存の側が知らせる。残りは選んだまま
+    } finally {
+      adding.current = false;
     }
-    tapSuccess();
-    close();
   }
 
   return (
     <Sheet visible={visible} title="まとめて追加" onClose={close}>
+      {ai.dialog}
       {drafts === null ? (
         <>
           <Text style={type.muted}>やること・予定を思いつくまま書いてください。自動でタスクに整理します。</Text>
@@ -88,8 +94,8 @@ export function AiTaskSheet({ visible, onClose }: { visible: boolean; onClose: (
             </View>
           ) : (
             <>
-              <Button label="整理する（1コイン）" onPress={run} disabled={!text.trim()} />
-              <Text style={[type.muted, { textAlign: 'center' }]}>残り {coins} コイン</Text>
+              <Button label="整理する" onPress={run} disabled={!text.trim()} />
+              <Text style={[type.muted, { textAlign: 'center' }]}>外部の AI に送るときだけ {GEN_COST} コイン・残り {coins} コイン</Text>
             </>
           )}
         </>

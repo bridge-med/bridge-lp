@@ -43,15 +43,15 @@
     <section class="view" id="view-intro" aria-label="はじめに">
       <div class="intro-hero">
         <h1>面接の前に、<br>思い出せなかった経験を、<br class="sp"><span class="nowrap">ひとつずつ</span></h1>
-        <p class="intro-lead">面接の前の夜、これまでの実績を思い出そうとして、手が止まったことはありませんか。毎日たくさんの仕事をしてきたのに、いざ書こうとすると「患者さんを担当していた」くらいしか出てこない。後輩の指導も、業務の改善も、委員会だって引き受けてきたはずなのに、うまく言葉になりません。</p>
-        <p class="intro-lead">18の質問に、思い出せるものから答えていくと、職務経歴書のたねと、面接で話す材料ができあがります。</p>
+        <p class="intro-lead">18の質問に、思い出せるものから答えていくと、職務経歴書のたねと、面接で話す材料が<span class="nowrap">できあがります。</span></p>
         <div class="intro-actions">
           <button type="button" class="btn primary" id="intro-start">はじめる</button>
           <button type="button" class="btn primary" id="intro-continue" hidden>つづきから</button>
           <button type="button" class="btn quiet" id="intro-restart" hidden>はじめからやり直す</button>
         </div>
         <ul class="intro-notes">
-          <li>登録は要りません。答えは、この端末の中にだけ残ります</li>
+          <li>登録は要りません。答えは、この端末の中にだけ残ります。iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。途中で休むときは、書き出しておいてください</li>
+          <li>患者さんや勤務先が特定できることは<span class="nowrap">書かないでください</span></li>
           <li>すべてに答える必要はありません。思い出せたものだけで、材料になります</li>
         </ul>
       </div>
@@ -80,6 +80,7 @@
       <div class="quest-cat" id="quest-cat"></div>
       <h2 class="quest-q" id="quest-q"></h2>
       <p class="quest-hint" id="quest-hint"></p>
+      <p class="hint-role"><button type="button" class="btn quiet" id="quest-role">ヒントの職種を変える</button></p>
 
       <div class="field">
         <label for="f-scene">場面</label>
@@ -130,7 +131,7 @@
       <div class="view-head">
         <span class="eyebrow">Step 3</span>
         <h2>棚卸しの結果</h2>
-        <p class="sub">答えをもとに、そのまま使える形に整えました。ここからは、自分の言葉に直して仕上げてください。盛る必要はありません。事実を、伝わる形にするだけで十分です。</p>
+        <p class="sub">答えを、職務経歴書と面接の回答の形に並べました。自分の言葉に直して仕上げてください。提出する前に、患者さんや勤務先が特定できる記述がないかを確かめてください。盛る必要はありません。事実を、伝わる形にするだけで十分です。</p>
       </div>
 
       <div class="out-toggle" role="tablist" aria-label="出力の切り替え">
@@ -138,11 +139,13 @@
         <button type="button" id="out-tab-interview">面接の想定問答</button>
       </div>
 
+      <p class="print-head" id="print-head"></p>
       <div class="out-paper"><pre id="out-text"></pre></div>
 
       <div class="out-actions">
         <button type="button" class="btn primary" id="out-copy">コピーする</button>
         <button type="button" class="btn ghost" id="out-save">テキストで保存</button>
+        <button type="button" class="btn ghost" id="out-print">印刷する</button>
       </div>
 
       <p class="out-note">この道具はAIを使っていません。あなたが書いた答えを、決まった型に流し込んで整えているだけです。<br>答えは、この端末の中だけに保存されます。外部のサーバーには送られません。ブラウザのデータを消すと材料も消えるので、大事な内容は書き出して手元に残しておくと安心です。</p>
@@ -169,6 +172,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="app/data.js"></script>
+<script src="app/format.js"></script>
 <script src="app/app.js"></script>
 
 <script src="../shared/usage.js" defer></script>

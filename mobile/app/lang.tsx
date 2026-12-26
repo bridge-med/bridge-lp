@@ -1,12 +1,14 @@
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { BlockHeader } from '../components/BlockHeader';
 import { Sheet } from '../components/Sheet';
 import { useColors } from '../components/ThemeProvider';
 import { Button, EmptyState } from '../components/ui';
-import { credits, LANG_COST, useCoins } from '../lib/credits';
+import { useAiSend } from '../lib/consent';
+import { LANG_COST, useCoins } from '../lib/credits';
 import { langCards, workLogs } from '../lib/data';
 import { formatDateJa } from '../lib/date';
 import { generateLangCard } from '../lib/lang';
@@ -36,6 +38,7 @@ export default function LangScreen() {
   const [pickOpen, setPickOpen] = useState(!!params.logId);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const ai = useAiSend(LANG_COST);
 
   const sortedLogs = useMemo(() => [...logs].sort((a, b) => (a.date < b.date ? 1 : -1)), [logs]);
   const sortedCards = useMemo(() => [...cards].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)), [cards]);
@@ -46,28 +49,26 @@ export default function LangScreen() {
       Alert.alert('内容が空です', 'このログには変換できる文章がありません。');
       return;
     }
-    if (!(await credits.spend(LANG_COST))) {
-      Alert.alert('コインが足りません', `語学変換には ${LANG_COST} コイン必要です。`, [
-        { text: '閉じる', style: 'cancel' },
-        { text: 'コインを見る', onPress: () => router.push('/coins') },
-      ]);
-      return;
-    }
+    if (busy) return;
     setBusy(true);
     try {
-      const { translation, vocab } = await generateLangCard(text, lang);
-      const saved = await langCards.upsert({
-        lang,
-        sourceText: text,
-        translation,
-        vocab,
-        sourceLogId: source.id,
-      } as Partial<LangCard>);
-      setPickOpen(false);
-      setExpanded(saved.id);
-    } catch (e) {
-      void credits.add(LANG_COST); // refund on failure
-      Alert.alert('変換に失敗', e instanceof Error ? e.message : '時間をおいて再度お試しください。');
+      const r = await generateLangCard(text, lang, ai.approve);
+      if (!r) return;
+      // 送ったが訳を受け取れず端末内の結果になったときは、コインを戻す
+      if (!r.sent) ai.approve.failed();
+      try {
+        const saved = await langCards.upsert({
+          lang,
+          sourceText: text,
+          translation: r.translation,
+          vocab: r.vocab,
+          sourceLogId: source.id,
+        } as Partial<LangCard>);
+        setPickOpen(false);
+        setExpanded(saved.id);
+      } catch {
+        ai.approve.failed();
+      }
     } finally {
       setBusy(false);
     }
@@ -91,7 +92,7 @@ export default function LangScreen() {
 
         <View style={{ padding: spacing.lg, gap: spacing.md }}>
           <Text style={type.muted}>
-            書いた仕事ログを、英語・韓国語の学習カードに変換。仕事の言葉がそのまま教材になります（1回 {LANG_COST} コイン）。
+            書いた仕事ログを、英語・韓国語の学習カードに変換。仕事の言葉がそのまま教材になります（外部の AI に送るときだけ {LANG_COST} コイン）。
           </Text>
 
           {/* language toggle */}
@@ -177,6 +178,7 @@ export default function LangScreen() {
             </Pressable>
           ))
         )}
+        {pickOpen ? ai.dialog : null}
       </Sheet>
     </View>
   );
@@ -184,7 +186,7 @@ export default function LangScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  coinPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,253,248,0.2)', borderRadius: radius.pill, paddingHorizontal: 12, height: 30 },
+  coinPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(59,48,38,0.25)', borderRadius: radius.pill, paddingHorizontal: 12, height: 30 },
   coin: { width: 13, height: 13, borderRadius: 7, backgroundColor: colors.gold },
   coinText: { fontFamily: fonts.maru, fontSize: 13, color: colors.onAccent },
   langRow: { flexDirection: 'row', gap: spacing.md },

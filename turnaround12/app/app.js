@@ -15,6 +15,7 @@
   // state.phase:  'choose' | 'result'(playのみ)
   // state.deck:   第2〜11週に出るイベントID(毎プレイ抽選)
   let state = { screen: 'top' };
+  let rendered = false;
 
   /* ---------- 山札 ---------- */
 
@@ -38,13 +39,20 @@
 
   function saveState() {
     try {
-      if (state.screen === 'play') {
+      /* 決着した結果も残し、再読み込みで消えないようにする(トップへ戻る・もう一度で消える) */
+      if (state.screen === 'play' || state.screen === 'gameover' || state.screen === 'clear') {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } else if (state.screen === 'gameover' || state.screen === 'clear') {
-        // 決着がついたらクリア(トップ・ストーリー表示では途中データを残す)
-        localStorage.removeItem(STORAGE_KEY);
       }
-    } catch (e) { /* プライベートモード等では保存しない */ }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* 壊れた記録から再開して、画面が止まらないようにする */
+  function playable(s) {
+    return !!s && !!s.stats && ['cash', 'trust', 'morale', 'repu'].every((k) => Number.isFinite(s.stats[k])) &&
+      Array.isArray(s.deck) && s.deck.length === TA_TOTAL_WEEKS - 2 && Array.isArray(s.log) &&
+      s.deck.every((id) => TA_EVENTS.some((e) => e.id === id)) &&
+      Number.isInteger(s.week) && s.week >= 1 && s.week <= TA_TOTAL_WEEKS;
   }
 
   function loadSaved() {
@@ -52,13 +60,21 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       const s = JSON.parse(raw);
-      if (s.screen !== 'play' || !s.stats || !Array.isArray(s.deck)) return null;
-      if (!s.deck.every((id) => TA_EVENTS.some((e) => e.id === id))) return null;
-      if (!(s.week >= 1 && s.week <= TA_TOTAL_WEEKS)) return null;
+      if (s.screen !== 'play' || !playable(s)) return null;
+      if (s.phase === 'result' && !(s.last && s.last.effects)) return null;
       return s;
     } catch (e) {
       return null;
     }
+  }
+
+  function loadFinished() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (!playable(s) || !s.last) return null;
+      if (s.screen === 'clear' || (s.screen === 'gameover' && TA_GAMEOVER[s.cause])) return s;
+    } catch (e) { /* 読めなければトップから */ }
+    return null;
   }
 
   function loadBest() {
@@ -79,7 +95,7 @@
         localStorage.setItem(BEST_KEY, JSON.stringify({ score, rank }));
         return !cur ? false : true; // 更新があったか(初回はfalse扱いにしない)
       }
-    } catch (e) { /* noop */ }
+    } catch (e) { showToast('自己ベストは保存できていません'); }
     return false;
   }
 
@@ -122,7 +138,7 @@
       settlement,
       gambleOutcome
     };
-    state.log.push({ week: state.week, scene: state.last.scene, choiceLabel: choice.label });
+    state.log.push({ week: state.week, id: eventForWeek(state.week).id, scene: state.last.scene, choiceLabel: choice.label });
 
     // 敗北判定(資金 → 信頼 → 士気 → 評判の順)
     if (s.cash < 0) return 'cash';
@@ -209,7 +225,7 @@
       const danger = v <= 20 ? ' is-danger' : v <= 35 ? ' is-warn' : '';
       return `
       <div class="meter${danger}">
-        <div class="meter-head"><span class="meter-name">${m.icon} ${esc(m.name)}</span><span class="meter-val">${v}</span></div>
+        <div class="meter-head"><span class="meter-name">${esc(m.name)}</span><span class="meter-val">${v}</span></div>
         <div class="meter-track"><i style="width:${v}%"></i></div>
       </div>`;
     };
@@ -217,7 +233,7 @@
     return `
     <div class="meters card">
       <div class="meter meter-cash${cashDanger}">
-        <div class="meter-head"><span class="meter-name">${TA_METERS.cash.icon} 資金</span><span class="meter-val meter-cash-val">${stats.cash}<small>万円</small></span></div>
+        <div class="meter-head"><span class="meter-name">資金</span><span class="meter-val meter-cash-val">${stats.cash}<small>万円</small></span></div>
       </div>
       ${bar('trust')}${bar('morale')}${bar('repu')}
     </div>`;
@@ -252,14 +268,19 @@
 
   function render() {
     setProgress();
-    saveState();
+    const saved = saveState();
     const screens = { top: renderTop, story: renderStory, play: renderPlay, gameover: renderGameover, clear: renderClear };
     appEl.innerHTML = screens[state.screen]();
+    if (!saved) appEl.insertAdjacentHTML('afterbegin', '<p class="save-warn" role="alert">この端末に進み具合を保存できていません。閉じると、ここまでの内容は残りません。</p>');
     appEl.classList.remove('enter');
     void appEl.offsetWidth; // アニメーション再生のためのreflow
     appEl.classList.add('enter');
     window.scrollTo(0, 0);
     bind();
+    // 画面が替わったことを読み上げとキーボード操作に伝える(初回は動かさない)
+    const heading = appEl.querySelector('h2, h1');
+    if (rendered && heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+    rendered = true;
   }
 
   function renderTop() {
@@ -278,10 +299,10 @@
       <p class="top-sub">${esc(TA_APP.subcopy)}</p>
       <div class="card top-lead"><p>${esc(TA_APP.lead)}</p></div>
       <div class="top-rules card">
-        <div class="rule"><span>💴</span>資金が尽きたら<b>資金ショート</b></div>
-        <div class="rule"><span>🩺</span>院長信頼が尽きたら<b>解任</b></div>
-        <div class="rule"><span>🧑‍🤝‍🧑</span>士気が尽きたら<b>一斉退職</b></div>
-        <div class="rule"><span>⭐</span>評判が尽きたら<b>患者離れ</b></div>
+        <div class="rule">資金が尽きたら<b>資金ショート</b></div>
+        <div class="rule">院長信頼が尽きたら<b>解任</b></div>
+        <div class="rule">士気が尽きたら<b>一斉退職</b></div>
+        <div class="rule">評判が尽きたら<b>患者離れ</b></div>
       </div>
       <div class="top-meta">
         <span>1プレイ 約${TA_APP.minutes}分</span>
@@ -290,8 +311,8 @@
         <span>登録不要</span>
       </div>
       ${best ? `<p class="best-badge">自己ベスト: ランク${esc(best.rank)}(スコア ${best.score})</p>` : ''}
-      <button class="btn btn-primary" data-action="start">着任する</button>
-      ${saved ? `<button class="btn btn-ghost" data-action="resume">続きから再開する(第${saved.week}週)</button>` : ''}
+      ${saved ? `<button class="btn btn-primary" data-action="resume">続きから再開する(第${saved.week}週)</button>` : ''}
+      <button class="btn ${saved ? 'btn-ghost' : 'btn-primary'}" data-action="start">${saved ? '最初から着任する' : '着任する'}</button>
       <p class="top-bridge"><a href="../products/index.html">BRIDGE のほかの道具を見る →</a></p>
     </section>`;
   }
@@ -329,7 +350,7 @@
         ${ev.choices.map((c, i) => `
           <button class="choice" data-action="choose" data-index="${i}">
             <span class="choice-letter">${letters[i]}</span>
-            <span class="choice-label">${esc(c.label)}${c.gamble ? ' <span class="gamble-tag">🎲 賭け</span>' : ''}</span>
+            <span class="choice-label">${esc(c.label)}${c.gamble ? ' <span class="gamble-tag">結果が分かれる</span>' : ''}</span>
           </button>`).join('')}
       </div>
     </section>`;
@@ -339,7 +360,7 @@
     const last = state.last;
     const isFinal = state.week === TA_TOTAL_WEEKS;
     const gambleBadge = last.gambleOutcome
-      ? `<span class="gamble-badge ${last.gambleOutcome}">${last.gambleOutcome === 'success' ? '🎲 賭けに勝った' : '🎲 賭けに負けた'}</span>`
+      ? `<span class="gamble-badge ${last.gambleOutcome}">${last.gambleOutcome === 'success' ? 'うまくいった' : '裏目に出た'}</span>`
       : '';
     return `
     <section class="screen screen-play">
@@ -359,6 +380,29 @@
     </section>`;
   }
 
+  /* このプレイで出会った出来事の確認項目。以前の版の記録(idがない)は場面の名で引く */
+  function checksFor(log) {
+    const all = [TA_FIRST_EVENT, TA_LAST_EVENT].concat(TA_EVENTS);
+    return log.map((l) => {
+      const ev = all.find((e) => (l.id ? e.id === l.id : e.scene === l.scene));
+      return ev ? { scene: ev.scene, text: TA_CHECKS[ev.id] } : null;
+    }).filter(Boolean);
+  }
+
+  function checklistHTML() {
+    return `
+      <div class="card result-sec checklist">
+        <h3>実務で確かめること</h3>
+        <p class="sec-text">このプレイで出会った出来事を、自分の職場で確かめる項目にしました。</p>
+        <ul class="check-list">${checksFor(state.log).map((c) => `<li><span class="check-scene">${esc(c.scene)}</span>${esc(c.text)}</li>`).join('')}</ul>
+        <div class="share-btns">
+          <button class="btn btn-primary btn-sm" data-action="copylist">リストをコピー</button>
+          <button class="btn btn-secondary btn-sm" data-action="print">印刷する</button>
+        </div>
+        <p class="check-link"><a href="../round-note/index.html">実際の拠点の課題と期限を記録する(本部長の巡回手帖)</a></p>
+      </div>`;
+  }
+
   function renderGameover() {
     const over = TA_GAMEOVER[state.cause];
     const last = state.last;
@@ -366,12 +410,12 @@
     <section class="screen screen-result">
       <p class="quest-eyebrow gameover-eyebrow">GAME OVER — 第${state.week}週</p>
       <div class="card result-hero gameover-hero">
-        <div class="result-emblem" aria-hidden="true">${over.emblem}</div>
         <h2 class="result-type">${esc(over.title)}</h2>
         <p class="result-desc gameover-last">${esc(last.scene)}での一手 —「${esc(last.choiceLabel)}」</p>
         <p class="result-desc">${nl2br(over.text)}</p>
       </div>
       ${metersHTML(state.stats)}
+      ${checklistHTML()}
       <button class="btn btn-primary" data-action="retry">もう一度、着任する</button>
       <button class="btn btn-ghost" data-action="home">トップに戻る</button>
     </section>`;
@@ -396,7 +440,6 @@
     <section class="screen screen-result">
       <p class="quest-eyebrow">TURNAROUND COMPLETE — 12週間、生き残った</p>
       <div class="card result-hero">
-        <div class="result-emblem" aria-hidden="true">${rank.emblem}</div>
         <p class="rank-line">RANK <b class="rank-letter rank-${rank.rank}">${rank.rank}</b></p>
         <h2 class="result-type">${esc(rank.title)}</h2>
         <p class="result-catch">スコア ${score} / 400</p>
@@ -406,18 +449,20 @@
       ${metersHTML(stats)}
 
       <div class="card result-sec">
-        <h3><span class="sec-ico">🔍</span>この12週間の講評</h3>
+        <h3>この12週間の講評</h3>
         <p class="sec-text">${esc(TA_METER_REVIEWS.best[bestKey])}</p>
         <p class="sec-text">${esc(TA_METER_REVIEWS.worst[worstKey])}</p>
       </div>
 
       <div class="card result-sec">
-        <h3><span class="sec-ico">🗓️</span>12週間の一手</h3>
+        <h3>12週間の一手</h3>
         <div class="log-list">${logRows}</div>
       </div>
 
+      ${checklistHTML()}
+
       <div class="card result-sec share-sec">
-        <h3><span class="sec-ico">🕊️</span>結果をシェアする</h3>
+        <h3>結果をシェアする</h3>
         <pre class="share-text" id="shareText">${esc(shareText(rank, stats))}</pre>
         <div class="share-btns">
           <button class="btn btn-primary btn-sm" data-action="copy">シェア文をコピー</button>
@@ -426,7 +471,8 @@
         </div>
       </div>
 
-      <button class="btn btn-primary" data-action="retry">もう一度、着任する(イベントは変わります)</button>
+      <button class="btn btn-primary" data-action="retry">もう一度、着任する</button>
+      <button class="btn btn-ghost" data-action="home">トップに戻る</button>
       <p class="result-note">※ 本作はエンタメを含むフィクションです。実在のクリニック再建は、数字・人・制度をチームで、もっとゆっくり丁寧に。</p>
     </section>`;
   }
@@ -475,6 +521,9 @@
         render();
         break;
       case 'home':
+        if (state.screen === 'gameover' || state.screen === 'clear') {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* noop */ }
+        }
         state = { screen: 'top' };
         render();
         break;
@@ -496,7 +545,7 @@
           state.screen = 'clear';
           const score = computeScore(state.stats);
           const rank = rankFor(score);
-          if (saveBest(score, rank.rank)) showToast('自己ベストを更新しました!');
+          if (saveBest(score, rank.rank)) showToast('自己ベストを更新しました');
         } else {
           state.week += 1;
           state.phase = 'choose';
@@ -510,6 +559,14 @@
           .catch(() => showToast('コピーできませんでした'));
         break;
       }
+      case 'copylist':
+        copyText('実務で確かめること(ターンアラウンド12)\n\n' + checksFor(state.log).map((c) => `□ ${c.text}`).join('\n'))
+          .then(() => showToast('リストをコピーしました'))
+          .catch(() => showToast('コピーできませんでした'));
+        break;
+      case 'print':
+        window.print();
+        break;
       case 'webshare': {
         const text = document.getElementById('shareText').textContent;
         navigator.share({ text }).catch(() => { /* ユーザーキャンセルは無視 */ });
@@ -525,5 +582,6 @@
     try { localStorage.setItem('bridge-theme', next); } catch (e) {}
   });
 
+  state = loadFinished() || state;
   render();
 })();

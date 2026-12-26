@@ -317,7 +317,7 @@
         '<textarea id="f-memo" class="textarea" placeholder="どこで見つけた？なぜ気になった？">' + esc(draft.memo) + '</textarea></div>' +
 
       '<button class="btn btn-primary" id="submit-add">🫧 保留する</button>' +
-      '<p class="center faint" style="margin-top:12px;font-size:12px">登録すると、選んだ期間だけ寝かせます。</p>';
+      '<p class="center faint" style="margin-top:12px;font-size:12px">登録すると、選んだ期間だけ寝かせます。<br>iPhone・iPad・Mac の Safari では、7日ほど開かないと、記録が自動で消えることがあります。待つあいだに一度開くか、ホーム画面に追加して、そこから使ってください。</p>';
 
     // 入力の保持
     wrap.querySelector('#f-name').addEventListener('input', function (e) { draft.name = e.target.value; });
@@ -348,7 +348,7 @@
       var price = Number(draft.price);
       if (!name) { toast('アイテム名を入れてね'); wrap.querySelector('#f-name').focus(); return; }
       if (!(price > 0)) { toast('価格を入れてね'); wrap.querySelector('#f-price').focus(); return; }
-      Store.addItem(draft);
+      if (!Store.addItem(draft)) { toast('保存できませんでした。入力は残っています。写真を外すか、空き容量を確かめてください'); return; }
       draft = { name: '', price: '', category: 'ガジェット', reason: '欲しい', coolingPeriod: '3d', memo: '', image: '', url: '' };
       toast('保留しました。' + (price ? 'ひとまず¥' + yen(price) + 'は寝かせ中。' : ''));
       navigate('list');
@@ -436,7 +436,7 @@
     wrap.querySelectorAll('[data-decide]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var decision = btn.getAttribute('data-decide');
-        Store.decide(d.id, decision);
+        if (!Store.decide(d.id, decision)) { toast('保存できないため、記録していません'); return; }
         if (decision === 'skip') {
           celebrate();
           toast('見送れたね。¥' + yen(d.price) + ' を守れたよ。');
@@ -448,7 +448,10 @@
     });
     var rm = wrap.querySelector('[data-remove]');
     if (rm) rm.addEventListener('click', function () {
-      if (confirm('この記録を削除しますか？')) { Store.removeItem(d.id); toast('削除しました'); navigate('list'); }
+      if (confirm('この記録を削除しますか？')) {
+        if (!Store.removeItem(d.id)) { toast('保存できないため、削除していません'); return; }
+        toast('削除しました'); navigate('list');
+      }
     });
 
     return wrap;
@@ -472,7 +475,8 @@
     var maxCat = cats.reduce(function (m, x) { return Math.max(m, x.v); }, 0);
 
     var diffText;
-    if (monthOffset !== 0) diffText = '';
+    // 先月の見送りがないときは比べない(使い始めの月に「先月より多い」と出さない)
+    if (monthOffset !== 0 || !sum.savedPrevMonth) diffText = '';
     else if (sum.diff > 0) diffText = '先月より ¥' + yen(sum.diff) + ' 多く見送れた。';
     else if (sum.diff < 0) diffText = '先月より ¥' + yen(-sum.diff) + ' 少なめ。マイペースでいこう。';
     else diffText = '先月と同じペース。';
@@ -535,14 +539,14 @@
     });
     wrap.querySelector('#data-clear').addEventListener('click', function () {
       if (confirm('保留中・履歴をすべて削除して空にします。よろしいですか？')) {
-        Store.clearAll();
+        if (!Store.clearAll()) { toast('保存できないため、消していません'); return; }
         toast('まっさらにしたよ。「＋」から始めよう。');
         navigate('home');
       }
     });
     wrap.querySelector('#data-reset').addEventListener('click', function () {
       if (confirm('お試し用のサンプルデータを入れます（いまのデータは置き換わります）。よろしいですか？')) {
-        Store.resetAll();
+        if (!Store.resetAll()) { toast('保存できないため、サンプルは入れていません'); return; }
         toast('サンプルを入れたよ。');
         render();
       }
@@ -617,6 +621,11 @@
   Store.subscribe(function () {
     // 詳細画面で対象が判断済みになった場合などはそのまま再描画
     render();
+  });
+
+  // 別のタブで変わった記録を読み直す
+  global.addEventListener('storage', function (e) {
+    if (e.key === 'ittan-horyu:v1') Store.reload();
   });
 
   // =========================================================================

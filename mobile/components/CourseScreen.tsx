@@ -179,7 +179,7 @@ function SessionModal({
           ) : (
             <View style={{ alignItems: 'center', paddingVertical: spacing.xl, gap: spacing.sm }}>
               <Feather name={deck.length ? 'check-circle' : 'coffee'} size={40} color={c.primary} />
-              <Text style={type.h2}>{deck.length ? 'おつかれさま！' : '今日の分は完了'}</Text>
+              <Text style={type.h2}>{deck.length ? 'おつかれさま' : '今日の分は完了'}</Text>
               <Text style={type.muted}>
                 {deck.length ? `${deck.length} 語中 ${known} 語おぼえた` : 'このデッキの復習は今は無いよ。また後で。'}
               </Text>

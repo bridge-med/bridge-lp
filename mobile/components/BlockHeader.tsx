@@ -29,7 +29,7 @@ export function BlockHeader({
   return (
     <View style={[styles.block, { backgroundColor: c.primary, paddingTop: insets.top + (onBack ? spacing.sm : spacing.lg), paddingBottom: pad }]}>
       {onBack ? (
-        <Pressable onPress={() => router.back()} hitSlop={12} style={styles.back}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={12} style={styles.back}>
           <Feather name="chevron-left" size={24} color={colors.onAccent} />
         </Pressable>
       ) : null}
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   block: { paddingHorizontal: spacing.lg },
   back: { marginBottom: spacing.xs, marginLeft: -6, alignSelf: 'flex-start' },
   right: { position: 'absolute', right: spacing.lg, top: 0, height: '100%', justifyContent: 'center' },
-  wordmark: { fontFamily: fonts.gothicBold, fontSize: 11, letterSpacing: 3, color: 'rgba(255,253,248,0.66)', marginBottom: 8 },
+  wordmark: { fontFamily: fonts.gothicBold, fontSize: 11, letterSpacing: 3, color: 'rgba(255,253,248,0.9)', marginBottom: 8 },
   title: { fontFamily: fonts.maruBlack, fontSize: 40, color: colors.onAccent, lineHeight: 48 },
   sub: { fontFamily: fonts.gothicMed, fontSize: 14, color: 'rgba(255,253,248,0.9)', marginTop: 8 },
 });

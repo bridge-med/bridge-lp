@@ -8,7 +8,9 @@
  *   favorites  : [cardId]
  *   discovered : [cardId]                     … 図鑑の発見済み
  *   recent     : [cardId]                     … 直近に出たカード(最大3件)
- *   settings   : { notifyEnabled, notifyTime, showPote, sound }
+ *   settings   : { showPote, sound, seasonal, notifyEnabled, notifyTime }
+ *                notify… は、いまは使っていない(通知を出す仕組みがないので、設定の画面から外した)。
+ *                前の版で保存した値は、消さずに残す。
  * ========================================================================= */
 (function (global) {
   'use strict';
@@ -41,9 +43,9 @@
   function load() {
     try {
       var raw = global.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
+      if (!raw) { state = defaults(); return; }
       var parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) { backup(raw); return; }
       var d = defaults();
       state = {
         history: Array.isArray(parsed.history) ? parsed.history.filter(validEntry) : d.history,
@@ -62,15 +64,24 @@
       // 旧バージョンのデータには lastRunAt がないので履歴から補完する
       if (!state.lastRunAt && state.history.length > 0) state.lastRunAt = state.history[0].at;
     } catch (e) {
+      backup(raw); // 上書きする前に控えを残す
       state = defaults(); // 壊れたデータは初期化にフォールバック
     }
   }
 
+  function backup(raw) {
+    if (!raw) return;
+    try { global.localStorage.setItem(STORAGE_KEY + ':bak', raw); } catch (e) {}
+  }
+
+  /* 保存できなくても遊べるようにするが、保存できていないことは画面が知らせる */
+  var saveFailed = false;
   function save() {
     try {
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveFailed = false;
     } catch (e) {
-      /* プライベートモード等で保存できなくてもUIは動かす */
+      saveFailed = true;
     }
   }
 
@@ -445,6 +456,8 @@
   /* ---- 公開API -------------------------------------------------------------- */
   global.GachaStore = {
     init: load,
+    reload: function () { if (!saveFailed) load(); },
+    saveFailed: function () { return saveFailed; },
     draw: draw,
     drawFromFavorites: drawFromFavorites,
     addHistory: addHistory,

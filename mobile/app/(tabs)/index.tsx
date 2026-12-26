@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BuddySprite } from '../../components/BuddySprite';
@@ -34,6 +34,9 @@ export default function HomeScreen() {
   const [memoOpen, setMemoOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(false);
 
+  // 書き出した HTML には作った日の日付が入るので、日付は画面を開いてから出す(React #418 を防ぐ)
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const d = parseKey(todayKey());
   const today = todayKey();
   const weekStart = startOfWeekKey();
@@ -75,15 +78,15 @@ export default function HomeScreen() {
         {/* greeting header */}
         <View style={[styles.header, { backgroundColor: c.primaryWeak, paddingTop: insets.top + spacing.lg }]}>
           <View style={styles.headTop}>
-            <Text style={styles.wordmark}>キャリアログ</Text>
+            <Text style={[styles.wordmark, { color: c.primary }]}>キャリアログ</Text>
             <Pressable onPress={() => router.push('/coins')} style={styles.coinPill}>
               <View style={styles.coin} />
               <Text style={styles.coinText}>{coins}</Text>
             </Pressable>
           </View>
-          <Text style={styles.greeting}>おかえりなさい{userName ? `、${userName}さん` : ''}！</Text>
+          <Text style={styles.greeting}>おかえりなさい{userName ? `、${userName}さん` : ''}</Text>
           <Text style={styles.subtle}>
-            {d.getMonth() + 1}月{d.getDate()}日 {WD[d.getDay()]}曜 — 今日も一歩ずつ、いっしょに
+            {mounted ? `${d.getMonth() + 1}月${d.getDate()}日 ${WD[d.getDay()]}曜 — ` : ''}今日も一歩ずつ、いっしょに
           </Text>
         </View>
 
@@ -140,7 +143,7 @@ export default function HomeScreen() {
             <View style={styles.tDiv} />
             <Tally num={prog.xp} label="XP" tint={c.primary} />
             <View style={styles.tDiv} />
-            <Tally num={coins} label="コイン" tint={colors.gold} />
+            <Tally num={coins} label="コイン" tint={colors.goldInk} />
           </View>
 
           {/* today's tasks */}
@@ -235,7 +238,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   header: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, borderBottomLeftRadius: radius.xl + 4, borderBottomRightRadius: radius.xl + 4 },
   headTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
-  wordmark: { fontFamily: fonts.gothicBold, fontSize: 11, letterSpacing: 2, color: colors.primary },
+  wordmark: { fontFamily: fonts.gothicBold, fontSize: 11, letterSpacing: 2 },
   coinPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: 12, height: 32 },
   coin: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.gold },
   coinText: { fontFamily: fonts.maru, fontSize: 14, color: colors.text },

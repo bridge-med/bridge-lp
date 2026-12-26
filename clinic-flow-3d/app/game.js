@@ -225,7 +225,10 @@
   const HOSP_EXPAND_COST = 150000000;
   const HOSP_NAIKA_COST = 30000000;
   const HOSP_OPE_COST = 50000000;
-  const WARD_FEE = 22290; // 回復期リハビリテーション病棟入院料1: 2,229点/日
+  // 回復期リハビリテーション病棟入院料1(告示第69号 別表第一 A308 の1。令和8年6月1日から2,346点)。画面の文もこの値から作る
+  const WARD_POINTS = 2346;
+  const WARD_FEE = WARD_POINTS * 10;
+  const WARD_PT_TEXT = `${WARD_POINTS.toLocaleString('ja-JP')}点/日`;
   const PRP_CERT_COST = 500000;
 
   const KEYWORDS = [
@@ -307,7 +310,7 @@
     { id: 'regionTop', goto: 'mgmt|#leagueCard', prog: () => `勝ち越し ${G.league ? G.league.beaten : 0}`, title: '地方でいちばんの医療グループになる', reward: 3000000,
       lesson: 'ここまで来ると経営は「資本配分」の仕事。どの拠点に投資し、どこを守り、どこを畳むか。' },
     { id: 'hospital', goto: 'mgmt|#corpCard', title: 'グループ病院を開設する(回復期リハ病棟)', reward: 5000000,
-      lesson: '外来は「来た日」だけの売上、入院は「病床が埋まっている毎日」が売上。回復期リハ病棟入院料1(2,229点/日)×稼働率 — 病院経営は配置基準(PT・看護)と稼働率のゲーム。' },
+      lesson: '外来は「来た日」だけの売上、入院は「病床が埋まっている毎日」が売上。回復期リハ病棟入院料1(' + WARD_PT_TEXT + ')×稼働率 — 病院経営は配置基準(PT・看護)と稼働率のゲーム。' },
     { id: 'nationTop', goto: 'mgmt|#leagueCard', prog: () => `勝ち越し ${G.league ? G.league.beaten : 0}`, title: '全国いちばんの医療法人になる', reward: 5000000,
       lesson: '頂点の景色。患者に選ばれ続ける組織だけがこの位置に立てる — 次は現実で。' }
   ];
@@ -385,7 +388,7 @@
     { t: '⑯ 外来管理加算のトレードオフ', b: '再診で処置・リハ・物療・トリガー注射(麻酔)を行わなければ外来管理加算(52点)が付く。実は関節腔内注射(第6部注射)は加算を妨げない — A001注8が列挙するのは検査の一部・リハ・精神科専門療法・処置・手術・麻酔・放射線治療で、注射は含まれないから。制度の条文を正確に読むと収益構造の見え方が変わる。' },
     { t: '⑰ 客層(セグメント)から逆算する', b: '高齢者=リハ・骨粗鬆症・定着率◎。勤労者=健診・AGA・土日夜間。スポーツ=外傷・MRI・PRP・単価◎。チャネル(ケアマネ/企業/クラブ/学校)ごとに来る客層は違う — 「誰に来てほしいか」から営業先と広告を選ぶ。' },
     { t: '⑱ 1点=10円、加算は「仕組み」で積む', b: '保険診療の価格は点数制(1点=10円)で全国一律 — だから勝負は「何を適切に算定できる体制か」。明細書発行体制等加算(1点・届出不要)・時間外対応体制加算(2〜7点・様式2で届出)は、体制を整えれば再診のたびに積み上がる。月1,000再診なら1点=月1万円。' },
-    { t: '⑲ 外来と入院は別のゲーム', b: '外来の売上は「患者が来た日」だけ。入院は「病床が埋まっている毎日」が売上になる(回復期リハ病棟入院料1=2,229点/日×稼働病床)。そのかわり配置基準(PT・看護師の人数)を割れば病床は使えない — 入院経営は採用・定着・稼働率の三位一体。' },
+    { t: '⑲ 外来と入院は別のゲーム', b: '外来の売上は「患者が来た日」だけ。入院は「病床が埋まっている毎日」が売上になる(回復期リハ病棟入院料1=' + WARD_PT_TEXT + '×稼働病床)。そのかわり配置基準(PT・看護師の人数)を割れば病床は使えない — 入院経営は採用・定着・稼働率の三位一体。' },
     { t: '⑳ 制度は2年ごとに動く(診療報酬改定)', b: '保険診療の価格は国が2年に一度改定する。下がる項目を嘆くのではなく、上がった項目・新設された加算に体制を寄せるのが改定対応。「一つの算定に依存しない収益の複線化」が、ルール変更に強い経営を作る。' }
   ];
 
@@ -4258,7 +4261,7 @@
       const canHosp = (G.league ? G.league.beaten : 0) >= 7 && G.plan && G.money >= HOSP_BUILD_COST;
       hospSection = `
       <h3 class="sub-title">🏥 グループ病院を建てる — 町のクリニックから、全国規模の医療グループへ</h3>
-      <p class="plan-lead">外来の売上は「来た日」だけ。入院は<b>「病床が埋まっている毎日」</b>が売上 — 回復期リハ病棟入院料1(<b>2,229点/日×病床</b>)という別次元の算定の世界です。</p>
+      <p class="plan-lead">外来の売上は「来た日」だけ。入院は<b>「病床が埋まっている毎日」</b>が売上 — 回復期リハ病棟入院料1(<b>${WARD_PT_TEXT}×病床</b>)という別次元の算定の世界です。</p>
       <div class="pnl-row"><span>条件① 県リーグ制覇</span><b>${(G.league ? G.league.beaten : 0) >= 7 ? '✅' : `❌(現在 ${G.league ? G.league.beaten : 0}/7)`}</b></div>
       <div class="pnl-row"><span>条件② 事業計画の策定</span><b>${G.plan ? '✅' : '❌'}</b></div>
       <div class="pnl-row"><span>条件③ 建設資金(回復期リハ病棟60床)</span><b>${yen(HOSP_BUILD_COST)}</b></div>
@@ -4268,7 +4271,7 @@
       hospSection = `
       <h3 class="sub-title">🏥 ${escapeHtml(G.clinicName)} グループ病院 <small>— 回復期リハ病棟 ${h.beds}床${h.naika ? '・内科' : ''}${h.ope ? '・手術センター' : ''}</small></h3>
       ${L ? `
-      <div class="pnl-row"><span>回復期リハ病棟入院料1(2,229点/日 × ${L.occupied}床稼働)</span><b>${yen(L.wardRev)}</b></div>
+      <div class="pnl-row"><span>回復期リハ病棟入院料1(${WARD_PT_TEXT} × ${L.occupied}床稼働)</span><b>${yen(L.wardRev)}</b></div>
       <div class="pnl-row"><span>整形外来(${L.orthoV}人)</span><b>${yen(L.orthoRev)}</b></div>
       ${h.naika ? `<div class="pnl-row"><span>内科外来(${L.naikaV}人)</span><b>${yen(L.naikaRev)}</b></div>` : ''}
       ${h.ope ? `<div class="pnl-row"><span>手術(人工関節・骨接合等 ${L.opeN}件)</span><b>${yen(L.opeRev)}</b></div>` : ''}
@@ -4512,7 +4515,7 @@
       SND.fanfare();
       showModal('🏥 グループ病院、開院', `
         <p>回復期リハ病棟 <b>60床</b> の病院が開院しました。クリニック群で外来を受け、病院で入院リハを受ける — <b>地域完結型のグループ</b>の完成形へ。</p>
-        <div class="pnl-row"><span>回復期リハ病棟入院料1</span><b>2,229点/日 × 稼働病床</b></div>
+        <div class="pnl-row"><span>回復期リハ病棟入院料1</span><b>${WARD_PT_TEXT} × 稼働病床</b></div>
         <div class="pnl-row"><span>稼働の上限</span><b>min(病床, PT×6床, 病棟看護×5床)</b></div>
         <p class="modal-note">📖 外来は「来た日」だけの売上、入院は「埋まっている毎日」が売上。そのかわり配置基準(人)を守れなければ病床は使えない — 病院経営は採用と稼働率のゲーム。</p>`,
         '病院経営へ');
