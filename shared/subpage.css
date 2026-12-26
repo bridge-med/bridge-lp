@@ -378,6 +378,7 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 @media(max-width:600px){
   .mock-content{padding:20px 14px}
   .cmp-table{font-size:clamp(11px,3.1vw,12px)}
+  .cmp-table td.num{font-size:clamp(11.5px,3.4vw,13.5px)}
   .cmp-table th,.cmp-table td{padding-left:clamp(5px,1.8vw,7px);padding-right:clamp(5px,1.8vw,7px)}
   .cmp-table th{line-height:1.5;letter-spacing:0.02em}
   .alert-item{flex-direction:column;gap:12px;padding:18px}
