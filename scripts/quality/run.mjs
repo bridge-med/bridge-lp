@@ -206,7 +206,9 @@ const CHECKS = {
     const said = []; let writes = 0;
     const { page, log, close } = await open(t, { init: FULL, tell: (m) => { if (m.write) writes += m.write; if (m.said) said.push(m.said); } });
     page.on('dialog', (d) => said.push(d.message()));   // 知らせの窓(alert)の文も見る。閉じるのは fillAndPress
-    const hear = () => page.evaluate(() => 0).catch(() => 0);   // 送られている途中の分が届くのを待つ
+    // 送られている途中の分が届くのを待つ。押した先で別のページへ移る製品では、移った先に出る知らせも聞く
+    // (待たないと、Firefox で「失敗 → 移動 → 移った先で『保存しました』」を時々見逃す。qa 2026-12-27)
+    const hear = async () => { await page.waitForTimeout(300); await page.waitForLoadState('load').catch(() => 0); await page.evaluate(() => 0).catch(() => 0); };
     let { pressed } = await fillAndPress(page); await hear();
     // 順に押すだけでは保存に届かない製品は、products.mjs の steps の画面で、書いて押す
     if (t.steps) await page.addInitScript((seed) => { window.__allow = true; for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); window.__allow = false; }, t.seed || {});
