@@ -45,9 +45,10 @@ a.j-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 @media(max-width:860px){.j-lead{grid-template-columns:1fr}.j-row{grid-template-columns:96px minmax(0,1fr)}.j-row .j-thumb{width:96px}.j-row .j-thumb{grid-row:1/3;align-self:start}.j-row .j-date,.j-row .j-date+span{grid-column:2}.j-row .j-go{display:none}}
 .j-state{max-width:var(--max);margin:28px auto 0;font-size:13.5px;line-height:2;color:var(--ink-2)}
 .j-state[hidden]{display:none}
-/* 読み込みを待つ間だけ、一覧のぶんの高さを取っておく。取らないと、下の節が先に見えてから一覧に押し下げられる(CLS 0.22。2026-12-27) */
+/* 読み込みを待つ間だけ、一覧のぶんの高さを取っておく。取らないと、下の節が先に見えてから一覧に押し下げられる(2026-12-27)。
+   JS 無効で「読み込んでいます」を出さない規則(qa 2026-10-11)は、head の noscript に置く。
+   html:not(.js) で消すと、bridge.js(defer)が js を付ける前の描画で高さが無く、付いた瞬間に開いて、かえって押し下げる */
 #jState[data-loading]{min-height:100vh}
-html:not(.js) #jState{display:none} /* JS 無効では「読み込んでいます」を出さない(qa 2026-10-11)。代わりは noscript */
 .j-state a{color:var(--blue);border-bottom:1px solid var(--blue-soft)}
 /* 実験室: 行型(写し・名前・状態・一文・リンク) */
 .lab-rows{max-width:var(--max);margin:clamp(28px,4vh,40px) auto 0;border-top:1px solid var(--line)}
@@ -62,6 +63,7 @@ a.lab-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .lab-row .go{font:700 12.5px/1.4 var(--sans);color:var(--blue);white-space:nowrap}
 @media(max-width:860px){.lab-row{grid-template-columns:104px minmax(0,1fr)}.lab-shot{width:104px}.lab-row .go{grid-column:2}}
 </style>
+<noscript><style>#jState{display:none}</style></noscript>
 </head>
 <body data-root="../" data-page="journal">
 
@@ -215,7 +217,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   });
   // フィード読み込み
   try {
-    const res = await fetch('../notes/feed.json?ts=' + Date.now(), { cache: 'reload' });
+    const res = await fetch('../notes/feed.json?ts=' + Date.now(), { cache: 'reload', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined }); // 返事が来ないまま待ち続けない(失敗の表示へ)。古いブラウザは、これまでどおり待つ
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
     items = (data.items || []).map(it => ({ ...it, _tags: tagsOf(it) }));
