@@ -13,6 +13,7 @@ journey('karte', async (t) => {
 
   // はじめて開く: 立場が 1 つ選ばれていて、カルテに文が出ている
   await page.waitForSelector('.role-btn[aria-pressed="true"]');
+  await page.waitForFunction(() => document.querySelectorAll('#sBody .line').length > 0 && !document.getElementById('chart').classList.contains('rewriting')); // カルテは少し遅れて書かれる
   const first = await chart();
   assert.ok(first.replace(/\s/g, '').length > 200, 'カルテに文が出ていない');
   await t.sizes(page, 'はじめの立場');

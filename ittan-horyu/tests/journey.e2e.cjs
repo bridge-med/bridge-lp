@@ -89,10 +89,12 @@ journey('ittan-horyu', async (t) => {
   await page.focus('[data-decide="skip"]');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('ittan-horyu:v1')).items.some((i) => i.status === 'skipped'));
+  await page.waitForSelector('.tab.active[data-tab="home"]'); // 決めると、少しおいてホームへ戻る
   await page.click('[data-tab="list"]');
   await page.click('.item >> nth=0');
   await page.click('[data-decide="buy"]');
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('ittan-horyu:v1')).items.filter((i) => i.status !== 'holding' && i.status !== 'pending').length >= 2);
+  await page.waitForSelector('.tab.active[data-tab="home"]');
   for (const tab of ['home', 'list', 'monthly']) {
     await page.click(`[data-tab="${tab}"]`);
     assert.doesNotMatch(await page.innerText('body'), NAN, tab);

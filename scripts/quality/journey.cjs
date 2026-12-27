@@ -178,8 +178,12 @@ function journey(name, body) {
         assert.ok(n < 3 || dated || new Set(seen.filter(Boolean)).size > 1, `${name} ${where}: Tab で動けない(${seen.join(' → ')})`);
         return seen;
       },
-      /** Tab で sel の要素まで行けて(max 回まで)、そこでフォーカスが見える */
+      /** Tab で sel の要素まで行けて(max 回か、ページひと回りの多い方まで)、そこでフォーカスが見える */
       async reach(page, sel, max = 40, where = '') {
+        // どこから Tab が始まるかは、ブラウザで違う(直前に押したボタンにフォーカスを置かないものがある)。ページをひと回りするぶんまでは押す
+        const round = await page.evaluate(() => document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]').length) + 3;
+        max = Math.max(max, round);
+        const seen = [];
         for (let i = 0; i < max; i++) {
           await page.keyboard.press('Tab');
           if (await page.evaluate((s) => !!document.activeElement && document.activeElement.matches(s), sel)) {
@@ -187,8 +191,22 @@ function journey(name, body) {
             assert.ok(f.seen, `${name} ${where}: フォーカスが当たっても見た目が変わらない ${f.what}`);
             return;
           }
+          const f = await page.evaluate(focused);
+          // ページの最後で止まるブラウザがある(枠へ出たまま戻らない。Firefox は最後の要素に、WebKit は消えた画面のボタンを起点にしたまま、どこにも当たらなくなる)。
+          // 同じ所に 2 度続けていたら、ページの頭から続ける
+          const here = f ? f.what : null;
+          if (seen.length && here === seen[seen.length - 1] && !(f && f.parts)) {
+            await page.evaluate(() => {
+              if (document.activeElement) document.activeElement.blur();
+              getSelection().removeAllRanges();
+              const top = document.body, had = top.getAttribute('tabindex');
+              top.setAttribute('tabindex', '-1'); top.focus({ preventScroll: true }); top.blur();
+              if (had === null) top.removeAttribute('tabindex'); else top.setAttribute('tabindex', had);
+            });
+          }
+          seen.push(f ? f.what : null);
         }
-        assert.fail(`${name} ${where}: Tab を ${max} 回押しても ${sel} に届かない`);
+        assert.fail(`${name} ${where}: Tab を ${max} 回押しても ${sel} に届かない(${seen.slice(0, 30).join(' → ')})`);
       },
       /** 入力した HTML が要素になっていない */
       async plain(page, where = '') {

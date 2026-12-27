@@ -14,7 +14,8 @@ journey('medops', async (t) => {
   await t.sizes(page, 'トップ');
   await page.fill('#homeQ', '開業');
   await page.press('#homeQ', 'Enter');
-  await page.waitForSelector('#tplList > a');
+  await page.waitForSelector('#tplList > a:not([hidden])'); // 絞り込みが先に効くと、先頭の行は隠れている
+  await page.waitForFunction(() => document.querySelectorAll('#tplList > a[hidden]').length > 0);
   const all = await page.evaluate(() => document.querySelectorAll('#tplList > a').length);
   const shown = () => page.locator('#tplList > a:visible').count();
   assert.ok(await shown() >= 1 && await shown() < all, '「開業」で絞れていない');
