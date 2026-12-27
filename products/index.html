@@ -15,7 +15,7 @@
 <script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/bridge.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Cpath d='M8 40 C 22 18, 36 22, 50 42' stroke='%2316233E' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 47 C 34 36, 44 22, 58 17' stroke='%23A98F63' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -58,7 +58,7 @@
 .find .tag:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .find-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;min-height:44px;font:500 13px/1.6 var(--sans);color:var(--ink-2)}
 .find-n{margin:0}
-.find-bar button{min-height:44px;font:600 13px/1.6 var(--sans);color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.find-bar button{min-height:44px;font:700 13px/1.6 var(--sans);color:var(--blue);text-decoration:underline;text-underline-offset:4px}
 .find-bar button:hover{color:var(--ink)}
 .find-bar button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .find-bar button[hidden]{display:none}
@@ -82,7 +82,7 @@
 .pick img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:3px;background:var(--bg-3);transition:border-color .3s}
 .pick:hover img{border-color:var(--blue-soft)}
 .pick:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
-.pick .who{display:block;margin-top:12px;font:600 12px/1.6 var(--sans);color:var(--ink-3)}
+.pick .who{display:block;margin-top:12px;font:700 12px/1.6 var(--sans);color:var(--ink-3)}
 .pick .nm{display:block;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere;font:700 17px/1.5 var(--sans);color:var(--ink)}
 .pick:hover .nm{color:var(--blue)}
 .pick .nm,.pick .d{text-wrap:pretty}
@@ -105,7 +105,7 @@
 .cmp-wrap:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .cmp{width:100%;min-width:900px;border-collapse:collapse;font:400 13px/1.75 var(--sans);color:var(--ink-2)}
 .cmp th,.cmp td{padding:14px 18px 14px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.cmp thead th{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 18px 10px 0;font-weight:600;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.cmp thead th{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 18px 10px 0;font-weight:700;font-size:12px;color:var(--ink-3);white-space:nowrap}
 .cmp tbody th{position:sticky;left:0;z-index:1;width:190px;background:var(--bg);font-weight:700;color:var(--ink)}
 .cmp tbody th a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;color:var(--blue);text-decoration:underline;text-underline-offset:4px}
 .cmp tbody th a:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
@@ -130,7 +130,7 @@
 .cat-sec{padding-top:clamp(40px,6vh,64px);padding-bottom:clamp(28px,4vh,48px)}
 .cat-sec[hidden]{display:none}
 .cat-head{max-width:var(--max);margin:0 auto clamp(16px,2vh,22px);display:grid;grid-template-columns:1fr 1fr;gap:8px 48px;align-items:end}
-.cat-head .n{font:600 11px/1.6 var(--sans);letter-spacing:0.08em;color:var(--ink-3)}
+.cat-head .n{font:700 11px/1.6 var(--sans);letter-spacing:0.08em;color:var(--ink-3)}
 .cat-head h2{font-family:var(--sans);font-weight:900;font-size:clamp(22px,2.6vw,32px);line-height:1.35;letter-spacing:-0.01em;margin-top:4px}
 .cat-head p{font-size:13.5px;line-height:2.1;color:var(--ink-2);max-width:34em;justify-self:end}
 @media(max-width:860px){.cat-head{grid-template-columns:1fr}.cat-head p{justify-self:start}}
@@ -159,9 +159,9 @@
 .it-in{grid-area:3/1;display:grid;grid-template-columns:minmax(0,1fr);margin:-4px 0 14px 196px;padding-left:14px;border-left:1px solid var(--line)}
 .it-in.top{grid-area:1/1;margin:18px 0 0 196px}   /* 打った語が書式の題にある。道具の行より先に、その書式を出す */
 .it-in.top a{font-size:16px}
-.it-in p{font:600 12px/1.6 var(--sans);color:var(--ink-3)}
+.it-in p{font:700 12px/1.6 var(--sans);color:var(--ink-3)}
 .it-in ul{list-style:none;display:flex;flex-wrap:wrap;gap:0 24px}
-.it-in a{display:inline-flex;align-items:center;min-height:44px;font:600 14px/1.6 var(--sans);color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.it-in a{display:inline-flex;align-items:center;min-height:44px;font:700 14px/1.6 var(--sans);color:var(--blue);text-decoration:underline;text-underline-offset:4px}
 .it-in a:hover{color:var(--ink)}
 .it-in a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .item-cta{font:700 12.5px/1.4 var(--sans);letter-spacing:0.02em;color:var(--blue);white-space:nowrap;display:inline-flex;gap:8px;align-items:center;min-height:44px}
@@ -184,7 +184,7 @@
 .find-empty{max-width:var(--max);margin:0 auto;padding:0 var(--pad-x) clamp(40px,6vh,64px);box-sizing:content-box;font-size:14px;line-height:2;color:var(--ink-2)} /* 左右は --pad-x(0件の文が画面の端に触れていた。pm 2026-10-11) */
 .find-empty[hidden]{display:none}
 .find-empty p+p{margin-top:10px}
-.find-empty a,.find-empty button{display:inline-flex;align-items:center;min-height:44px;margin-right:20px;font:600 13.5px/1.6 var(--sans);color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.find-empty a,.find-empty button{display:inline-flex;align-items:center;min-height:44px;margin-right:20px;font:700 13.5px/1.6 var(--sans);color:var(--blue);text-decoration:underline;text-underline-offset:4px}
 .find-empty .ex{display:inline-flex;flex-wrap:wrap}
 .find-empty button[hidden],.find-empty p[hidden]{display:none}
 .find-empty a:focus-visible,.find-empty button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
