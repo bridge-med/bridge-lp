@@ -87,7 +87,8 @@
 
   function validCardId(id) { return !!D.CARDS.find(function (c) { return c.id === id; }); }
   function validEntry(e) {
-    return e && typeof e === 'object' && validCardId(e.cardId) && typeof e.at === 'string';
+    // 日時として読めない記録は並べない(履歴に「NaN」や「Invalid Date」と出るため)
+    return e && typeof e === 'object' && validCardId(e.cardId) && typeof e.at === 'string' && !isNaN(Date.parse(e.at));
   }
 
   function uid() {
