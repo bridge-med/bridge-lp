@@ -43,8 +43,11 @@ const overflow = () => {
   const over = document.documentElement.scrollWidth - innerWidth;
   if (over <= 1) return '';
   // はみ出している要素(箱そのものか、箱の中の字)のうち、いちばん内側のもの
+  // 枠の中で横に送れる所(表など)の中身は、ページをはみ出させないので数えない
+  const framed = (e) => { for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) if (getComputedStyle(x).overflowX !== 'visible' && x.getBoundingClientRect().right <= innerWidth + 1) return true; return false; };
   const all = [...document.body.querySelectorAll('*')].filter((e) => {
     const r = e.getBoundingClientRect();
+    if (framed(e)) return false;
     return r.width > 0 && (r.right > innerWidth + 1 || (e.scrollWidth > e.clientWidth + 1 && r.left + e.scrollWidth > innerWidth + 1 && getComputedStyle(e).overflowX === 'visible'));
   });
   const wide = all.filter((e) => !all.some((x) => x !== e && e.contains(x)))
@@ -59,18 +62,22 @@ const focused = () => {
   const look = (x) => { const c = getComputedStyle(x); return [c.outlineStyle, c.outlineWidth, c.outlineColor, c.boxShadow, c.borderColor, c.backgroundColor, c.color, c.textDecorationLine].join('|'); };
   // 見た目を、欄そのものでなく外側(label など)に付けている製品がある
   const around = [e, e.parentElement, e.closest('label,[role=radio],[role=checkbox],li')].filter(Boolean);
+  // 色がゆっくり変わる指定があると、変わる前の色を読んでしまうので、比べる間だけ止める
+  const still = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '*,*::before,*::after{transition:none!important}' }));
   const on = around.map(look).join('#');
   const c = getComputedStyle(e);
   const ring = c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0;
   e.blur();
   const off = around.map(look).join('#');
   e.focus();
+  still.remove();
   const r = e.getBoundingClientRect();
   return {
     what: `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''} 「${(e.getAttribute('aria-label') || e.textContent || e.value || e.name || '').trim().replace(/\s+/g, ' ').slice(0, 20)}」`,
     seen: ring || on !== off,
     shown: r.width > 0 && r.height > 0,
     inWindow: !document.querySelector('dialog[open]') || !!e.closest('dialog[open]'),
+    parts: /^(date|time|month|week|datetime-local)$/.test(e.type || ''), // 年・月・日の間を Tab で移る欄
   };
 };
 
@@ -156,6 +163,7 @@ function journey(name, body) {
       /** Tab を n 回。毎回どこかに当たり、当たった所が目で分かる。窓(dialog)が開いているあいだは、その外へ出ない。当たった順を返す */
       async tab(page, n, where = '', key = 'Tab') {
         const seen = [];
+        let dated = false; // 日付の欄に当たった
         for (let i = 0; i < n; i++) {
           await page.keyboard.press(key);
           const f = await page.evaluate(focused);
@@ -163,9 +171,11 @@ function journey(name, body) {
           assert.ok(f.shown, `${name} ${where}: 見えない所にフォーカスが当たる ${f.what}`);
           assert.ok(f.seen, `${name} ${where}: フォーカスが当たっても見た目が変わらない ${f.what}`);
           assert.ok(f.inWindow, `${name} ${where}: 開いた窓の外へフォーカスが出る ${f.what}`);
+          if (f.parts) dated = true;
           seen.push(f.what);
         }
-        assert.ok(seen.filter(Boolean).length >= Math.min(n, 2) - 1 && new Set(seen.filter(Boolean)).size > (n > 2 ? 1 : 0), `${name} ${where}: Tab で動けない(${seen.join(' → ')})`);
+        // 何度押しても同じ所にいるなら、そこから出られない(日付の欄は、年・月・日の間を移るので数えない)
+        assert.ok(n < 3 || dated || new Set(seen.filter(Boolean)).size > 1, `${name} ${where}: Tab で動けない(${seen.join(' → ')})`);
         return seen;
       },
       /** Tab で sel の要素まで行けて(max 回まで)、そこでフォーカスが見える */
