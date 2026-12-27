@@ -162,8 +162,9 @@ body.menu-open .nav-burger span:nth-child(1){top:18px;transform:rotate(45deg)}
 body.menu-open .nav-burger span:nth-child(2){top:18px;transform:rotate(-45deg)}
 
 /* モバイル・フルスクリーンメニュー=「探索の地図」 */
-.nav-drawer{position:fixed;inset:0;z-index:99;background:var(--bg);padding:110px var(--pad-x) 60px;overflow-y:auto;opacity:0;pointer-events:none;transition:opacity .4s var(--ease)}
-body.menu-open .nav-drawer{opacity:1;pointer-events:auto}
+/* 閉じている間は visibility:hidden。透明にするだけだと、見えないリンクに Tab と読み上げが入る(2026-12-27)。消えるときは薄くなり終わってから隠す */
+.nav-drawer{position:fixed;inset:0;z-index:99;background:var(--bg);padding:110px var(--pad-x) 60px;overflow-y:auto;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s var(--ease),visibility 0s .4s}
+body.menu-open .nav-drawer{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .4s var(--ease)}
 .drawer-list{display:grid;gap:4px;max-width:560px}
 .drawer-item{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 body.menu-open .drawer-item{opacity:1;transform:none}
