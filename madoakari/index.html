@@ -1037,7 +1037,8 @@ function draw(min, nowSec, dt) {
 
 /* ---------------- ループ ---------------- */
 const params = new URLSearchParams(location.search);
-const jump = params.get('t');
+// 数として読めない指定(?t=abc など)は、指定がないものとして扱う(空の色で描こうとして、絵が出なくなっていた)
+const jump = isFinite(parseFloat(params.get('t'))) ? params.get('t') : null;
 const startMin = jump ? ((parseFloat(jump) * 60) % 1440 + 1440) % 1440 : START_MIN;
 // 既定は「いま」: 病院が実際の時刻と同じ速さで生きる。?t=はデバッグ用に早まわし固定
 let mode = jump ? 'tour' : 'live';

@@ -290,7 +290,9 @@
     const width = poster.clientWidth;
     const limit = width * 290 / 210; // 印刷の 294mm より少し手前で判定する
     poster.style.aspectRatio = 'auto';
-    let fit = FIT_MAX;
+    /* いちばん小さくしても入らない長さなら、大きい方から順に試さない(長い文で画面が十数秒止まっていた) */
+    poster.style.setProperty('--fit', FIT_MIN.toFixed(2));
+    let fit = poster.offsetHeight > limit ? FIT_MIN : FIT_MAX;
     for (;;) {
       poster.style.setProperty('--fit', fit.toFixed(2));
       if (poster.offsetHeight <= limit || fit <= FIT_MIN) break;
