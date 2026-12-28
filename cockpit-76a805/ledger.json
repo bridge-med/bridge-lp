@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-27",
   "note": "BRIDGEプロダクト台帳。stage/servesは第31条の自己申告(2026-09-04 社長確認済み=便AA決裁4)。lastCommitはscripts/update-ledger.mjsが焼き込む。lastUsedは各端末のlocalStorage(bridge-usage)から表示時に読む。",
   "statuses": {
     "計測中": "公開中。利用データを集めて再評価を待っている",
@@ -23,7 +23,7 @@
       "status": "計測中",
       "measure": "local",
       "note": "",
-      "lastCommit": "2026-12-24"
+      "lastCommit": "2026-12-26"
     },
     {
       "id": "medboard",
@@ -39,7 +39,7 @@
       "status": "計測中",
       "measure": "local",
       "note": "",
-      "lastCommit": "2026-12-24"
+      "lastCommit": "2026-12-26"
     },
     {
       "id": "interview-kit",
@@ -55,7 +55,7 @@
       "status": "計測中",
       "measure": "local",
       "note": "",
-      "lastCommit": "2026-12-24"
+      "lastCommit": "2026-12-26"
     },
     {
       "id": "consult-simulator",
@@ -71,7 +71,7 @@
       "status": "計測中",
       "measure": "local",
       "note": "",
-      "lastCommit": "2026-12-24"
+      "lastCommit": "2026-12-26"
     },
     {
       "id": "round-note",
@@ -152,7 +152,7 @@
       "status": "計測中",
       "measure": "local",
       "note": "",
-      "lastCommit": "2026-12-24"
+      "lastCommit": "2026-12-26"
     },
     {
       "id": "study-board",
@@ -168,7 +168,7 @@
       "status": "計測中",
       "measure": "local",
       "note": "",
-      "lastCommit": "2026-12-24"
+      "lastCommit": "2026-12-26"
     },
     {
       "id": "english-trainer",
@@ -184,7 +184,7 @@
       "status": "計測中",
       "measure": "local",
       "note": "",
-      "lastCommit": "2026-12-24"
+      "lastCommit": "2026-12-26"
     },
     {
       "id": "turnaround12",
@@ -232,7 +232,7 @@
       "status": "計測中",
       "measure": "local",
       "note": "棚卸し(自己評価)→キャリアログ導線で再評価へ接続。stage/servesは2026-07-18社長確定",
-      "lastCommit": "2026-12-23"
+      "lastCommit": "2026-12-26"
     },
     {
       "id": "iikae",
