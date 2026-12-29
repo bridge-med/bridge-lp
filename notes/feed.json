@@ -1,8 +1,17 @@
 {
-  "updated_at": "2026-12-27T23:58:52+00:00",
+  "updated_at": "2026-12-29T03:01:02+00:00",
   "source": "https://note.com/prime_duck4944/rss",
   "count": 6,
   "items": [
+    {
+      "title": "平均はよくなった。でも、再評価できなかった人は？",
+      "url": "https://note.com/prime_duck4944/n/n80a793f420e4",
+      "guid": "https://note.com/prime_duck4944/n/n80a793f420e4",
+      "pubDate": "2026-12-29T07:11:46+09:00",
+      "date": "2026-12-29",
+      "excerpt": "あるリハビリ部門の会議を想像してください（以下は架空の例です）。動作テストの結果が報告されました。「初回は平均12秒、再評価時は平均10秒でした。よくなっています」",
+      "thumbnail": "https://assets.st-note.com/production/uploads/images/357513175/rectangle_large_type_2_c3dce450039f3e9f11c9629506735998.png?width=800"
+    },
     {
       "title": "自主トレの紙を渡す前に「家のどこでやりますか？」",
       "url": "https://note.com/prime_duck4944/n/nd784af81dd61",
@@ -47,15 +56,6 @@
       "date": "2026-11-01",
       "excerpt": "母は父の日記を捨てるつもりだった。「三十七冊も置けないもの」",
       "thumbnail": "https://assets.st-note.com/production/uploads/images/329663971/rectangle_large_type_2_012099ec8851fdc535efe82f8c44a10a.png?width=800"
-    },
-    {
-      "title": "仕事で失敗した経験を、次の仕事に残す方法",
-      "url": "https://note.com/prime_duck4944/n/n768ea26d00e7",
-      "guid": "https://note.com/prime_duck4944/n/n768ea26d00e7",
-      "pubDate": "2026-11-01T07:00:00+09:00",
-      "date": "2026-11-01",
-      "excerpt": "仕事がうまくいかなかったとき、頭の中で何度も振り返ってしまうことがあります。もっと早く確認しておけばよかった。",
-      "thumbnail": "https://assets.st-note.com/production/uploads/images/328568860/rectangle_large_type_2_90b14efa6d5e32f18c5fe4e8252acd37.png?width=800"
     }
   ]
 }
