@@ -134,7 +134,7 @@
     しんにん: '新任', しゅにん: '主任', かんりしょく: '管理職', しちょう: '師長', めんだん: '面談', ぶか: '部下', ひきつぎ: '引き継ぎ', もうしおくり: '申し送り', かいぎ: '会議', りしょく: '離職', たいしょく: '退職', やめたい: '辞めたい',
     しょうけい: '承継', とうごう: '統合', へいいん: '閉院', かいぎょう: '開業', とどけで: '届出', てつづき: '手続き', ほけんじょ: '保健所', ろうむ: '労務', いりょうあんぜん: '医療安全', かんせん: '感染対策', けんしゅう: '研修記録', しせつきじゅん: '施設基準', ひながた: 'ひな形', しょしき: '書式', へんれい: '返戻', てじゅん: '手順書', じむちょう: '事務長', いんちょう: '院長', うけつけ: '受付', いりょうじむ: '医療事務',
     ほうもんしんりょう: '訪問診療', おうしん: '往診', ざいたく: '在宅', しんりょうほうしゅう: '診療報酬', あかじ: '赤字', てんしょく: '転職', りれきしょ: '履歴書', しょくむけいれき: '職務経歴書', じこぶんせき: '自己分析', つよみ: '強み', たなおろし: '棚卸し', いいかえ: '言いかえ', かんごし: '看護師',
-    にんげんかんけい: '人間関係', なやみ: '悩み', にっぽう: '日報', しんりょうじょうほうかんりし: '診療情報管理士', しけん: '試験', しかく: '資格', べんきょう: '勉強', えいご: '英語', えいたんご: '英単語', かいもの: '買い物', いやし: '癒やし',
+    にんげんかんけい: '人間関係', なやみ: '悩み', にっぽう: '日報', しんりょうじょうほうかんりし: '診療情報管理士', しけん: '試験', しかく: '資格', まどあかり: '窓あかり', やわへん: 'やわ返', べんきょう: '勉強', えいご: '英語', えいたんご: '英単語', かいもの: '買い物', いやし: '癒やし',
   };
 
   /* これだけでは絞れない語。ほかの語があるときは使わない */
@@ -148,7 +148,8 @@
 
   const kata2hira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
   const norm = s => String(s ?? '').normalize('NFKC').toLowerCase().trim();
-  const fold = s => kata2hira(norm(s)).replace(/[\s・()/「」、。\-!?]/g, '');
+  const kana = s => kata2hira(norm(s));   // 全角/半角・大文字/小文字・ひらがな/カタカナをそろえる(区切りは残す)
+  const fold = s => kana(s).replace(/[\s・()/「」、。\-!?]/g, '');
   const isAscii = s => /^[a-z0-9&]+$/.test(s);
   const strip = f => { const t = WEAK.reduce((x, w) => x.split(w).join(''), f); return t.length >= 2 ? t : ''; };
 
@@ -222,9 +223,9 @@
       name: [p.name, p.en].filter(Boolean).flatMap(n => [n, ...n.split(/\s+/)]).map(fold),
       keys: m.k.map(fold),
       who: norm(p.for),
-      line: norm([p.t, p.for].join(' ')),
-      make: norm(m.make),
-      side: norm([use && use.t, use && use.s, (p.facts || []).join(' ')].join(' ')),
+      line: kana([p.t, p.for].join(' ')),
+      make: kana(m.make),
+      side: kana([use && use.t, use && use.s, (p.facts || []).join(' ')].join(' ')),
     };
   }
 
@@ -242,10 +243,10 @@
     }
     if (ix.keys.includes(w)) s = Math.max(s, 60);
     else if (ix.keys.some(k => terms.includes(k) || (hasTerm(k, w) && !splitsKana(k, w)))) s = Math.max(s, ROLE.includes(w) ? 20 : 45);
-    if (s < 40 && !ROLE.includes(w) && hasTerm(ix.line.replace(/事務長/g, w === '事務' ? '' : '事務長'), norm(raw))) s = 40;
-    if (s < 35 && hasTerm(ix.make, norm(raw))) s = 35;
+    if (s < 40 && !ROLE.includes(w) && hasTerm(ix.line.replace(/事務長/g, w === '事務' ? '' : '事務長'), kana(raw))) s = 40;
+    if (s < 35 && hasTerm(ix.make, kana(raw))) s = 35;
     if (s < 25 && GROUPS.some(g => g.some(t => terms.includes(t)) && g.some(t => ix.keys.includes(t)))) s = 25;
-    if (!s && hasTerm(ix.side, norm(raw))) s = 10;
+    if (!s && hasTerm(ix.side, kana(raw))) s = 10;
     return s;
   }
 

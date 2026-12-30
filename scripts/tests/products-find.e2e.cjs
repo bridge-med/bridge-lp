@@ -104,7 +104,15 @@ const server = http.createServer((q, r) => {
       await q.selectOption('#findFee', 'paid'); assert.deepEqual(await seen(), ['rehaboard']);
       await q.selectOption('#findFee', ''); await q.selectOption('#findWho', 'office');
       const n = +(await q.textContent('#findN')).replace(/\D/g, ''); assert.equal((await seen()).length, n, '職種で絞った数と、見えている行の数が合う');
-      await q.selectOption('#findWho', ''); assert.equal((await seen()).length, 28); await q.close(); }
+      await q.selectOption('#findWho', ''); assert.equal((await seen()).length, 28);
+      // 先頭の節が絞り込みで消えても、注記の下の余白は広がらない。費用の選択肢は、選んだあと途中で切れない
+      const gap = () => q.evaluate(() => { const s = [...document.querySelectorAll('.cat-sec')].find(e => !e.hidden); return getComputedStyle(s).paddingTop; });
+      const top = await gap(); await q.selectOption('#findFee', 'mail'); assert.equal(await gap(), top, '見えている最初の節の上の余白');
+      for (const [w, v] of [[320, 'mail'], [390, 'mail'], [390, 'demo'], [390, 'paid']]) {
+        await q.setViewportSize({ width: w, height: 844 }); await q.selectOption('#findFee', v);
+        assert.ok(await q.$eval('#findFee', e => { const c = document.createElement('canvas').getContext('2d'), s = getComputedStyle(e); c.font = s.font; return c.measureText(e.selectedOptions[0].text).width <= e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); }), `${w}px の費用「${v}」が切れる`);
+      }
+      await q.close(); }
     assert.deepEqual(errs, []);
     console.log('products-find.e2e: 合格');
   } finally { await b.close(); server.close(); }

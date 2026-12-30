@@ -70,6 +70,7 @@
   .find .tag{font-size:12px;padding:9px 11px}
   .find-more{display:grid;grid-template-columns:1fr 1fr}
   .find-s select{width:100%;padding-left:12px;font-size:13px}
+  .find-more:has(#findFee.on){grid-template-columns:1fr}   /* 費用の選択肢は長い。選んだあとは1列にして、文字を途中で切らない */
   .find.typed .find-bar{order:1}   /* 打っているあいだは、件数を窓のすぐ下に(画面のキーボードで隠れない) */
   .find.typed .find-more{order:2}
   .find.typed .tag-row{order:3}
@@ -124,7 +125,7 @@
 
 /* 行に条件を書いていない道具の条件(1行) */
 .plain-note{max-width:var(--max);margin:0 auto;padding:clamp(20px,3vh,32px) var(--pad-x) 0;box-sizing:content-box;font-size:13px;line-height:1.9;color:var(--ink-2)}
-.plain-note~#catalog .cat-sec:first-child{padding-top:clamp(24px,3.6vh,36px)}
+.plain-note~#catalog .cat-sec:first-child,.plain-note~#catalog .cat-sec.first{padding-top:clamp(24px,3.6vh,36px)}   /* .first は、絞り込みで先頭の節が消えたときの、見えている最初の節 */
 .plain-note.near{padding-top:0;padding-bottom:16px}   /* 探した結果の上では、窓に寄せて、結果を先に見せる */
 .plain-note[hidden]{display:none}
 
@@ -539,10 +540,12 @@ window.addEventListener('DOMContentLoaded', () => {
       if (rel.length) { const d = document.createElement('p'); d.className = 'res-rel'; d.innerHTML = 'あわせて使う道具<br>' + rel.map(p => '<a href="' + esc(p.href) + '"' + (p.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(p.name) + (p.ext ? ' ↗' : '') + '</a>').join(''); resIn.append(d); }
     }
 
+    let lead = true;
     root.querySelectorAll('.cat-sec').forEach(sec => {
       let k = 0;
       sec.querySelectorAll('.it').forEach(it => { const hit = !typed && pass(byId(it.dataset.id)); it.hidden = !hit; if (hit) k++; });
       sec.hidden = k === 0 || typed || table;
+      sec.classList.toggle('first', !sec.hidden && lead); if (!sec.hidden) lead = false;
       sec.querySelector('.n').textContent = k + '点';
     });
     aside.forEach(el => { el.hidden = filtering || table; });

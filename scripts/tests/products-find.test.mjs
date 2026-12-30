@@ -221,3 +221,8 @@ test('画面: 用途の札は最初から HTML にあり、USES と同じ並び�
   const got = [...html.matchAll(/data-use="([^"]+)"[^>]*>([^<]+)</g)].map((m) => m[1] + ':' + m[2]);
   assert.deepEqual(got, ['all:すべて', ...Array.from(USES, (u) => u.id + ':' + u.s)]);
 });
+
+test('探す: ひらがな・カタカナ・全角半角のどれで打っても、同じ道具が同じ順で出る', () => {
+  const same = [['掲示', 'けいじ', 'ケイジ', 'ｹｲｼﾞ'], ['メール', 'めーる', 'ﾒｰﾙ'], ['リハビリ', 'りはびり', 'ﾘﾊﾋﾞﾘ'], ['キャリア', 'きゃりあ'], ['クリニック', 'くりにっく'], ['窓あかり', 'まどあかり', 'マドアカリ'], ['RehaBoard', 'ＲｅｈａＢｏａｒｄ', 'REHABOARD'], ['1on1', '１ｏｎ１', '1 on 1']];
+  for (const [base, ...others] of same) for (const q of others) assert.deepEqual(Array.from(ids(q)), Array.from(ids(base)), `${q} と ${base}`);
+});
