@@ -66,6 +66,15 @@ journey('nidodema', async (t) => {
   await t.sizes(page, '結果');
   await t.tab(page, 5, '結果');
 
+  // 印刷の表: 切れ目のない長い語を足していても、字がマスの外へ出ない(A4 の版面の幅で見る)
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 703, height: 1000 });
+  await page.emulateMedia({ media: 'print' });
+  assert.ok(await page.locator('#sheet td').count() > 0, '印刷の表がない');
+  assert.deepEqual(await page.$$eval('#sheet th, #sheet td', (l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.slice(0, 20))), [], '印刷の表のマスから、字がはみ出す');
+  await page.emulateMedia({ media: null });
+  await page.setViewportSize(size);
+
   // 直す: チェックに戻って時間を変えると、結果が変わる
   await page.click('#result-back');
   await on('check');
