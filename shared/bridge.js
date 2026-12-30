@@ -81,8 +81,16 @@ document.documentElement.classList.add('js');
     document.body.appendChild(drawer);
 
     const burger = document.getElementById('navBurger');
+    // 開いている間、覆われた本文とフッターには Tab と読み上げを入れない(ヘッダーとメニューは残す。閉じたら、ここで止めたものだけを戻す)
+    let held = [];
+    const hold = (on) => {
+      held.forEach(el => { el.inert = false; });
+      held = on ? Array.from(document.body.children).filter(el => el !== drawer && !el.contains(navEl) && !el.inert) : [];
+      held.forEach(el => { el.inert = true; });
+    };
     burger.addEventListener('click', () => {
       const open = document.body.classList.toggle('menu-open');
+      hold(open);
       burger.setAttribute('aria-expanded', String(open));
       burger.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
     });

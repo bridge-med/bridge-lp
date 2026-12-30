@@ -172,6 +172,10 @@ body.menu-open .drawer-item{opacity:1;transform:none}
 .drawer-item .t .en{display:block;font:600 9px/1 var(--en);letter-spacing:0.2em;text-transform:uppercase;color:var(--dawn-deep);margin-bottom:6px}
 .drawer-item .d{font-size:11px;color:var(--ink-3);text-align:right;line-height:1.8;max-width:180px}
 .nav-burger{display:block}
+@media(prefers-reduced-motion:reduce){   /* 動きを減らす設定では、メニューは動かさず、すぐ開いてすぐ閉じる */
+  .nav-drawer,body.menu-open .nav-drawer,.drawer-item,.nav-burger span{transition:none}
+  .drawer-item{transform:none}
+}
 @media(max-width:920px){
   .nav-links,.nav-cta{display:none}
 }

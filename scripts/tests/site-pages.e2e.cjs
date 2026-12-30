@@ -33,6 +33,16 @@ const hidden = () => [...document.querySelectorAll('[data-reveal]')].filter(e =>
     const count = async (q) => { await p.fill('#be-q', q); return p.$$eval('.be-article', l => l.filter(x => !x.hidden).length); };
     for (const q of ['面談', 'めんだん', '１ｏｎ１', '承継', 'KPI', '部下', '最初の30日']) if (!await count(q)) bad.push('Insights「' + q + '」が0件');
     if (await count('レントゲン') || !await p.isVisible('#be-none')) bad.push('Insights 0件のときの行き先が出ない');
+    // メニューを開いている間、Tab は覆われた本文へ出ない。閉じれば戻る。動きを減らす設定では、すぐ開く
+    const m = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await m.goto(base + 'about/index.html');
+    await m.focus('#navBurger'); await m.keyboard.press('Enter');
+    for (let i = 0; i < 16; i++) {
+      await m.keyboard.press('Tab');
+      if (await m.evaluate(() => { const a = document.activeElement; return a !== document.body && !a.closest('.site-nav,.nav-drawer'); })) { bad.push('メニューを開いた後の Tab が、覆われた本文へ出る'); break; }
+    }
+    if (await m.$eval('.drawer-item', e => getComputedStyle(e).transitionDuration) !== '0s') bad.push('動きを減らす設定でも、メニューが動く');
+    await m.keyboard.press('Escape');
+    if (await m.$$eval('[inert]', l => l.length)) bad.push('メニューを閉じても、本文が止まったまま');
     assert.deepEqual(bad, []);
     console.log('site-pages.e2e: 合格');
   } finally { await b.close(); server.close(); }
