@@ -108,4 +108,17 @@ journey('nidodema', async (t) => {
   await dark.click('.dept-item >> nth=1');
   await dark.click('.task-head >> nth=0');
   await t.readable(dark, 'ダーク(手作業)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, keep: ['nidodema_v1'], async redo(p) {
+    await p.click('#intro-start:visible, #intro-continue:visible');
+    await p.waitForSelector('#view-dept.on, #view-check.on');
+    if (await p.isVisible('#view-dept')) await p.click('.dept-item >> nth=0');
+    await p.waitForSelector('#view-check.on');
+    const head = '.task-head >> nth=0';
+    const was = await p.getAttribute(head, 'aria-expanded');
+    const before = await p.textContent('#check-result');
+    await p.click(head);
+    await p.waitForFunction((s) => document.getElementById('check-result').textContent !== s, before).catch(async () => assert.notEqual(await p.getAttribute(head, 'aria-expanded'), was, '印を付けても変わらない'));
+  } });
 });

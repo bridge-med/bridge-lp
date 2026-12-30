@@ -104,4 +104,14 @@ journey('tanaoroshi', async (t) => {
   await dark.click('.role-item >> nth=0');
   await dark.fill('#f-scene', '夜勤の申し送り');
   await t.readable(dark, 'ダーク(質問)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, keys: ['tanaoroshi_v1_broken', 'tanaoroshi_v1.seen'], keep: ['tanaoroshi_v1'], async redo(p) {
+    await p.click('#intro-start:visible, #intro-continue:visible');
+    await p.waitForSelector('#view-role.on, #view-quest.on');
+    if (await p.isVisible('#view-role')) await p.click('.role-item >> nth=0');
+    await p.waitForSelector('#view-quest.on');
+    await p.fill('#f-scene', '入力し直し');
+    assert.equal(await p.inputValue('#f-scene'), '入力し直し');
+  } });
 });

@@ -114,4 +114,15 @@ journey('compass', async (t) => {
   await dark.click('#cpStart');
   await dark.waitForSelector('.cp-opt');
   await t.readable(dark, 'ダーク(質問)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, session: ['bridge-compass', 'bridge-compass-ev'], async redo(p) {
+    const heading = () => p.locator('.cp-q-h').textContent();
+    await p.waitForSelector('#cpStart:not([disabled]):visible, .cp-opt:visible');
+    if (await p.isVisible('#cpStart')) await p.click('#cpStart');
+    await p.waitForSelector('.cp-opt');
+    const before = await heading();
+    await p.click('.cp-opt >> nth=0');
+    await p.waitForFunction((s) => document.querySelector('.cp-q-h') && document.querySelector('.cp-q-h').textContent !== s, before);
+  } });
 });

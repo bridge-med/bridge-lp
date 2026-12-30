@@ -51,4 +51,12 @@ journey('karte', async (t) => {
   await dark.goto(url);
   await dark.waitForSelector('.role-btn[aria-pressed="true"]');
   await t.readable(dark, 'ダーク');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, keys: ['bridge-usage', 'bridge-theme'], async redo(p) {
+    await p.waitForSelector('.role-btn[aria-pressed="true"]');
+    await p.click('.role-btn[data-key="leader"]');
+    await p.waitForSelector('.role-btn[data-key="leader"][aria-pressed="true"]');
+    await p.waitForFunction(() => document.querySelectorAll('#sBody .line').length > 0);
+  } });
 });

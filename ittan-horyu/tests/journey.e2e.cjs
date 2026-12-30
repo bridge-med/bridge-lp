@@ -117,4 +117,16 @@ journey('ittan-horyu', async (t) => {
   await dark.click('[data-tab="add"]');
   await dark.fill('#f-name', 'かばん');
   await t.readable(dark, 'ダーク(追加)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, keep: ['ittan-horyu:v1'], async redo(p, how) {
+    await p.click('[data-tab="add"]');
+    await p.fill('#f-name', '入力し直し');
+    await p.fill('#f-price', '1200');
+    await p.click('#submit-add');
+    if (how !== 'full' && how !== 'denied') return p.waitForSelector('.item:has-text("入力し直し")');
+    // 保存できない端末: 知らせて、書いた欄は残る
+    await p.waitForFunction(() => document.getElementById('toast').textContent.includes('保存できません'));
+    assert.equal(await p.inputValue('#f-name'), '入力し直し');
+  } });
 });

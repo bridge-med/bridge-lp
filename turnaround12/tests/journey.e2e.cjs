@@ -96,4 +96,14 @@ journey('turnaround12', async (t) => {
   await dark.click('[data-action="begin"]');
   await dark.waitForSelector('.choice');
   await t.readable(dark, 'ダーク(遊ぶ)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, keys: ['turnaround12_best_v1'], async redo(p) {
+    await p.waitForSelector('[data-action="start"], [data-action="home"]');
+    if (!(await p.locator('[data-action="start"]').count())) await p.click('[data-action="home"]');
+    await p.click('[data-action="start"]');
+    await p.click('[data-action="begin"]');
+    await p.waitForSelector('.choice');
+    await turn(p, 0);
+  } });
 });

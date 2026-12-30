@@ -38,7 +38,7 @@
      印は sessionStorage に置く(戻る・進む・再読み込みで二重に送らない)。bridge.js が無い環境では何もしない ---- */
   const EV_STORE = 'bridge-compass-ev';
   let evSent = {};
-  try { evSent = JSON.parse(sessionStorage.getItem(EV_STORE) || '{}') || {}; } catch (e) {}
+  try { const v = JSON.parse(sessionStorage.getItem(EV_STORE) || '{}'); if (v && typeof v === 'object') evSent = v; } catch (e) {}
   const track = (name, title) => {
     if (evSent[name]) return;
     evSent[name] = 1;

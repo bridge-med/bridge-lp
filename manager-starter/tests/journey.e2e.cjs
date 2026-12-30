@@ -95,4 +95,21 @@ journey('manager-starter', async (t) => {
   await dark.click('#diagStart');
   await dark.waitForSelector('.diag-opt');
   await t.readable(dark, 'ダーク(チェック)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url: `${base}/90days/`, keys: ['ms-90days-backup'], keep: ['ms-90days'], async redo(p) {
+    await p.waitForSelector('#d90.js');
+    await p.fill('#dAsk', '入力し直し');
+    const box = p.locator('#d90 [role="tabpanel"]:not([hidden]) input[type="checkbox"]').first();
+    await box.check();
+    assert.equal(await p.inputValue('#dAsk'), '入力し直し');
+  } });
+  await t.broken({ url: `${base}/check/`, async redo(p) {
+    await p.waitForSelector('#diagStart, .diag-opt, #diagRestart');
+    if (await p.locator('#diagRestart').count()) await p.click('#diagRestart');
+    if (await p.locator('#diagStart').count()) await p.click('#diagStart');
+    const at = await p.textContent('.diag-progress span');
+    await p.click('.diag-opt >> nth=0');
+    await p.waitForFunction((s) => (document.querySelector('.diag-progress span') || {}).textContent !== s, at);
+  } });
 });

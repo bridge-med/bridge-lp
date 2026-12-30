@@ -32,7 +32,12 @@
 
   // 書きかけは、再読み込みやスマートフォンがタブを閉じ直したときのために控える(タブを閉じると消える)
   var DRAFT = 'round-note:draft';
-  try { ui.draft = JSON.parse(sessionStorage.getItem(DRAFT)) || {}; } catch (e) {}
+  // 書きかけは、入れ物の形のものだけを拾う(壊れた控えで画面が止まらないように)
+  var box = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); };
+  try {
+    var kept = JSON.parse(sessionStorage.getItem(DRAFT));
+    if (box(kept)) Object.keys(kept).forEach(function (k) { if (box(kept[k])) ui.draft[k] = kept[k]; });
+  } catch (e) {}
   function keepDraft() {
     try { sessionStorage.setItem(DRAFT, JSON.stringify(ui.draft)); } catch (e) {}
   }

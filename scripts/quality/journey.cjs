@@ -1,6 +1,7 @@
 // 製品を「使う人の順」で通すテスト(<製品>/tests/journey.e2e.cjs)が共通で使う道具。枠組みではなく、同じ確かめ方を1か所に置いただけ。
 // 見るもの: 幅ごとの横はみ出し / 回転 / キーボードで届くか・フォーカスが見えるか / 入力した HTML が要素にならないか / ダークで字が読めるか。
-// 保存の失敗と 2 つのタブは、それぞれの製品の save.e2e.cjs が見る(ここでは重ねない)。
+// 保存の失敗の知らせと 2 つのタブは、それぞれの製品の save.e2e.cjs が見る(ここでは重ねない)。
+// 壊れた保存データ(t.broken)は、全製品をここの同じ形で見る。
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -36,6 +37,32 @@ const serve = () => new Promise((ok) => {
   });
   server.listen(0, '127.0.0.1', () => ok(server));
 });
+
+/* ---- 壊れた保存データ ---- */
+
+/** 正しく保存された値(good)から、同じ形で中身だけが違う値を作る。JSON の入れ物でなければ、そのまま fill にする */
+const reshape = (good, fill) => {
+  let v;
+  try { v = JSON.parse(good); } catch { v = null; }
+  if (!v || typeof v !== 'object') return JSON.stringify(fill);
+  return JSON.stringify(Array.isArray(v) ? [fill] : Object.fromEntries(Object.keys(v).map((k) => [k, fill])));
+};
+/** 名前 → 端末に置く値(key と、正しく保存されたときの値から)。full と denied は、値ではなく保存の側が壊れる */
+const BROKEN = {
+  text: (k) => `{こわれた:${k}`,
+  array: () => '[null,1,"x",{}]',
+  null: () => 'null',
+  scalar: () => '"x"',
+  empty: () => '{}',
+  'fields-null': (k, good) => reshape(good, null),
+  'fields-text': (k, good) => reshape(good, 'x'),
+  'fields-list': (k, good) => reshape(good, [null, 1, 'x', {}]),
+  huge: (k, good, n) => 'x'.repeat(Math.floor(1500000 / n)),
+  full: (k, good) => good,
+  denied: (k, good) => good,
+};
+/* 読めなかった原文は、同じ端末のどこか(元のキーか控えのキー)に残っていなければならない */
+const UNREADABLE = ['text', 'huge'];
 
 /* ---- ページの中で動く関数 ---- */
 
@@ -134,6 +161,58 @@ function journey(name, body) {
         p.answer = true;
         p.on('dialog', (d) => { p.asks.push(d.message()); (p.answer ? d.accept() : d.dismiss()).catch(() => {}); });
         return p;
+      },
+      /**
+       * 端末の保存データが壊れていても、画面が出て、入力し直せる。
+       * redo(page, how) は、その製品で 1 つ入力して、画面に反映されたことを確かめる(how は壊し方の名前。full・denied では端末に残らない)。
+       * はじめに新しい端末で redo を通し、そのとき書かれたキー(と keys・session に足したキー)を壊し方ごとに置き換えて、もう一度通す。
+       * keep に挙げたキーは、読めない原文が redo の後も端末のどこかに残っていることまで見る。
+       */
+      async broken({ url, redo, keys = [], session = [], keep = [] }) {
+        const first = await t.open();
+        await first.goto(url);
+        await redo(first, 'fresh');
+        await first.goto(url); // 少し待ってから保存する製品は、頁を離れるときに書き切る
+        const good = await first.evaluate(() => [localStorage, sessionStorage].map((s) => Object.fromEntries(Object.keys(s).map((k) => [k, s.getItem(k)]))));
+        await first.context().close();
+        for (const [i, extra] of [keys, session].entries()) for (const k of extra) if (!(k in good[i])) good[i][k] = '{}';
+        delete good[1].__seeded;
+        const count = Object.keys(good[0]).length + Object.keys(good[1]).length;
+        const failed = [];
+        for (const [how, make] of Object.entries(BROKEN)) {
+          const seed = good.map((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, make(k, v, count)])));
+          const page = await t.open();
+          await page.context().addInitScript(({ seed, how }) => {
+            if (window.name !== 'seeded') { // 開き直しても置き直さない
+              window.name = 'seeded';
+              try { seed.forEach((o, i) => { const s = i ? sessionStorage : localStorage; for (const [k, v] of Object.entries(o)) s.setItem(k, v); }); } catch (e) { /* 入りきらないぶんは置かない */ }
+            }
+            const fail = (name) => () => { throw new DOMException(how, name); };
+            if (how === 'full') Storage.prototype.setItem = fail('QuotaExceededError');
+            if (how === 'denied') for (const m of ['getItem', 'setItem', 'removeItem']) Storage.prototype[m] = fail('SecurityError');
+          }, { seed, how });
+          const before = errors.length;
+          let at = how;
+          try {
+            await page.goto(url);
+            page.setDefaultTimeout(5000);
+            await redo(page, how);
+            assert.doesNotMatch(await page.innerText('body'), /\bNaN\b|\bundefined\b|\[object Object\]|Invalid Date/, '画面に計算できない値が出ている');
+            await t.fits(page, `保存データ ${how}`);
+            if (UNREADABLE.includes(how) && keep.length) {
+              const now = await page.evaluate(() => Object.values(localStorage));
+              for (const k of keep) assert.ok(now.includes(seed[0][k]), `${k} の読めない原文が、どこにも残っていない`);
+            }
+            at = `${how}(開き直し)`;
+            await page.goto(url);
+            await redo(page, how);
+          } catch (e) {
+            failed.push(`${at}: ${e.message.split('\n').slice(0, 3).join(' ').replace(/\s+/g, ' ').slice(0, 220)}`);
+          }
+          failed.push(...errors.splice(before).map((e) => `${how}: ${e}`));
+          await page.context().close();
+        }
+        assert.deepEqual(failed, [], `${name}: 壊れた保存データで止まる(${url.replace(base, '')})`);
       },
       /** 横にはみ出していない */
       async fits(page, where = '') {

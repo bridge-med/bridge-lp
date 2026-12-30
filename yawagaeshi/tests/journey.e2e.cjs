@@ -120,4 +120,13 @@ journey('yawagaeshi', async (t) => {
   await dark.click('[data-quick="soft"]');
   await dark.fill('#f-intent', '明日は休みます');
   await t.readable(dark, 'ダーク(入力)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, keys: ['yawagaeshi:provider', 'yawagaeshi:endpoint'], keep: ['yawagaeshi:v1'], async redo(p) {
+    await p.click('[data-quick="soft"]');
+    await p.fill('#f-intent', '入力し直し');
+    await p.click('#to-tone');
+    await p.click('#gen');
+    await p.waitForSelector('.sug');
+  } });
 });

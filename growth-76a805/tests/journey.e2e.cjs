@@ -157,4 +157,14 @@ journey('growth-76a805', async (t) => {
   await dark.goto(`${url}#worklog`);
   await dark.waitForSelector('#view-worklog.active');
   await t.readable(dark, 'ダーク(Worklog)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, keys: ['bridge-growth-v1.broken', 'bridge-growth-v1.seen', 'growth:provider', 'growth:endpoint'], keep: [KEY], async redo(p) {
+    await p.goto(`${url}#worklog`);
+    await p.waitForSelector('#view-worklog.active');
+    if (!(await p.$eval('#fold-log', (d) => d.open))) await p.click('#fold-log summary');
+    await p.fill('#l-title', '入力し直し');
+    await p.click('#log-submit');
+    await p.waitForFunction(() => document.getElementById('toast').textContent.length > 0);
+  } });
 });

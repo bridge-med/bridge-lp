@@ -95,4 +95,14 @@ journey('futatsume', async (t) => {
   const lum = await dark.evaluate(() => { const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number); return (m[0] + m[1] + m[2]) / 3; });
   assert.ok(lum < 80, `ダークで地が明るいまま(${lum})`);
   await t.readable(dark, 'ダーク');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, async redo(p) {
+    await p.waitForFunction(() => !!window.__game);
+    if ((await game(p)).mode === 'water') await p.click('#act');
+    await p.waitForFunction(() => window.__game.state().mode === 'stage' && window.__game.state().phase === 'place');
+    const marks = (await game(p)).marks;
+    await tap(0.31, 0.47, p);
+    await p.waitForFunction((n) => window.__game.state().marks !== n, marks);
+  } });
 });

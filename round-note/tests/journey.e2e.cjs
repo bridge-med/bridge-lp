@@ -130,4 +130,21 @@ journey('round-note', async (t) => {
   await dark.click('.sites a >> nth=0');
   await dark.waitForSelector('.composer textarea');
   await t.readable(dark, 'ダーク(見本の拠点)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, session: ['round-note:draft'], keep: ['round-note:v1'], async redo(p, how) {
+    await p.evaluate(() => { location.hash = '#/'; });
+    await p.waitForSelector('[data-form="add-facility"], [data-action="facility-add"]');
+    if (!(await p.locator('[data-form="add-facility"]').count())) await p.click('[data-action="facility-add"]');
+    await p.fill('[data-form="add-facility"] [name="name"]', '入力し直し医院');
+    await p.click('[data-form="add-facility"] button.btn');
+    if (how !== 'full' && how !== 'denied') {
+      await p.waitForSelector('.composer textarea');
+      await p.fill('.composer textarea', '入力し直し'); // 書きかけ(端末の控え)にも入力できる
+      return;
+    }
+    // 保存できない端末: 知らせて、書いた欄は残る
+    await p.waitForFunction(() => /保存できません/.test(document.body.innerText));
+    assert.equal(await p.inputValue('[data-form="add-facility"] [name="name"]'), '入力し直し医院');
+  } });
 });

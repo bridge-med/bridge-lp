@@ -111,4 +111,16 @@ journey('gokigen-gacha', async (t) => {
   await t.readable(dark, 'ダーク(ホーム)');
   await dark.click('[data-action="go-select"]');
   await t.readable(dark, 'ダーク(状態を選ぶ)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, keep: [KEY], async redo(p) {
+    await p.click('.tab-btn[data-tab="home"]');
+    await p.waitForSelector('[data-action="go-select"]');
+    if (await p.isDisabled('[data-action="go-select"]')) return; // 引き直した回で、カプセルを使い切っている
+    await p.click('[data-action="go-select"]');
+    await p.click('[data-state="tired"]');
+    await p.click('[data-action="spin-with-state"]');
+    await p.click('[data-action="did-it"]');
+    await p.waitForSelector('[data-action="spin-again"]');
+  } });
 });

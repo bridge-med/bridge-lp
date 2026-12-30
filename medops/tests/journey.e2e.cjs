@@ -82,4 +82,13 @@ journey('medops', async (t) => {
   await ready(dark);
   await dark.fill('[data-field="_org"]', 'てすと医院');
   await t.readable(dark, 'ダーク(書式)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url: `${base}/templates/opening-schedule/`, keys: ['medops-sheet:opening-schedule:unread'], keep: ['medops-sheet:opening-schedule'], async redo(p) {
+    await ready(p);
+    await p.fill('[data-field="_org"]', '入力し直し医院');
+    const box = p.locator('#sheet input[type="checkbox"][data-f="c"]').first();
+    await box.check();
+    assert.equal(await p.inputValue('[data-field="_org"]'), '入力し直し医院');
+  } });
 });

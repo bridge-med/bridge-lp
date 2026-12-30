@@ -67,4 +67,12 @@ journey('madoakari', async (t) => {
   await dark.waitForFunction(() => /^\d\d:\d\d/.test(document.getElementById('clock').textContent));
   await t.readable(dark, 'ダーク');
   await t.tab(dark, 4, 'ダーク');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, keys: ['bridge-usage', 'bridge-theme'], async redo(p) {
+    await p.waitForFunction(() => /^\d\d:\d\d/.test(document.getElementById('clock').textContent));
+    await p.click('#modeBtn');
+    assert.equal((await p.textContent('#modeBtn')).trim(), 'いまの時刻に戻す');
+    assert.ok(await drawn(p) > 10, '絵が描かれていない');
+  } });
 });

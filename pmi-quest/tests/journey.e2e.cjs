@@ -78,4 +78,14 @@ journey('pmi-quest', async (t) => {
   await dark.click('[data-action="start"]');
   await dark.click('[data-action="begin"]');
   await t.readable(dark, 'ダーク(問い)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, async redo(p) {
+    await p.waitForSelector('[data-action="start"]');
+    await p.click('[data-action="start"]');
+    await p.click('[data-action="begin"]');
+    await q(1, p);
+    await p.click('.choice >> nth=0');
+    await q(2, p);
+  } });
 });

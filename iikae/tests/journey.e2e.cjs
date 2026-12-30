@@ -88,4 +88,12 @@ journey('iikae', async (t) => {
   await dark.click('#intro-start');
   await dark.click('.word-toggle >> nth=0');
   await t.readable(dark, 'ダーク(一覧)');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, keep: ['kotoba_v1'], async redo(p) {
+    await p.click('#intro-start');
+    const star = p.locator('.word-star >> nth=0'), was = await star.getAttribute('aria-pressed');
+    await star.click();
+    assert.notEqual(await p.getAttribute('.word-star >> nth=0', 'aria-pressed'), was, '星を押しても変わらない');
+  } });
 });

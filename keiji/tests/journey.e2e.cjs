@@ -103,4 +103,14 @@ journey('keiji', async (t) => {
   await dark.click('#themeBtn');
   await dark.reload();
   assert.equal(await dark.getAttribute('html', 'data-theme'), 'light');
+
+  // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
+  await t.broken({ url, keep: ['keiji_v1'], async redo(p) {
+    await p.click('.type-card >> nth=0');
+    await p.fill('#f-date', '2027-02-03');
+    await p.fill('#f-_facility', '入力し直しクリニック');
+    await p.click('button[type="submit"]');
+    await p.waitForSelector('#view-output.on');
+    assert.match(await p.textContent('#poster'), /入力し直しクリニック/);
+  } });
 });
