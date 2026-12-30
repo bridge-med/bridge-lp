@@ -514,3 +514,6 @@ h1:focus, h2:focus { outline: none; }
     font-size: calc(15pt * var(--fit, 1));
   }
 }
+
+/* とても長い文の掲示(app.js の fitPoster が付ける)。文節の計算を省いて、画面を止めない */
+.poster.is-long .poster-title, .poster.is-long .poster-body, .poster.is-long .poster-body * { word-break: normal; line-break: auto; text-wrap: wrap; }

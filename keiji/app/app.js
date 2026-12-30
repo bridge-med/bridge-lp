@@ -280,6 +280,7 @@
      下限まで小さくしても入らないときは、2枚になることを画面で知らせる */
   const FIT_MAX = 1.3;
   const FIT_MIN = 0.7;
+  const LONG_TEXT = 3000;
   function fitPoster() {
     const poster = document.getElementById('poster');
     if (!poster.clientWidth) return;
@@ -290,6 +291,8 @@
     const width = poster.clientWidth;
     const limit = width * 290 / 210; // 印刷の 294mm より少し手前で判定する
     poster.style.aspectRatio = 'auto';
+    /* とても長い文(A4 には入らない長さ)は、文節での折り返しをやめる。3 万字で画面が十数秒止まっていた。文は切らない */
+    poster.classList.toggle('is-long', poster.textContent.length > LONG_TEXT);
     /* いちばん小さくしても入らない長さなら、大きい方から順に試さない(長い文で画面が十数秒止まっていた) */
     poster.style.setProperty('--fit', FIT_MIN.toFixed(2));
     let fit = poster.offsetHeight > limit ? FIT_MIN : FIT_MAX;

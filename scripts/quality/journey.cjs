@@ -68,7 +68,19 @@ const UNREADABLE = ['text', 'huge'];
 
 const overflow = () => {
   const over = document.documentElement.scrollWidth - innerWidth;
-  if (over <= 1) return '';
+  const name = (e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : ''}`;
+  if (over <= 1) {
+    // 左へのはみ出しと固定の配置は、ページの幅を広げないので、要素の矩形で見る。見るのは、字・入力欄・絵のある要素
+    const clipped = (e) => { if (getComputedStyle(e).position === 'fixed') return false; for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) if (getComputedStyle(x).overflowX !== 'visible') return true; return false; };
+    const out = [...document.body.querySelectorAll('*')].filter((e) => {
+      if (!/^(INPUT|SELECT|TEXTAREA|BUTTON|IMG|CANVAS)$/.test(e.tagName) && ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) return false;
+      if (e.closest('#confetti, .confetti')) return false; // ごきげん回復ガチャといったん保留の紙吹雪。画面の外から舞い込んで出ていく飾り
+      const r = e.getBoundingClientRect(), c = getComputedStyle(e);
+      if (r.width <= 1 || r.height <= 1 || r.right <= 0 || r.left >= innerWidth || c.visibility === 'hidden' || +c.opacity === 0) return false; // 丸ごと画面の外(読み上げ用の置き場・送りの列)は数えない
+      return (r.left < -1 || r.right > innerWidth + 1) && !clipped(e);
+    });
+    return out.length ? `画面の端からはみ出す(${[...new Set(out.map(name))].slice(0, 4).join(' / ')})` : '';
+  }
   // はみ出している要素(箱そのものか、箱の中の字)のうち、いちばん内側のもの
   // 枠の中で横に送れる所(表など)の中身は、ページをはみ出させないので数えない
   const framed = (e) => { for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) if (getComputedStyle(x).overflowX !== 'visible' && x.getBoundingClientRect().right <= innerWidth + 1) return true; return false; };
