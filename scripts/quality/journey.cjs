@@ -74,7 +74,7 @@ const overflow = () => {
     const clipped = (e) => { if (getComputedStyle(e).position === 'fixed') return false; for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) if (getComputedStyle(x).overflowX !== 'visible') return true; return false; };
     const out = [...document.body.querySelectorAll('*')].filter((e) => {
       if (!/^(INPUT|SELECT|TEXTAREA|BUTTON|IMG|CANVAS)$/.test(e.tagName) && ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) return false;
-      if (e.closest('#confetti, .confetti')) return false; // ごきげん回復ガチャといったん保留の紙吹雪。画面の外から舞い込んで出ていく飾り
+      if (e.closest('#confetti, .confetti-dot')) return false; // ごきげん回復ガチャといったん保留の紙吹雪。画面の外から舞い込んで出ていく飾り
       const r = e.getBoundingClientRect(), c = getComputedStyle(e);
       if (r.width <= 1 || r.height <= 1 || r.right <= 0 || r.left >= innerWidth || c.visibility === 'hidden' || +c.opacity === 0) return false; // 丸ごと画面の外(読み上げ用の置き場・送りの列)は数えない
       return (r.left < -1 || r.right > innerWidth + 1) && !clipped(e);

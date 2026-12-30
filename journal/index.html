@@ -45,7 +45,7 @@ a.j-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 @media(max-width:860px){.j-lead{grid-template-columns:1fr}.j-row{grid-template-columns:96px minmax(0,1fr)}.j-row .j-thumb{width:96px}.j-row .j-thumb{grid-row:1/3;align-self:start}.j-row .j-date,.j-row .j-date+span{grid-column:2}.j-row .j-go{display:none}}
 .j-state{max-width:var(--max);margin:28px auto 0;font-size:13.5px;line-height:2;color:var(--ink-2)}
 .j-state[hidden]{display:none}
-/* 読み込みを待つ間だけ、一覧のぶんの高さを取っておく。取らないと、下の節が先に見えてから一覧に押し下げられる(2026-12-27)。
+/* 読み込みを待つ間(と、0 件・失敗のとき)は、一覧のぶんの高さを取っておく。取らないと、下の節が先に見えてから一覧に押し下げられる(2026-12-27)。
    JS 無効で「読み込んでいます」を出さない規則(qa 2026-10-11)は、head の noscript に置く。
    html:not(.js) で消すと、bridge.js(defer)が js を付ける前の描画で高さが無く、付いた瞬間に開いて、かえって押し下げる */
 #jState[data-loading]{min-height:100vh}
@@ -177,7 +177,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const tagHtml = it => '<div class="j-tags">' + it._tags.map(id => '<span>' + TAGS.find(t => t.id === id).label + '</span>').join('') + '</div>';
   // 最新の1本を大きく、残りは行。該当なしは一文と別の行き先(§4 Empty)
   function render() {
-    state.removeAttribute('data-loading');
+    if (items.length) state.removeAttribute('data-loading');   // 0 件・読み込み失敗では、取った高さを残す(縮めると下の節が跳ね上がる)
     grid.innerHTML = ''; lead.innerHTML = '';
     const list = items.filter(it => active === 'all' || it._tags.includes(active));
     grid.hidden = list.length <= 1;
@@ -224,7 +224,6 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (items.length) drawTags();
     render();
   } catch (e) {
-    state.removeAttribute('data-loading');
     state.hidden = false;
     state.innerHTML = '記事一覧を読み込めませんでした。<a href="https://note.com/prime_duck4944" target="_blank" rel="noopener">noteで直接お読みください ↗</a>';
   }

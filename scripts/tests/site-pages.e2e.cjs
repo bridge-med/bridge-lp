@@ -33,6 +33,15 @@ const hidden = () => [...document.querySelectorAll('[data-reveal]')].filter(e =>
     const count = async (q) => { await p.fill('#be-q', q); return p.$$eval('.be-article', l => l.filter(x => !x.hidden).length); };
     for (const q of ['面談', 'めんだん', '１ｏｎ１', '承継', 'KPI', '部下', '最初の30日']) if (!await count(q)) bad.push('Insights「' + q + '」が0件');
     if (await count('レントゲン') || !await p.isVisible('#be-none')) bad.push('Insights 0件のときの行き先が出ない');
+    // Journal: 一覧の読み込みに失敗しても 0 件でも、取った高さを保ち、下の節が跳ね上がらない
+    if (NAME === 'chromium') for (const [what, reply] of [['失敗', { status: 404, body: '' }], ['0 件', { status: 200, contentType: 'application/json', body: '{"items":[]}' }]]) {
+      const j = await b.newPage({ viewport: { width: 390, height: 844 } });
+      await j.addInitScript(() => { window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+      await j.route(/feed\.json/, async r => { await new Promise(ok => setTimeout(ok, 600)); return r.fulfill(reply); });
+      await j.goto(base + 'journal/index.html'); await j.waitForFunction(() => !/読み込んでいます/.test(document.getElementById('jState').textContent)); await j.waitForTimeout(300);
+      const cls = await j.evaluate(() => window.__cls); if (cls >= 0.1) bad.push(`journal ${what} のとき、ずれ ${cls.toFixed(3)}`);
+      await j.close();
+    }
     // メニューを開いている間、Tab は覆われた本文へ出ない。閉じれば戻る。動きを減らす設定では、すぐ開く
     const m = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await m.goto(base + 'about/index.html');
     await m.focus('#navBurger'); await m.keyboard.press('Enter');
