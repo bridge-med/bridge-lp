@@ -394,3 +394,6 @@ th.num { text-align: right; }
   .rowitem { grid-template-columns: minmax(0, 1fr); }
   .rowitem .side { text-align: left; max-width: none; }
 }
+
+/* Products へ戻る道(ホームの末尾) */
+.tools-link { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 14px; font-size: .75rem; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }

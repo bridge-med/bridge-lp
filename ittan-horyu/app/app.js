@@ -176,6 +176,7 @@
       wrap.innerHTML += '<h2 class="section">ほかの保留中</h2>' +
         others.map(function (i) { return itemCard(i); }).join('');
     }
+    wrap.innerHTML += '<a class="tools-link" href="../products/index.html">BRIDGE のほかの道具を見る →</a>';
     return wrap;
   }
 

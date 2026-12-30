@@ -414,7 +414,8 @@
       '<button class="paper today-strip" data-action="tab" data-tab="history">' +
       '<span>🗂️</span><span class="ttl">今日実行したカード</span>' +
       '<span class="num">' + Store.todayCount() + '<small> 枚</small></span><span class="arrow">›</span>' +
-      '</button>';
+      '</button>' +
+      '<a class="tools-link" href="../products/index.html">BRIDGE のほかの道具を見る →</a>';
   }
 
   /* ---- 2. 状態選択 = 今の自分を選ぶ棚 ---- */

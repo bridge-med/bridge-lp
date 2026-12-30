@@ -221,13 +221,14 @@
     return h + '</div></form>';
   }
 
+  var toolsLink = '<p><a class="link" href="../products/index.html">BRIDGE のほかの道具を見る →</a></p>';
   function viewHome() {
     var list = D().facilities;
     if (!list.length) {
       return '<section class="intro"><h1>巡回の約束を、次の巡回まで持っていく</h1>' +
         '<p>拠点を開くと、前回の記録と未完了の宿題が先に出ます。今日の気づきは1行で残せます。</p>' +
         '<div class="actions">' + btn('sample', '架空の見本で試す', 'btn ghost') + '</div></section>' +
-        facilityForm(null);
+        facilityForm(null) + toolsLink;
     }
     var info = list.map(function (f) {
       var open = D().items.filter(function (i) { return i.facilityId === f.id && RN.isOpen(i); });
@@ -251,7 +252,7 @@
     });
     h += '</ul>';
     h += ui.addingFacility ? facilityForm(null) : '<p>' + btn('facility-add', '拠点を追加', 'btn ghost') + '</p>';
-    return h;
+    return h + toolsLink;
   }
 
   // ---- 拠点の手帖 ------------------------------------------------------------

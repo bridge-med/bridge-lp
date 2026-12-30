@@ -159,7 +159,8 @@
       (recent.length
         ? recent.map(historyRow).join('')
         : '<div class="card center muted soft-empty">' + mascot(52, 'smile') +
-          '<p>まだ下書きはないよ。<br>上のボタンから始めてみよう。</p></div>');
+          '<p>まだ下書きはないよ。<br>上のボタンから始めてみよう。</p></div>') +
+      '<a class="tools-link" href="../products/index.html">BRIDGE のほかの道具を見る →</a>';
 
     wrap.querySelectorAll('[data-quick]').forEach(function (b) {
       b.addEventListener('click', function () {
