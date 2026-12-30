@@ -4,6 +4,8 @@
      a. <link rel="canonical"> があり、sitemap の URL と同じ
      b. noindex でない(載せないページは sitemap から外す)
      c. <title> が空でない
+     d. og:title・og:description・og:url があり、og:url は sitemap の URL と同じ(og:image は、無いページがあるので見ない)
+     e. 構造化データ(application/ld+json)が 1 つ以上あり、どれも JSON として読める
    check-site.mjs から呼ばれる(12)。見る HTML は配信物の後処理(scripts/pages-meta.mjs)を通した後のもの。
    テスト: node --test scripts/tests/sitemap-pages.test.mjs
    ================================================================ */
@@ -21,5 +23,11 @@ export function checkSitemapPage(loc, html) {
   if (robots && /\bnoindex\b/i.test(robots)) out.push({ ref: 'noindex', message: 'noindex のページが sitemap に載っている(sitemap から外すか、noindex を外すかを決める)' });
   const title = head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
   if (!title || !title[1].trim()) out.push({ ref: 'title', message: 'sitemap に載せたページの <title> が空' });
+  const og = (key) => attrOf(tag(head, new RegExp(`<meta\\b[^>]*\\bproperty\\s*=\\s*["']og:${key}["'][^>]*>`, 'i')), 'content');
+  for (const key of ['title', 'description']) if (!(og(key) || '').trim()) out.push({ ref: `og:${key}`, message: `sitemap に載せたページに og:${key} がない` });
+  if (og('url') !== loc) out.push({ ref: 'og:url', message: `og:url(${og('url') ?? 'なし'})が sitemap の URL(${loc})と違う` });
+  const lds = [...head.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+  if (!lds.length) out.push({ ref: 'ld+json', message: 'sitemap に載せたページに構造化データがない(パンくずの BreadcrumbList を足す)' });
+  for (const [, body] of lds) { try { JSON.parse(body); } catch { out.push({ ref: 'ld+json', message: '構造化データが JSON として読めない' }); } }
   return out;
 }
