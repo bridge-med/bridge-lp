@@ -52,6 +52,10 @@ test('探す: 複数の語は全部に当たるものだけ。なければ一部
   assert.ok(r.ids.includes('keiji') && r.ids.includes('english-trainer'));
 });
 
+test('探す: 長い貼り付けは、先頭の 100 字だけを照合に使う', () => {
+  assert.equal(ids('掲示 ' + 'あ'.repeat(96) + ' 英語').join(), ids('掲示 ' + 'あ'.repeat(96)).join());
+});
+
 test('探す: 関係のない語は0件、空なら全件が元の並び', () => {
   for (const q of ['放射線治療計画', 'zzz', 'option', '<script>']) assert.equal(ids(q).length, 0, q + ' → ' + ids(q).join());
   assert.equal(ids('  　').join(), PRODUCTS.map((p) => p.id).join());

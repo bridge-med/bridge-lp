@@ -70,7 +70,7 @@
   .find .tag{font-size:12px;padding:9px 11px}
   .find-more{display:grid;grid-template-columns:1fr 1fr}
   .find-s select{width:100%;padding-left:12px;font-size:13px}
-  .find-more:has(#findFee.on){grid-template-columns:1fr}   /* 費用の選択肢は長い。選んだあとは1列にして、文字を途中で切らない */
+  .find-more:has(select.on){grid-template-columns:1fr}   /* 職種と費用の選択肢は長い。選んだあとは1列にして、文字を途中で切らない */
   .find.typed .find-bar{order:1}   /* 打っているあいだは、件数を窓のすぐ下に(画面のキーボードで隠れない) */
   .find.typed .find-more{order:2}
   .find.typed .tag-row{order:3}

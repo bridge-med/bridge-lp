@@ -943,4 +943,4 @@ button:active { transform: scale(0.985); }
 .save-warn { margin: 0 0 12px; padding: 8px 10px; border: 2px solid currentColor; border-radius: 8px; font-size: 13px; font-weight: 700; }
 
 /* Products へ戻る道(ホームの末尾) */
-.tools-link { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 14px; font-size: 12px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }
+.tools-link { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 14px; font-size: 12px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; scroll-margin-bottom: 120px; /* キーボードで来たとき、下の固定の帯に隠れない */ }

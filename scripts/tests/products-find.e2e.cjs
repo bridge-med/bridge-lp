@@ -112,6 +112,10 @@ const server = http.createServer((q, r) => {
         await q.setViewportSize({ width: w, height: 844 }); await q.selectOption('#findFee', v);
         assert.ok(await q.$eval('#findFee', e => { const c = document.createElement('canvas').getContext('2d'), s = getComputedStyle(e); c.font = s.font; return c.measureText(e.selectedOptions[0].text).width <= e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); }), `${w}px の費用「${v}」が切れる`);
       }
+      await q.setViewportSize({ width: 390, height: 844 }); await q.selectOption('#findFee', '');
+      const who = await q.$$eval('#findWho option', l => l.filter(o => o.value).reduce((a, o) => o.text.length > a.text.length ? { v: o.value, text: o.text } : a, { text: '' }));
+      await q.selectOption('#findWho', who.v);
+      assert.ok(await q.$eval('#findWho', e => { const c = document.createElement('canvas').getContext('2d'), s = getComputedStyle(e); c.font = s.font; return c.measureText(e.selectedOptions[0].text).width <= e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); }), `390px の職種「${who.text}」が切れる`);
       await q.close(); }
     assert.deepEqual(errs, []);
     console.log('products-find.e2e: 合格');

@@ -75,15 +75,20 @@ journey('keiji', async (t) => {
   await later.waitForSelector('#view-output.on');
   assert.equal(await later.isVisible('#fit-warn'), true, '1 枚に入らないことを知らせていない');
   await t.fits(later, '1 万字の掲示');
-  // 3 万字でも、画面が長く止まらない(直す前は十数秒から 1 分。手元では 1 秒未満)。文は切らない
-  await later.click('#out-edit');
-  await later.fill('#f-body', ODD.long.repeat(3));
+  // 開いて最初に 3 万字を入れても、画面が長く止まらない(直す前は十数秒から 1 分。手元では 1 秒未満)。文は切らない
+  const first = await t.open();
+  await first.goto(url);
+  await first.click('.type-card >> nth=6');
+  await first.fill('#f-_facility', 'てすと内科クリニック');
+  await first.fill('#f-title', 'お知らせ');
+  await first.fill('#f-body', ODD.long.repeat(3));
   const began = Date.now();
-  await later.click('button[type="submit"]');
-  await later.waitForSelector('#view-output.on', { timeout: 120000 });
-  await later.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r))));
+  await first.click('button[type="submit"]');
+  await first.waitForSelector('#view-output.on', { timeout: 120000 });
+  await first.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r))));
   assert.ok(Date.now() - began < 5000, `3 万字の掲示ができるまで ${Date.now() - began}ms`);
-  assert.equal((await later.textContent('#poster .poster-body')).length, 30000, '長い文が切られた');
+  assert.equal((await first.textContent('#poster .poster-body')).length, 30000, '長い文が切られた');
+  await first.context().close();
   await later.click('#out-edit');
   await later.fill('#f-title', ODD.word);
   await later.fill('#f-body', `予約はこちら ${ODD.word}`);

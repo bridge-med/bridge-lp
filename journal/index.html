@@ -49,6 +49,7 @@ a.j-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
    JS 無効で「読み込んでいます」を出さない規則(qa 2026-10-11)は、head の noscript に置く。
    html:not(.js) で消すと、bridge.js(defer)が js を付ける前の描画で高さが無く、付いた瞬間に開いて、かえって押し下げる */
 #jState[data-loading]{min-height:100vh}
+#jState[data-loading="done"]{min-height:45vh}   /* 0 件・失敗は、1 画面ぶん空けたままにしない */
 .j-state a{color:var(--blue);border-bottom:1px solid var(--blue-soft)}
 /* 実験室: 行型(写し・名前・状態・一文・リンク) */
 .lab-rows{max-width:var(--max);margin:clamp(28px,4vh,40px) auto 0;border-top:1px solid var(--line)}
@@ -177,11 +178,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   const tagHtml = it => '<div class="j-tags">' + it._tags.map(id => '<span>' + TAGS.find(t => t.id === id).label + '</span>').join('') + '</div>';
   // 最新の1本を大きく、残りは行。該当なしは一文と別の行き先(§4 Empty)
   function render() {
-    if (items.length) state.removeAttribute('data-loading');   // 0 件・読み込み失敗では、取った高さを残す(縮めると下の節が跳ね上がる)
+    if (items.length) state.removeAttribute('data-loading'); else state.setAttribute('data-loading', 'done');   // 0 件・失敗では、高さを少し残す(すべて縮めると下の節が跳ね上がる)
     grid.innerHTML = ''; lead.innerHTML = '';
     const list = items.filter(it => active === 'all' || it._tags.includes(active));
     grid.hidden = list.length <= 1;
-    if (!list.length) { state.hidden = false; state.innerHTML = (active === 'all' ? '記事はまだありません。' : 'このタグの記事はまだありません。') + '<a href="https://note.com/prime_duck4944" target="_blank" rel="noopener">noteには他の記事もあります ↗</a>'; return; }
+    if (!list.length) { state.hidden = false; state.innerHTML = (active === 'all' ? 'いま表示できる記事がありません。' : 'このタグの記事はまだありません。') + '<a href="https://note.com/prime_duck4944" target="_blank" rel="noopener">' + (active === 'all' ? 'noteで直接お読みください ↗' : 'noteには他の記事もあります ↗') + '</a>'; return; }
     state.hidden = true;
     const first = list[0];
     lead.innerHTML = '<a class="j-lead" href="' + esc(first.url) + '" target="_blank" rel="noopener">' +
@@ -224,6 +225,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (items.length) drawTags();
     render();
   } catch (e) {
+    state.setAttribute('data-loading', 'done');
     state.hidden = false;
     state.innerHTML = '記事一覧を読み込めませんでした。<a href="https://note.com/prime_duck4944" target="_blank" rel="noopener">noteで直接お読みください ↗</a>';
   }

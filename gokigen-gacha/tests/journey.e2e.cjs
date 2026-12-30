@@ -112,6 +112,13 @@ journey('gokigen-gacha', async (t) => {
   await dark.click('[data-action="go-select"]');
   await t.readable(dark, 'ダーク(状態を選ぶ)');
 
+  // 日時の読めない記録は並べないが、原文の控えを置く
+  const raw = JSON.stringify({ history: [{ id: 'h_1', cardId: 'x', at: '9999-99-99' }] });
+  const odd = await t.open({ storage: { [KEY]: raw } });
+  await odd.goto(url);
+  await odd.waitForSelector('[data-action="go-select"]');
+  assert.equal(await odd.evaluate((k) => localStorage.getItem(k + ':bak'), KEY), raw);
+
   // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
   await t.broken({ url, keep: [KEY], async redo(p) {
     await p.click('.tab-btn[data-tab="home"]');

@@ -8,6 +8,8 @@ journey('turnaround12', async (t) => {
   const url = `${t.base}/turnaround12/`;
   const KEY = 'turnaround12_v1';
   const page = await t.open();
+  // 賭けの結果は乱数で決まる。固定しないと、途中で GAME OVER になって通しが時間切れになる回がある
+  await page.context().addInitScript(() => { Math.random = () => 0; });
   await page.goto(url);
   const week = (p = page) => p.evaluate((k) => (JSON.parse(localStorage.getItem(k) || '{}').week), KEY);
   // 1 週ぶん進める: 選ぶ → 結果を読む → 次の週へ

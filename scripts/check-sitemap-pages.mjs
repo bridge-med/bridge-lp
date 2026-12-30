@@ -27,7 +27,9 @@ export function checkSitemapPage(loc, html) {
   for (const key of ['title', 'description']) if (!(og(key) || '').trim()) out.push({ ref: `og:${key}`, message: `sitemap に載せたページに og:${key} がない` });
   if (og('url') !== loc) out.push({ ref: 'og:url', message: `og:url(${og('url') ?? 'なし'})が sitemap の URL(${loc})と違う` });
   const lds = [...head.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
-  if (!lds.length) out.push({ ref: 'ld+json', message: 'sitemap に載せたページに構造化データがない(パンくずの BreadcrumbList を足す)' });
-  for (const [, body] of lds) { try { JSON.parse(body); } catch { out.push({ ref: 'ld+json', message: '構造化データが JSON として読めない' }); } }
+  let crumbs = false;
+  for (const [, body] of lds) { try { crumbs = /"@type":\s*"BreadcrumbList"/.test(JSON.stringify(JSON.parse(body))) || crumbs; } catch { out.push({ ref: 'ld+json', message: '構造化データが JSON として読めない' }); } }
+  // サイトの根(トップ)は、たどる元がないので要らない
+  if (!crumbs && !/^https:\/\/[^/]+\/(bridge-lp\/)?$/.test(loc)) out.push({ ref: 'ld+json', message: 'sitemap に載せたページにパンくずの構造化データ(BreadcrumbList)がない' });
   return out;
 }

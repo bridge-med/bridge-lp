@@ -156,7 +156,8 @@
   /* 打たれた文を語に分ける。漢字・カタカナ・英数字の後の助詞でも切る(院長に報告 → 院長/報告)。
      記号だけ・かなや英字の1字だけの語は、打ちかけなので数えない */
   function words(q) {
-    const list = norm(q).replace(/1\s*on\s*1/g, '1on1').replace(/([一-龠々ァ-ヶーa-z0-9])[のがにをでへと](?=[^\s、。]{2})/g, '$1 ')
+    // 長い貼り付けで画面が止まらないよう、照合に使うのは先頭の 100 字まで
+    const list = norm(String(q || '').slice(0, 100)).replace(/1\s*on\s*1/g, '1on1').replace(/([一-龠々ァ-ヶーa-z0-9])[のがにをでへと](?=[^\s、。]{2})/g, '$1 ')
       .split(/[\s、。,・/]+/).filter(w => { const f = fold(w); return f.length > 1 ? !/^ー+$/.test(f) : /[一-龠]/.test(f); });
     // 送り仮名で終わる言い回し(減らしたい・長い・作る)も、知っている語を含まなければ、ほかの語があるときは使わない
     const strong = list.filter(w => { const f = fold(w); return !WEAK.includes(f) && !(/[一-龠][ぁ-ん]+$/.test(f) && !termsIn(f).length); });

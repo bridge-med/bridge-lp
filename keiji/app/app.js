@@ -283,6 +283,9 @@
   const LONG_TEXT = 3000;
   function fitPoster() {
     const poster = document.getElementById('poster');
+    /* とても長い文(A4 には入らない長さ)は、文節での折り返しをやめる。3 万字で画面が十数秒止まっていた。文は切らない。
+       寸法を読むと折り返しの計算が走るので、読む前に付ける */
+    poster.classList.toggle('is-long', poster.textContent.length > LONG_TEXT);
     if (!poster.clientWidth) return;
     /* 文字の大きさは紙の幅の比率で決まる。狭い画面は文字の丸めで折り返しが印刷と変わるため、
        いつも印刷と同じ幅(210mm=794px)にして測る */
@@ -291,8 +294,6 @@
     const width = poster.clientWidth;
     const limit = width * 290 / 210; // 印刷の 294mm より少し手前で判定する
     poster.style.aspectRatio = 'auto';
-    /* とても長い文(A4 には入らない長さ)は、文節での折り返しをやめる。3 万字で画面が十数秒止まっていた。文は切らない */
-    poster.classList.toggle('is-long', poster.textContent.length > LONG_TEXT);
     /* いちばん小さくしても入らない長さなら、大きい方から順に試さない(長い文で画面が十数秒止まっていた) */
     poster.style.setProperty('--fit', FIT_MIN.toFixed(2));
     let fit = poster.offsetHeight > limit ? FIT_MIN : FIT_MAX;

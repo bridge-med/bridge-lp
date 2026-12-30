@@ -417,4 +417,4 @@ h2.section .hint { font-weight: 500; color: var(--ink-3); font-size: 12px; margi
 .tiny-link { display: inline-block; margin-top: 14px; font-size: 12px; color: var(--ink-3); background: none; border: none; cursor: pointer; text-decoration: underline; font-family: inherit; }
 
 /* Products へ戻る道(ホームの末尾) */
-.tools-link { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 14px; font-size: 12px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }
+.tools-link { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 14px; font-size: 12px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; scroll-margin-bottom: 120px; /* キーボードで来たとき、下の固定の帯に隠れない */ }
