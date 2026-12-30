@@ -23,13 +23,16 @@ const server = http.createServer((q, r) => {
       if (!await p.waitForSelector('html.live', { timeout: 30000 }).then(() => true, () => false)) return;
       live++;
       for (const id of await p.$$eval('.hit', l => l.map(e => e.dataset.id))) {
-        // 閉じたあと、視点が戻りきるまで建物は動く。遅い検査機では戻るのに 1 分を超えるので、止まるのを待たず、
+        // 閉じたあと、視点が戻りきるまで建物は動く。見出しと導入の文はすぐに出るので、戻る途中の建物は、その文の下を通ることがある
+        // (公園を閉じた直後のアトリエが、見出しの下)。文の下にある間は押さずに、出てくるのを待つ。90 秒たっても文の下なら、押して落とす。
+        // 遅い検査機では戻るのに 1 分を超えるので、止まるのは待たず、
         // その瞬間の位置を測って、そこのいちばん手前にあるものを同じ瞬間に押す(測ってから押すまでに建物がずれない)
         const hit = await p.evaluate(i => new Promise(ok => {
-          const e = document.querySelector(`.hit[data-id="${i}"]`); let k = 0;
+          const e = document.querySelector(`.hit[data-id="${i}"]`), began = performance.now(); let k = 0;
           (function f() {
             const q = e.getBoundingClientRect(), x = q.x + q.width / 2, y = q.y + q.height / 2, top = document.elementFromPoint(x, y);
             if (!top) return ++k > 100 ? ok('') : setTimeout(f, 120);   // まだ画面の外
+            if (top.closest('.copy, .cta-wrap, .hint') && performance.now() - began < 90000) return setTimeout(f, 120);   // まだ文の下
             const o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 };
             top.dispatchEvent(new PointerEvent('pointerdown', { ...o, buttons: 1 })); top.dispatchEvent(new PointerEvent('pointerup', o)); top.dispatchEvent(new MouseEvent('click', o));
             ok(top.tagName + '.' + top.className);

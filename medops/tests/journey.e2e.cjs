@@ -56,6 +56,9 @@ journey('medops', async (t) => {
 
   // 開き直す: 書いた中身と印が残る
   const before = await typed();
+  // 前のタブを離れてから開き直す。保存は入力の 0.4 秒後で、待ちきれない分は頁を離れるとき(pagehide)に書き切る。
+  // 開いたまま次のタブを作ると pagehide が起きず、速い検査機では、基準日を書く前の記録を読んでいた
+  await page.goto('about:blank');
   const later = await t.again(page);
   await later.goto(`${base}/templates/opening-schedule/`);
   await ready(later);
