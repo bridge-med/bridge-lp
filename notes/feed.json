@@ -1,8 +1,17 @@
 {
-  "updated_at": "2026-12-30T01:21:21+00:00",
+  "updated_at": "2026-12-31T01:05:38+00:00",
   "source": "https://note.com/prime_duck4944/rss",
   "count": 6,
   "items": [
+    {
+      "title": "AIに仕事を渡す前に、架空の3件で試してみる",
+      "url": "https://note.com/prime_duck4944/n/n337753e018aa",
+      "guid": "https://note.com/prime_duck4944/n/n337753e018aa",
+      "pubDate": "2026-12-31T07:02:54+09:00",
+      "date": "2026-12-31",
+      "excerpt": "次のような架空の業務を考えてみます。定例会議の議事録から、決まったことを一覧にしてくれるAIを試すことになりました。一度入力してみると、担当者も期限もきれいに整理してくれます。見た目だけなら、すぐに業務で使えそうです。",
+      "thumbnail": "https://assets.st-note.com/production/uploads/images/358762040/rectangle_large_type_2_2e5df10ad03522ff8877727f7149676f.png?width=800"
+    },
     {
       "title": "新人が入った月、人数が増えても余裕が出ないのはなぜ？",
       "url": "https://note.com/prime_duck4944/n/n68748a1db6a1",
@@ -47,15 +56,6 @@
       "date": "2026-11-04",
       "excerpt": "十一月三日は、よく晴れていた。駅前の花屋に、白いガーベラがあった。",
       "thumbnail": "https://assets.st-note.com/production/uploads/images/329670692/rectangle_large_type_2_1526b6ec50ff900011ada475ecdd6e8e.png?width=800"
-    },
-    {
-      "title": "名前のない日｜第六話「白紙」",
-      "url": "https://note.com/prime_duck4944/n/n1687224d5158",
-      "guid": "https://note.com/prime_duck4944/n/n1687224d5158",
-      "pubDate": "2026-11-02T19:00:00+09:00",
-      "date": "2026-11-02",
-      "excerpt": "恋人と、土曜日にもう一度話すことになった。電話を切る前、彼が言った。",
-      "thumbnail": "https://assets.st-note.com/production/uploads/images/329664482/rectangle_large_type_2_7e7c1fae53cd683b6be0eba56affa064.png?width=800"
     }
   ]
 }
