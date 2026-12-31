@@ -43,6 +43,27 @@ export function checkInternalUtm(html) {
   return out;
 }
 
+/* docs/analytics.md の名前の表(1 列目)と、HTML の属性の名前が食い違っていないか。names は HTML にある名前の集まり。
+   表の `<…>` は任意の英小文字・数字・ハイフン。行に「(N 種)」と書いた形は、当たる名前の数も見る。JS だけが送る名前は見ない */
+export function checkDocNames(doc, names) {
+  const out = [], rows = [];
+  for (const line of doc.split('\n')) {
+    if (!/^\| `/.test(line)) continue;
+    const cell = line.split('|')[1];
+    for (const m of cell.matchAll(/`([^`]+)`/g)) {
+      const re = new RegExp('^' + m[1].replace(/<[^>]+>/g, '[a-z0-9-]+') + '$');
+      rows.push({ name: m[1], re, count: (cell.match(/(\d+) 種/) || [])[1] });
+    }
+  }
+  const all = [...new Set(names)];
+  for (const n of all) if (!rows.some((r) => r.re.test(n))) out.push({ ref: n, message: `操作の計測の名前「${n}」が docs/analytics.md の表にない` });
+  for (const r of rows.filter((x) => x.count && x.name.startsWith('medops-'))) {
+    const got = all.filter((n) => r.re.test(n)).length;
+    if (got !== +r.count) out.push({ ref: r.name, message: `docs/analytics.md の「${r.name}」は ${r.count} 種だが、HTML には ${got} 種ある` });
+  }
+  return out;
+}
+
 export function checkMeasurement(html) {
   return [...checkEventNames(html), ...checkInternalUtm(html)];
 }
