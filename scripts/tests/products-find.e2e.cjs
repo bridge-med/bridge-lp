@@ -43,6 +43,7 @@ const server = http.createServer((q, r) => {
     await p.click('#emptyFree'); assert.equal((await names())[0], '面接官の手帖');
     await p.fill('#findQ', '<img src=x onerror=alert(1)>不動産'); assert.equal(await zero(), true);
     assert.equal(await p.$$eval('#emptyT img', l => l.length), 0);
+    await p.fill('#findQ', 'ぬ'.repeat(300)); assert.equal((await p.textContent('#emptyT')).replace(/\u200b/g, '').split('ぬ').length - 1, 40, '0件の文は、長い入力の先頭40字まで返す');
     await p.click('#emptyEx button'); assert.deepEqual(await names(), ['掲示じたく']);
 
     // 高さは 0.1px で丸めて比べる(Firefox は 44px の行を 43.99997px と返す)
