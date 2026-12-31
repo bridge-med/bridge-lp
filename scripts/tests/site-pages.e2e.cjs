@@ -44,6 +44,7 @@ const hidden = () => [...document.querySelectorAll('[data-reveal]')].filter(e =>
       await j.route(/feed\.json/, async r => { await new Promise(ok => setTimeout(ok, 600)); return r.fulfill(reply); });
       await j.goto(base + 'journal/index.html'); await j.waitForFunction(() => !/読み込んでいます/.test(document.getElementById('jState').textContent)); await j.waitForTimeout(300);
       const cls = await j.evaluate(() => window.__cls); if (cls >= 0.1) bad.push(`journal ${what} のとき、ずれ ${cls.toFixed(3)}`);
+      const h = await j.$eval('#jState', e => e.getBoundingClientRect().height); if (h > 844 * 0.46) bad.push(`journal ${what} のとき、空きが ${Math.round(h)}px(45vh まで)`);
       await j.close();
     }
     // メニューを開いている間、Tab は覆われた本文へ出ない。閉じれば戻る。動きを減らす設定では、すぐ開く

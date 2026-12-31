@@ -69,8 +69,9 @@
   .page-hero{padding-top:92px}
   .find .tag{font-size:12px;padding:9px 11px}
   .find-more{display:grid;grid-template-columns:1fr 1fr}
-  .find-s select{width:100%;padding-left:12px;font-size:13px}
+  .find-s select{width:100%;padding-left:12px;font-size:16px}   /* 16px 未満だと、iOS は触れたときに画面を拡大する */
   .find-more:has(select.on){grid-template-columns:1fr}   /* 職種と費用の選択肢は長い。選んだあとは1列にして、文字を途中で切らない */
+  @media(max-width:359px){.find-more{grid-template-columns:1fr}}
   .find.typed .find-bar{order:1}   /* 打っているあいだは、件数を窓のすぐ下に(画面のキーボードで隠れない) */
   .find.typed .find-more{order:2}
   .find.typed .tag-row{order:3}
@@ -552,8 +553,9 @@ window.addEventListener('DOMContentLoaded', () => {
     empty.hidden = list.length > 0;
     if (!list.length) {   // 言葉には合うのに、ほかの条件で0件になったときは、そう伝える
       const more = typed ? found.ids.length : 0;
-      $('emptyT').textContent = more ? '「' + text.trim() + '」に合う道具は' + more + '点ありますが、いまの用途・職種・費用の条件には合いません。'
-        : typed ? '「' + text.trim() + '」に合う道具は、まだありません。' : 'この組み合わせに合う道具は、まだありません。';
+      const word = [...text.trim()], shown = word.length > 40 ? word.slice(0, 40).join('') + '…' : word.join('');   // 長い貼り付けは、先頭だけを返す
+      $('emptyT').textContent = more ? '「' + shown + '」に合う道具は' + more + '点ありますが、いまの用途・職種・費用の条件には合いません。'
+        : typed ? '「' + shown + '」に合う道具は、まだありません。' : 'この組み合わせに合う道具は、まだありません。';
       $('emptyFree').hidden = !more; $('emptyEx').hidden = !typed || !!more;
     }
     all.hidden = !filtering;

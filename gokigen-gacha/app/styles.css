@@ -409,7 +409,7 @@ button:active { transform: scale(0.985); }
  * ホーム = 回復ステーション
  * ========================================================================= */
 .station-status { margin-bottom: var(--sp-4); padding: var(--sp-4); }
-.station-status h3 {
+.station-status h2 {
   display: flex; align-items: center; gap: 6px;
   font-size: var(--fs-sm);
   font-weight: 700;

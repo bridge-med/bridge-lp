@@ -23,15 +23,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app/styles.css?v=1">
+<link rel="stylesheet" href="app/styles.css?v=2">
 </head>
 <body>
 
+<main>
 <canvas id="water" class="water" role="application" aria-label="水面。触れると波が広がり、二つの波が重なったところの灯がともります"></canvas>
 
 <header class="bar">
   <a class="back" href="../products/index.html">← BRIDGE</a>
-  <span class="mark">ふたつめの波</span>
+  <h1 class="mark">ふたつめの波</h1>
   <span class="left" id="left" role="img" aria-label="残りの波"></span>
 </header>
 
@@ -42,6 +43,7 @@
 <div id="over" class="over" aria-hidden="true"><p>ここまで</p></div>
 
 <p id="say" class="sr" role="status" aria-live="polite"></p>
+</main>
 
 <script src="app/store.js?v=1"></script>
 <script src="app/stages.js?v=1"></script>

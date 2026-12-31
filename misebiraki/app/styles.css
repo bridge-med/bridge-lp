@@ -361,6 +361,8 @@ a { color: var(--blue); text-underline-offset: 3px; }
 .foot p + p { margin-top: .8em; }
 .foot strong { color: var(--ink-2); font-weight: 600; }
 .foot-link { margin-top: 18px; }
+.tools-link { margin-top: 28px; text-align: center; font-size: 12.5px; }
+.tools-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- トースト ---------- */
 .toast {

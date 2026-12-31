@@ -70,7 +70,8 @@
         state.items = parsed.items.filter(function (it) { return it && typeof it === 'object' && it.id; });
         var fixed = false;
         state.items.forEach(function (it) { fixed = repair(it) || fixed; });
-        if (fixed || state.items.length !== parsed.items.length) backup(raw);
+        // 直した内容は、原文の控えを置けたときだけ書き戻す(読めない日付が、開くたび「今日」に戻らないように)
+        if ((fixed || state.items.length !== parsed.items.length) && backup(raw) && fixed) save();
         return true;
       }
     } catch (e) {
@@ -83,7 +84,7 @@
   function repair(it) {
     var fixed = false;
     var bad = function (v) { return typeof v !== 'string' || isNaN(Date.parse(v)); };
-    var price = Number(it.price);
+    var price = Number(typeof it.price === 'string' ? it.price.replace(/,/g, '') : it.price);
     if (!isFinite(price) || price < 0) price = 0;
     if (it.price !== price) { it.price = price; fixed = true; }
     if (bad(it.createdAt)) { it.createdAt = new Date().toISOString(); fixed = true; }
@@ -92,7 +93,7 @@
     return fixed;
   }
   function backup(raw) {
-    try { global.localStorage.setItem(STORAGE_KEY + ':bak', raw); } catch (e) {}
+    try { global.localStorage.setItem(STORAGE_KEY + ':bak', raw); return true; } catch (e) { return false; }
   }
 
   function save() {

@@ -157,7 +157,7 @@
     var wrap = el('<div class="fade-in"></div>');
     wrap.innerHTML =
       '<header class="appbar">' +
-        '<div><div class="title">いったん保留</div><div class="sub">買う前に、少しだけ寝かせる。</div></div>' +
+        '<div><h1 class="title">いったん保留</h1><div class="sub">買う前に、少しだけ寝かせる。</div></div>' +
         '<div class="logo-dot">🫧</div>' +
       '</header>' +
       '<section class="stats">' +
@@ -238,7 +238,7 @@
 
     var wrap = el('<div class="fade-in"></div>');
     wrap.innerHTML =
-      '<header class="appbar"><div><div class="title">保留中</div>' +
+      '<header class="appbar"><div><h1 class="title">保留中</h1>' +
         '<div class="sub">' + all.length + '件を寝かせています</div></div>' +
         '<div class="logo-dot">🛏️</div></header>' +
       '<div class="filters">' + FILTERS.map(function (f) {
@@ -277,7 +277,7 @@
   function viewAdd() {
     var wrap = el('<div class="fade-in"></div>');
     wrap.innerHTML =
-      '<header class="appbar"><div><div class="title">いったん保留する</div>' +
+      '<header class="appbar"><div><h1 class="title">いったん保留する</h1>' +
         '<div class="sub">欲しい気持ちを、ここに置いておこう。</div></div>' +
         '<div class="logo-dot">✍️</div></header>' +
 
@@ -488,7 +488,7 @@
 
     var wrap = el('<div class="fade-in"></div>');
     wrap.innerHTML =
-      '<header class="appbar"><div><div class="title">ふりかえり</div>' +
+      '<header class="appbar"><div><h1 class="title">ふりかえり</h1>' +
         '<div class="sub">見送りの積み重ねを見てみよう。</div></div>' +
         '<div class="logo-dot">📊</div></header>' +
 

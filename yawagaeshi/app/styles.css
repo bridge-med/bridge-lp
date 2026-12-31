@@ -119,6 +119,7 @@ body {
   display: flex; align-items: center; justify-content: space-between;
   padding: 6px 2px 12px;
 }
+.appbar h1.title { margin: 0; }
 .appbar .title { font-size: 22px; font-weight: 900; letter-spacing: .03em; }
 .appbar .sub { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
 .appbar .logo-dot {

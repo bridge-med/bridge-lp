@@ -119,13 +119,16 @@ journey('ittan-horyu', async (t) => {
   await t.readable(dark, 'ダーク(追加)');
 
   // 金額と日付が読めない項目があっても、NaN を出さず、項目は残し、原文の控えを置く
-  const raw = JSON.stringify({ items: [{ id: 'h_1', name: '古い項目', price: 'abc', category: 'ガジェット', reason: '欲しい', coolingPeriod: '3d', createdAt: '9999-99-99', status: 'holding' }], v: 1 });
+  const raw = JSON.stringify({ items: [{ id: 'h_1', name: '古い項目', price: '1,200', category: 'ガジェット', reason: '欲しい', coolingPeriod: '3d', createdAt: '9999-99-99', status: 'holding' }], v: 1 });
   const odd = await t.open({ storage: { 'ittan-horyu:v1': raw } });
   await odd.goto(url);
   await odd.click('[data-tab="list"]');
   await odd.waitForSelector('.item:has-text("古い項目")');
   assert.doesNotMatch(await odd.textContent('body'), /NaN|Invalid Date/);
   assert.equal(await odd.evaluate(() => localStorage.getItem('ittan-horyu:v1:bak')), raw);
+  const fixed = await odd.evaluate(() => JSON.parse(localStorage.getItem('ittan-horyu:v1')).items[0]);
+  assert.equal(fixed.price, 1200, '桁区切りの金額が 0 になった');
+  assert.ok(!isNaN(Date.parse(fixed.createdAt)), '直した日付が書き戻されていない');
 
   // 端末の保存データが壊れていても(JSON でない・形が違う・巨大・保存できない・読めない)、画面が出て、入力し直せる
   await t.broken({ url, keep: ['ittan-horyu:v1'], async redo(p, how) {
