@@ -21,12 +21,16 @@ const hidden = () => [...document.querySelectorAll('[data-reveal]')].filter(e =>
       p.on('pageerror', e => bad.push(n + ' ' + e.message));
       await p.goto(base + n + '/index.html'); await p.waitForTimeout(300);
       if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push(n + ' 320px で横にはみ出す');
-      await p.emulateMedia({ media: 'print' });
-      /* Firefox では、印刷への切り替えが頁に届いても、規則が当たるまで間が空くことがある(混んだ CI で、描画を2回待っても前の値が返った)。
-         当たるまで最大4秒待ってから数える。1段でも透けたままなら落とすのは同じ(画面に入っていない段は、印刷の規則がなければ何秒待っても透明のまま) */
-      await p.waitForFunction(() => matchMedia('print').matches);
-      for (let t = 0; t < 40 && await p.evaluate(hidden); t++) await p.waitForTimeout(100);
-      const k = await p.evaluate(hidden); if (k) bad.push(`${n} 印刷で ${k} 段が透明のまま`);
+      /* 印刷は、開いた頁の media を途中で切り替えずに、print にした新しい頁を開いて数える。
+         Firefox の CI では、途中の切り替えの後、matchMedia は print なのに、画面の外の段の見た目が 4 秒たっても古いままのことがあった。
+         画面に入っていない段は、印刷の規則がなければ透明のままなので、見つける力は同じ */
+      const q = await b.newPage({ viewport: { width: 320, height: 640 } });
+      q.on('pageerror', e => bad.push(n + ' ' + e.message));
+      await q.emulateMedia({ media: 'print' });
+      await q.goto(base + n + '/index.html'); await q.waitForTimeout(300);
+      const k = await q.evaluate(hidden);
+      if (k) bad.push(`${n} 印刷で ${k} 段が透明のまま(${await q.evaluate(() => `print=${matchMedia('print').matches} html=${document.documentElement.className} css=${[...document.styleSheets].map(x => { try { return x.cssRules.length; } catch { return '?'; } }).join('/')}`)})`);
+      await q.close();
       await p.close();
     }
     const p = await b.newPage({ locale: 'ja-JP' }); await p.goto(base + 'insights/index.html');
