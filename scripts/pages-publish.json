@@ -15,6 +15,7 @@
     "CLAUDE.md": "private",
     "CONSTITUTION.md": "private",
     "about": "publish",
+    "blog": "publish",
     "clinic-flow-3d": "publish",
     "clinic-ops-motion": "publish",
     "cockpit-76a805": "publish",

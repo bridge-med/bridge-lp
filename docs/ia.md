@@ -16,6 +16,7 @@
 │   ├── rehaboard/ 等   個別プロダクト … 紹介 LP(冒頭は「誰向け・何に使う・実際の画面・CTA」の型。ナビに「← 一覧へ」。v3.3)
 ├── stories/            Stories        … 選択肢が増える瞬間(患者/医療者/組織/キャリア/AI)
 ├── insights/           Insights       … 知見の入口(おすすめ1本は一覧の外の案内。管理の実務記事・Stories・note をキーワードと分類で絞る。関連する道具つき。連載(創作)は1行)
+├── blog/               ブログ         … 検索から来る人への実務記事(医療経営・マネジメント・キャリア・資格)。原稿が 1 本もない間はページを作らない。NAV には足さず、入口は Insights の一覧。作り方は docs/articles.md
 ├── journal/            Journal        … BRIDGE Journal(note記事+タグ探索+実験室)
 ├── research/           Research       … 研究の姿勢 / いま確かめたい問い / 発表したことと測っていること
 ├── about/              About          … Founder / 歩み / 名前の由来 / 概要
@@ -127,7 +128,7 @@
 - **物語** … `stories/index.html`の`STORIES`配列。
 - **ナビ/フッター** … `shared/bridge.js`の`NAV`配列が唯一の情報源。ページ追加時はここに1行足せば全ページのヘッダー・ドロワー・フッターに反映される。トップ(町)は `window.BRIDGE` から同じ中身を描く(JS なし用に `index.html` に書いた同じ中身は check-site 6項が照合するので、NAV を変えたら `index.html` のヘッダー・メニュー・フッターも直す)。
 - **将来のMega Menu化** … ページ数が15を超えたら、`NAV`にグループキーを足してヘッダーをグループ型に切り替える(構造は既にデータ駆動なので、描画関数の変更のみ)。
-- **個別記事をサイト内に持つ場合** … `journal/posts/xxxx.html`を追加し、`feed.json`相当のローカルインデックス(`journal/index.json`)を併設する設計を推奨。
+- **個別記事をサイト内に持つ場合** … `scripts/blog/posts/<slug>.md` を置いて `node scripts/blog/build.mjs`。`/blog/<slug>/`・一覧・sitemap・Insights の一覧がそろう(`docs/articles.md`「ブログ」)。
 
 ---
 

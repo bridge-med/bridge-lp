@@ -25,6 +25,9 @@ export const fileOf = (loc) => {
   return p === '' || p.endsWith('/') ? p + 'index.html' : p;
 };
 
+/* ブログの日付は scripts/blog/build.mjs が原稿の updatedOn から入れる。ここで git の日付に変えると、原稿と生成物の検査が落ちる */
+export const ownsLastmod = (loc) => !fileOf(loc).startsWith('blog/');
+
 /* xml の各 <url> に dateOf(loc) の日付を入れる(null なら触らない)。<lastmod> は <loc> の直後に 1 つだけ */
 export function applyLastmod(xml, dateOf) {
   return xml.replace(/<url><loc>([^<]+)<\/loc>(?:<lastmod>[^<]*<\/lastmod>)?/g, (all, loc) => {
@@ -43,6 +46,7 @@ function main() {
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: TZ }).format(new Date());
   const missing = [];
   const dateOf = (loc) => {
+    if (!ownsLastmod(loc)) return null;
     const file = fileOf(loc);
     if (!existsSync(join(repo, file))) { missing.push(`${loc}(実ファイルがない)`); return null; }
     if (git('status', '--porcelain', '--', file)) return today;
