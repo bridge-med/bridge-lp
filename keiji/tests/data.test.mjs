@@ -59,8 +59,10 @@ test('自由に書く: 改行を残す(箇条書きが1段落にならない)', 
 });
 
 test('理由が名詞で終わるときは「のため」を足してつなぐ', () => {
-  assert.match(build('jikan', { start: '2027-01-04', reason: '医師の体制変更' }).blocks[0].text, /^医師の体制変更のため、2027年1月4日/);
-  assert.match(build('jikan', { start: '2027-01-04', reason: '医師の勤務体制の見直しのため' }).blocks[0].text, /見直しのため、2027年/);
+  // 掲示の日付は、今年と違う年にだけ年が付く。固定の年で書くと、その年に入った日から落ちる
+  const y = new Date().getFullYear() + 1;
+  assert.match(build('jikan', { start: `${y}-01-04`, reason: '医師の体制変更' }).blocks[0].text, new RegExp(`^医師の体制変更のため、${y}年1月4日`));
+  assert.match(build('jikan', { start: `${y}-01-04`, reason: '医師の勤務体制の見直しのため' }).blocks[0].text, new RegExp(`見直しのため、${y}年`));
   assert.match(build('rinji', {}).blocks[0].text, /院内研修のため、下記/);
   assert.match(build('rinji', { reason: '都合により' }).blocks[0].text, /都合により、下記/);
 });
