@@ -46,6 +46,8 @@
 | `manager-to-pack` | 無料の面(テンプレートの詳細・一覧、現在地チェックの結果)から、パックの紹介ページへのリンクを押した | `data-track="to_pack_click"` を付けたリンク → `ms.js` の `SEND`(2026-12-15) | 防がない |
 | `medops-template-<名前>`(9 種) | 医療管理実務ライブラリの無料テンプレートの、コピーのボタンを押した(押した数。コピーの成否は分からない)。名前はテンプレートの id、40 字を超えるものは `eventKey` の短い名 | 生成した HTML の `data-goatcounter-click`(`scripts/medops/build.mjs`・`html.mjs` の `gcClick`。2026-12-15) | 防がない |
 | `medops-to-rehaboard` / `medops-to-manager-starter` | medops の「関連する道具」から、RehaBoard の紹介ページ/医療管理職スターターの無料テンプレート一覧へ進むリンクを押した | 記事 `backoffice-for-clinicians` とカテゴリー `management` の末尾の `data-goatcounter-click`(2026-12-15) | 防がない |
+| `rehab-kit-purchase` | 新任リハビリ管理職「最初の90日」キット(¥3,980)の BOOTH の販売ページを開くリンクを押した(押した数であって、買われた数ではない。販売件数は BOOTH の管理画面) | `rehaboard/index.html` の「ほかのページ」と `manager-starter/90days/index.html` の末尾の `data-goatcounter-click`(2027-01-01) | 防がない(2か所は同じ名前で1つに数える) |
+| `kpi-pack-purchase` / `medops-to-kpi-pack` | クリニック経営KPI＋施設基準管理パック(¥4,980)の BOOTH の販売ページを開くリンクを押した。前者は MedBoard、後者は medops から | `medboard/index.html` の「ほかのページ」/medops のカテゴリー `management`・`admin` の「関連する道具」(2027-01-01) | 防がない |
 | `<記事ID>-to-<行き先>`(例 `a001-to-rehaboard`) | 管理番号のある専門記事の「関連する道具」から、行き先へ進むリンクを押した。**2026-12-15 の時点では 0 件**(管理番号のある記事が未公開) | 記事の末尾の `data-goatcounter-click`。名前の形は `scripts/articles/validate.mjs` が検査(手順は `docs/articles.md`) | 防がない |
 
 - 仕組み: `shared/bridge.js` の `BRIDGE.countEvent(path, title)`。count.js は非同期に読むので、まだ無いときは 250ms おきに最大 10 秒待ってから送り、読めなければ捨てる。GoatCounter が止まっていても、ボタンや画面の動きは変わらない

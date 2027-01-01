@@ -303,6 +303,7 @@ a.row:hover .row-arr{transform:translateX(6px);color:var(--blue)}
 .footer-col a{display:block;font-size:12px;color:var(--ink-2);padding:5px 0;transition:color .2s}
 .footer-col a:hover{color:var(--ink)}
 @media(max-width:920px){.footer-col a{display:flex;align-items:center;min-height:44px;padding:0}}
+.footer-legal{display:flex;flex-wrap:wrap;gap:34px 20px;font-size:12px;letter-spacing:0;color:var(--ink-2)}
 .footer-base a{position:relative}
 .footer-base a::after{content:'';position:absolute;inset:-17px -8px} /* タップ領域44px */
 .footer-base{max-width:var(--max);margin:44px auto 0;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:500 10px/1.8 var(--en);letter-spacing:0.1em;color:var(--ink-3)}

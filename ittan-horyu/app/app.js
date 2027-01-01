@@ -527,7 +527,8 @@
           '<button class="btn btn-ghost" id="data-reset">🧪 サンプルを入れる</button>' +
         '</div>' +
         '<p class="center faint" style="margin-top:10px;font-size:12px">この端末のデータだけが変わります。元には戻せません。</p>' +
-      '</div>';
+      '</div>' +
+      '<p class="center faint" style="margin-top:14px;font-size:12px"><a href="../legal/site-privacy.html" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px">BRIDGE のプライバシーポリシー</a></p>';
 
     wrap.querySelectorAll('[data-month]').forEach(function (b) {
       b.addEventListener('click', function () {

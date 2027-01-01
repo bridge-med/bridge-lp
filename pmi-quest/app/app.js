@@ -167,7 +167,7 @@
       </div>
       ${saved ? `<button class="btn btn-primary" data-action="resume">${saved.length === TOTAL ? '前回の結果と確認リストを見る' : `続きから再開する(${saved.length}問回答済み)`}</button>` : ''}
       <button class="btn ${saved ? 'btn-ghost' : 'btn-primary'}" data-action="start">${saved ? '最初から診断する' : '診断スタート'}</button>
-      <p class="top-bridge"><a href="../products/index.html">BRIDGE のほかの道具を見る →</a></p>
+      <p class="top-bridge"><a href="../products/index.html">BRIDGE のほかの道具を見る →</a><br><a href="../legal/site-privacy.html">プライバシーポリシー</a></p>
     </section>`;
   }
 

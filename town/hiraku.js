@@ -594,7 +594,7 @@ function boot() {
   if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { if (!en.isIntersecting && openId && !directoryVisit) closeB(false); }, { rootMargin: '-72px 0px 0px 0px' }).observe(hero);   // ひらいたまま町が画面から出たら閉じる(ハッシュも消える)。帯の固定は、舞台の位置で決める(onStage)
 
   /* ---------- ヘッダー・メニュー・フッター: 語・行き先・列は shared/bridge.js の NAV・CTA・フッターの列から描く(唯一の情報源。ia 提案 c・f) ----------
-     受け取り口は bridge.js の window.BRIDGE(NAV=CTA を除く7つ・primary はヘッダーに常に出すもの/CTA/FOOTER=4列/PRIVACY。項目は { id, en, label, d, href(ROOT 解決済み), ext, primary })。
+     受け取り口は bridge.js の window.BRIDGE(NAV=CTA を除く7つ・primary はヘッダーに常に出すもの/CTA/FOOTER=4列/FOOT_BASE=下の行。項目は { id, en, label, d, href(ROOT 解決済み), ext, primary })。
      メニューは NAV.concat([CTA]) の順。index.html に書いた同じ中身は JS が動かないとき(と bridge.js を読めなかったとき)用で、ここで描き直す。見た目は町の CSS(.nav・.mdlg .mi・.f-col) */
   if (window.BRIDGE && window.BRIDGE.NAV && window.BRIDGE.CTA && window.BRIDGE.FOOTER) drawChrome(window.BRIDGE);
   function drawChrome(d) {
@@ -604,7 +604,7 @@ function boot() {
     if (hdNav) hdNav.innerHTML = d.NAV.filter(n => n.primary).map(n => `<a href="${esc(n.href)}">${esc(n.en)}</a>`).join('') + `<a class="nav-cta" href="${esc(d.CTA.href)}">${esc(d.CTA.en)}</a>`;
     if (menuNav) menuNav.innerHTML = d.NAV.concat([d.CTA]).map(n => `<a class="mi" href="${esc(n.href)}"><span class="t"><span class="en">${esc(n.en)}</span>${esc(n.label)}</span><span class="d">${esc(n.d)}</span></a>`).join('');
     if (footIn) { $$('.f-col', footIn).forEach(c => c.remove()); footIn.insertAdjacentHTML('beforeend', d.FOOTER.map(c => `<div class="f-col"><div class="h">${esc(c.h)}</div>` + c.links.map(l => `<a href="${esc(l.href)}"${ext(l)}>${esc(l.en)}${extT(l)}</a>`).join('') + '</div>').join('')); }
-    if (footBase && d.PRIVACY) { const a = $('a', footBase); if (a) { a.href = d.PRIVACY.href; a.textContent = d.PRIVACY.en; } }
+    const legal = footBase && $('.foot-legal', footBase); if (legal && d.FOOT_BASE) legal.innerHTML = d.FOOT_BASE.map(l => `<a href="${esc(l.href)}">${esc(l.en)}</a>`).join('');
   }
 
   /* ---------- メニュー(スマホ) ---------- */

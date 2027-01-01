@@ -248,6 +248,9 @@ section.alt{background:var(--paper-2)}
 .foot-links{display:flex;gap:18px;justify-content:center;font:600 11px/1 var(--sans-en);letter-spacing:0.12em;text-transform:uppercase}
 /* 著作権表記。旧実装は inline style に color:rgba(255,255,255,0.4) を直書きしており、
  * 藍地で3.59:1(AA未達)かつトークン非経由でダークから到達できなかった */
+.foot-links{flex-wrap:wrap;row-gap:34px}
+.foot-links a{position:relative;white-space:nowrap}
+.foot-links a::before{content:"";position:absolute;inset:-17px 0}
 .foot-copy{margin-top:24px;font:500 10px/1.5 var(--sans-jp);color:var(--ink-4)}
 
 /* reveal */
@@ -720,6 +723,7 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
     <a href="https://note.com/prime_duck4944" target="_blank">Note</a>
     <a href="https://x.com/WataruPT1013" target="_blank">X</a>
     <a href="mailto:h.w19961013@gmail.com">Mail</a>
+    <a href="../legal/site-privacy.html">プライバシーポリシー</a>
   </div>
   <div class="foot-copy">© 2026 BRIDGE — Hashimoto Wataru / Built by hand. No frameworks.</div>
 </footer>

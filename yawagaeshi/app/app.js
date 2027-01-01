@@ -254,7 +254,8 @@
       sendingNote() + '<br>' +
       '患者さんや職員が特定できる情報、機密情報は入力しないでください。<br>' +
       '生成された文章は、送信前に必ずご自身で確認してください。<br>' +
-      '医療・法律・人事・契約など重要な判断は、専門家や責任者にご確認ください。' +
+      '医療・法律・人事・契約など重要な判断は、専門家や責任者にご確認ください。<br>' +
+      '<a href="../legal/site-privacy.html" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px">BRIDGE のプライバシーポリシー</a>' +
       '</div></div>';
   }
 

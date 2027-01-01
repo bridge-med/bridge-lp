@@ -29,7 +29,7 @@ document.documentElement.classList.add('js');
   ];
   const CTA = { id: 'community', en: 'Contact', jp: '話をする', d: '共感も、異論も、感想も。', href: 'community/index.html' };
 
-  /* ---- 外へ出す項目の形(フッターの列と window.BRIDGE の NAV・CTA・FOOTER・PRIVACY が使う)
+  /* ---- 外へ出す項目の形(フッターの列と window.BRIDGE の NAV・CTA・FOOTER・FOOT_BASE が使う)
      { id, en: 英語(画面に出す語), label: 日本語, d: 一言の説明, href: ROOT 解決済み(外部はそのまま), ext: 外部なら true }
      NAV にある項目は NAV から作る(語と行き先は NAV が唯一の情報源)。NAV にない項目の label は、サイトに日本語名がなければ en と同じ ---- */
   const link = (n) => ({ id: n.id || '', en: n.en, label: n.jp || n.en, d: n.d || '', href: (n.ext ? '' : ROOT) + n.href, ext: !!n.ext, primary: !!n.primary });
@@ -41,7 +41,11 @@ document.documentElement.classList.add('js');
     { h: 'つくったもの', links: [navLink('products'), link({ id: 'compass', en: 'BRIDGE Compass', href: 'compass/index.html' }), link({ id: 'starter-kits', en: 'Starter Kits', href: 'starter-kits/index.html' })] },
     { h: 'つながる', links: [navLink('community'), link({ en: 'note', href: 'https://note.com/prime_duck4944', ext: true }), link({ en: 'X', href: 'https://x.com/WataruPT1013', ext: true }), link({ en: 'YouTube', href: 'https://www.youtube.com/@tarutaru-x2w', ext: true }), link({ en: 'TikTok', href: 'https://www.tiktok.com/@netatatatarou', ext: true })] },
   ];
-  const PRIVACY = link({ en: 'Privacy', jp: 'プライバシーポリシー', href: 'legal/site-privacy.html' }); // サイト全体のポリシー(2026-10-30)。legal/privacy.html はキャリアログのストア審査に結線した URL なので動かさない
+  /* フッターの下の行。運営者・連絡先・ポリシーは、英語の語だけだと見つけにくいので日本語で出す(2027-01-01) */
+  const FOOT_BASE = [
+    link({ en: '運営者', href: 'about/index.html' }), link({ en: 'お問い合わせ', href: 'community/index.html' }),
+    link({ en: 'プライバシーポリシー', href: 'legal/site-privacy.html' }),
+  ]; // サイト全体のポリシー(2026-10-30)。legal/privacy.html はキャリアログのストア審査に結線した URL なので動かさない
 
   /* ---- 正式ロゴ(交差する二本の線。接続はしない) ---- */
   const MARK =
@@ -116,7 +120,7 @@ document.documentElement.classList.add('js');
       '</div>' +
       '<div class="footer-base">' +
         '<span>© 2026 BRIDGE. All rights reserved.</span>' +
-        '<span><a href="' + PRIVACY.href + '">' + PRIVACY.en + '</a></span>' +
+        '<span class="footer-legal">' + FOOT_BASE.map(l => '<a href="' + l.href + '">' + l.en + '</a>').join('') + '</span>' +
       '</div>';
   }
 
@@ -372,8 +376,8 @@ document.documentElement.classList.add('js');
 
   /* 町のトップなど、bridge.css を読まずにヘッダー・メニュー・フッターを自分の CSS で描くページへの口。
      NAV: 8つのうち CTA を除く7つ(primary はヘッダーに常時出すもの)。CTA: Contact。メニューは NAV.concat([CTA])。
-     FOOTER: 4列 [{ h, links }]。PRIVACY: フッターの下の行。項目の形は上の link()。データの元は NAV・CTA・FOOTER の1か所 */
+     FOOTER: 4列 [{ h, links }]。FOOT_BASE: フッターの下の行。項目の形は上の link()。データの元は NAV・CTA・FOOTER の1か所 */
   window.BRIDGE = { ROOT: ROOT, MARK: MARK, observeReveal: observeAll, applyBudoux: applyBudoux, countEvent: countEvent,
-    NAV: NAV.map(link), CTA: link(CTA), FOOTER: FOOTER, PRIVACY: PRIVACY, townReturn: townReturn };
+    NAV: NAV.map(link), CTA: link(CTA), FOOTER: FOOTER, FOOT_BASE: FOOT_BASE, townReturn: townReturn };
   document.documentElement.classList.add('js-ready'); // 安全弁(bridge.css の rv-safe)を解除
 })();

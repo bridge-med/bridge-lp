@@ -2,7 +2,7 @@
 /* ================================================================
    ブログ(/blog/)の生成。依存パッケージなし。
    原稿 scripts/blog/posts/<slug>.md(承認済みのものだけ)から、次を作る。生成物は手で編集しない。
-     blog/index.html ・ blog/<slug>/index.html ・ sitemap.xml の区間 ・ insights/index.html の一覧の区間
+     blog/index.html ・ blog/<slug>/index.html ・ sitemap.xml の区間 ・ insights/index.html の一覧の区間 ・ compass/index.html の区間(キャリアの最新 1 本)
    使い方: node scripts/blog/build.mjs          書き出す
            node scripts/blog/build.mjs --check  書き出さずに、原稿と生成物のずれを挙げる(ずれがあれば終了コード 1)
    - 原稿に 1 つでも誤りがあれば、何も書き出さずに失敗する。
@@ -282,7 +282,7 @@ export function putRegion(text, start, end, rows, anchor, after) {
 }
 
 /* ---- 全体。files: [{slug, md}]。返り値は Map(サイトの根からの道 → 中身) ---- */
-export function buildBlog({ files, sitemap, insights, privacy = '', exists = () => true, ads = ADS }) {
+export function buildBlog({ files, sitemap, insights, compass, privacy = '', exists = () => true, ads = ADS }) {
   if (Object.values(ads).some((v) => v.trim()) && (!/AdSense/.test(privacy) || /(このサイト自身は|登録はなく、)\s*Cookie [をも]使いません/.test(privacy))) {
     fail('scripts/blog/ads.mjs に広告コードがあるのに、legal/site-privacy.html に AdSense と Cookie の説明がない。先にプライバシーポリシーを改める');
   }
@@ -305,6 +305,10 @@ export function buildBlog({ files, sitemap, insights, privacy = '', exists = () 
   out.set('insights/index.html', putRegion(insights, '      <!-- blog:auto:start (scripts/blog/build.mjs が生成。手で編集しない) -->', '      <!-- blog:auto:end -->',
     posts.map((p) => `      <li class="be-article" data-category="${CATEGORIES[p.category]}" data-k="${esc(`${p.category} ${p.keywords}`.trim())}"><p class="be-kicker">${CATEGORIES[p.category]} ／ ブログ <time datetime="${p.publishedOn}">${p.publishedOn}</time></p><h3><a href="../blog/${p.slug}/index.html">${esc(p.title)}</a></h3><p class="d">${esc(p.summary)}</p></li>`),
     '<ul class="be-index" aria-labelledby="reading">\n', true));
+  /* Compass の結果の「次は、どこへ歩きますか」に出す、いちばん新しいキャリアの記事 1 本。広告は記事の側だけに置く(2027-01-01 社長決定) */
+  const career = posts.find((p) => p.category === 'キャリア');
+  if (compass !== undefined) out.set('compass/index.html', putRegion(compass, '<!-- blog:auto:start (scripts/blog/build.mjs が生成。手で編集しない) -->', '<!-- blog:auto:end -->',
+    career ? [`<script type="application/json" id="cpBlog">${json({ href: `../blog/${career.slug}/index.html`, t: career.title, d: career.summary, ads: career.ads.any })}</script>`] : [], '<script src="../shared/bridge.js" defer></script>', false));
   return out;
 }
 
@@ -314,7 +318,7 @@ function main() {
   const files = readdirSync(join(REPO, POSTS)).filter((f) => f.endsWith('.md') && f !== 'README.md').sort().map((f) => ({ slug: f.slice(0, -3), md: read(`${POSTS}/${f}`) }));
   let out;
   try {
-    out = buildBlog({ files, sitemap: read('sitemap.xml'), insights: read('insights/index.html'), privacy: read('legal/site-privacy.html'), exists: (p) => existsSync(join(REPO, p)) });
+    out = buildBlog({ files, sitemap: read('sitemap.xml'), insights: read('insights/index.html'), compass: read('compass/index.html'), privacy: read('legal/site-privacy.html'), exists: (p) => existsSync(join(REPO, p)) });
   } catch (e) {
     if (!(e instanceof ImportError)) throw e;
     console.error('書き出していません — ' + e.message);

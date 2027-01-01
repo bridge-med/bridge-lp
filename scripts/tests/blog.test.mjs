@@ -122,6 +122,18 @@ test('ad: の記法は、ほかの区画の取り込みでは使えないまま'
   assert.throws(() => importArticle(md, JSON.parse(fx('articles/T001_meta.json')), { section: 'medops', sellable: ['rehaboard/index.html'], exists: () => true }), /https:\/\/ で始まる/);
 });
 
+test('Compass の区間: 最新のキャリアの記事だけを案内する。なければ何も置かない', () => {
+  const compass = '<body>\n<script src="../shared/bridge.js" defer></script>\n</body>\n';
+  const as = (c, d) => PLAIN.replace(/^category: .*$/m, `category: ${c}`).replace(/^publishedOn: .*$/m, `publishedOn: ${d}`).replace(/^updatedOn: .*\n/m, '');
+  const go = (files, c = compass) => run({ files, compass: c }).get('compass/index.html');
+  const h = go([{ slug: 'old', md: as('キャリア', '2026-01-01') }, { slug: 'new', md: as('キャリア', '2026-02-01') }, { slug: 'kpi', md: as('医療経営', '2026-03-01') }]);
+  const b = JSON.parse(h.match(/id="cpBlog">(.*?)<\/script>/)[1]);
+  assert.equal(b.href, '../blog/new/index.html');
+  assert.equal(b.ads, false);
+  assert.equal(go([{ slug: 'kpi', md: as('医療経営', '2026-03-01') }], h), compass, '記事がなくなれば区間ごと消える');
+  assert.ok(!run().has('compass/index.html'));
+});
+
 test('リポジトリの原稿と生成物が同じ(ずれたら node scripts/blog/build.mjs)', () => {
   const r = spawnSync('node', [join(here, '..', 'blog', 'build.mjs'), '--check'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);

@@ -276,7 +276,8 @@ section.alt{background:var(--paper-2)}
 .foot-tag{font:500 11px/1.7 var(--sans-jp);color:color-mix(in srgb,var(--on-solid) 58%,var(--ink-solid));margin-bottom:18px}
 .foot-links{display:flex;gap:18px;justify-content:center;font:600 11px/1 var(--sans-en);letter-spacing:0.12em;text-transform:uppercase}
 /* タップ領域44px。行高11pxのまま上下に17pxずつ広げる。折り返す starter-kits は hub.css で行間を34pxにしている */
-.foot-links a{position:relative}
+.foot-links{flex-wrap:wrap;row-gap:34px}
+.foot-links a{position:relative;white-space:nowrap}
 .foot-links a::before{content:'';position:absolute;inset:-17px 0}
 /* 著作権表記。旧実装は各ページの inline style に color:rgba(255,255,255,0.4) を
  * 直書きしており、藍地で3.59:1(AA未達)かつトークン非経由でダークから到達できなかった */

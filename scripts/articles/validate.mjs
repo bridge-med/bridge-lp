@@ -36,7 +36,8 @@ export function validateToolLinks(who, tools, products, { prefix, sellable = [],
   const each = (x, name, isProduct) => {
     if (!x || typeof x !== 'object') { errs.push(`${who}: ${name} の中身が {label, href, event, note} の形でない`); return; }
     if (!isText(x.label)) errs.push(`${who}: ${name} に label がない`);
-    if (!isSitePath(x.href)) errs.push(`${who}: ${name} の href「${x.href}」は、サイトの根からの相対の道で書く(例 rehaboard/index.html)`);
+    const onSale = isProduct && /^https:\/\//.test(x.href || '') && sellable.includes(x.href); // 外の販売ページ(BOOTH など)。一覧にある URL だけ
+    if (onSale) { /* 一覧と一致 */ } else if (!isSitePath(x.href)) errs.push(`${who}: ${name} の href「${x.href}」は、サイトの根からの相対の道で書く(例 rehaboard/index.html)`);
     else if (exists && !exists(x.href.replace(/[#?].*$/, ''))) errs.push(`${who}: ${name} の href「${x.href}」のファイルがない`);
     if (!isEventName(x.event)) errs.push(`${who}: ${name} の event「${x.event}」は英小文字・数字をハイフンでつないだ 2 語以上、${EVENT_MAX} 字までで書く`);
     else if (prefix && !x.event.startsWith(prefix)) errs.push(`${who}: ${name} の event「${x.event}」は「${prefix}」で始める`);

@@ -263,6 +263,7 @@
         '<h2 class="walk-h" id="cpWalk">次は、どこへ歩きますか</h2>' +
         '<div class="walk-grid">' +
           '<a class="walk-card" href="../tanaoroshi/index.html"><span class="en">Tanaoroshi</span><span class="t">経験の棚卸し</span><p class="p">18の質問で、職務経歴書のたねをつくります。</p></a>' +
+          blogCard() +
           '<a class="walk-card" href="../stories/index.html"><span class="en">Stories</span><span class="t">物語を読む</span><p class="p">現場で実際にあったことを、一人称で。</p></a>' +
           '<a class="walk-card" href="../products/index.html"><span class="en">Products</span><span class="t">ほかの道具を見る</span><p class="p">用途から選べる、BRIDGEの道具の一覧です。</p></a>' +
         '</div>' +
@@ -277,6 +278,14 @@
         '<p class="cp-share-note">共有する文章には、橋の名前だけが入ります。自由記述の答えは入りません。<br>結果はこのタブを閉じると消えます。残すときは、印刷かPDFで保存してください。印刷には自由記述の答えも入ります。</p>' +
       '</div>' +
       '</section>';
+  }
+
+  /* キャリアのブログ記事への案内。データは scripts/blog/build.mjs が index.html に置く(記事がなければ何も出さない) */
+  function blogCard() {
+    const el = document.getElementById('cpBlog');
+    if (!el) return '';
+    const b = JSON.parse(el.textContent);
+    return '<a class="walk-card" href="' + esc(b.href) + '"><span class="en">Blog</span><span class="t">' + esc(b.t) + '</span><p class="p">' + esc(b.d) + (b.ads ? '(広告リンクを含む記事です)' : '') + '</p></a>';
   }
 
   /* ---- 遷移 ---- */
