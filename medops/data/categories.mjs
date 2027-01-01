@@ -29,6 +29,9 @@ export const CATEGORIES = [
     slug: 'admin',
     name: '行政手続き・施設基準',
     short: '行政・施設基準',
+    relatedProducts: [
+      { label: 'クリニック経営KPI＋施設基準管理パック', href: 'https://bridge-tools.booth.pm/items/9601138', event: 'medops-to-kpi-pack', note: '月次の集計値から、経営の数字と施設基準の期限を見る有料のExcelです(¥4,980)。BOOTH で販売しています。' },
+    ],
     description: '管理医師の変更、診療所の開業、施設基準の点検など、保健所・厚生局・自治体への届出と対応を整理するテーマです。',
     pains: [
       '管理医師変更で何をどこへ届け出るか分からない',
@@ -100,6 +103,7 @@ export const CATEGORIES = [
     /* 関連する道具(ページの末尾の 1 行。形と決まりは記事と同じ。docs/articles.md) */
     relatedProducts: [
       { label: 'RehaBoard', href: 'rehaboard/index.html', event: 'medops-to-rehaboard', note: 'リハ部門向け。外来リハの単位数の集計と院長報告づくりに使う、有料の道具の紹介ページです。' },
+      { label: 'クリニック経営KPI＋施設基準管理パック', href: 'https://bridge-tools.booth.pm/items/9601138', event: 'medops-to-kpi-pack', note: '月次の集計値から、経営の数字と施設基準の期限を見る有料のExcelです(¥4,980)。BOOTH で販売しています。' },
     ],
     description: '新任の事務長・管理職が、業務の全体像をつかみ、業務分担・引き継ぎ・タスク管理を整えるためのテーマです。医療職出身で管理業務を体系的に学んでいない方を想定しています。',
     pains: [

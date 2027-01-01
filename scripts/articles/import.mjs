@@ -40,7 +40,7 @@ const fail = (m) => { throw new ImportError(m); };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /* ---- front matter(先頭の --- から --- まで。`key: value` と、`key:` の下の `  - value` の並びだけ) ---- */
-export function parseFrontMatter(text) {
+export function parseFrontMatter(text, keys = FRONT_KEYS) {
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   if (lines[0].trim() !== '---') fail('原本の先頭に front matter(--- で囲んだ key: value)がない');
   const end = lines.indexOf('---', 1);
@@ -64,7 +64,7 @@ export function parseFrontMatter(text) {
     const kv = line.match(/^([A-Za-z_][A-Za-z0-9_]*):\s*(.*)$/);
     if (!kv) fail(`front matter の ${i + 1} 行目を読めない(key: value の形で書く): ${line}`);
     const [, key, raw] = kv;
-    if (!FRONT_KEYS.has(key)) fail(`front matter に知らない欄「${key}」がある(使える欄: ${[...FRONT_KEYS].join(', ')})`);
+    if (!keys.has(key)) fail(`front matter に知らない欄「${key}」がある(使える欄: ${[...keys].join(', ')})`);
     if (key in fm) fail(`front matter の欄「${key}」が 2 回ある`);
     if (raw.trim() === '' || raw.trim() === '[]') { fm[key] = []; listKey = raw.trim() === '' ? key : null; }
     else { fm[key] = unq(raw); listKey = null; }
@@ -98,6 +98,9 @@ function linkHtml(text, url, ctx) {
   const at = `${ctx.where}: `;
   if (/[!!]/.test(text)) fail(at + '「!」は使わない(憲法第19条)');
   const label = esc(text).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  /* ブログ(scripts/blog/build.mjs)だけが渡す。広告リンクなら HTML を、違えば null を返す */
+  const special = ctx.link ? ctx.link(url, label, at) : null;
+  if (special) return special;
   const origin = SITE_ORIGINS.find((o) => url.startsWith(o));
   if (origin) {
     let path = url.slice(origin.length);
@@ -113,7 +116,7 @@ function linkHtml(text, url, ctx) {
 }
 
 /* 見出しの文字(記法なし。句点と「!」は不可) */
-function headingText(s, ctx) {
+export function headingText(s, ctx) {
   const t = s.trim();
   if (/[*`\[\]<>]/.test(t)) fail(`${ctx.where}: 見出しに記法やリンクを入れない: ${t}`);
   if (/。$/.test(t)) fail(`${ctx.where}: 見出しに句点を付けない(憲法第19条): ${t}`);
@@ -122,7 +125,7 @@ function headingText(s, ctx) {
 }
 
 /* ---- 本文を塊に分ける ---- */
-function parseBlocks(body, ctx) {
+export function parseBlocks(body, ctx) {
   const lines = body.split('\n');
   const blocks = [];
   let i = 0;
@@ -199,7 +202,7 @@ function parseBlocks(body, ctx) {
   return blocks;
 }
 
-function blockHtml(b, ctx) {
+export function blockHtml(b, ctx) {
   const w = { ...ctx, where: `本文 ${b.line + 1} 行目` };
   switch (b.type) {
     case 'p': return `<p>${inline(b.text, w)}</p>`;

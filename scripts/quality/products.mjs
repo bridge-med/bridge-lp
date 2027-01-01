@@ -4,6 +4,9 @@
 // known: いま直せない問題と、その理由(結果には必ず出る。直したら消す)
 // egress の検査で使うもの — pages: 目印を入れて回る画面(書かなければ本体の *.html から選ぶ)/ steps: [画面, 押すボタンの文字]。順に押すだけでは届かない操作 / seed: 先に端末へ置く設定 / typed: false は、文や数を書き込む欄がない製品(書いていない製品で欄に届かないと、検査が効いていないとして落ちる)
 // 紹介と実際の食い違いは claims(紹介に書いてある語 → 本体にもあるはずの語)で見る。
+import { existsSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 const own = (id, name, o = {}) => ({ id, name, repo: 'bridge-lp', path: `/${o.dir || id}/`, live: `https://bridge-med.jp/${o.dir || id}/`, saves: true, backup: false, ...o });
 const ext = (id, name, repo, o = {}) => ({ id, name, repo, path: null, live: `https://bridge-med.github.io/${repo}/`, intro: `/${id}/`, saves: true, backup: false, ...o });
 
@@ -47,8 +50,14 @@ export const PRODUCTS = [
   ext('medboard', 'MedBoard', 'med-kpi', { frozen: true }),
 ];
 
+// ブログ(scripts/blog/build.mjs)は、記事が 1 本もないうちはページが無い。あるときだけ、一覧とすべての記事を開く
+const blogDir = fileURLToPath(new URL('../../blog/', import.meta.url));
+const BLOG = existsSync(blogDir + 'index.html')
+  ? ['/blog/', ...readdirSync(blogDir, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(`${blogDir}${d.name}/index.html`)).map((d) => `/blog/${d.name}/`)] : [];
+
 // 公式サイトの面(トップと下層、紹介ページ)
 export const PAGES = ['/', '/products/', '/philosophy/', '/projects/', '/insights/', '/journal/', '/stories/', '/research/', '/about/', '/community/', '/starter-kits/',
+  ...BLOG,
   ...PRODUCTS.filter((p) => p.intro).map((p) => p.intro)];
 
 // 読み込んでよい外部の送り先。増えたら検査が落ちるので、理由を確かめてから足す。

@@ -302,6 +302,7 @@ ${breadcrumbs(root, [['最初の90日', null]])}
     </div>
   </section>
   ${recordTools({ what: '記録', care: 'メンバーの名前、健康や家庭の事情、患者の情報は書かないでください。' })}
+  <p class="d-data">リハビリ部門の方へ: Excel で進めたいときは、有料の<a href="https://bridge-tools.booth.pm/items/9601605" target="_blank" rel="noopener noreferrer" data-goatcounter-click="rehab-kit-purchase" data-goatcounter-title="新任リハビリ管理職「最初の90日」キット を BOOTH で開く">新任リハビリ管理職「最初の90日」キット ↗</a>(¥3,980)を BOOTH で販売しています。この画面の道具は、無料で使えます。</p>
 </div>`;
   out('90days/index.html', page({
     path: '90days/index.html',
@@ -1025,7 +1026,7 @@ ${breadcrumbs(root, [[CORP_TITLE, null]])}
 /* 規約の文(第2条の利用範囲、第5条)が DECISIONS や販売の切り替えで変わるときは、この日付も合わせて変える */
 const LEGAL_REVISED = '2026年12月10日';
 /* プライバシーポリシーだけの改定日。計測(ms.js の SEND)や、端末に置く記録を変えたら、文と一緒にここも変える(第32条) */
-const PRIVACY_REVISED = '2026年12月24日';
+const PRIVACY_REVISED = '2027年1月1日';
 const legalPage = (file, title, description, bodyHtml, dates = '') => {
   const root = '../';
   out(`legal/${file}`, page({
@@ -1093,6 +1094,7 @@ legalPage('privacy.html', 'プライバシーポリシー',
 <ul>
 <li>無料テンプレートの「この内容をテキストでコピー」を押した(どのテンプレートかを含みます)</li>
 <li>現在地チェックを始めた、結果まで進んだ</li>
+<li>「最初の90日」から、BOOTH で販売している Excel のページへのリンクを押した</li>
 <li>テンプレートのページ、または現在地チェックの結果から、スターターパックの紹介ページへのリンクを押した</li>
 <li>${packOnSale ? 'スターターパックの「note で購入する」を押した' : 'スターターパックの「購入を問い合わせる」「購入方法を問い合わせる」を押した'}</li>
 </ul>

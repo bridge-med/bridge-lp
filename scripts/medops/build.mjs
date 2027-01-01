@@ -70,7 +70,7 @@ const toolsNote = (root, x) => {
   <div class="text-wrap">
     <div class="h" id="tools-note-h">関連する道具</div>
     <ul>
-      ${rows.map((r) => `<li><a href="${root}../${esc(r.href)}"${gcClick(r.event, `${r.label} へ進む`)}>${esc(r.label)}</a>${r.note ? ` — ${esc(r.note)}` : ''}</li>`).join('\n      ')}
+      ${rows.map((r) => `<li><a href="${/^https:/.test(r.href) ? `${esc(r.href)}" target="_blank" rel="noopener noreferrer` : `${root}../${esc(r.href)}`}"${gcClick(r.event, `${r.label} へ進む`)}>${esc(r.label)}${/^https:/.test(r.href) ? ' ↗' : ''}</a>${r.note ? ` — ${esc(r.note)}` : ''}</li>`).join('\n      ')}
     </ul>
   </div>
 </aside>`;
@@ -760,7 +760,7 @@ legalPage('privacy.html', 'プライバシーポリシー',
 <li><strong>数えている操作</strong> — 次の2つの操作は、行われた回数を数えています。送るのは、あらかじめ決めてある操作の名前(例: <code>medops-template-inquiry-letters</code>、<code>medops-to-rehaboard</code>)と、その題だけです。コピーした中身、入力した内容、リンク先のアドレスは送りません。ブラウザの種類や画面の幅など、ページの計測と同じ情報は同じように届きます。
 <ul>
 <li>無料テンプレートの「コピー」のボタンを押したこと(どのテンプレートかが分かる名前)</li>
-<li>記事やページの「関連する道具」の案内から、${esc(SITE.parent.name)}のほかの道具や商品の紹介ページへ進むリンクを押したこと(どの行き先へ進んだかが分かる名前。管理番号のある記事では、どの記事からかも分かります)</li>
+<li>記事やページの「関連する道具」の案内から、${esc(SITE.parent.name)}のほかの道具や商品の紹介ページ、BOOTH の販売ページへ進むリンクを押したこと(どの行き先へ進んだかが分かる名前。管理番号のある記事では、どの記事からかも分かります)</li>
 </ul></li>
 <li><strong>どこから来たかの印(utm)</strong> — 当方が note や X などに貼るリンクには、どこから来たかの印(<code>utm_source</code>・<code>utm_medium</code>・<code>utm_campaign</code>)を付けることがあります。印の付いたリンクでこのサイトを開くと、その印も参照元として記録されます。印が表すのは、リンクを置いた場所と投稿の番号で、開いた人を見分けるものではありません。これ以外の、アドレスの「?」より後ろの部分は送りません。</li>
 <li><strong>書体の読み込み(Google Fonts)</strong> — 書体を Google のサーバーから読み込んでいます。そのとき、IP アドレスやブラウザの種類などが Google に届きます。</li>
@@ -775,7 +775,7 @@ legalPage('privacy.html', 'プライバシーポリシー',
 <h2>5. 利用者への注意</h2>
 <p>書式に、患者の氏名や病名を書く必要はありません。職員の情報を書くときは、共用の端末に残さないようにしてください。生成AIと組み合わせて利用する場合は、個人情報を入力しないでください。</p>
 <h2>6. 本ポリシーに関する連絡</h2>
-<p>本ポリシーに関する連絡は、<a href="../../community/index.html">${esc(SITE.parent.name)}のお問い合わせ</a>からお願いします。</p>`, '2026年12月24日');
+<p>本ポリシーに関する連絡は、<a href="../../community/index.html">${esc(SITE.parent.name)}のお問い合わせ</a>からお願いします。</p>`, '2027年1月1日');
 
 legalPage('disclaimer.html', '免責事項',
   SITE.name + 'の免責事項。情報の性質と、利用にあたって確認が必要な事項をまとめています。', `

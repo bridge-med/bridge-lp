@@ -534,7 +534,7 @@
       h += '<section><h2>すべて削除</h2><p class="sub">「全データを削除」は、戻せるように全文の控えを端末に残します。端末を引き渡すときなど、何も残したくない場合は控えも消してください。</p><p class="actions">' +
         (has ? btn('clear', '全データを削除', 'link') : '') + btn('purge', '控えも含めて完全に削除', 'link') + '</p></section>';
     }
-    return h;
+    return h + '<p class="sub"><a href="../legal/site-privacy.html" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px">BRIDGE のプライバシーポリシー</a></p>';
   }
 
   // ---- ルーティングと描画 ----------------------------------------------------

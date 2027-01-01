@@ -313,7 +313,7 @@
       ${best ? `<p class="best-badge">自己ベスト: ランク${esc(best.rank)}(スコア ${best.score})</p>` : ''}
       ${saved ? `<button class="btn btn-primary" data-action="resume">続きから再開する(第${saved.week}週)</button>` : ''}
       <button class="btn ${saved ? 'btn-ghost' : 'btn-primary'}" data-action="start">${saved ? '最初から着任する' : '着任する'}</button>
-      <p class="top-bridge"><a href="../products/index.html">BRIDGE のほかの道具を見る →</a></p>
+      <p class="top-bridge"><a href="../products/index.html">BRIDGE のほかの道具を見る →</a><br><a href="../legal/site-privacy.html">プライバシーポリシー</a></p>
     </section>`;
   }
 

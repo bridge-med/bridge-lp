@@ -798,7 +798,7 @@
       '疲れたとき、やる気が出ないときに、今の自分に合った小さな回復行動を1枚だけ提案するアプリです。頑張らせません。少し戻れたら十分です。</p>' +
       '</div>' +
       '<div class="eyebrow">📎 注意事項</div>' +
-      '<div class="paper"><p class="about-text">' + esc(D.APP.disclaimer) + '</p></div>';
+      '<div class="paper"><p class="about-text">' + esc(D.APP.disclaimer) + '</p><p class="about-text"><a href="../legal/site-privacy.html" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px">BRIDGE のプライバシーポリシー</a></p></div>';
   }
 
   /* ---------- ガチャフロー ---------- */
