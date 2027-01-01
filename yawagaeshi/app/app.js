@@ -140,7 +140,7 @@
     var wrap = el('<div class="fade-in"></div>');
     wrap.innerHTML =
       '<header class="appbar">' +
-        '<div><div class="title">やわ返</div><div class="sub">送る前に、ひと呼吸。</div></div>' +
+        '<div><h1 class="title">やわ返</h1><div class="sub">送る前に、ひと呼吸。</div></div>' +
         '<div class="logo-dot">' + mascot(30, 'smile') + '</div>' +
       '</header>' +
       '<div class="buddy-wrap">' + buddyBubble(tip, 'smile') + '</div>' +
@@ -159,7 +159,8 @@
       (recent.length
         ? recent.map(historyRow).join('')
         : '<div class="card center muted soft-empty">' + mascot(52, 'smile') +
-          '<p>まだ下書きはないよ。<br>上のボタンから始めてみよう。</p></div>');
+          '<p>まだ下書きはないよ。<br>上のボタンから始めてみよう。</p></div>') +
+      '<a class="tools-link" href="../products/index.html">BRIDGE のほかの道具を見る →</a>';
 
     wrap.querySelectorAll('[data-quick]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -196,7 +197,7 @@
   function viewInput() {
     var wrap = el('<div class="fade-in"></div>');
     wrap.innerHTML =
-      '<header class="appbar"><div><div class="title">返信を入力</div>' +
+      '<header class="appbar"><div><h1 class="title">返信を入力</h1>' +
         '<div class="sub">困っている文を、ここに貼ってね。</div></div>' +
         '<div class="logo-dot">' + mascot(30, 'think') + '</div></header>' +
 
@@ -265,7 +266,7 @@
     var wrap = el('<div class="fade-in"></div>');
     wrap.innerHTML =
       '<div class="detail-top"><button class="back" data-back="input">‹ 入力にもどる</button></div>' +
-      '<header class="appbar"><div><div class="title">トーンを選ぶ</div>' +
+      '<header class="appbar"><div><h1 class="title">トーンを選ぶ</h1>' +
         '<div class="sub">どんなニュアンスで届けたい？</div></div>' +
         '<div class="logo-dot">' + mascot(30, 'wink') + '</div></header>' +
 
@@ -357,7 +358,7 @@
     var wrap = el('<div class="fade-in"></div>');
     wrap.innerHTML =
       '<div class="detail-top"><button class="back" data-back="tone">‹ もどる</button></div>' +
-      '<header class="appbar"><div><div class="title">返信案</div>' +
+      '<header class="appbar"><div><h1 class="title">返信案</h1>' +
         '<div class="sub">' + esc(settingLine(h)) + '</div></div>' +
         '<div class="logo-dot">' + mascot(30, 'cheer') + '</div></header>' +
       '<div class="buddy-wrap">' + buddyBubble('伝えたいことはそのままで、やさしく整えよう。', 'cheer') + '</div>' +
@@ -383,7 +384,7 @@
   function viewGenerating() {
     var wrap = el('<div class="fade-in"></div>');
     wrap.innerHTML =
-      '<header class="appbar"><div><div class="title">返信案</div>' +
+      '<header class="appbar"><div><h1 class="title">返信案</h1>' +
         '<div class="sub">いま、やさしく整えています…</div></div></header>' +
       '<div class="loading">' + mascot(76, 'think', true) +
         '<div class="dots"><i></i><i></i><i></i></div>' +
@@ -472,7 +473,7 @@
     var wrap = el('<div class="fade-in"></div>');
     wrap.innerHTML =
       '<div class="detail-top"><button class="back" data-back="result">‹ 返信案にもどる</button></div>' +
-      '<header class="appbar"><div><div class="title">送信前チェック</div>' +
+      '<header class="appbar"><div><h1 class="title">送信前チェック</h1>' +
         '<div class="sub">送信前に、もう一度だけ確認しましょう。</div></div>' +
         '<div class="logo-dot">' + mascot(30, 'worry') + '</div></header>' +
 
@@ -526,7 +527,7 @@
 
     var wrap = el('<div class="fade-in"></div>');
     wrap.innerHTML =
-      '<header class="appbar"><div><div class="title">履歴</div>' +
+      '<header class="appbar"><div><h1 class="title">履歴</h1>' +
         '<div class="sub">過去に整えた返信を見返せます。</div></div>' +
         '<div class="logo-dot">' + mascot(30, 'smile') + '</div></header>' +
 

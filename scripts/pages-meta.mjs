@@ -10,9 +10,13 @@
 /* 題と説明は products/index.html の PRODUCTS の daily-app の行(name・t・for・facts)にある事実だけで書く。行を変えたらここも直す */
 export const DAILY_APP_HOME = {
   title: 'キャリアログ — 日々の仕事と学びを記録して、キャリアの言葉に / BRIDGE',
-  description: '日々の仕事を記録して、面接や1on1に使いたい人に。登録不要の Web版(スマホ向けアプリのプレビュー)。記録は端末内に残り、AI機能は停止中です。',
+  description: '日々の仕事を記録して、面接や1on1に使いたい人に。登録不要の Web版(スマホ向けアプリのプレビュー)。記録は端末内に残り、AI機能は停止中、アプリの更新は休止しています。',
   canonical: 'https://bridge-med.github.io/bridge-lp/daily-app/',
 };
+
+/* パンくずの構造化データ(ほかの製品の画面と同じ型)。名前は products/index.html の行と同じ */
+const dailyAppCrumbs = () => JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', ''], ['Products', 'products/'], ['キャリアログ', 'daily-app/']]
+  .map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: 'https://bridge-med.github.io/bridge-lp/' + path })) });
 
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -30,5 +34,9 @@ export function adaptHtml(path, source) {
   const add = [];
   if (!/<meta\s+name="description"/i.test(s)) add.push(`<meta name="description" content="${attr(m.description)}">`);
   if (!/<link\s+rel="canonical"/i.test(s)) add.push(`<link rel="canonical" href="${m.canonical}">`);
+  for (const [key, value] of [['title', m.title], ['description', m.description], ['url', m.canonical], ['type', 'website']]) {
+    if (!new RegExp(`<meta\\s+property="og:${key}"`, 'i').test(s)) add.push(`<meta property="og:${key}" content="${attr(value)}">`);
+  }
+  if (!s.includes('application/ld+json')) add.push(`<script type="application/ld+json">${dailyAppCrumbs()}</script>`);
   return add.length ? s.replace(/<\/title>/, '</title>' + add.join('')) : s;
 }

@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://bridge-med.github.io/bridge-lp/journal/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bridge-med.github.io/bridge-lp/"},{"@type":"ListItem","position":2,"name":"Journal","item":"https://bridge-med.github.io/bridge-lp/journal/"}]}</script>
 <meta property="og:title" content="Journal — 手記 / BRIDGE">
+<meta property="og:description" content="noteに書いた記事の一覧。開発の過程、現場で考えたこと、医療職のキャリアを、途中のまま公開しています。タグで絞れます。">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://bridge-med.github.io/bridge-lp/images/ogp/journal.jpg">
 <meta property="og:type" content="website">
@@ -15,7 +16,7 @@
 <script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/bridge.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Cpath d='M8 40 C 22 18, 36 22, 50 42' stroke='%2316233E' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 47 C 34 36, 44 22, 58 17' stroke='%23A98F63' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -28,8 +29,9 @@ a.j-lead:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .j-lead .j-ex{-webkit-line-clamp:4}
 .j-lead-body{display:flex;flex-direction:column;gap:12px;min-width:0}
 .j-meta{display:flex;justify-content:space-between;align-items:center;font:600 10.5px/1 var(--en);letter-spacing:0.12em;color:var(--ink-3)}
+.tag-row#tagRow{row-gap:18px}#tagRow .tag::after{inset:-9px 0}   /* 当たりを 44px 以上に */
 .j-tags{display:flex;gap:6px;flex-wrap:wrap}
-.j-tags span{font:600 10px/1 var(--sans);padding:4px 9px;border:1px solid var(--line);border-radius:100px;color:var(--ink-3)}
+.j-tags span{font:700 10px/1 var(--sans);padding:4px 9px;border:1px solid var(--line);border-radius:100px;color:var(--ink-3)}
 .j-t{font-family:var(--sans);font-weight:700;font-size:16px;line-height:1.8}
 .j-ex{font-size:12.5px;line-height:1.95;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .j-rows{max-width:var(--max);margin:clamp(24px,4vh,36px) auto 0;border-top:1px solid var(--line)}
@@ -44,7 +46,11 @@ a.j-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 @media(max-width:860px){.j-lead{grid-template-columns:1fr}.j-row{grid-template-columns:96px minmax(0,1fr)}.j-row .j-thumb{width:96px}.j-row .j-thumb{grid-row:1/3;align-self:start}.j-row .j-date,.j-row .j-date+span{grid-column:2}.j-row .j-go{display:none}}
 .j-state{max-width:var(--max);margin:28px auto 0;font-size:13.5px;line-height:2;color:var(--ink-2)}
 .j-state[hidden]{display:none}
-html:not(.js) #jState{display:none} /* JS 無効では「読み込んでいます」を出さない(qa 2026-10-11)。代わりは noscript */
+/* 読み込みを待つ間(と、0 件・失敗のとき)は、一覧のぶんの高さを取っておく。取らないと、下の節が先に見えてから一覧に押し下げられる(2026-12-27)。
+   JS 無効で「読み込んでいます」を出さない規則(qa 2026-10-11)は、head の noscript に置く。
+   html:not(.js) で消すと、bridge.js(defer)が js を付ける前の描画で高さが無く、付いた瞬間に開いて、かえって押し下げる */
+#jState[data-loading]{min-height:100vh}
+#jState[data-loading="done"]{min-height:45vh}   /* 0 件・失敗は、1 画面ぶん空けたままにしない */
 .j-state a{color:var(--blue);border-bottom:1px solid var(--blue-soft)}
 /* 実験室: 行型(写し・名前・状態・一文・リンク) */
 .lab-rows{max-width:var(--max);margin:clamp(28px,4vh,40px) auto 0;border-top:1px solid var(--line)}
@@ -59,6 +65,7 @@ a.lab-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .lab-row .go{font:700 12.5px/1.4 var(--sans);color:var(--blue);white-space:nowrap}
 @media(max-width:860px){.lab-row{grid-template-columns:104px minmax(0,1fr)}.lab-shot{width:104px}.lab-row .go{grid-column:2}}
 </style>
+<noscript><style>#jState{display:none}</style></noscript>
 </head>
 <body data-root="../" data-page="journal">
 
@@ -84,7 +91,7 @@ a.lab-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
   </div>
   <div id="jLead"></div>
   <div class="j-rows" id="jGrid" hidden></div>
-  <p class="j-state" id="jState" aria-live="polite">記事を読み込んでいます。</p>
+  <p class="j-state" id="jState" aria-live="polite" data-loading>記事を読み込んでいます。</p>
   <noscript><p class="j-state">記事の一覧の表示には JavaScript が必要です。<a href="https://note.com/prime_duck4944" target="_blank" rel="noopener">noteで直接お読みください ↗</a></p></noscript>
   <div class="sec-inner" style="margin-top:40px">
     <a class="btn ghost" href="https://note.com/prime_duck4944" target="_blank" rel="noopener">noteですべての記事を読む</a>
@@ -167,13 +174,16 @@ window.addEventListener('DOMContentLoaded', async () => {
     const hit = TAGS.filter(t => t.match && t.match.test(text)).map(t => t.id);
     return hit.includes('fiction') ? ['fiction'] : hit;
   }
+  // 行の写しは幅 96〜112px。note の配信に、その大きさで頼む(800px のままだと 1 枚 60KB 前後)
+  const small = u => String(u).replace(/^(https:\/\/assets\.st-note\.com\/[^?]+)\?width=800$/, '$1?width=320');
   const tagHtml = it => '<div class="j-tags">' + it._tags.map(id => '<span>' + TAGS.find(t => t.id === id).label + '</span>').join('') + '</div>';
   // 最新の1本を大きく、残りは行。該当なしは一文と別の行き先(§4 Empty)
   function render() {
+    if (items.length) state.removeAttribute('data-loading'); else state.setAttribute('data-loading', 'done');   // 0 件・失敗では、高さを少し残す(すべて縮めると下の節が跳ね上がる)
     grid.innerHTML = ''; lead.innerHTML = '';
     const list = items.filter(it => active === 'all' || it._tags.includes(active));
     grid.hidden = list.length <= 1;
-    if (!list.length) { state.hidden = false; state.innerHTML = (active === 'all' ? '記事はまだありません。' : 'このタグの記事はまだありません。') + '<a href="https://note.com/prime_duck4944" target="_blank" rel="noopener">noteには他の記事もあります ↗</a>'; return; }
+    if (!list.length) { state.hidden = false; state.innerHTML = (active === 'all' ? 'いま表示できる記事がありません。' : 'このタグの記事はまだありません。') + '<a href="https://note.com/prime_duck4944" target="_blank" rel="noopener">' + (active === 'all' ? 'noteで直接お読みください ↗' : 'noteには他の記事もあります ↗') + '</a>'; return; }
     state.hidden = true;
     const first = list[0];
     lead.innerHTML = '<a class="j-lead" href="' + esc(first.url) + '" target="_blank" rel="noopener">' +
@@ -185,7 +195,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       a.className = 'j-row';
       a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
       a.innerHTML =
-        (it.thumbnail ? '<img class="j-thumb" src="' + esc(it.thumbnail) + '" alt="" loading="lazy" width="1200" height="630" onerror="this.replaceWith(document.createElement(&quot;span&quot;))">' : '<span></span>') +
+        (it.thumbnail ? '<img class="j-thumb" src="' + esc(small(it.thumbnail)) + '" alt="" loading="lazy" width="1200" height="630" onerror="this.replaceWith(document.createElement(&quot;span&quot;))">' : '<span></span>') +
         '<span class="j-date">' + esc(it.date || '') + '</span>' +
         '<span><span class="j-t">' + esc(it.title) + '</span><span class="j-ex">' + esc(it.excerpt || '') + '</span>' + tagHtml(it) + '</span>' +
         '<span class="j-go">note ↗</span>';
@@ -209,13 +219,14 @@ window.addEventListener('DOMContentLoaded', async () => {
   });
   // フィード読み込み
   try {
-    const res = await fetch('../notes/feed.json?ts=' + Date.now(), { cache: 'reload' });
+    const res = await fetch('../notes/feed.json?ts=' + Date.now(), { cache: 'reload', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined }); // 返事が来ないまま待ち続けない(失敗の表示へ)。古いブラウザは、これまでどおり待つ
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
     items = (data.items || []).map(it => ({ ...it, _tags: tagsOf(it) }));
     if (items.length) drawTags();
     render();
   } catch (e) {
+    state.setAttribute('data-loading', 'done');
     state.hidden = false;
     state.innerHTML = '記事一覧を読み込めませんでした。<a href="https://note.com/prime_duck4944" target="_blank" rel="noopener">noteで直接お読みください ↗</a>';
   }

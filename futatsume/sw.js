@@ -1,6 +1,6 @@
 /* ふたつめの波 — Service Worker (簡易オフラインキャッシュ / PWA)
    資産を足したら CACHE の版名を上げること */
-var CACHE = 'futatsume-v5';
+var CACHE = 'futatsume-v7';
 var ASSETS = [
   './',
   './index.html',

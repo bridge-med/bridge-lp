@@ -399,7 +399,7 @@
       '<p class="app-sub">' + esc(D.APP.subcopy) + '</p>' +
       poteRow(esc(homePoteMessage()), { plant: true, mood: timeSlot() === 'night' ? 'sleepy' : 'normal' }) +
       '<div class="paper station-status">' +
-      '<h3>🌿 今日の回復ステータス</h3>' +
+      '<h2>🌿 今日の回復ステータス</h2>' +
       '<div class="status-grid">' +
       '<div class="status-cell c1"><span class="ic">🌱</span><span class="k">今日の回復</span><span class="v">' + Store.todayCount() + '<small>回</small></span></div>' +
       '<div class="status-cell c2"><span class="ic">📅</span><span class="k">連続</span><span class="v">' + Store.streakDays() + '<small>日</small></span></div>' +
@@ -414,7 +414,8 @@
       '<button class="paper today-strip" data-action="tab" data-tab="history">' +
       '<span>🗂️</span><span class="ttl">今日実行したカード</span>' +
       '<span class="num">' + Store.todayCount() + '<small> 枚</small></span><span class="arrow">›</span>' +
-      '</button>';
+      '</button>' +
+      '<a class="tools-link" href="../products/index.html">BRIDGE のほかの道具を見る →</a>';
   }
 
   /* ---- 2. 状態選択 = 今の自分を選ぶ棚 ---- */
@@ -523,7 +524,7 @@
       '<div class="done-stamp" role="img" aria-label="回復完了">回復完了</div>' +
       poteRow('<strong>' + esc(state.lastPraise) + '</strong><span class="sub">' + esc(c ? '「' + c.title + '」ができました' : '') + '</span>', { mood: 'happy', className: 'done-pote' }) +
       '<div class="paper station-status">' +
-      '<h3>🌿 今日の回復ステータス</h3>' +
+      '<h2>🌿 今日の回復ステータス</h2>' +
       '<div class="status-grid" style="grid-template-columns:1fr 1fr">' +
       '<div class="status-cell c1"><span class="ic">🌱</span><span class="k">今日の実行数</span><span class="v">' + Store.todayCount() + '<small>回</small></span></div>' +
       '<div class="status-cell c2"><span class="ic">📅</span><span class="k">連続回復日数</span><span class="v">' + Store.streakDays() + '<small>日</small></span></div>' +

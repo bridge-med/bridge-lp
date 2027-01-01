@@ -37,24 +37,24 @@
 | `starter-purchase` | (2026-12-08 廃止。Starter Kit は販売していないため、ボタンを外した)RehaBoard Starter Kit の「購入を申し込む」を押した | ― | ― |
 | `rehaboard-purchase` | RehaBoard(Web版・¥1,980)の購入ボタンを押した(行き先は note の販売記事。押した数であって、買われた数ではない) | `rehaboard/index.html` の2か所と `starter-kits/index.html` の1か所の `data-goatcounter-click` 属性(2026-11-23 の便) | 防がない(3か所は同じ名前で1つに数える) |
 | `rehaboard-demo-open` | RehaBoard の「デモを触る」「先にデモを触る」を押した(行き先は別リポジトリの `bridge-med.github.io/rehaboard-demo/`。押した数であって、デモを使った数ではない) | `rehaboard/index.html` の3か所と `starter-kits/index.html` の1か所の `data-goatcounter-click` 属性(2026-12-15) | 防がない(4か所は同じ名前で1つに数える) |
-| `him-quiz-open` | HIM Quiz の「問題を解く」を押した(行き先は別リポジトリの `bridge-med.github.io/him-quiz/`。押した数であって、解いた数ではない) | `him-quiz/index.html` の3か所の `data-goatcounter-click` 属性(2026-12-15) | 防がない(3か所は同じ名前で1つに数える) |
+| `him-quiz-open` | HIM Quiz の「問題を解く」を押した(行き先は別リポジトリの `bridge-med.github.io/him-quiz/`。押した数であって、解いた数ではない) | `him-quiz/index.html` の2か所の `data-goatcounter-click` 属性(2026-12-15) | 防がない(2か所は同じ名前で1つに数える) |
 | `services-consult` | (2026-12-09 に廃止。仕事の依頼の受付を止め、ボタンを外した)仕事のご依頼の「相談メールを書く」(上下2か所)を押した | `services/index.html` の `data-goatcounter-click` 属性 | 同上(2か所は同じ名前で1つに数える) |
 | `pack-inquiry` | 医療管理職スターターパックの「購入を問い合わせる」「購入方法を問い合わせる」を押した(開くのは「決済は準備中」の案内。問い合わせた数ではない) | `manager-starter/assets/ms.js` の `track()` が、`SEND` に挙げた操作だけを `goatcounter.count` で送る(2026-12-10。社長の承認 N5)。販売を始めると購入ボタンに替わり、名前は `manager-pack-purchase` になる(切り替えは `manager-starter/data/product.mjs` の `purchaseUrl`。`pack-inquiry` は、押されなくなった月を記録してから外す) | 防がない(2 か所は同じ名前で1つに数える) |
 | `manager-pack-purchase` | (販売に切り替えた後だけ)医療管理職スターターパックの購入ボタンを押した。行き先は note の販売記事。押した数であって、買われた数ではない | パックの紹介・料金などの購入ボタンの `data-goatcounter-click`(`scripts/manager-starter/build.mjs`)。2026-12-15 の時点では未切替で、送っていない | 防がない |
 | `manager-template-<id>`(10 種) | 医療管理職スターターの無料テンプレートの「この内容をテキストでコピー」を押し、コピーできた。`<id>` はテンプレートの id(固定の一覧) | `manager-starter/assets/ms.js` の `SEND_TEMPLATE` → `track()` → `goatcounter.count`(2026-12-15)。一覧に無い公開テンプレートがあると build が止まる | sessionStorage `ms-ev` の印で、1 回の訪問で 1 テンプレート 1 回 |
 | `manager-check-start` / `manager-check-complete` | 現在地チェックを始めた/結果に着いた。回答・点数・結果の種類は送らない | `manager-starter/assets/ms.js` の `SEND`(`/manager-starter/check/`。2026-12-15) | 同上(やり直し・再読み込みでは送らない) |
 | `manager-to-pack` | 無料の面(テンプレートの詳細・一覧、現在地チェックの結果)から、パックの紹介ページへのリンクを押した | `data-track="to_pack_click"` を付けたリンク → `ms.js` の `SEND`(2026-12-15) | 防がない |
-| `medops-template-<名前>`(9 種) | 医療管理実務ライブラリの無料テンプレートの、コピーのボタンを押した(押した数。コピーの成否は分からない)。名前はテンプレートの id、40 字を超えるものは `eventKey` の短い名 | 生成した HTML の `data-goatcounter-click`(`scripts/medops/build.mjs`・`html.mjs` の `gcClick`。2026-12-15) | 防がない |
+| `medops-template-<名前>`(21 種) | 医療管理実務ライブラリの無料テンプレートの、コピーのボタンを押した(押した数。コピーの成否は分からない)。名前はテンプレートの id、40 字を超えるものは `eventKey` の短い名 | 生成した HTML の `data-goatcounter-click`(`scripts/medops/build.mjs`・`html.mjs` の `gcClick`。2026-12-15) | 防がない |
 | `medops-to-rehaboard` / `medops-to-manager-starter` | medops の「関連する道具」から、RehaBoard の紹介ページ/医療管理職スターターの無料テンプレート一覧へ進むリンクを押した | 記事 `backoffice-for-clinicians` とカテゴリー `management` の末尾の `data-goatcounter-click`(2026-12-15) | 防がない |
 | `<記事ID>-to-<行き先>`(例 `a001-to-rehaboard`) | 管理番号のある専門記事の「関連する道具」から、行き先へ進むリンクを押した。**2026-12-15 の時点では 0 件**(管理番号のある記事が未公開) | 記事の末尾の `data-goatcounter-click`。名前の形は `scripts/articles/validate.mjs` が検査(手順は `docs/articles.md`) | 防がない |
 
 - 仕組み: `shared/bridge.js` の `BRIDGE.countEvent(path, title)`。count.js は非同期に読むので、まだ無いときは 250ms おきに最大 10 秒待ってから送り、読めなければ捨てる。GoatCounter が止まっていても、ボタンや画面の動きは変わらない
-- 増やすときの規則: 名前は `面-操作` の形(面は道具かページ。先頭に `/` を付けない=イベントと見分ける)で、この表と `legal/site-privacy.html`・`legal/privacy.html` の計測の説明を同じコミットで直す(第32条)。数えるのは「次の行動」に当たる操作だけで、画面の中の細かな操作(選択肢を選んだ・テーマを替えた)は数えない。2026-11-03 の初回は社長の依頼の4つに限った。次の候補は `starter-consult`(Starter Kit の「先に相談する」。購入意思だけでは相談意思を取り落とす)と services の X DM。足すのは30日の読みで必要になったとき
+- 増やすときの規則: 名前は `面-操作` の形(面は道具かページ。先頭に `/` を付けない=イベントと見分ける)で、この表と `legal/site-privacy.html`・`legal/privacy.html` の計測の説明を同じコミットで直す(第32条)。数えるのは「次の行動」に当たる操作だけで、画面の中の細かな操作(選択肢を選んだ・テーマを替えた)は数えない。2026-11-03 の初回は社長の依頼の4つに限った。足すのは30日の読みで必要になったとき
 - 管理画面(https://wataru.goatcounter.com/)での見方: ページの一覧に、イベントは `compass-start` のような先頭に `/` の無い名前で並ぶ。期間を選び、`compass` で絞ると開始と結果到達が並ぶ。割り算はすべて「訪問者」(unique)の数でそろえる(閲覧数は再読み込みや押し直しで増える)。読み方は5つ
   1. **Compass の到達率** = `compass-result` ÷ `compass-start`。開始が少なければ入口(トップ・町・FOOTER)の問題、到達が少なければ質問の途中で離れている
   2. **Compass の入口の広さ** = `compass-start` ÷ `/compass/` の訪問者。開いただけで始めない人の割合。町のパネルから来た人は導入を飛ばすので開始=訪問になり、2つの入口が混ざった値。入口を分けたくなったら参照元で切る(今は増やさない)
   3. (2026-12-08 廃止。`starter-purchase` を外したため。それ以前の値は、問い合わせページへ向かう「購入を申し込む」を押した数として残る)
-  4. **相談の意思** = `services-consult` ÷ `/services/` の訪問者。参照元(note.com)と並べると、発信から相談への線が見える
+  4. (2026-12-09 廃止。`services-consult` を外したため。それ以前の値は残る)
   5. **RehaBoard の購入意思** = `rehaboard-purchase` ÷ (`/rehaboard/` と `/starter-kits/` の訪問者)。実際の購入数は note の管理画面にしか無い(読むのは社長)。押した数と買われた数の差が、note の販売記事の側で離れた人
   6. **紹介ページから道具へ**(2026-12-15) = `rehaboard-demo-open` ÷ `/rehaboard/` の訪問者、`him-quiz-open` ÷ `/him-quiz/` の訪問者。別リポジトリのアプリの側の訪問者数は、アプリが GoatCounter を読むかどうかをこのリポジトリからは確かめられない(未取得)
 - 決め方(第15条): 数字は最低 30 日分を溜めてから読む。1件の増減で判断しない。ゼロは「使われていない」の最初の事実として台帳(ledger.json)の note に日付つきで書く
@@ -88,13 +88,13 @@ utm の扱い: `manager-starter/` と `medops/` は、ページの冒頭のス�
   2. **新しいページは必ず canonical を持つ**。canonical のあるページでは、送られる path に問い合わせ文字列が付かず、utm は別に記録される。canonical のないページは path に utm が付き、同じページが別の行に割れる
 - **区別して読む 4 つの数**: 公式サイト全体の訪問者(GoatCounter の合計)/ 商品紹介ページごとの訪問者(ページ別)/ 購入リンクを押した数(`*-purchase`・`*-inquiry`)/ 販売件数(note の管理画面。GoatCounter には無い)。足したり割り替えたりしない。取れていない数は「未取得」と書き、推測で埋めない
 
-## 計測が入っていない面(2026-12-15 に機械で棚卸し。前回は 2026-12-10)
+## 計測が入っていない面(2026-12-31 に機械で棚卸し。前回は 2026-12-15)
 
-`node scripts/audit-measurement.mjs` の結果(配信対象の HTML 185 枚。文字列で読んだもので、送信の実物は変更したページだけブラウザで確かめた)。
+`node scripts/audit-measurement.mjs` の結果(配信対象の HTML 225 枚。文字列で読んだもので、送信の実物は変更したページだけブラウザで確かめた)。
 
-- GoatCounter を読むのは 115 枚(`bridge.js` 26、`usage.js` 89。`keiji/` を足した後)。読まないのは 70 枚で、うち 66 枚は noindex(`daily-app/` の入口のほかの 29 画面、`proto/` 23、`showreel/` 5、`my-ai-partner/` 2、`worklog/` 2、`clinic-ops-motion/`・`concept/`・`film/`・`life-os/`・`morning/` 各 1)
-- **検索に載せているのに計測のなかったページは 2 枚**: `keiji/`(掲示じたく)と `daily-app/`(Expo の書き出し。原稿に手を入れられない)。`keiji/` は 2026-12-15 に `shared/usage.js` を足した(ほかの道具と同じ訪問者数だけ。入力は送らない)。それより前の `keiji/` と、`daily-app/` の訪問者数は未取得
-- アプリの文書 3 枚(`legal/privacy.html`・`legal/focus-privacy.html`・`legal/support.html`)は計測なし。アプリのストアから開かれる文書で、数えない
+- GoatCounter を読むのは 155 枚(`bridge.js` 53、`usage.js` 102)。読まないのは 70 枚で、うち 66 枚は noindex(`daily-app/` の入口のほかの 29 画面、`proto/` 23、`showreel/` 5、`my-ai-partner/` 2、`worklog/` 2、`clinic-ops-motion/`・`concept/`・`film/`・`life-os/`・`morning/` 各 1)
+- **検索に載るページのうち、計測していないのは 4 枚**: `daily-app/index.html`(Expo の書き出し。原稿に手を入れられない)と、アプリの文書 `legal/privacy.html`・`legal/focus-privacy.html`・`legal/support.html`(アプリのストアから開かれる文書で、数えない)。計測していないので、訪問者数は未取得(0 ではない)
+- `keiji/` は 2026-12-15 に `shared/usage.js` を足した(訪問者数だけ。入力は送らない)。それより前の訪問者数は未取得
 - 別リポジトリのアプリ(`rehaboard-demo/`・`him-quiz/`・`consult-simulator/`・`english-trainer/`・`interview-kit/`・`med-kpi/`・`study-board/`・`reha-checklist-lp/`)が GoatCounter を読むかは、このリポジトリからは分からない(未取得)。開くリンクを数えているのは `rehaboard-demo-open`・`him-quiz-open` の 2 つだけ。ほかの紹介 LP 5 枚(consult-simulator・english-trainer・interview-kit・medboard・study-board)の「開く」リンクと、問い合わせの `mailto:` は数えていない。足すときは上の規約による
 
 以下は 2026-12-10 の確認(ローカル配信と Playwright で、紹介ページ 20 枚の GoatCounter への送信を確かめた。記録は `bridge-hq` の `ops/phase9/monetization/`)。

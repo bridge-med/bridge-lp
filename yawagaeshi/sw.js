@@ -1,5 +1,5 @@
 /* やわ返 — Service Worker (簡易オフラインキャッシュ / PWA) */
-var CACHE = 'yawagaeshi-v14';
+var CACHE = 'yawagaeshi-v17';
 var ASSETS = [
   './',
   './index.html',

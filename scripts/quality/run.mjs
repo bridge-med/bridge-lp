@@ -58,7 +58,7 @@ const fail = (t, suite, msg) => {
 };
 const browser = await require('playwright')[NAME].launch();
 
-async function open(t, { init, js = true, size = [390, 844], ctx = {}, count } = {}) {
+async function open(t, { init, js = true, size = [390, 844], ctx = {}, count, tell } = {}) {
   const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', javaScriptEnabled: js, serviceWorkers: 'block', ...ctx });
   const page = await c.newPage();
   const log = { errors: [], hosts: new Set(), missing: [], bytes: 0, sent: [] };
@@ -86,6 +86,7 @@ async function open(t, { init, js = true, size = [390, 844], ctx = {}, count } =
     if (r.status() >= 400 && (u.host === own || u.host === host)) log.missing.push(`${r.status()} ${u.pathname}`);
     if (suites.includes('weight')) { try { log.bytes += (await r.body()).length; } catch { /* 転送の途中で閉じた */ } }
   });
+  if (tell) await c.exposeFunction('__tell', tell);   // init より先に置く。画面が替わっても、Node の側に残る
   await page.addInitScript(() => { window.print = () => {}; });   // 印刷の窓は、画面のない Firefox で検査を止める
   if (init) await page.addInitScript(init);
   await page.goto(t.url, { waitUntil: 'load', timeout: 30000 });
@@ -94,15 +95,15 @@ async function open(t, { init, js = true, size = [390, 844], ctx = {}, count } =
 }
 
 // 保存できない端末。成功の知らせが出たら記録する。
+// 数と知らせは、その場で Node へ送る(open の tell)。画面の中に溜めると、ボタンで別の画面へ移ったときに、移る前の分が消える
 const FULL = () => {
   const real = Storage.prototype.setItem;
-  window.__said = [];
   Storage.prototype.setItem = function (k, v) {
     if (window.__allow) return real.call(this, k, v);
-    window.__writes = (window.__writes || 0) + 1;
+    window.__tell({ write: 1 });
     throw new DOMException('quota', 'QuotaExceededError');
   };
-  const hear = (n) => { const s = (n.textContent || '').trim(); if (s && s.length < 140) window.__said.push(s); };
+  const hear = (n) => { const s = (n.textContent || '').trim(); if (s && s.length < 140) window.__tell({ said: s }); };
   const start = () => new MutationObserver((l) => l.forEach((m) => { m.addedNodes.forEach(hear); if (m.type === 'characterData') hear(m.target); }))
     .observe(document, { childList: true, subtree: true, characterData: true });
   start();
@@ -202,13 +203,12 @@ const CHECKS = {
       if (await blank(page)) fail(t, 'fault', `${what}とき、画面が出ない`);
       await close();
     }
-    const { page, log, close } = await open(t, { init: FULL });
     const said = []; let writes = 0;
+    const { page, log, close } = await open(t, { init: FULL, tell: (m) => { if (m.write) writes += m.write; if (m.said) said.push(m.said); } });
     page.on('dialog', (d) => said.push(d.message()));   // 知らせの窓(alert)の文も見る。閉じるのは fillAndPress
-    const hear = async () => {
-      const r = await page.evaluate(() => { const x = { said: window.__said || [], writes: window.__writes || 0 }; window.__said = []; window.__writes = 0; return x; }).catch(() => ({ said: [], writes: 0 }));
-      said.push(...r.said); writes += r.writes;
-    };
+    // 送られている途中の分が届くのを待つ。押した先で別のページへ移る製品では、移った先に出る知らせも聞く
+    // (待たないと、Firefox で「失敗 → 移動 → 移った先で『保存しました』」を時々見逃す。qa 2026-12-27)
+    const hear = async () => { await page.waitForTimeout(300); await page.waitForLoadState('load').catch(() => 0); await page.evaluate(() => 0).catch(() => 0); };
     let { pressed } = await fillAndPress(page); await hear();
     // 順に押すだけでは保存に届かない製品は、products.mjs の steps の画面で、書いて押す
     if (t.steps) await page.addInitScript((seed) => { window.__allow = true; for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); window.__allow = false; }, t.seed || {});

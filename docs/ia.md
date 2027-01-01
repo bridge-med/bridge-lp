@@ -46,6 +46,23 @@
 ### フッター
 - 全ページ共通のサイトマップ(思想/活動/つくったもの/つながる の4列)。ページの最後に、もう一度地図を渡す。
 
+### 3.1 製品から公式サイトへ戻る道(2026-12-31 の一覧。どれも utm を付けない)
+
+| 製品・ページ | 文言 | 行き先 |
+|---|---|---|
+| compass | BRIDGE ホームへ / Products | Home / Products |
+| futatsume | ← BRIDGE | Products |
+| gokigen-gacha・growth-76a805・ittan-horyu・moyamoya・pmi-quest・round-note・turnaround12・yawagaeshi・misebiraki・my-ai-partner | BRIDGE のほかの道具を見る → | Products |
+| iikae・keiji・nidodema・tanaoroshi | ← BRIDGEのプロダクト一覧 / BRIDGE | Products / Home |
+| karte | Tools / BRIDGE・Home | Products / Home |
+| madoakari | BRIDGE・ほかの道具も、置いてあります | Home |
+| manager-starter・medops | ほかの道具の一覧 | Products |
+| 紹介ページ・rehaboard-starter・guide・starter-kits | ← 一覧へ / ほかの道具を見る | Products |
+| morning | BRIDGE に戻る | Home |
+| clinic-flow-3d・daily-app | なし(前者は別担当の画面、後者は書き出しの生成物) | ― |
+
+新しい製品は「BRIDGE のほかの道具を見る →」を、その製品の色と字で置く。
+
 ## 4. 各ページの役割
 
 | ページ | 役割 | 想定滞在 | 主な次の一歩 |

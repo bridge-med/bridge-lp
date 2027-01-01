@@ -84,6 +84,7 @@ body {
   z-index: 2;
 }
 
+h1.mark { margin: 0; font-weight: 400; }
 .mark {
   grid-column: 2;
   font-family: var(--mincho);

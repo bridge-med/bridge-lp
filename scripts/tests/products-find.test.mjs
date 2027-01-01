@@ -52,6 +52,15 @@ test('探す: 複数の語は全部に当たるものだけ。なければ一部
   assert.ok(r.ids.includes('keiji') && r.ids.includes('english-trainer'));
 });
 
+test('探す: 長い貼り付けは、先頭の 100 字だけを照合に使う', () => {
+  assert.equal(ids('掲示 ' + 'あ'.repeat(96) + ' 英語').join(), ids('掲示 ' + 'あ'.repeat(96)).join());
+});
+
+test('探す: 集患・書類作成の語から、当たる道具へ行ける', () => {
+  for (const q of ['集患', '集客']) assert.ok(ids(q).includes('medboard'), q);
+  for (const q of ['書類作成', '書類の作成']) assert.ok(ids(q).includes('keiji') && ids(q).includes('medops'), q);
+});
+
 test('探す: 関係のない語は0件、空なら全件が元の並び', () => {
   for (const q of ['放射線治療計画', 'zzz', 'option', '<script>']) assert.equal(ids(q).length, 0, q + ' → ' + ids(q).join());
   assert.equal(ids('  　').join(), PRODUCTS.map((p) => p.id).join());
@@ -108,7 +117,7 @@ const TABLE = {
   },
   ない道具: {
     // 中身に扱いがないものは、似た道具に当てずに0件のまま。0件の案内(例の語・全件・連絡)で受ける
-    '適時調査': '', 'パワハラ': '', 'バーンアウト': '', '集患': '', 'プリセプター': '', 'TOEIC': '', '補助金': '', '勤務表': '', '給与計算': '', '事務長 天気': '',
+    '適時調査': '', 'パワハラ': '', 'バーンアウト': '', 'プリセプター': '', 'TOEIC': '', '補助金': '', '勤務表': '', '給与計算': '', '事務長 天気': '',
     'シフト作成': '', '予約システム': '',
   },
   表記: {
@@ -220,4 +229,9 @@ test('画面: 用途の札は最初から HTML にあり、USES と同じ並び�
   const html = PAGE.match(/<div class="tag-row" id="useTags"[^>]*>([\s\S]*?)<\/div>/)[1];
   const got = [...html.matchAll(/data-use="([^"]+)"[^>]*>([^<]+)</g)].map((m) => m[1] + ':' + m[2]);
   assert.deepEqual(got, ['all:すべて', ...Array.from(USES, (u) => u.id + ':' + u.s)]);
+});
+
+test('探す: ひらがな・カタカナ・全角半角のどれで打っても、同じ道具が同じ順で出る', () => {
+  const same = [['掲示', 'けいじ', 'ケイジ', 'ｹｲｼﾞ'], ['メール', 'めーる', 'ﾒｰﾙ'], ['リハビリ', 'りはびり', 'ﾘﾊﾋﾞﾘ'], ['キャリア', 'きゃりあ'], ['クリニック', 'くりにっく'], ['窓あかり', 'まどあかり', 'マドアカリ'], ['RehaBoard', 'ＲｅｈａＢｏａｒｄ', 'REHABOARD'], ['1on1', '１ｏｎ１', '1 on 1']];
+  for (const [base, ...others] of same) for (const q of others) assert.deepEqual(Array.from(ids(q)), Array.from(ids(base)), `${q} と ${base}`);
 });

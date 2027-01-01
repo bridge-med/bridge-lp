@@ -115,7 +115,8 @@ const tests = {
   },
   '書き出して、消して、読み込むと戻る。壊れたファイルと別の道具の控えは何も変えない': async (ctx) => {
     const page = await open(ctx);
-    await page.fill('#dStart', '2026-12-01');
+    // 開始日は今日から数えて決める。固定の日付だと、31 日目から 1 か月目の印が押せなくなって落ちる
+    await page.fill('#dStart', new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10));
     await check(page, 'expect');
     await page.fill('#dAsk', '=1+1 😀 <img src=x onerror=alert(1)>\n2行目');
     const before = await stored(page);

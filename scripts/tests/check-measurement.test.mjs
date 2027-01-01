@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkEventNames, checkInternalUtm, isOwnLink, EVENT_NAME_MAX } from '../check-measurement.mjs';
+import { checkEventNames, checkInternalUtm, checkDocNames, isOwnLink, EVENT_NAME_MAX } from '../check-measurement.mjs';
 
 const names = (html) => checkEventNames(html).map(v => v.ref);
 const a = (attr) => `<a href="https://example.com/" ${attr}>x</a>`;
@@ -48,4 +48,11 @@ test('自サイトのリンクの判定', () => {
   assert.equal(isOwnLink('https://bridge-med.jp.example.com/'), false);
   assert.equal(isOwnLink('#top'), false);
   assert.equal(isOwnLink('tel:000'), false);
+});
+
+test('文書の表と HTML の名前: 表にない名前と、種類の数の食い違いは落ちる', () => {
+  const doc = '| `him-quiz-open` | x |\n| `medops-template-<名前>`(2 種) | x |\n本文の `other-open` は数えない';
+  assert.deepEqual(checkDocNames(doc, ['him-quiz-open', 'medops-template-a', 'medops-template-b']), []);
+  assert.deepEqual(checkDocNames(doc, ['medops-template-a', 'medops-template-b', 'other-open']).map((v) => v.ref), ['other-open']);
+  assert.deepEqual(checkDocNames(doc, ['medops-template-a']).map((v) => v.ref), ['medops-template-<名前>']);
 });

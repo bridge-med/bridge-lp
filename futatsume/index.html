@@ -6,6 +6,7 @@
 <title>ふたつめの波 — 二つ重なったところに、灯がともる / BRIDGE</title>
 <meta name="description" content="波は一つでは何も起こせません。二つの輪が同じ場所で重なった瞬間に、そこの灯がともり、灯った灯がまた波を出して連鎖します。全十二面の水面のパズル。点数も時間制限もありません。登録不要・端末内で完結します。">
 <link rel="canonical" href="https://bridge-med.github.io/bridge-lp/futatsume/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bridge-med.github.io/bridge-lp/"},{"@type":"ListItem","position":2,"name":"Products","item":"https://bridge-med.github.io/bridge-lp/products/"},{"@type":"ListItem","position":3,"name":"ふたつめの波","item":"https://bridge-med.github.io/bridge-lp/futatsume/"}]}</script>
 <meta property="og:title" content="ふたつめの波 — 二つ重なったところに、灯がともる">
 <meta property="og:description" content="波は一つでは何も起こせません。二つの輪が重なったところに灯がともり、灯った灯がまた波を出します。全十二面の水面のパズル。点数も時間制限もありません。">
 <meta property="og:type" content="website">
@@ -22,15 +23,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app/styles.css?v=1">
+<link rel="stylesheet" href="app/styles.css?v=2">
 </head>
 <body>
 
+<main>
 <canvas id="water" class="water" role="application" aria-label="水面。触れると波が広がり、二つの波が重なったところの灯がともります"></canvas>
 
 <header class="bar">
   <a class="back" href="../products/index.html">← BRIDGE</a>
-  <span class="mark">ふたつめの波</span>
+  <h1 class="mark">ふたつめの波</h1>
   <span class="left" id="left" role="img" aria-label="残りの波"></span>
 </header>
 
@@ -41,6 +43,7 @@
 <div id="over" class="over" aria-hidden="true"><p>ここまで</p></div>
 
 <p id="say" class="sr" role="status" aria-live="polite"></p>
+</main>
 
 <script src="app/store.js?v=1"></script>
 <script src="app/stages.js?v=1"></script>

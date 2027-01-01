@@ -6,7 +6,17 @@ import { applyLastmod, fileOf } from '../sitemap-lastmod.mjs';
 
 const LOC = 'https://bridge-med.github.io/bridge-lp/x/';
 const page = (head) => `<!DOCTYPE html><html lang="ja"><head>${head}</head><body></body></html>`;
-const refs = (head, loc = LOC) => checkSitemapPage(loc, page(head)).map(v => v.ref);
+const SHARE = `<meta property="og:title" content="題"><meta property="og:description" content="説明"><meta property="og:url" content="${LOC}"><script type="application/ld+json">{"@type":"BreadcrumbList"}</script>`;
+const all = (head, loc = LOC) => checkSitemapPage(loc, page(head)).map(v => v.ref);
+const refs = (head, loc = LOC) => all(SHARE + head, loc); // og と構造化データがそろった頁で、残りの規則を見る
+
+test('sitemap のページ: og と構造化データがない・食い違う・読めないと落ちる', () => {
+  const base = `<title>題</title><link rel="canonical" href="${LOC}">`;
+  assert.deepEqual(all(base), ['og:title', 'og:description', 'og:url', 'ld+json']);
+  assert.deepEqual(all(base + SHARE.replace(`content="${LOC}"`, `content="${LOC}index.html"`)), ['og:url']);
+  assert.deepEqual(all(base + SHARE.replace('{"@type":"BreadcrumbList"}', '{"a":')), ['ld+json', 'ld+json']);
+  assert.deepEqual(all(base + SHARE.replace('BreadcrumbList', 'WebPage')), ['ld+json'], 'ほかの構造化データだけでは足りない');
+});
 
 test('sitemap のページ: canonical が一致し、noindex でなく、title があれば違反なし', () => {
   assert.deepEqual(refs(`<title>題</title><link rel="canonical" href="${LOC}">`), []);

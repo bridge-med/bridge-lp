@@ -6,6 +6,7 @@
 <title>クリニックタウン3Dの使い方 — Products / BRIDGE</title>
 <meta name="description" content="3Dの院内を流れる患者を見ながら、待ち時間や部門運営を考える外来経営ゲーム。最初の経営判断を、短いガイドで体験できます。">
 <link rel="canonical" href="https://bridge-med.github.io/bridge-lp/products/guide/clinic-flow-3d/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bridge-med.github.io/bridge-lp/"},{"@type":"ListItem","position":2,"name":"Products","item":"https://bridge-med.github.io/bridge-lp/products/"},{"@type":"ListItem","position":3,"name":"クリニックタウン3Dの使い方","item":"https://bridge-med.github.io/bridge-lp/products/guide/clinic-flow-3d/"}]}</script>
 <meta property="og:title" content="クリニックタウン3Dの使い方 — Products / BRIDGE">
 <meta property="og:description" content="3Dの院内を流れる患者を見ながら、待ち時間や部門運営を考える外来経営ゲーム。最初の経営判断を、短いガイドで体験できます。">
 <meta property="og:type" content="website">
@@ -15,7 +16,7 @@
 <script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Noto+Sans+JP:wght@400..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../../shared/bridge.css">
 <style>
 /* クリニックタウン3D の案内だけの部品(V4 から移植。一度しか使わないのでこのページに置く。designer §6)。色はトークンだけ */
@@ -36,8 +37,8 @@
 .cg [hidden]{display:none!important}
 .cg-wrap{width:min(89%,1350px);margin-inline:auto}
 .cg-hero{padding:clamp(100px,12vw,130px) 0 clamp(40px,5vw,75px)}
-.cg-breadcrumb{display:flex;align-items:center;gap:10px;font-size:.81rem;color:var(--cg-muted);margin-bottom:24px}
-.cg-breadcrumb a{text-underline-offset:3px}
+.cg-breadcrumb{display:flex;align-items:center;gap:10px;font-size:.81rem;color:var(--cg-muted);margin:-11px 0 13px}
+.cg-breadcrumb a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
 .cg-kicker{color:var(--cg-brass)!important;font:700 .72rem/1.5 var(--en);letter-spacing:.17em;display:flex;align-items:center;gap:11px}
 .cg-kicker::before{content:"";width:22px;height:1px;background:var(--cg-gold)}
 .cg-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:5%;align-items:center}
@@ -95,7 +96,7 @@
 .cg-legend{font-size:.78rem;margin:8px 0 16px!important;display:flex;justify-content:flex-end;gap:17px}
 .cg-legend span::before{content:"";display:inline-block;width:15px;height:10px;margin-inline-end:5px;border:1px solid var(--ink-4)}
 .cg-conditions{border-top:1px solid var(--cg-rule)}
-.cg-conditions summary{cursor:pointer;font-size:.85rem;font-weight:700;padding:12px 0 5px}
+.cg-conditions summary{cursor:pointer;font-size:.85rem;font-weight:700;padding:14px 0 8px}
 .cg-conditions p{font-size:.86rem;margin:6px 0 0}
 .cg-takeaway{padding:14px 0 0!important;font-size:.94rem;max-width:70ch}
 .cg-takeaway b{color:var(--cg-navy)}

@@ -63,6 +63,8 @@
       };
       // 旧バージョンのデータには lastRunAt がないので履歴から補完する
       if (!state.lastRunAt && state.history.length > 0) state.lastRunAt = state.history[0].at;
+      // 並べない記録があるときは、次の保存で消える前に原文の控えを残す
+      if (Array.isArray(parsed.history) && state.history.length !== parsed.history.length) backup(raw);
     } catch (e) {
       backup(raw); // 上書きする前に控えを残す
       state = defaults(); // 壊れたデータは初期化にフォールバック
@@ -87,7 +89,8 @@
 
   function validCardId(id) { return !!D.CARDS.find(function (c) { return c.id === id; }); }
   function validEntry(e) {
-    return e && typeof e === 'object' && validCardId(e.cardId) && typeof e.at === 'string';
+    // 日時として読めない記録は並べない(履歴に「NaN」や「Invalid Date」と出るため)
+    return e && typeof e === 'object' && validCardId(e.cardId) && typeof e.at === 'string' && !isNaN(Date.parse(e.at));
   }
 
   function uid() {

@@ -100,7 +100,7 @@ img,svg{display:block;max-width:100%}
 .nav-logo .dot{color:var(--dawn)}
 .nav-logo .small{font:500 9px/1 var(--sans-en);letter-spacing:0.16em;color:var(--ink-3);margin-left:8px;text-transform:uppercase}
 .nav-actions{display:flex;gap:10px;align-items:center}
-.nav-actions a{font:600 11px/1 var(--sans-jp);letter-spacing:0.04em;padding:9px 14px;border-radius:2px;transition:all .15s;position:relative}
+.nav-actions a{font:700 11px/1 var(--sans-jp);letter-spacing:0.04em;padding:9px 14px;border-radius:2px;transition:all .15s;position:relative}
 /* 見た目29px高のまま、タップ領域だけ縦に45pxへ(round-note .row-check前例)。
  * 旧版は640px以下だけに掛けており、641〜920px(QAのモバイル)で29pxのままだった */
 .nav-actions a::before{content:'';position:absolute;inset:-8px 0}
@@ -142,12 +142,12 @@ img,svg{display:block;max-width:100%}
  * 写しは lazy にしない(最初の画面)。760px 以下は縦積み。写しは1ページ1枚(第22条)。 */
 .hero.lp{padding:150px var(--pad-x) 80px}
 .lp-grid{max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,64px);align-items:center}
-.lp-for{font:600 12px/1.7 var(--sans-jp);letter-spacing:0.04em;color:var(--ink-3);margin-bottom:16px} /* 誰向けの一文は説明なので砂にしない(designer 2026-10-11 の理由の一文と同じ扱い) */
+.lp-for{font:700 12px/1.7 var(--sans-jp);letter-spacing:0.04em;color:var(--ink-3);margin-bottom:16px} /* 誰向けの一文は説明なので砂にしない(designer 2026-10-11 の理由の一文と同じ扱い) */
 .lp-facts{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 28px;padding:0}
-.lp-facts li{font:600 10.5px/1 var(--sans-jp);letter-spacing:0.04em;padding:7px 11px;border:1px solid var(--line);border-radius:100px;color:var(--ink-3);white-space:nowrap}
+.lp-facts li{font:700 10.5px/1 var(--sans-jp);letter-spacing:0.04em;padding:7px 11px;border:1px solid var(--line);border-radius:100px;color:var(--ink-3);white-space:nowrap}
 .lp-cta{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}
 .lp-cta .buy-btn{min-height:48px}
-.lp-cta .sub{font:600 12px/1.6 var(--sans-jp);color:var(--ink-3)}
+.lp-cta .sub{font:700 12px/1.6 var(--sans-jp);color:var(--ink-3)}
 .lp-cta .sub a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-2);border-bottom:1px solid var(--line)} /* 600px以下では一覧へ戻る唯一の道なので 44px */
 .lp-cta .sub a:hover{color:var(--ink);border-color:var(--ink)}
 .lp-shot{margin:0;min-width:0}
@@ -246,7 +246,7 @@ section.alt{background:var(--paper-2)}
 .mock-wrap{background:var(--card);border:1px solid var(--line);padding:0;border-radius:4px;overflow:hidden;box-shadow:var(--shadow-2);margin-top:24px}
 .mock-bar{background:var(--paper-3);padding:8px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
 .mock-bar i{width:10px;height:10px;border-radius:50%;background:var(--ink-4);display:inline-block}
-.mock-title{font:600 11px/1 var(--sans-jp);color:var(--ink-3);margin-left:auto}
+.mock-title{font:700 11px/1 var(--sans-jp);color:var(--ink-3);margin-left:auto}
 .mock-content{padding:30px;background:var(--card)}
 
 /* CTA shared */
@@ -264,7 +264,7 @@ section.alt{background:var(--paper-2)}
 .founder{padding:120px var(--pad-x);background:var(--paper)}
 .founder-inner{max-width:var(--max);margin:0 auto}
 .founder-quote{font:400 16px/2.1 var(--sans-jp);color:var(--ink-2);max-width:660px;margin:0 0 20px}
-.founder-meta{font:600 11px/1.7 var(--sans-jp);color:var(--ink-3);letter-spacing:0.04em}
+.founder-meta{font:700 11px/1.7 var(--sans-jp);color:var(--ink-3);letter-spacing:0.04em}
 .founder-meta strong{display:block;font:700 14px/1.5 var(--sans-jp);color:var(--ink);margin-bottom:6px;font-style:normal}
 
 /* footer — 両テーマとも暗い帯(--ink-solid)。文字は --on-solid との color-mix で段階を出す */
@@ -275,9 +275,10 @@ section.alt{background:var(--paper-2)}
 .foot-brand .dot{color:var(--dawn)}
 .foot-tag{font:500 11px/1.7 var(--sans-jp);color:color-mix(in srgb,var(--on-solid) 58%,var(--ink-solid));margin-bottom:18px}
 .foot-links{display:flex;gap:18px;justify-content:center;font:600 11px/1 var(--sans-en);letter-spacing:0.12em;text-transform:uppercase}
-/* タップ領域44px。行高11pxのまま上下に17pxずつ広げる。折り返す starter-kits は hub.css で行間を34pxにしている */
+/* タップ領域44px。行高11pxのまま上下に17pxずつ広げる。折り返す starter-kits は hub.css で行間を34pxにしている。
+ * 左右は隣との間(gap 18px)の半分ずつ。短い「X」は字幅のままだと 8px しかない(2026-12-27) */
 .foot-links a{position:relative}
-.foot-links a::before{content:'';position:absolute;inset:-17px 0}
+.foot-links a::before{content:'';position:absolute;inset:-17px -9px}
 /* 著作権表記。旧実装は各ページの inline style に color:rgba(255,255,255,0.4) を
  * 直書きしており、藍地で3.59:1(AA未達)かつトークン非経由でダークから到達できなかった */
 .foot-copy{margin-top:24px;font:500 10px/1.5 var(--sans-jp);color:color-mix(in srgb,var(--on-solid) 52%,var(--ink-solid))}
@@ -363,7 +364,7 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 .cmp-table th{background:var(--paper-3);padding:12px 14px;text-align:left;font:700 11.5px/1.4 var(--sans-jp);letter-spacing:0.02em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--line)}
 .cmp-table th:not(:first-child){text-align:right}
 .cmp-table td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink-2)}
-.cmp-table td.num{font:600 13.5px/1.3 var(--sans-jp);color:var(--navy);font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.cmp-table td.num{font:700 13.5px/1.3 var(--sans-jp);color:var(--navy);font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 /* 注目すべき数値は「太さ」で立てる。方向や理由は数値そのものが語る
  * (色だけに意味を持たせない。旧 delta-down / delta-up は色で方向を分けていたが、
  *  実際の用法はどちらも強調であり、名前が嘘をついていた) */
@@ -451,7 +452,7 @@ html.js [data-reveal].vis{opacity:1;transform:translateY(0)}
 
 /* ===== Starter Kits のナビの語(Products / Starter Kits / Journal / About / Contact)。600px以下は Journal・About・Contact を隠す(フッターにある)。designer 2026-10-11 ===== */
 .nav-links{display:flex;gap:2px;align-items:center}
-.nav-links a{font:600 11px/1 var(--sans-jp);letter-spacing:0.04em;padding:9px 10px;border-radius:2px;color:var(--ink-3);position:relative;white-space:nowrap}
+.nav-links a{font:700 11px/1 var(--sans-jp);letter-spacing:0.04em;padding:9px 10px;border-radius:2px;color:var(--ink-3);position:relative;white-space:nowrap}
 .nav-links a::before{content:'';position:absolute;inset:-11px 0} /* 当たり判定 44px */
 .nav-links a.on,.nav-links a:hover{color:var(--ink)}
 @media(max-width:600px){.nav-links a:nth-child(n+3){display:none}}

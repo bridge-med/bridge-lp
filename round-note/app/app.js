@@ -32,7 +32,12 @@
 
   // 書きかけは、再読み込みやスマートフォンがタブを閉じ直したときのために控える(タブを閉じると消える)
   var DRAFT = 'round-note:draft';
-  try { ui.draft = JSON.parse(sessionStorage.getItem(DRAFT)) || {}; } catch (e) {}
+  // 書きかけは、入れ物の形のものだけを拾う(壊れた控えで画面が止まらないように)
+  var box = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); };
+  try {
+    var kept = JSON.parse(sessionStorage.getItem(DRAFT));
+    if (box(kept)) Object.keys(kept).forEach(function (k) { if (box(kept[k])) ui.draft[k] = kept[k]; });
+  } catch (e) {}
   function keepDraft() {
     try { sessionStorage.setItem(DRAFT, JSON.stringify(ui.draft)); } catch (e) {}
   }
@@ -216,13 +221,14 @@
     return h + '</div></form>';
   }
 
+  var toolsLink = '<p><a class="link" href="../products/index.html">BRIDGE のほかの道具を見る →</a></p>';
   function viewHome() {
     var list = D().facilities;
     if (!list.length) {
       return '<section class="intro"><h1>巡回の約束を、次の巡回まで持っていく</h1>' +
         '<p>拠点を開くと、前回の記録と未完了の宿題が先に出ます。今日の気づきは1行で残せます。</p>' +
         '<div class="actions">' + btn('sample', '架空の見本で試す', 'btn ghost') + '</div></section>' +
-        facilityForm(null);
+        facilityForm(null) + toolsLink;
     }
     var info = list.map(function (f) {
       var open = D().items.filter(function (i) { return i.facilityId === f.id && RN.isOpen(i); });
@@ -246,7 +252,7 @@
     });
     h += '</ul>';
     h += ui.addingFacility ? facilityForm(null) : '<p>' + btn('facility-add', '拠点を追加', 'btn ghost') + '</p>';
-    return h;
+    return h + toolsLink;
   }
 
   // ---- 拠点の手帖 ------------------------------------------------------------

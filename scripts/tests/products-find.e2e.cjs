@@ -43,6 +43,7 @@ const server = http.createServer((q, r) => {
     await p.click('#emptyFree'); assert.equal((await names())[0], '面接官の手帖');
     await p.fill('#findQ', '<img src=x onerror=alert(1)>不動産'); assert.equal(await zero(), true);
     assert.equal(await p.$$eval('#emptyT img', l => l.length), 0);
+    await p.fill('#findQ', 'ぬ'.repeat(300)); assert.equal((await p.textContent('#emptyT')).replace(/\u200b/g, '').split('ぬ').length - 1, 40, '0件の文は、長い入力の先頭40字まで返す');
     await p.click('#emptyEx button'); assert.deepEqual(await names(), ['掲示じたく']);
 
     // 高さは 0.1px で丸めて比べる(Firefox は 44px の行を 43.99997px と返す)
@@ -96,6 +97,27 @@ const server = http.createServer((q, r) => {
     { const q = await b.newPage({ viewport: { width: 390, height: 844 } }); await q.route(/products\/find\.js/, r => r.abort());
       await q.goto(`http://127.0.0.1:${server.address().port}/products/index.html`); await q.waitForTimeout(300);
       assert.equal(await q.isVisible('#findQ'), false, 'find.js がないときは窓を出さない'); assert.equal(await q.$$eval('#catalog .it', l => l.length), 28); await q.close(); }
+    // 職種・費用で絞ると、用途の節に残るのは合う行だけ(数と、見えている行が同じ)
+    { const q = await b.newPage({ viewport: { width: 390, height: 844 } });
+      await q.goto(`http://127.0.0.1:${server.address().port}/products/index.html`); await q.waitForSelector('#findFee');
+      const seen = () => q.$$eval('#catalog .it', l => l.filter(e => e.getClientRects().length).map(e => e.dataset.id));
+      await q.selectOption('#findFee', 'mail'); assert.deepEqual(await seen(), ['reha-checklist'], '費用で絞ると、合わない行は見えない');
+      await q.selectOption('#findFee', 'paid'); assert.deepEqual(await seen(), ['rehaboard']);
+      await q.selectOption('#findFee', ''); await q.selectOption('#findWho', 'office');
+      const n = +(await q.textContent('#findN')).replace(/\D/g, ''); assert.equal((await seen()).length, n, '職種で絞った数と、見えている行の数が合う');
+      await q.selectOption('#findWho', ''); assert.equal((await seen()).length, 28);
+      // 先頭の節が絞り込みで消えても、注記の下の余白は広がらない。費用の選択肢は、選んだあと途中で切れない
+      const gap = () => q.evaluate(() => { const s = [...document.querySelectorAll('.cat-sec')].find(e => !e.hidden); return getComputedStyle(s).paddingTop; });
+      const top = await gap(); await q.selectOption('#findFee', 'mail'); assert.equal(await gap(), top, '見えている最初の節の上の余白');
+      for (const [w, v] of [[320, 'mail'], [390, 'mail'], [390, 'demo'], [390, 'paid']]) {
+        await q.setViewportSize({ width: w, height: 844 }); await q.selectOption('#findFee', v);
+        assert.ok(await q.$eval('#findFee', e => { const c = document.createElement('canvas').getContext('2d'), s = getComputedStyle(e); c.font = s.font; return c.measureText(e.selectedOptions[0].text).width <= e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); }), `${w}px の費用「${v}」が切れる`);
+      }
+      await q.setViewportSize({ width: 390, height: 844 }); await q.selectOption('#findFee', '');
+      const who = await q.$$eval('#findWho option', l => l.filter(o => o.value).reduce((a, o) => o.text.length > a.text.length ? { v: o.value, text: o.text } : a, { text: '' }));
+      await q.selectOption('#findWho', who.v);
+      assert.ok(await q.$eval('#findWho', e => { const c = document.createElement('canvas').getContext('2d'), s = getComputedStyle(e); c.font = s.font; return c.measureText(e.selectedOptions[0].text).width <= e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); }), `390px の職種「${who.text}」が切れる`);
+      await q.close(); }
     assert.deepEqual(errs, []);
     console.log('products-find.e2e: 合格');
   } finally { await b.close(); server.close(); }

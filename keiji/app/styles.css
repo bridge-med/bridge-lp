@@ -339,6 +339,8 @@ h1:focus, h2:focus { outline: none; }
   line-height: 2;
   line-break: strict;
   word-break: auto-phrase;
+  /* 切れ目のない長い語(URL やメールアドレス)は、紙の幅で折る。ほかに折る所があるときは効かない */
+  overflow-wrap: anywhere;
 }
 .poster-head {
   display: flex;
@@ -424,7 +426,8 @@ h1:focus, h2:focus { outline: none; }
 }
 /* 施設の名前は、空白のところでだけ折り返す(「架/空まち」のように途中で切らない) */
 .poster-foot > span { word-break: keep-all; overflow-wrap: anywhere; text-align: right; }
-.poster-signer { font-weight: 400; white-space: nowrap; }
+/* 肩書は 1 行のまま。施設の名前と並ばなければ次の行へ送り、それでも紙の幅を超える長さのときだけ折る */
+.poster-signer { font-weight: 400; }
 
 /* --- HP・SNS用 --- */
 
@@ -511,3 +514,6 @@ h1:focus, h2:focus { outline: none; }
     font-size: calc(15pt * var(--fit, 1));
   }
 }
+
+/* とても長い文の掲示(app.js の fitPoster が付ける)。文節の計算を省いて、画面を止めない */
+.poster.is-long .poster-body, .poster.is-long .poster-body * { word-break: normal; line-break: auto; text-wrap: wrap; }

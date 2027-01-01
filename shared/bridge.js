@@ -70,9 +70,8 @@ document.documentElement.classList.add('js');
     // モバイル・探索メニュー(全ページ+一言の説明)
     const drawer = document.createElement('div');
     drawer.className = 'nav-drawer';
-    drawer.setAttribute('aria-label', 'サイト内メニュー');
     const all = NAV.concat([CTA]);
-    drawer.innerHTML = '<nav class="drawer-list">' +
+    drawer.innerHTML = '<nav class="drawer-list" aria-label="サイト内メニュー">' +
       all.map((n, i) =>
         '<a class="drawer-item" style="transition-delay:' + (0.05 + i * 0.05) + 's" href="' + ROOT + n.href + '">' +
           '<span class="t"><span class="en">' + n.en + '</span>' + n.jp + '</span>' +
@@ -82,10 +81,24 @@ document.documentElement.classList.add('js');
     document.body.appendChild(drawer);
 
     const burger = document.getElementById('navBurger');
+    // 開いている間、覆われた本文とフッターには Tab と読み上げを入れない(ヘッダーとメニューは残す。閉じたら、ここで止めたものだけを戻す)
+    let held = [];
+    const hold = (on) => {
+      held.forEach(el => { el.inert = false; });
+      held = on ? Array.from(document.body.children).filter(el => el !== drawer && !el.contains(navEl) && !el.inert) : [];
+      held.forEach(el => { el.inert = true; });
+    };
     burger.addEventListener('click', () => {
       const open = document.body.classList.toggle('menu-open');
+      hold(open);
       burger.setAttribute('aria-expanded', String(open));
       burger.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
+    });
+    // Esc で閉じて、開いたボタンへ戻る
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !document.body.classList.contains('menu-open')) return;
+      burger.click();
+      burger.focus();
     });
 
     const onScroll = () => navEl.classList.toggle('scrolled', window.scrollY > 40);
