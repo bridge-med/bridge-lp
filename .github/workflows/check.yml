@@ -16,9 +16,11 @@ on:
 permissions:
   contents: read
 
+# 取り消すのは、同じ PR の古い実行だけ。master への push は、続けてマージしても 1 件ずつ最後まで走らせる
+# (group をコミットごとに分けるので、待ちの実行も取り消されない。2026-12-31)。
 concurrency:
-  group: check-${{ github.ref }}
-  cancel-in-progress: true
+  group: check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
