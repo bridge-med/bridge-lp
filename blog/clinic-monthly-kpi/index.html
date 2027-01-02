@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- scripts/blog/build.mjs が生成。手で編集しない -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>クリニックの月次KPIは何を見るか、3つに絞る考え方 / BRIDGE</title>
+<meta name="description" content="外来クリニックの院長・事務長向けに、月次で見るKPIを初診率、1診療日あたりの延べ患者数、キャンセル率の3つに絞る考え方をまとめました。計算式と架空の計算例、数字が動いたときに確かめる順番を示します。">
+<link rel="canonical" href="https://bridge-med.github.io/bridge-lp/blog/clinic-monthly-kpi/">
+<meta property="og:title" content="クリニックの月次KPIは何を見るか、3つに絞る考え方 / BRIDGE">
+<meta property="og:description" content="外来クリニックの院長・事務長向けに、月次で見るKPIを初診率、1診療日あたりの延べ患者数、キャンセル率の3つに絞る考え方をまとめました。計算式と架空の計算例、数字が動いたときに確かめる順番を示します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bridge-med.github.io/bridge-lp/blog/clinic-monthly-kpi/">
+<meta property="og:site_name" content="BRIDGE">
+<meta property="og:image" content="https://bridge-med.github.io/bridge-lp/images/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:modified_time" content="2027-01-02">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"クリニックの月次KPIは何を見るか、3つに絞る考え方","description":"外来クリニックの院長・事務長向けに、月次で見るKPIを初診率、1診療日あたりの延べ患者数、キャンセル率の3つに絞る考え方をまとめました。計算式と架空の計算例、数字が動いたときに確かめる順番を示します。","inLanguage":"ja","articleSection":"医療経営","image":"https://bridge-med.github.io/bridge-lp/images/ogp.png","datePublished":"2027-01-02","dateModified":"2027-01-02","author":{"@type":"Person","name":"橋本渉","url":"https://bridge-med.github.io/bridge-lp/about/"},"publisher":{"@type":"Organization","name":"BRIDGE","url":"https://bridge-med.github.io/bridge-lp/"},"mainEntityOfPage":"https://bridge-med.github.io/bridge-lp/blog/clinic-monthly-kpi/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bridge-med.github.io/bridge-lp/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://bridge-med.github.io/bridge-lp/blog/"},{"@type":"ListItem","position":3,"name":"クリニックの月次KPIは何を見るか、3つに絞る考え方","item":"https://bridge-med.github.io/bridge-lp/blog/clinic-monthly-kpi/"}]}</script>
+<script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/bridge.css">
+<link rel="stylesheet" href="../../blog/blog.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Cpath d='M8 40 C 22 18, 36 22, 50 42' stroke='%2316233E' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 47 C 34 36, 44 22, 58 17' stroke='%23A98F63' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body data-root="../../" data-page="insights">
+
+<nav class="site-nav" aria-label="グローバルナビゲーション"></nav>
+
+<header class="page-hero post-hero">
+  <div class="page-hero-inner">
+    <div class="crumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../index.html">ブログ</a></div>
+    <h1>クリニックの月次KPIは何を見るか、3つに絞る考え方</h1>
+    <p class="post-meta"><span>医療経営</span><span>公開 <time datetime="2027-01-02">2027年1月2日</time></span></p>
+  </div>
+</header>
+
+<main id="main">
+<article class="sec post">
+  <div class="sec-inner">
+    <div class="post-body"><p>月次で見る数字を3つに絞るなら、初診率、1診療日あたりの延べ患者数、キャンセル率です。初診の患者さんが来ているか、日々の患者数が安定しているか、入った予約が来院につながっているかを見ます。</p><p>この3つは、患者さんの流れを見るための数字です。医業収入や人件費などの収支は、会計の月次資料で別に見ます。流れの数字を先に置くのは、収支が動いた理由をたどる手がかりになるからです。</p><p>指標を絞るだけでは、会議で決めることは定まりません。この記事では、どの数字が動いたら次に何を確かめるかまで、組にして示します。</p></div>
+    <nav class="post-toc" aria-labelledby="toc-h">
+      <h2 id="toc-h">目次</h2>
+      <ol class="toc"><li><a href="#sec-1"><span class="n">1</span><span>3つを選ぶ理由</span></a></li><li><a href="#sec-2"><span class="n">2</span><span>計算式を先に固定する</span></a></li><li><a href="#sec-3"><span class="n">3</span><span>架空のクリニックで計算する</span></a></li><li><a href="#sec-4"><span class="n">4</span><span>数字が動いたときに確かめる順番</span></a></li><li><a href="#sec-5"><span class="n">5</span><span>毎月の会議での使い方</span></a></li></ol>
+    </nav>
+    <div class="ad-slot" data-ad="top" hidden></div>
+    <div class="post-body">
+<h2 id="sec-1">3つを選ぶ理由</h2>
+<p><strong>初診率</strong>は、来院のうち初診が占める割合です。再診の人数が保たれている間は、初診の減少が総数に表れにくいため、分けて見ます。初診には、以前通っていた方が間を空けて来院した場合も含まれることがあります。初めて来院した方だけを見たいなら、「新患」として別に数えます。率だけでは理由が読めないので、初診患者数の実数を必ず横に書きます。</p><p><strong>1診療日あたりの延べ患者数</strong>は、月の延べ患者数を診療日数で割ったものです。診療日が20日の月と18日の月では、1日の混み具合が同じでも総数は1割違います。日数で割ると、この差を外して比べられます。</p><p><strong>キャンセル率</strong>は、入った予約のうち、来院につながらなかった割合です。患者数が減ったとき、予約そのものが減ったのか、予約はあったのに来院が減ったのかを分けられます。枠がどれだけ埋まったかは、この数字では分かりません。見るなら、予約枠の数を分母にした稼働率を別に出します。順番受付が中心のクリニックでは、リハビリや検査など、予約で動いている枠だけで計算します。</p><p>部門の管理職が数字を選ぶ話は、<a href="../../manager-starter/articles/first-numbers/index.html">医療管理職が最初に見るべき数字</a>で扱っています。こちらは、クリニック全体の流れを見るための3つです。</p>
+<h2 id="sec-2">計算式を先に固定する</h2>
+<div class="tbl" role="region" aria-label="表" tabindex="0"><table><thead><tr><th scope="col">指標</th><th scope="col">計算式</th><th scope="col">見るもの</th></tr></thead><tbody><tr><td>初診率</td><td>初診患者数 ÷ 延べ患者数 × 100</td><td>来院に占める初診の割合</td></tr><tr><td>1診療日あたりの延べ患者数</td><td>延べ患者数 ÷ 診療日数</td><td>日々の患者数</td></tr><tr><td>キャンセル率</td><td>キャンセル数 ÷ 予約数 × 100</td><td>予約が来院につながらなかった割合</td></tr></tbody></table></div><p>延べ患者数は、来院の回数の合計です。同じ方が月に3回来れば3と数えます。土曜の午前だけの診療を1日と数えるか0.5日と数えるかも、先に決めます。</p><p>迷いやすいのは、数える範囲です。たとえば、リハビリだけで来院した日を延べ患者数に入れるかどうかで、初診率は変わります。キャンセル率は、日時の変更をキャンセルに入れるか、連絡のない不来院を入れるかで変わります。</p><p>正しい定義を一つに決めるより、<strong>自院で決めた定義を毎月同じに保つ</strong>ことが先です。途中で数え方を変えるなら、前の月までさかのぼって計算し直すか、変えた月に線を引いて、その前後を比べないようにします。</p>
+<div class="ad-slot" data-ad="middle" hidden></div>
+<h2 id="sec-3">架空のクリニックで計算する</h2>
+<p>架空の例です。予約なしの来院もあるため、予約数からキャンセル数を引いても、延べ患者数とは一致しません。</p><div class="tbl" role="region" aria-label="表" tabindex="0"><table><thead><tr><th scope="col">項目</th><th scope="col">1か月目</th><th scope="col">2か月目</th></tr></thead><tbody><tr><td>診療日数</td><td>20日</td><td>18日</td></tr><tr><td>延べ患者数</td><td>1,100人</td><td>990人</td></tr><tr><td>初診患者数</td><td>132人</td><td>99人</td></tr><tr><td>予約数</td><td>1,000件</td><td>950件</td></tr><tr><td>キャンセル数</td><td>43件</td><td>57件</td></tr><tr><td>初診率</td><td>12.0％</td><td>10.0％</td></tr><tr><td>1診療日あたりの延べ患者数</td><td>55人</td><td>55人</td></tr><tr><td>キャンセル率</td><td>4.3％</td><td>6.0％</td></tr></tbody></table></div><p>延べ患者数は110人減りましたが、1診療日あたりは55人で同じです。減った110人は、診療日が2日少ない分(55人×2日)と一致します。</p><p>一方、初診は132人から99人に減りました。1診療日あたりでも、6.6人から5.5人です。キャンセル率は1.7ポイント上がっています。次に確かめるのは、総数の減少より、この2つの動きです。</p>
+<h2 id="sec-4">数字が動いたときに確かめる順番</h2>
+<p>初診率が下がったら、まず初診患者数の実数を見ます。実数が同じで割合だけ下がったなら、再診が増えています。初診が減ったわけではありません。反対に、再診が減ると、初診が増えていなくても初診率は上がります。実数も減っているなら、1診療日あたりに直しても減っているかを見ます。そのうえで、曜日や時間帯に偏りがないか、紹介や問い合わせの件数が変わっていないかを確かめます。</p><p>1診療日あたりの延べ患者数が動いたら、診療日数と半日診療の数え方を先に確認します。次に、特定の曜日だけ減っていないかを見ます。月全体の話なのか、火曜の午後だけの話なのかで、打つ手は変わります。</p><p>キャンセル率が上がったら、キャンセルの理由を分けて数えます。体調不良、仕事の都合、予約の取り間違いでは、対応が違います。理由が記録されていないなら、まず記録の付け方を決めます。</p><p>どの指標でも、1か月だけの動きで大きな変更を決めない方が安全です。同じ向きの動きが2か月続くことを一つの目安にして、原因の候補を1つ選び、小さく試します。</p>
+<h2 id="sec-5">毎月の会議での使い方</h2>
+<p>会議では、3つの数字を同じ順番で読み上げます。先月との差、前年同月との差、診療日数の違いを確かめます。花粉や感染症の時期に患者数が動く診療科では、先月との差だけでは季節の影響と見分けられません。ここまでを短く終えて、残りの時間を「次に確かめること1つ」に使います。</p><p>たとえば「初診率が下がったので、来月は曜日の偏りを確認する」「キャンセル理由の記録を始める」のように、担当と期限を決めて閉じます。</p><p>日ごとの患者数を入れて推移を見る道具として、<a href="../../medboard/index.html">MedBoard</a>のデモを公開しています。初診・再診・リハの人数やキャンセル数を毎日入れると、初診率、1日平均患者数、キャンセル率が出ます。キャンセル率の分母は「来院数＋キャンセル数」で、この記事の「予約数」とは違います。自院の表と並べるときは、式をそろえてください。</p><p>今日できることは1つです。先月の延べ患者数、初診患者数、診療日数を出して、初診率と1診療日あたりの延べ患者数を計算してみてください。</p>
+    </div>
+    <div class="ad-slot" data-ad="bottom" hidden></div>
+    <section class="post-author" aria-labelledby="author-h">
+      <h2 id="author-h">著者</h2>
+      <p class="name"><a href="../../about/index.html">橋本渉</a></p>
+      <p>理学療法士、医科学修士。いまは事業会社で医療経営の数字に責任を持ちながら、BRIDGEで道具を作っています。</p>
+    </section>
+  </div>
+</article>
+</main>
+
+
+<aside class="walk" aria-labelledby="walk-next">
+  <div class="walk-inner">
+    <h2 class="walk-h" id="walk-next">ほかのページ</h2>
+    <div class="walk-grid">
+      <a class="walk-card" href="../../insights/index.html"><span class="t">ほかの記事と実話を読む</span><p class="p">管理の実務記事と、現場で実際にあったこと。</p></a>
+      <a class="walk-card" href="../../products/index.html"><span class="t">道具を使ってみる</span><p class="p">仕事に使える道具と、経営を体験するゲーム。</p></a>
+      <a class="walk-card" href="../../community/index.html"><span class="t">話をする</span><p class="p">記事への異論や、間違いの指摘も。</p></a>
+    </div>
+  </div>
+</aside>
+<footer class="site-footer"></footer>
+<script src="../../shared/bridge.js" defer></script>
+</body>
+</html>
