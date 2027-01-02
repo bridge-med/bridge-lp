@@ -153,7 +153,10 @@
   <!-- manager-starter:auto:end -->
   <!-- blog:auto:start (scripts/blog/build.mjs が生成。手で編集しない) -->
   <url><loc>https://bridge-med.github.io/bridge-lp/blog/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/blog/clinic-labor-cost-ratio/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/blog/clinic-monthly-kpi/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/blog/meeting-decisions-followup/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bridge-med.github.io/bridge-lp/blog/rehab-education-check/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://bridge-med.github.io/bridge-lp/blog/rehab-resume-numbers/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <!-- blog:auto:end -->
 </urlset>

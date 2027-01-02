@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- scripts/blog/build.mjs が生成。手で編集しない -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>クリニックの人件費率は何割が目安か、比べる前の確認 / BRIDGE</title>
+<meta name="description" content="クリニックの人件費率を計算するときに決めておく範囲と、率が上がったときに収入・人員・一時的な費用のどれが動いたかを分けて確かめる手順を、架空の計算例とあわせて示します。">
+<link rel="canonical" href="https://bridge-med.github.io/bridge-lp/blog/clinic-labor-cost-ratio/">
+<meta property="og:title" content="クリニックの人件費率は何割が目安か、比べる前の確認 / BRIDGE">
+<meta property="og:description" content="クリニックの人件費率を計算するときに決めておく範囲と、率が上がったときに収入・人員・一時的な費用のどれが動いたかを分けて確かめる手順を、架空の計算例とあわせて示します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bridge-med.github.io/bridge-lp/blog/clinic-labor-cost-ratio/">
+<meta property="og:site_name" content="BRIDGE">
+<meta property="og:image" content="https://bridge-med.github.io/bridge-lp/images/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="article:published_time" content="2027-01-02">
+<meta property="article:modified_time" content="2027-01-02">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"クリニックの人件費率は何割が目安か、比べる前の確認","description":"クリニックの人件費率を計算するときに決めておく範囲と、率が上がったときに収入・人員・一時的な費用のどれが動いたかを分けて確かめる手順を、架空の計算例とあわせて示します。","inLanguage":"ja","articleSection":"医療経営","image":"https://bridge-med.github.io/bridge-lp/images/ogp.png","datePublished":"2027-01-02","dateModified":"2027-01-02","author":{"@type":"Person","name":"橋本渉","url":"https://bridge-med.github.io/bridge-lp/about/"},"publisher":{"@type":"Organization","name":"BRIDGE","url":"https://bridge-med.github.io/bridge-lp/"},"mainEntityOfPage":"https://bridge-med.github.io/bridge-lp/blog/clinic-labor-cost-ratio/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bridge-med.github.io/bridge-lp/"},{"@type":"ListItem","position":2,"name":"ブログ","item":"https://bridge-med.github.io/bridge-lp/blog/"},{"@type":"ListItem","position":3,"name":"クリニックの人件費率は何割が目安か、比べる前の確認","item":"https://bridge-med.github.io/bridge-lp/blog/clinic-labor-cost-ratio/"}]}</script>
+<script>(function(){var t=null;try{t=localStorage.getItem('bridge-theme')}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/bridge.css">
+<link rel="stylesheet" href="../../blog/blog.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBFAF7'/%3E%3Cpath d='M8 40 C 22 18, 36 22, 50 42' stroke='%2316233E' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 47 C 34 36, 44 22, 58 17' stroke='%23A98F63' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body data-root="../../" data-page="insights">
+
+<nav class="site-nav" aria-label="グローバルナビゲーション"></nav>
+
+<header class="page-hero post-hero">
+  <div class="page-hero-inner">
+    <div class="crumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../index.html">ブログ</a></div>
+    <h1>クリニックの人件費率は何割が目安か、比べる前の確認</h1>
+    <p class="post-meta"><span>医療経営</span><span>公開 <time datetime="2027-01-02">2027年1月2日</time></span></p>
+  </div>
+</header>
+
+<main id="main">
+<article class="sec post">
+  <div class="sec-inner">
+    <div class="post-body"><p>国の調査では、入院のない一般診療所の給与費は、収益の51.0％(医療法人)、28.3％(個人)です。個人の値には、開設者である院長の報酬に当たる部分が入っていません。どちらも調査に答えた施設の平均から出した参考値で、どのクリニックにも当てはまる目安ではありません。</p><p>自院の率と並べる前に、分子と分母に何を入れるかをそろえます。そのうえで、自院の過去の月と比べ、率が動いた理由を収入、人員、一時的な費用に分けて確かめます。</p><p>他院の数字や公表値と比べる場合も、計算の範囲がそろっていなければ、差が経営の差なのか数え方の差なのかを分けられません。</p></div>
+    <nav class="post-toc" aria-labelledby="toc-h">
+      <h2 id="toc-h">目次</h2>
+      <ol class="toc"><li><a href="#sec-1"><span class="n">1</span><span>計算式と、範囲の決め方</span></a></li><li><a href="#sec-2"><span class="n">2</span><span>公表値と比べるときの注意</span></a></li><li><a href="#sec-3"><span class="n">3</span><span>架空の例で、率の動きを分ける</span></a></li><li><a href="#sec-4"><span class="n">4</span><span>率が上がったときに確かめる順番</span></a></li><li><a href="#sec-5"><span class="n">5</span><span>毎月の資料への載せ方</span></a></li></ol>
+    </nav>
+    <div class="ad-slot" data-ad="top" hidden></div>
+    <div class="post-body">
+<h2 id="sec-1">計算式と、範囲の決め方</h2>
+<p>基本の式は次のとおりです。</p><p><strong>人件費率 ＝ 人件費 ÷ 医業収入 × 100</strong></p><p>決めておくのは、主に次の3点です。</p><div class="tbl" role="region" aria-label="表" tabindex="0"><table><thead><tr><th scope="col">項目</th><th scope="col">決めること</th><th scope="col">記録の仕方</th></tr></thead><tbody><tr><td>人件費の範囲</td><td>給与だけか、法定福利費や賞与まで入れるか</td><td>含める科目を一覧に書く</td></tr><tr><td>役員・院長の扱い</td><td>役員報酬を入れるか分けるか</td><td>入れる場合と分ける場合を混ぜない</td></tr><tr><td>収入の範囲</td><td>医業収入だけか、補助金なども入れるか</td><td>分母の科目を固定する</td></tr></tbody></table></div><p>非常勤職員や派遣職員の費用も、入れるかどうかで率が変わります。業務委託費に入れている費用があるなら、その扱いも書き残します。</p><p>範囲を途中で変えた月は、前後の月をそのまま比べません。変えた月から新しい系列として扱うか、過去の月を同じ範囲で計算し直します。</p>
+<h2 id="sec-2">公表値と比べるときの注意</h2>
+<p>冒頭の値は、厚生労働省の<a href="https://www.mhlw.go.jp/bunya/iryouhoken/database/zenpan/jittaityousa/dl/25_houkoku_iryoukikan.pdf" target="_blank" rel="noopener noreferrer">第25回医療経済実態調査の報告</a>（2025年11月公表）によります。2024年4月から2025年3月末までに終わった事業年度の、入院診療収益のない一般診療所の集計です。医療法人は冊子の25ページ、個人は607ページ（青色申告者を含む）にあります（2027年1月2日に確認）。調査は2年に1回です。</p><p>この給与費には、給料、賞与、退職金、法定福利費が入っています。分母は、医業収益と介護収益の合計から、新型コロナウイルス感染症関連の補助金を除いたものです。自院と比べるときは、まず個人立か医療法人か、入院があるかで区分を選び、そのうえで分子と分母を同じ範囲に直します。</p><p>月次で見ている自院の率と、事業年で集計された公表値では、賞与の入る月などの影響が違います。</p><p>比べる目的は、自院が高いか低いかを一度で決めることではなく、差の理由を考える入口にすることです。診療科、診療時間、常勤と非常勤の構成が違えば、同じ率でも中身は変わります。</p>
+<div class="ad-slot" data-ad="middle" hidden></div>
+<h2 id="sec-3">架空の例で、率の動きを分ける</h2>
+<p>架空の例です。あるクリニックの月次資料で、医業収入と人件費が次のようになったとします。人件費には給与、法定福利費、賞与の引当分を含み、役員報酬は含めないものとします。</p><div class="tbl" role="region" aria-label="表" tabindex="0"><table><thead><tr><th scope="col">項目</th><th scope="col">1か月目</th><th scope="col">2か月目</th></tr></thead><tbody><tr><td>医業収入</td><td>400万円</td><td>380万円</td></tr><tr><td>人件費</td><td>220万円</td><td>220万円</td></tr><tr><td>人件費率</td><td>55.0％</td><td>57.9％</td></tr></tbody></table></div><p>計算は、220 ÷ 400 × 100 ＝ 55.0％、220 ÷ 380 × 100 ＝ 57.9％です。</p><p>率は2.9ポイント上がりましたが、人件費の金額は変わっていません。動いたのは分母の医業収入です。人員を減らすかどうかを考える前に、収入が減った理由を確かめます。診療日数の違いか、延べ患者数の変化か、返戻や請求の遅れで計上の月がずれたのかを見ます。</p><p>患者の流れを見る数字については、<a href="../../blog/clinic-monthly-kpi/index.html">クリニックの月次KPIは何を見るか、3つに絞る考え方</a>で初診率などを扱っています。収支の数字と並べると、率が動いた理由をたどりやすくなります。</p>
+<h2 id="sec-4">率が上がったときに確かめる順番</h2>
+<p>まず、人件費の金額そのものが増えたかを見ます。増えているなら、常勤・非常勤の人数、勤務時間、残業時間のどれが動いたかを見ます。賞与を支払った月にまとめて計上しているなら、その月だけ率が上がります。架空の例のように毎月引き当てていれば、この影響は小さくなります。</p><p>次に、医業収入を見ます。診療日数が少ない月は、収入が下がっても人件費は同じように下がるとは限りません。月単位の率だけでなく、直近3か月を合計した率も並べると、賞与や診療日数の影響を受けにくくなります。</p><p>最後に、人員配置と業務量の対応を見ます。延べ患者数が増えている時間帯と、職員が多く配置されている時間帯が合っているかを確認します。率だけを見て人数を決めるのではなく、曜日と時間帯の偏りまで見てから判断します。</p>
+<h2 id="sec-5">毎月の資料への載せ方</h2>
+<p>月次資料には、人件費率の横に、医業収入、人件費の金額、診療日数を並べます。率だけを載せると、金額が動いたのか収入が動いたのかが分からなくなります。</p><p>あわせて、計算に含めた科目の一覧を資料の末尾に置きます。担当者が変わっても同じ計算を続けられるようにするためです。</p><p>先月の試算表があれば、今日のうちに1つ計算できます。給与と法定福利費を足し、医業収入で割った値です。横に「役員報酬は含めない」のように範囲を書いておけば、来月の数字と比べられます。</p>
+    </div>
+    <div class="ad-slot" data-ad="bottom" hidden></div>
+    <section class="post-author" aria-labelledby="author-h">
+      <h2 id="author-h">著者</h2>
+      <p class="name"><a href="../../about/index.html">橋本渉</a></p>
+      <p>理学療法士、医科学修士。いまは事業会社で医療経営の数字に責任を持ちながら、BRIDGEで道具を作っています。</p>
+    </section>
+    <section class="post-related" aria-labelledby="related-h">
+      <h2 id="related-h">関連記事</h2>
+      <ul class="post-list"><li><a class="t" href="../clinic-monthly-kpi/index.html">クリニックの月次KPIは何を見るか、3つに絞る考え方</a><p>月次で見る数字を初診率、1診療日あたりの延べ患者数、キャンセル率の3つに絞り、動いたときの確かめ方まで整理します。</p></li></ul>
+    </section>
+  </div>
+</article>
+</main>
+
+
+<aside class="walk" aria-labelledby="walk-next">
+  <div class="walk-inner">
+    <h2 class="walk-h" id="walk-next">ほかのページ</h2>
+    <div class="walk-grid">
+      <a class="walk-card" href="../../insights/index.html"><span class="t">ほかの記事と実話を読む</span><p class="p">管理の実務記事と、現場で実際にあったこと。</p></a>
+      <a class="walk-card" href="../../products/index.html"><span class="t">道具を使ってみる</span><p class="p">仕事に使える道具と、経営を体験するゲーム。</p></a>
+      <a class="walk-card" href="../../community/index.html"><span class="t">話をする</span><p class="p">記事への異論や、間違いの指摘も。</p></a>
+    </div>
+  </div>
+</aside>
+<footer class="site-footer"></footer>
+<script src="../../shared/bridge.js" defer></script>
+</body>
+</html>
