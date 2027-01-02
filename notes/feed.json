@@ -1,8 +1,17 @@
 {
-  "updated_at": "2027-01-01T01:25:54+00:00",
+  "updated_at": "2027-01-02T01:13:55+00:00",
   "source": "https://note.com/prime_duck4944/rss",
   "count": 6,
   "items": [
+    {
+      "title": "リハの目標「歩ける」に、場所と条件を足してみる",
+      "url": "https://note.com/prime_duck4944/n/nf48b90063bdf",
+      "guid": "https://note.com/prime_duck4944/n/nf48b90063bdf",
+      "pubDate": "2027-01-02T07:03:16+09:00",
+      "date": "2027-01-02",
+      "excerpt": "例えば、こんなやりとりを想像してください（架空のケースです）。リハビリの目標について患者さんに聞くと、「歩けるようになりたい」と答えてくれました。医療者がイメージしたのは、リハビリ室や院内の廊下を移動できるようになるこ…",
+      "thumbnail": "https://assets.st-note.com/production/uploads/images/360139388/rectangle_large_type_2_b3e630097a75836fca19d7378c609b9d.png?width=800"
+    },
     {
       "title": "求人票の「教育体制あり」、面接で何を確かめる？",
       "url": "https://note.com/prime_duck4944/n/nb8b7fbee209b",
@@ -47,15 +56,6 @@
       "date": "2026-12-28",
       "excerpt": "架空の例です。リハビリ室のベッドで運動を一緒に練習し、自主トレの説明用紙を渡そうとしたところ、患者さんからこんな言葉が返ってきました。「うちはベッドじゃなくて布団なんです。床に座ると、立ち上がるのが大変で」",
       "thumbnail": "https://assets.st-note.com/production/uploads/images/356968202/rectangle_large_type_2_a8e33258d443d0df91eb25eb856f9400.png?width=800"
-    },
-    {
-      "title": "待合室は満席なのに、リハ室は空いている。何を測る？",
-      "url": "https://note.com/prime_duck4944/n/nbe383c8a265c",
-      "guid": "https://note.com/prime_duck4944/n/nbe383c8a265c",
-      "pubDate": "2026-12-26T15:33:53+09:00",
-      "date": "2026-12-26",
-      "excerpt": "例えば、午前9時の整形外科クリニックを想像してください。待合室には座る場所がほとんどありません。でも、リハビリ室には患者さんがいないベッドがあります。",
-      "thumbnail": "https://assets.st-note.com/production/uploads/images/355991097/rectangle_large_type_2_a66728dd0c9f381e46e54245a048588f.png?width=800"
     }
   ]
 }
